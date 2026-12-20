@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidateSet('Full','Probe','Disabled','Batch','Minimum','Matrix','Restart')][string]$Mode = 'Full',
+    [ValidateSet('Full','Probe','Disabled','Batch','Minimum','Matrix','Restart','Toggle','Verify','Knockout')][string]$Mode = 'Full',
     [ValidatePattern('^v2-[a-z0-9_-]{6,40}$')][string]$Stage
 )
 # This entry point only runs a small console checker. It never calls Program.Main,
@@ -97,19 +97,20 @@ if ($Stage) {
     Write-Output "Package $release verified 5 assemblies"
 }
 $checker = Join-Path $bin 'ArchonHost.dll'
-$matrix = $Mode -eq 'Matrix'
-if ($Mode -eq 'Batch' -or $matrix) {
-    # One build for both configurations, with distinct processes, logs and test careers.
-    $disabled = Join-Path $base ('archon-live-host-' + [Guid]::NewGuid().ToString('N'))
-    [void](New-Item -Path $disabled -ItemType Directory)
-    Write-Output ('Disabled output ' + (Split-Path $disabled -Leaf))
-    Invoke-ArchonCheck @($checker,$root,'disabled',$release) $disabled
-    $Mode = 'Full'
+# Avoid rebuilding the whole server for each scenario. Each test still runs
+# in its own process and must create its own character and output files.
+$cases = switch ($Mode) {
+    'Batch'  { 'Disabled','Full' }
+    'Matrix' { 'Disabled','Full','Minimum' }
+    'Verify' { 'Disabled','Full','Minimum','Restart','Toggle' }
+    default  { $Mode }
 }
-Invoke-ArchonCheck @($checker,$root,$Mode.ToLowerInvariant(),$release)
-if ($matrix) {
-    $minimum = Join-Path $base ('archon-live-host-' + [Guid]::NewGuid().ToString('N'))
-    [void](New-Item -Path $minimum -ItemType Directory)
-    Write-Output ('Minimum output ' + (Split-Path $minimum -Leaf))
-    Invoke-ArchonCheck @($checker,$root,'minimum',$release) $minimum
+foreach ($case in $cases) {
+    $directory = $work
+    if ($case -ne 'Full' -and $case -ne $Mode) {
+        $directory = Join-Path $base ('archon-live-host-' + [Guid]::NewGuid().ToString('N'))
+        [void](New-Item -Path $directory -ItemType Directory)
+        Write-Output ("$case output " + (Split-Path $directory -Leaf))
+    }
+    Invoke-ArchonCheck @($checker,$root,$case.ToLowerInvariant(),$release) $directory
 }

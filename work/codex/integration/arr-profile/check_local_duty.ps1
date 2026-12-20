@@ -8,7 +8,8 @@ param(
     [ValidateSet('sastasha','tamtara','copperbell')][string]$Duty = 'sastasha',
     [Parameter(Mandatory,ParameterSetName='Route')]
     [ValidateSet('uldah-archon','gridania-archon','limsa-archon',
-                 'uldah-finale','gridania-finale','limsa-finale','thunder-check',IgnoreCase=$false)]
+                 'uldah-finale','gridania-finale','limsa-finale',
+                 'uldah-dawn','gridania-dawn','limsa-dawn','thunder-check','thunder-phases-check',IgnoreCase=$false)]
     [string]$Route
 )
 $ErrorActionPreference = 'Stop'

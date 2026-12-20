@@ -235,6 +235,61 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} at && System.Numerics.Vector3.DistanceSquared(feet,at)<=36;
     }
 
+    private bool ProtectsDawnGrant(IReadOnlyList<int> ids)
+    {
+        if (!ids.Any(QuestRules.IsDawnQuest)) return false;
+        if (QuestRules.DawnRequested) return true;
+        // A reload with the profile off must not turn the diagnostic grant into a bypass.
+        var request=op("dawn-grant-check");
+        var log=runs.GetCharacter(request.OwnerId,request.CharacterId).Career.ClientQuests;
+        return log?.Active.Any(pair=>QuestRules.IsDawnQuest(pair.Key) && pair.Value.DawnRoute)==true;
+    }
+
+    // Dawn uses the actual slot returned by the actor lookup, not the NPC's
+    // other placements. The 69410 encounter still goes through ChaseSite and
+    // the existing range and field-death receipts.
+    private bool DawnSite(int quest,string action,JsonObject m)
+    {
+        int I(string key)=>(int?)m[key]??0;
+        if (!QuestRules.DawnEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            m["seq"]==null || m["scene"]==null || m["instance"]==null ||
+            I("result")!=1 || (bool?)m["cancelled"]==true || m["won"]!=null ||
+            m["territory"]!=null && I("territory")!=zone || I("questBattleId")!=0 || I("cfcId")!=0 ||
+            I("eobj")!=0 || I("action")!=0) return false;
+        if (quest==69410) return action is "accept" or "talk" or "range" or "complete";
+        if (action=="hand-over")
+        {
+            if (I("eventItem")!=2002997 || m["raw"] is not JsonArray {Count:1} raw || (int?)raw[0]!=1 ||
+                m["items"] is not JsonArray {Count:1} items || items[0] is not JsonObject item ||
+                (int?)item["eventItemId"]!=2002997 || (int?)item["count"]!=1 ||
+                (int?)m["quantity"] is not (null or 1) || m["slot"]!=null || m["container"]!=null ||
+                m["slots"]!=null || m["inventory"]!=null) return false;
+        }
+        else if (I("eventItem")!=0 || m["items"]!=null) return false;
+        // The service validates the reward against this quest's item list.
+        if (action=="complete" && (m["choice"]==null || I("choice")<0)) return false;
+
+        System.Numerics.Vector3? site=(quest,action,zone,I("seq"),I("npc"),I("instance"),I("scene")) switch
+        {
+            (69411,"accept",137,0,1007739,4497684,0) => new(-34.511f,70.347f,2.777f),
+            (69411,"complete",212,255,1006693,4497337,4) or
+            (69412,"accept",212,0,1006693,4497337,0) or
+            (69412,"talk",212,1,1006693,4497337,3) or
+            (69413,"talk",212,2,1006693,4497337,4) => new(39.315f,1.215f,.823f),
+            (69412,"hand-over",156,255,1006530,4264514,4) or
+            (69412,"complete",156,255,1006530,4264514,5) or
+            (69413,"accept",156,0,1006530,4264514,0) => new(21.927f,20.747f,-682.063f),
+            (69413,"talk",140,1,1003785,3985698,2) => new(-489.803f,21.489f,-381.96f),
+            (69413,"complete",132,255,1000168,1141151,6) or
+            (66725,"accept",132,0,1000168,1141151,0) => new(-75.481f,-.501f,-5.07f),
+            (66725,"talk",205,1,1003027,3877984,2) => new(4.899f,-1.929f,-.17f),
+            (66725,"complete",133,255,1000692,1170796,8) => new(-258.808f,-5.773f,-27.237f),
+            _ => null
+        };
+        var feet=QuestFeet(zone) ?? (zone==205 ? TownPosition?.Invoke() : null);
+        return site is {} target && feet is {} observed && System.Numerics.Vector3.DistanceSquared(observed,target)<=36;
+    }
+
     private bool KeepsakeSite(string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke() is not {} zone || QuestFeet(zone) is not {} feet ||
@@ -2319,7 +2374,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private static object Entry(QuestEntry e) => e.Quest==67128
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, patrolMask=e.PatrolMask }
-        : e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
+        : e.Quest==69412 && QuestRules.DawnEnabled ||
+        e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
         (e.Quest is 66003 or 65938) && TradeMulti.On ||
         e.Quest==65610 && RunService.StrikeEnabled ||
         e.Quest==66894 && RunService.ScoutsEnabled ||
@@ -2436,6 +2492,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when QuestRules.IsDawnQuest(q) && QuestRules.DawnRequested && name!="abandon" && !DawnSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-dawn-site",null,false,false,null,[]),
+                        "hand-over" when q==69412 && QuestRules.DawnRequested =>
+                            runs.QuestHandOver(op("quest-hand-over"),q,npc,new QuestRules.EventItemReceipt(I("seq"),I("eventItem"),1)),
+                        "talk" when q is 69412 or 69413 or 66725 && QuestRules.DawnRequested =>
+                            runs.QuestTalk(op("quest-talk"),q,npc,I("seq")),
                         // Check both the client interaction and the host's own position before routing the op.
                         _ when q==70057 && name is not ("abandon" or "battle-result") && ArchonError(name,m) is {} archonError =>
                             new QuestOutcome(name,q,false,archonError,null,false,false,null,[]),
@@ -2911,7 +2973,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
                     ArtisanHandIns?.Invalidate();
-                    if (ids.Any(id=>id is 70057 or 66573 or 69408 or 69409 or 70058 or 66711) ||
+                    if (ProtectsDawnGrant(ids) ||
+                        ids.Any(id=>id is 70057 or 66573 or 69408 or 69409 or 70058 or 66711) ||
                         runs.ArchonReady && ids.Any(id=>id is 66058 or 66236 or 66237 or 66238) ||
                         QuestRules.ThunderTrial && ids.Any(id=>id is 69421 or 66984) ||
                         ids.Contains(QuestContest.Quest) ||

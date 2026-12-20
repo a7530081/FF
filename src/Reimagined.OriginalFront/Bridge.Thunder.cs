@@ -41,7 +41,7 @@ public sealed partial class Bridge
             Say("CFC 77 trial disabled: quest, roster or field not bound");
             return;
         }
-        Say($"CFC 77 eight-player local trial: {plan.Field.Spawns.Single().StatSource}; clear via local field rule only");
+        Say($"CFC 77 eight-player local trial: {plan.Field.Spawns[0].StatSource}; clear via local field rule only");
     }
 
     private bool VerifyThunderField(DutyDef duty) =>
@@ -49,8 +49,9 @@ public sealed partial class Bridge
             UnlockQuest:69421, FieldFinalOnly:true, ThunderObservation:null } &&
         duty.ThunderCombat==plan.Target && dutyHost?.EquipmentRefusal!=null &&
         ReferenceEquals(fields.Territories.GetValueOrDefault(374),plan.Field) &&
-        plan.Field.Spawns is [{InstanceId:4712010,BNpcBaseId:2987,BNpcNameId:2832, Level:50,
-            Template:{IsBoss:true,MaxHealth:>0,Attacks.Count:>0}}];
+        plan.Field.Spawns.Count is 1 or 4 && plan.Field.Spawns[0] is {InstanceId:4712010,BNpcBaseId:2987,BNpcNameId:2832, Level:50,
+            Template:{IsBoss:true,MaxHealth:>0,Attacks.Count:>0}} &&
+        (plan.Field.Spawns.Count==1 || FieldWorlds.ThunderPhaseManifest(plan.Field)!=null);
 
     private object? ThunderFieldDefeat(FieldSpawn spawn,FieldKillView? kill)
     {

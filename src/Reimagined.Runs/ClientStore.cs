@@ -133,7 +133,7 @@ public sealed class ClientStoreState
     public long KillRolls { get; set; }
     /// <summary>Duty clear awards made so far (award key duty/n).</summary>
     public long DutyClears { get; set; }
-    /// <summary>ContentFinderCondition rows cleared at least once (first-clear bonus; DutyHost.Cleared is memory-only).</summary>
+    /// <summary>ContentFinderCondition rows previously credited by the optional store, also used for legacy first-clear history.</summary>
     public SortedSet<int> ClearedDuties { get; set; } = [];
     public long CrystalsEarned { get; set; }
     public long CrystalsSpent { get; set; }

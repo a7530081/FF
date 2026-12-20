@@ -1,6 +1,17 @@
 # 候選版本的外部檔案核對
 
-`integration-external-v14` 比對 Codex 專案中 1,243 份靜態輸入，另查 139 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+`integration-external-v15` 比對 Codex 專案中 1,250 份靜態輸入，另查 147 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+
+## v15 接續五站與驗證前版
+
+`*-dawn` 接在 66711 之後。69410 只採用試驗任務和專用場景，同時保留原場景作比對。69411、69412、69413、66725 採用 `playable.json` 和原場景，拒絕四組同名試驗任務與場景。共新增七個輸入和八項禁止覆寫。核對範圍包含七區 NPC、69410 的觸發範圍與指定敵人，以及 69412 交還物品的階段。程式保留 `e27-gap-cap-3/69410.json` 在原處，此路線不載入該檔。
+
+從已驗證的 v14 升版時呼叫 `verify.upgrade_from_v14(old_release, expected_old_sha256, new_release, prior_helpers, prior_data)`。代號必須不同，舊摘要應取自可信的 v14 紀錄。兩個字典都使用完整專案相對路徑為鍵、舊版原始位元組為值，保留換行。呼叫端需確認這些檔案來自已驗證的舊版。驗證工具不接受任意來源路徑。
+
+- `prior_helpers` 可提供 `V14_MIGRATION_FRONT` 內的前端檔。範圍限下一節的八份與 `work/original-client-run/duty_finder.py`。未提供的檔案必須與 v14 相同。
+- `prior_data` 必須同時提供 `data/jobs/arcanist-starter.json` 及 `data/original-client/bnpc-models-trials.json`，單檔上限 1 MiB。學者僅可在 `requiredRoleAbilityIds` 的第 3 項插入既有 `sch.adloquium`，對應技能 185 與任務 66633。CFC 77 只可新增 2989，模型為 418、比例為 1.0、類型為 3，禁止附加裝備與外觀欄位。
+- 工具檢查 v15 完整目錄，重建並核對 v14 的 1,243 份輸入和 139 個禁止路徑，然後比對兩份資料的完整 JSON 差異，複讀時再次核對檔案摘要。通過才回傳 v15 候選索引。舊版摘要及封裝均不改動。新前端與其他新增來源仍須另驗後才能固定新摘要。
+- 單獨核對 v14 請用原版隔離資料及 `--profile integration-external-v14`，沿用當時的摘要。v14 的額外前端與資料檔變更無法透過 v13 的升版入口獲准。
 
 ## v14 與舊版資料如何分開核對
 
@@ -39,7 +50,7 @@ v7 納入共用啟動設定、66347 競賽、後續宴會任務、金碟機台�
 ```powershell
 $py = 'work/original-client-study/venv/Scripts/python.exe'
 $check = 'work/codex/integration/dependencies/verify.py'
-$profile = 'integration-external-v14'
+$profile = 'integration-external-v15'
 $release = 'v2-0123456789abcdef'  # 範例，請替換為受測版本
 & $py -I -S -B work/codex/integration/dependencies/test_verify.py
 if ($LASTEXITCODE) { throw '靜態測試未通過' }
@@ -68,7 +79,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 
 ### 核對已封存的 v5
 
-新版的 `test_verify.py` 以記憶體中的測試檔案核對各版路徑、摘要及升版結果，再於現行目錄中實際掃描 v14 兩次，並驗證此目錄拒絕全部舊版。歷史測試資料只驗證檢查程式的行為，實際核版仍需原始摘要與來源。要在原始隔離資料中單獨複驗 v5，請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
+新版的 `test_verify.py` 以記憶體中的測試檔案核對各版路徑、摘要及升版結果，再於現行目錄中實際掃描 v15 兩次，並驗證此目錄因 70057 專用場景而拒絕 v1 至 v13。歷史測試資料只驗證檢查程式的行為，實際核版仍需原始摘要與來源。要在原始隔離資料中單獨複驗 v5，請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
 
 ```powershell
 $index | & $py -I -S -B $check --profile integration-external-v5 --release $release --expect $digest --compare
@@ -124,6 +135,7 @@ v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共�
 | finale-evidence | 1 | CFC 867 對照 70058、QB5061 及 1052 場地 |
 | thunder | 6 | 69421 試驗任務及兩份場景、CFC 77 的首領、結果和遭遇表 |
 | thunder-evidence | 2 | 69421 主線資料與原始場景 |
+| dawn | 7 | 69410 試驗任務與專用場景、69410 至 66725 的五份原場景 |
 | expansion-quests | 56 | 16 個主線試驗的定義、場景、主線表，另含計畫、經驗表及 67121、67122、67128、67129、67149、67778 原始場景 |
 | expansion-fields | 4 | 野外互動點清單、敵人對照表、397 區觀察位置與 401 區位置核對用表 |
 | scene-proof | 3 | 69546、69550 的原始場景與 `scene-review-5x/clips.json`。兩份任務定義、派送表與主線表列在 expansion-quests |

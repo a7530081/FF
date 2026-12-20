@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from types import SimpleNamespace
+from threading import RLock
 
 ROOT = Path(__file__).resolve().parents[4]
 FRONT = Path("work/original-client-run")
@@ -52,8 +53,11 @@ EARLY_FLAGS = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1", OF_MOB_SK
                    OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
 EARLY = {f"{city}-{duty}-check": cfc for city in ("uldah", "limsa", "gridania")
          for duty, cfc in (("sastasha", 4), ("tamtara", 2), ("copperbell", 3))}
-LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale")}
+LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale", "dawn")}
+DAWN_ROUTE = (69410, 69411, 69412, 69413, 66725)
 THUNDER = "thunder-check"
+THUNDER_PHASES = "thunder-phases-check"
+THUNDER_CHECKS = {THUNDER, THUNDER_PHASES}
 # (territory, InstanceContent row), not the ContentFinderCondition itself.
 DUTIES = {2: (1037, 2), 3: (1038, 3), 4: (1036, 4), 15: (1043, 15),
           16: (1044, 86), 830: (1048, 20082), 77: (374, 20022)}
@@ -114,6 +118,80 @@ def check_arrival(bf, handler, qid, seq, territory, scene):
     need(current == scene and enter() is None, label + " wrong or repeated scene")
 
 
+def position_at(flow, site):
+    front = flow.station_front
+    front.in_world, front.zoning, front.evflow = True, False, flow
+    front.pos = tuple(flow.table.by_instance[site]["position"])
+
+
+def check_dawn(bf):
+    """Verify quest offering, both interview branches, and a single host-owned range request."""
+    flow = build_events(bf, 137)
+    mirror = flow.mirror
+    mirror.level = 50
+    previous = 66711
+    for qid in DAWN_ROUTE:
+        q = flow.plans.get(qid)
+        need(q and q["requirements"]["previous"] == [previous] and
+             not bf.evf._available(flow.plans, mirror, qid), f"{qid} opened before {previous}")
+        mirror.completed.add(previous)
+        need(bf.evf._available(flow.plans, mirror, qid), f"{qid} did not open after {previous}")
+        previous = qid
+    mirror.completed = {66711}
+    for site, seen, other_bit, scene in ((4258213, 1, 2, 5), (4258196, 2, 1, 6)):
+        position_at(flow, site)
+        mirror.active[69410] = {"seq": 3, "chaseMask": seen, "vars": [0] * 6}
+        target = site | (1 << 32)
+        step = flow.on_talk(target, 69410)
+        need(not step.rules and not flow.open, f"repeated interview {site} credited")
+        mirror.active[69410]["chaseMask"] = other_bit
+        step = flow.on_talk(target, 69410)
+        session = flow.open.get(69410)
+        need(not step.rules and session and session.waiting == "return" and session.ctx.get("run") and
+             session.ctx["run"].cur == scene, f"interview {site} did not open")
+        flow = build_events(bf, 137)
+        mirror = flow.mirror
+        mirror.level = 50
+        mirror.completed = {66711}
+    sent = []
+    context = SimpleNamespace(a=SimpleNamespace(territory=137), in_world=True, evflow=flow,
+                              link=SimpleNamespace(send=lambda **row: sent.append(row)), lock=RLock(),
+                              L=lambda line: None)
+    table = bf.rgf.RangeTable.load()
+    trigger, = [r for r in table.by_territory[137] if bf.rgf.key_of(r) == (69410, 5, 8308399)]
+    centre = trigger["centre"]
+    mirror.active[69410] = {"seq": 4, "chaseStarted": 0, "vars": [0] * 6}
+    bf.rgf.on_pos(context, centre, 1)
+    mirror.active[69410]["seq"] = 5
+    bf.rgf.on_pos(context, (0, 0, 0), 2)
+    need(not sent, "Dawn range fired at the wrong stage or position")
+    bf.rgf.on_pos(context, centre, 3)
+    bf.rgf.on_pos(context, centre, 4)
+    need(len(sent) == 1 and all(sent[0].get(k) == v for k, v in
+         dict(type="quest-op", op="range", questId=69410, seq=5, levelRow=8308399, scene=8,
+              instance=8308399, source="server-pos").items()), "missing or repeated Dawn event trigger")
+
+    # The warning does not create a host result or advance the active stage.
+    position_at(flow, 4500963)
+    warning = flow.on_talk(4500963 | (1 << 32), 69410)
+    need(not warning.rules and mirror.active[69410]["seq"] == 5, "Dawn kill credited before receipt")
+    for qid, seq, territory, site, scene, confirmed in (
+            (69410, 6, 137, 4500963, 13, 0), (69412, 255, 156, 4264514, 4, 0),
+            (69412, 255, 156, 4264514, 5, 1006530), (66725, 1, 205, 3877984, 2, 0),
+            (66725, 255, 133, 1170796, 8, 0)):
+        test = build_events(bf, territory)
+        position_at(test, site)
+        test.mirror.level = 50
+        test.mirror.active[qid] = {"seq": seq, "vars": [0, 16, 0, 0, 0, 0], "reportTradeConfirmed": confirmed}
+        start = test.on_talk(site | (1 << 32), qid)
+        current = test.open.get(qid)
+        need(not start.rules and current and current.ctx.get("run") and current.ctx["run"].cur == scene,
+             f"wrong Dawn scene {qid}/{seq} expected {scene}")
+        if qid == 69412 and not confirmed:
+            need(current.ctx["run"].it["tradeItems"] == [{"eventItemId": 2002997, "count": 1}],
+                 "Dawn hand-over no longer uses exactly one event item")
+
+
 def check_plans(menu, bf, name, initial, result):
     """Follow the front's in-memory plan path. Never load a character or create a socket."""
     env = {**initial, **result}
@@ -142,7 +220,9 @@ def check_plans(menu, bf, name, initial, result):
             expected.update(artisan)
         need(actual == expected == set(added) and len(added) == len(actual),
              f"{name} wrong front plans, missing {sorted(expected - actual)} unexpected {sorted(actual - expected)}")
-        if name == THUNDER:
+        if name in THUNDER_CHECKS:
+            need(env.get("OF_THUNDER_PHASES") == ("1" if name == THUNDER_PHASES else None),
+                 name + " wrong thunder mode")
             need(ids == [69421] and env.get("OF_DUTY_THUNDER_TRIAL") == "1" and
                  env.get("OF_QUEST_RANGE") == env.get("OF_QUEST_RANGE_FALLBACK") == "1" and
                  env.get("OF_EXPANSION_TERRAIN") == "1" and not env.get("OF_THUNDER_REPLAY") and
@@ -155,7 +235,8 @@ def check_plans(menu, bf, name, initial, result):
             focus = {69421}
             steps = ((69421, 5, "instance-entry", None, None), (69421, 6, "instance-entry", None, None))
         elif name in LATE:
-            finale = name.endswith("-finale")
+            dawn = name.endswith("-dawn")
+            finale = dawn or name.endswith("-finale")
             focus = {70057}
             steps = ((70057, 3, "quest-battle", None, 5060), (70057, 4, "enter-area", None, None))
             if finale:
@@ -166,6 +247,14 @@ def check_plans(menu, bf, name, initial, result):
                 need({66573, 66711} <= base and not {66573, 66711}.intersection(ids), name + " base route changed")
             need({70057, 69408, 69409, 70058}.intersection(ids) == focus - {66573, 66711},
                  name + " incomplete or premature finale")
+            if dawn:
+                need(set(DAWN_ROUTE[1:]) <= base and set(ids).intersection(DAWN_ROUTE) == {69410} and
+                     env.get("OF_DAWN") == env.get("OF_CHASE") == "1", name + " invalid Dawn selection")
+                focus.update(DAWN_ROUTE)
+                steps += ((69410, 5, "station-proof", None, None),)
+            else:
+                need(69410 not in ids and not env.get("OF_DAWN") and not env.get("OF_CHASE"),
+                     name + " premature Dawn activation")
         else:
             cfc = EARLY[name]
             focus = {65781}
@@ -205,7 +294,9 @@ def check_plans(menu, bf, name, initial, result):
                 check_prompt(bf, 70058, 6, 50, 1053, 9164247, 24)
                 for seq, territory, scene in ((3, 1053, 10), (5, 1053, 19), (7, 212, 30)):
                     check_arrival(bf, "finale", 70058, seq, territory, scene)
-        elif name == THUNDER:
+            if dawn:
+                check_dawn(bf)
+        elif name in THUNDER_CHECKS:
             check_arrival(bf, "thunder", 69421, 6, 152, 18)
         else:
             check_guide(bf, EARLY[name])
@@ -236,7 +327,7 @@ def catalog(folder):
     cases = {name: {menu.SELECTOR: name} for name in menu.PROFILES}
     cases.update({name: {menu.CONTENT: name} for name in menu.CHAPTER_PROFILES})
     need(len(cases) == len(menu.PROFILES) + len(menu.CHAPTER_PROFILES), "duplicate profile name")
-    need((EARLY.keys() | LATE | {THUNDER}) <= cases.keys(), "missing named service checks")
+    need((EARLY.keys() | LATE | THUNDER_CHECKS) <= cases.keys(), "missing named service checks")
     observed = {}
     for name, request in cases.items():
         result = menu.resolve({**defaults, **request})
@@ -261,7 +352,7 @@ def catalog(folder):
         else:
             need(not ({"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM"} & result.keys()), name + " leaked city desk")
         admitted = None
-        if name in EARLY or name in LATE or name == THUNDER:
+        if name in EARLY or name in LATE or name in THUNDER_CHECKS:
             admitted = check_plans(menu, bf, name, {**defaults, **request}, result)
         observed[name] = hashlib.sha256(json.dumps([result, admitted], sort_keys=True).encode()).hexdigest()
     return observed

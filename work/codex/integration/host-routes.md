@@ -33,8 +33,8 @@
 | [另八職保留前段任務獎勵](gear-purchase/README.md) | 49 次購買共 289,030 Gil、89 次初次穿戴，重讀後裝等 70–72。卸下耳環降到 61–62，八職都遭拒。穿回後八職各進入一場 374，由 1 人和 7 名同伴組隊。主動離場後任務保留第 5 段。 |
 | [另一名角色的完整戰鬥](thunder-host/README.md) | 購裝六件至裝等 67，八人實際作戰 150.8 秒。三招施放時間為 0、0、3 秒。擊倒後任務及獎勵各入帳一次，回到 152，完成回報並重讀。 |
 
-[官方入場條件](https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/520ffafb60d/)為 50 級、平均裝等 65、八人。血量 349,520 由本機[同級 60 號參考](../../../data/original-client/encounters/e28-arr-d4/60.json)的 349,333 推估，取 50 級基準 2,589 的 135 倍再取至十位。未取得台服 77 實測血量。[官方 4.56 說明](https://na.finalfantasyxiv.com/lodestone/topics/detail/e597114c5473edae40f259a45abe138f4d2a46e6)指出仲裁者存活時的保護與制裁之雷。這版仍缺增援與對應的階段判定，不能把一次通關視為機制齊全。
+[官方入場條件](https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/520ffafb60d/)為 50 級、平均裝等 65、八人。血量 349,520 由本機[同級 60 號參考](../../../data/original-client/encounters/e28-arr-d4/60.json)的 349,333 推估，取 50 級基準 2,589 的 135 倍再取至十位。未取得台服 77 實測血量。[官方 4.56 說明](https://na.finalfantasyxiv.com/lodestone/topics/detail/e597114c5473edae40f259a45abe138f4d2a46e6)指出仲裁者存活時的保護與制裁之雷。首包只驗單一首領。[次包](host-dawn.md)的 `thunder-phases-check` 另開 `OF_THUNDER_PHASES=1`，接上三名增援與制裁之雷。出現時點、放置、傷害與血量仍是估算。
 
 ## 後續
 
-[主線盤點](story-coverage/report.md)的 218 / 218 指 2.0 有任務來源及前置關係。實機從開場到結局的連走尚未驗收。最先接續 66711 後的 69410，檢查交付、重登入與 66725 的交接。合併前置圖另有 66726 和 66897 兩個缺口。獨立驗收 77 時已預置其前置，前面的每一站仍要在主機逐段接上。
+[主線盤點](story-coverage/report.md)的 218 / 218 指 2.0 有任務來源及前置關係。實機從開場到結局的連走尚未驗收。第二批已從 66711 接續 69410 至 66725，另驗交付後重登。合併前置圖另有 66726 和 66897 兩個缺口。獨立驗收 77 時已預置其前置，前面的每一站仍要在主機逐段接上。

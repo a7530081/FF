@@ -322,6 +322,8 @@ class QuestMirror:
         if q == 67128:
             self.active[q]['patrolMask'] = e.get('patrolMask', 0 if e.get('seq') == 1 else None)
 
+        if q == 69412 and e.get('seq') == 255 and os.environ.get('OF_DAWN') == '1':
+            self.active[q]['reportTradeConfirmed'] = e.get('reportTradeConfirmed', 0)
         if e.get('seq') == 255 and (q, e.get('reportTradeConfirmed')) in ((66003, 1002631), (65938, 1003244), (66225, 1000972), (66226, 1000972)):
             self.active[q]['reportTradeConfirmed'] = e['reportTradeConfirmed']
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
@@ -737,6 +739,11 @@ def _available(plans, mirror, qid):
     if qid==66888 and q.get('trial') and 66887 in mirror.active:
         return False
     if qid==69415 and q.get('trial') and 66881 in mirror.active:
+        return False
+    if qid in _DAWN_QUESTS and (not _dawn_enabled(plans)
+            or {69411:66714, 69412:66715, 69413:66717}.get(qid) in mirror.active):
+        return False
+    if qid == 69410 and os.environ.get('OF_DAWN') == '1' and not _dawn_enabled(plans):
         return False
     if qid==69410 and q.get('trial') and 66712 in mirror.active:
         return False
@@ -1605,6 +1612,157 @@ def _trial_dialogue_site(flow,s,seq):
     return row
 
 
+# The pursuit (69410) has its own range and enemy handlers. These NPC steps follow it.
+# Fields: territory, ENpcBase, placement, allowed scene order, host sequence after the action.
+_DAWN_SITES = {
+    (69411, 0):   (137, 1007739, 4497684, [0, 1], 255),
+    (69411, 255): (212, 1006693, 4497337, [4], None),
+    (69412, 0):   (212, 1006693, 4497337, [0, 1, 2], 1),
+    (69412, 1):   (212, 1006693, 4497337, [3], 255),
+    (69412, 255): (156, 1006530, 4264514, [4, 5], None),
+    (69413, 0):   (156, 1006530, 4264514, [0, 1], 1),
+    (69413, 1):   (140, 1003785, 3985698, [2], 2),
+    (69413, 2):   (212, 1006693, 4497337, [4], 255),
+    (69413, 255): (132, 1000168, 1141151, [6], None),
+    (66725, 0):   (132, 1000168, 1141151, [0, 1], 1),
+    (66725, 1):   (205, 1003027, 3877984, [2], 255),
+    (66725, 255): (133, 1000692, 1170796, [8], None),
+}
+_DAWN_QUESTS = frozenset(qid for qid, _ in _DAWN_SITES)
+
+
+def _dawn_enabled(plans):
+    # The chase plan is installed only after its trial data and switches pass.
+    return (all(os.environ.get(key) == '1' for key in ('OF_DAWN', 'OF_CHASE', 'OF_SCENES_NEW',
+            'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS', 'OF_QUEST_RANGE', 'OF_QUEST_EVENT_ENEMIES'))
+            and bool((plans.get(69410) or {}).get('trial')))
+
+
+def _dawn_placed(flow, s, territory, base, site):
+    front = getattr(flow, 'station_front', None)
+    npc = s.ctx.get('npc')
+    if (not _dawn_enabled(flow.plans) or not npc or s.ctx.get('base') != base
+            or flow.table.by_instance.get(site) is not npc or (npc.get('enpcBaseId'), npc.get('instanceId')) != (base, site)
+            or (s.target != ((1 << 32) | site) and (flow.table.entity_of.get(('npc', site)) != s.target
+                or flow.table.spawned.get(s.target) != ('npc', npc)))
+            or flow.table.territory != territory or getattr(front, 'evflow', None) is not flow
+            or getattr(getattr(front, 'a', None), 'territory', None) != territory
+            or not getattr(front, 'in_world', False) or getattr(front, 'zoning', True)):
+        return False
+    here, there = getattr(front, 'pos', None), npc.get('position')
+    try:
+        return len(here) == len(there) == 3 and math.dist(here, there) <= 6.0
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def _dawn_site(flow, s, seq):
+    qid = s.handler
+    row = _DAWN_SITES.get((qid, seq))
+    if (not row or qid in flow.mirror.completed or not _dawn_placed(flow, s, *row[:3])
+            or (not seq and not _available(flow.plans, flow.mirror, qid))
+            or (seq and (flow.mirror.active.get(qid) or {}).get('seq') != seq)):
+        return None
+    if (qid, seq) == (69412, 255):
+        values = flow.mirror.active[qid].get('vars') or []
+        if len(values) != 6 or values[1] >> 4 != 1:
+            return None
+    return row
+
+
+def _dawn_interaction(flow, s, seq):
+    qid = s.handler
+    row = _dawn_site(flow, s, seq)
+    it = flow.scene_docs.interaction(qid, seq, actor_id=row[1]) if row and flow.scene_docs else None
+    if (not it or not it.get('completesStep') or it.get('headScene') != row[3][0]
+            or any([p['scene'] for p in it[k]] != row[3] for k in ('scenes', 'playPlan'))):
+        return None
+    if (qid, seq) == (69412, 255):
+        paid = flow.mirror.active[qid].get('reportTradeConfirmed', 0)
+        if (paid not in (0, row[1]) or [sc['role'] for sc in it['scenes']] != ['item-hand-over', 'reward']
+                or [item.get('eventItemId') for item in it.get('tradeItems', [])] != [2002997]):
+            return None
+        if paid:
+            return dict(it, headScene=5, scenes=it['scenes'][1:], playPlan=[dict(scene=5, playAfter=None, when=None)])
+        return dict(it, tradeItems=[dict(eventItemId=2002997, count=1)])
+    return it
+
+
+def _dawn_return(flow, s, scene, params):
+    qid, seq = s.handler, s.ctx['seq']
+    row = _DAWN_SITES[qid, seq]
+    if (scene not in row[3] or len(params) < 2
+            or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params)):
+        return False
+    values = list(params[:-2])
+    if seq == 0 and scene != 0:
+        # The host accepted the offer before these dialogue-only scenes.
+        return (not values and _dawn_placed(flow, s, *row[:3])
+                and (flow.mirror.active.get(qid) or {}).get('seq') == row[4])
+    if not _dawn_site(flow, s, seq):
+        return False
+    if (qid, seq) == (69412, 255):
+        paid = flow.mirror.active[qid].get('reportTradeConfirmed', 0)
+        if scene == 4:
+            return not paid and values == [1]
+        if paid != row[1]:
+            return False
+    if seq == 255:
+        choices = [o['itemId'] for o in flow.plans.get(qid)['rewards']['optionalItems']]
+        return (len(values) == 2 and values[0] == 1 and len(choices) == 4
+                and (values[1] in range(4) or values[1] in choices))
+    return values == ([1] if not seq else [])
+
+
+def _dawn_action(flow, s, rules):
+    qid, seq = s.handler, s.ctx['seq']
+    row = _dawn_site(flow, s, seq)
+    if not row or len(rules) != 1:
+        return False
+    op = rules[0]
+    action = {0:'accept', 255:'complete'}.get(seq, 'talk')
+    scene = row[3][0]
+    if (qid, seq) == (69412, 255):
+        if flow.mirror.active[qid].get('reportTradeConfirmed') == row[1]:
+            scene = 5
+        else:
+            action = 'hand-over'
+            if op.get('raw') != [1] or op.get('items') != [dict(eventItemId=2002997, count=1)]:
+                return False
+            op['eventItem'] = 2002997
+    if (op.get('op'), op.get('questId'), op.get('npc'), s.ctx.pop('dawnScene', None)) != (action, qid, row[1], scene):
+        return False
+    op.update(seq=seq, scene=scene, instance=row[2], result=1)
+    s.ctx['dawnOp'] = action
+    return True
+
+
+def _dawn_reply(flow, s, msg):
+    if (not s or s.handler not in _DAWN_QUESTS or s.waiting != 'rules'
+            or msg.get('questId') != s.handler or type(msg.get('ctx')) is not int
+            or type(msg.get('accepted')) is not bool or msg.get('op') != s.ctx.get('dawnOp')):
+        return False
+    qid, seq = s.handler, s.ctx['seq']
+    entry = msg.get('entry')
+    if not msg['accepted']:
+        return entry is None and not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('reward')
+    if msg['op'] == 'complete':
+        return entry is None and msg.get('cleared') is True and msg.get('completeFlag') is True
+    active = flow.mirror.active.get(qid)
+    if (not isinstance(entry, dict) or entry.get('quest') != qid or type(entry.get('seq')) is not int
+            or type(entry.get('slot')) is not int or not 0 <= entry['slot'] < ep.QUEST_SLOTS
+            or msg.get('slot', -1) not in (-1, entry['slot'])
+            or (seq and (not active or active['slot'] != entry['slot'] or active['seq'] != seq))
+            or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward')):
+        return False
+    if msg['op'] == 'hand-over':
+        values = entry.get('vars')
+        return (entry['seq'] == 255 and entry.get('reportTradeConfirmed') == 1006530
+                and isinstance(values, list) and len(values) == 6 and all(type(v) is int and 0 <= v <= 255 for v in values)
+                and values[1] >> 4 == 1 and not msg.get('updated') and not active.get('reportTradeConfirmed'))
+    return entry['seq'] == _DAWN_SITES[qid, seq][4] and not entry.get('reportTradeConfirmed')
+
+
 _CHASE_NPCS={
     (0,1006693):(4497337,[0,1]),
     (1,1007722):(4497327,[2]),
@@ -1630,6 +1788,8 @@ def _chase_npc(flow,s,seq):
             or not (flow.plans.get(69410) or {}).get('trial')
             or s.target not in ((1<<32)|row[0],flow.table.entity_of.get(('npc',row[0])))
             or (not seq and not _available(flow.plans,flow.mirror,69410))):
+        return None
+    if os.environ.get('OF_DAWN') == '1' and not _dawn_placed(flow, s, flow.table.territory, base, row[0]):
         return None
     if seq==3:
         mask=act.get('chaseMask')
@@ -2619,6 +2779,9 @@ class EventFlow:
                 op.update(eventItem=item)
             if seq==255 and not self.plans.get(s.handler)['rewards'].get('optionalItems'):
                 op.update(choice=-1)
+        if s.handler in _DAWN_QUESTS and sst.rules and not _dawn_action(self, s, sst.rules):
+            self._finish(s, step, result=0)
+            return
         if s.ctx.get('quest')==69410 and sst.rules:
             seq=s.ctx['seq']
             row=_chase_npc(self,s,seq)
@@ -3008,6 +3171,12 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.handler in _DAWN_QUESTS and not run.done:
+            row = _DAWN_SITES[s.handler, s.ctx['seq']]
+            if (not _dawn_placed(self, s, *row[:3]) or
+                    (msg['op'] == 'hand-over' and self.mirror.active[69412].get('reportTradeConfirmed') != 1006530)):
+                self._finish(s, step, result=0)
+                return
         if s.ctx.get('quest')==65610 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(65610) or {}
             e=msg.get('entry') or {}
@@ -3258,6 +3427,8 @@ class EventFlow:
             return step
         if handler in (65605,65610,65613,65618) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
+        if handler in _DAWN_QUESTS and handler in self.open:
+            return step  # Keep a trade or offer pending through repeated clicks.
         if handler in _FINALE_QUESTS and handler in self.open and self.open[handler].waiting == 'rules':
             return step
         if handler == 69421 and handler in self.open:
@@ -3355,6 +3526,14 @@ class EventFlow:
             trial_route = _trial_route(self.plans, handler)
             if trial_route is not None:
                 return trial_route.scene_return(self, s, step, scene, status, params)
+            if handler in _DAWN_QUESTS:
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or not run or run.cur != scene:
+                    return step
+                if status or not _dawn_return(self, s, scene, params):
+                    self._finish(s, step, result=0)
+                    return step
+                s.ctx['dawnScene'] = scene
             if handler in _FINALE_QUESTS and s.waiting == 'rules':
                 return step
             if handler == 70057:
@@ -3721,6 +3900,13 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        if (t == 'quest-result' and ((s and s.handler in _DAWN_QUESTS) or
+                ((msg.get('questId') in _DAWN_QUESTS or isinstance(entry, dict) and entry.get('quest') in _DAWN_QUESTS)
+                 and msg.get('op') in ('accept', 'talk', 'hand-over', 'complete')))
+                and not _dawn_reply(self, s, msg)):
+            step.ignored_reply = True
+            step.notes.append('Dawn stale or inconsistent host response ignored')
+            return step
         if (t == 'quest-result' and ((s and s.handler == 69421) or
                 (msg.get('questId') == 69421 and msg.get('op') in ('accept', 'talk', 'range', 'scene-finished', 'complete')))
                 and not _thunder_reply(s, msg)):
@@ -4093,6 +4279,16 @@ class EventFlow:
         if qid in self.mirror.completed:
             step.notes.append('quest %d already completed' % qid)
             self._finish(s, step)
+            return
+        if qid in _DAWN_QUESTS:
+            # These quests are in playable.json already. Never fall back to generic talk or rewards.
+            seq = (self.mirror.active.get(qid) or {}).get('seq', 0)
+            it = _dawn_interaction(self, s, seq)
+            if not it:
+                self._finish(s, step, result=0)
+                return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, 'dawn')
             return
         act = self.mirror.active.get(qid)
         trial_route = _trial_route(self.plans, qid)

@@ -294,6 +294,11 @@ public sealed partial class QuestCatalog
             !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=(questId==66054?3:2) ||
             Number(plan[0],"scene") is not int first || Number(plan[1],"scene") is not int second || first == second ||
             !plan[1].TryGetProperty("when",out var condition) || condition.ValueKind != JsonValueKind.Object) return 0;
+        if (questId==69412 && (targets[0]!=1006530 || Number(step,"seq")!=255 ||
+            first!=4 || second!=5 || Number(row,"headScene")!=4 ||
+            !row.TryGetProperty("tradeItems",out var planItems) || planItems.ValueKind!=JsonValueKind.Array ||
+            planItems.GetArrayLength()!=1 || Number(planItems[0],"eventItemId")!=2002997 ||
+            (planItems[0].TryGetProperty("count",out _) && Number(planItems[0],"count")!=1))) return 0;
         if (questId==65610 && (targets[0]!=1006444 || first!=21 || second!=22 ||
             !row.TryGetProperty("tradeItems",out var parchment) || parchment.ValueKind!=JsonValueKind.Array ||
             parchment.GetArrayLength()!=1 || Number(parchment[0],"eventItemId")!=2001470 || Number(parchment[0],"count")!=1))
@@ -595,6 +600,10 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
+    // A character who started a guarded route cannot switch to an unguarded host to turn it in.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DawnRoute { get; set; }
+
     // Old acknowledgements only record an NPC. Do not reuse them as item evidence.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int VerifiedReportItem { get; set; }
@@ -703,6 +712,30 @@ public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed,
 public sealed partial class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
+
+    public static bool IsDawnQuest(int id) => id is 69410 or 69411 or 69412 or 69413 or 66725;
+    public static bool DawnRequested => Environment.GetEnvironmentVariable("OF_DAWN")=="1";
+    public static bool DawnEnabled => DawnRequested && RunService.ChaseEnabled &&
+        Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1";
+
+    internal bool DawnReady(QuestDef q) => DawnEnabled && Catalog.Find(69410) is {} initial && RunService.ChaseReady(initial) &&
+        q.Level==50 && q.Trade==null && q.Rewards.OptionalItems.Count==4 && q switch
+        {
+            {Id:69410} => RunService.ChaseReady(q),
+            {Id:69411,Previous:[69410],IssuerNpc:1007739,ReceiverNpc:1006693,
+                Steps:[{Seq:0,Type:"accept",TargetNpcs:[1007739]},{Seq:255,Type:"report",TargetNpcs:[1006693]}]} => true,
+            {Id:69412,Previous:[69411],IssuerNpc:1006693,ReceiverNpc:1006530,
+                Steps:[{Seq:0,Type:"accept",TargetNpcs:[1006693]},{Seq:1,Type:"talk",TargetNpcs:[1006693]},
+                    {Seq:255,Type:"report",TargetNpcs:[1006530],ReportTradeNpc:1006530}]} =>
+                q.Vars?.At(255)?.Items is [{EventItemId:2002997,Var:"UI8BH",Seed:1}],
+            {Id:69413,Previous:[69412],IssuerNpc:1006530,ReceiverNpc:1000168,
+                Steps:[{Seq:0,Type:"accept",TargetNpcs:[1006530]},{Seq:1,Type:"talk",TargetNpcs:[1003785]},
+                    {Seq:2,Type:"talk",TargetNpcs:[1006693]},{Seq:255,Type:"report",TargetNpcs:[1000168]}]} => true,
+            {Id:66725,Previous:[69413],IssuerNpc:1000168,ReceiverNpc:1000692,
+                Steps:[{Seq:0,Type:"accept",TargetNpcs:[1000168]},{Seq:1,Type:"talk",TargetNpcs:[1003027]},
+                    {Seq:255,Type:"report",TargetNpcs:[1000692]}]} => true,
+            _ => false
+        };
 
     public static bool UndergroundOn => Environment.GetEnvironmentVariable("OF_UNDERGROUND")=="1";
     private static bool UndergroundReady(QuestDef q) => UndergroundOn && ReportTrades && QuestVars.On && QuestVars.SeedOn &&
@@ -1283,7 +1316,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         {
             PatrolMask = questId==67128 ? p.FieldProof?.Sites ?? 0 : 0,
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
+            ReportTradeConfirmed = questId==69412 && DawnEnabled && p.Seq==255 &&
+                p.ReportTradeConfirmed==1006530 && p.VerifiedReportItem==2002997 && p.Counters.GetValueOrDefault("UI8BH")==1
+                ? 1006530 : questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
                 ? 1002631 : questId==65938 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1003244)==true
                 ? 1003244 : questId is 66225 or 66226 && ReportTrades && p.Seq==255 && p.ReportTradeConfirmed==1000972 &&
                   (questId!=66225 || !RequiresEventItem(questId) ||
@@ -1311,6 +1346,13 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (IsDawnQuest(q.Id) && DawnRequested)
+        {
+            if (!DawnReady(q)) return "dawn-unavailable";
+            var legacy=q.Id switch {69411=>66714,69412=>66715,69413=>66717,_=>0};
+            if (legacy!=0 && log.Active.ContainsKey(legacy)) return "legacy-dawn-active";
+        }
+        if (q.Id==69421 && ThunderTrial && log.Active.ContainsKey(66985)) return "legacy-thunder-active";
         // Scene 0 cancels for an active legacy quest, not for its completed record.
         // Accepted chocobo quests select reminder dialogue. They are not unlocks.
         if (q.Id==70057 && log.Active.ContainsKey(66572)) return "legacy-archon-active";
@@ -2075,6 +2117,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         var next = q.NextSeq(0) ?? 255;
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
+        if (DawnRequested && IsDawnQuest(q.Id)) p.DawnRoute=true;
         if (q.Id == QuestContest.Quest) p.Contest = new(Guid.NewGuid());
         if(q.ShipParts) p.ShipParts=new(Random.Shared.NextInt64(1,long.MaxValue));
         InitCounters(q, p);
@@ -2380,6 +2423,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id == QuestContest.Quest) return (false, "contest-return-required", null);
         if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return (false,"expansion-field-disabled",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (IsDawnQuest(q.Id) && (DawnRequested || p.DawnRoute) && !DawnReady(q)) return (false,"dawn-unavailable",null);
         if (q.Id==66005 && q.IsTrial && p.Seq==4) return (false,"instance-result-required",null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial)
         {
@@ -2708,10 +2752,11 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     // Narrow scope: only direct NpcTrade calls with one literal event item.
     // Ordinary inventory deliveries still require an authoritative stack selection.
     public readonly record struct EventItemReceipt(int Seq, int Item, int Quantity);
-    public static bool RequiresEventItem(int id) => id==67122 ||
+    public static bool RequiresEventItem(int id) => id==67122 || id==69412 && DawnRequested ||
         (id is 65839 or 65916 or 65982 or 65864 or 66225) && Environment.GetEnvironmentVariable("OF_QUEST_ITEM_RECEIPTS") == "1";
 
     private static bool EventItemRouteReady(QuestDef q) => q.Id==67122 ? ExpansionInteractions.Ready(q) :
+        q.Id==69412 ? DawnEnabled && q.Trade==null && q.Step(255)?.ReportTradeNpc==1006530 :
         QuestVars.On && QuestVars.SeedOn && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1" &&
         (q.Id==65839 || ReportTrades) && q.Trade==null &&
@@ -2725,7 +2770,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             (65864,255,1002061,2000368) or (66225,255,1000972,2000520) => "UI8BH",
             (65839,255,1001541,2000238) or (65916,2,1000483,2000187) => "UI8BL",
             (65916,255,1000741,2000188) => "UI8CH",
-            (67122,1,1011903,2001573) => "UI8BH",
+            (67122,1,1011903,2001573) or (69412,255,1006530,2002997) => "UI8BH",
             _ => null
         };
         var stage = q.Step(p.Seq);
@@ -2744,6 +2789,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         int eventItem=0, EventItemReceipt? receipt=null)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==69412 && (DawnRequested || p.DawnRoute) &&
+            (!DawnReady(q) || p.VerifiedReportItem!=0)) return (false,"dawn-trade-unavailable",null);
         if (RequiresEventItem(q.Id))
         {
             if (!EventItemRouteReady(q) || receipt is not { Quantity:1 } proof || proof.Seq!=p.Seq ||
@@ -2761,6 +2808,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             {
                 // Keep the item until reward settlement. A retry certifies the same transfer.
                 p.ReportTradeConfirmed=npc;
+                if (q.Id==69412) p.DawnRoute=true;
                 p.VerifiedReportItem=proof.Item;
                 return (true,null,View(q.Id,p));
             }
@@ -3266,6 +3314,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (IsDawnQuest(q.Id) && (DawnRequested || p.DawnRoute) && !DawnReady(q)) return "dawn-unavailable";
         if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q) ||
             npc != QuestContest.Reporter || !QuestContest.Reportable(log, p))) return "contest-return-required";
         if (q.IsTrial && q.Id is >=67116 and <=67119 && (!HwProgress(q,p) || p.Seq!=255 || npc!=q.ReceiverNpc))

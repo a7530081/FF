@@ -10,6 +10,7 @@ using Reimagined.Combat;
 internal static partial class Finale
 {
     static string profile = "manual";
+    static bool throughDawn => profile.EndsWith("-dawn",StringComparison.Ordinal);
     static object? applied;
     static string release = "source";
     sealed record ModuleProof(string name,string sha256);
@@ -63,7 +64,15 @@ internal static partial class Finale
             "QUEST_EMOTE","QUEST_VARS","QUEST_EOBJ","QUEST_EOBJ_SPAWN","QB_PROMPT","QB5060","QB5061","DUTY_CASTRUM_TRIAL","DUTY_PRAETORIUM_TRIAL",
             "DUTY_ULTIMA_TRIAL","DUTY_HP_ESTIMATES","DUTY_HP_REFERENCE","DUTY_HP_HISTORICAL","DUTY_CAST_TRIAL"})
             Must(Environment.GetEnvironmentVariable("OF_"+key)=="1", "disabled "+key);
-        Must(flags["OF_QUEST_TRIAL"].EndsWith(",70057,69408,69409,70058",StringComparison.Ordinal) &&
+        const string tail=",70057,69408,69409,70058";
+        if (throughDawn)
+        {
+            foreach (var key in new[] {"DAWN","CHASE","QUEST_EVENT_ENEMIES","QUEST_RANGE","QUEST_RANGE_FALLBACK",
+                         "QUEST_VARS_SEED","QUEST_REPORT_TRADE","QUEST_ALLOW_HANDOVER"})
+                Must(Environment.GetEnvironmentVariable("OF_"+key)=="1","disabled "+key);
+            Must(string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")),"synthetic completion switch");
+        }
+        Must(flags["OF_QUEST_TRIAL"].EndsWith(throughDawn ? tail+",69410" : tail,StringComparison.Ordinal) &&
              flags["OF_QUEST_LOCK_INTERIM"]=="0" && flags["OF_QUEST_BATTLE"]=="instance", "terminal set");
         var fingerprint=Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(line))).ToLowerInvariant();
         applied=new {selector=profile,service="systems",systems=selected.Length,overlaySha256=fingerprint,

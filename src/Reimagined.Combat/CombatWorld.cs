@@ -510,6 +510,7 @@ public sealed partial class CombatWorld
         // Cap before enmity, lifesteal, limit gain and event accounting.
         if (encounterHold is { } hold && ReferenceEquals(hold.Enemy, enemy))
             damage = Math.Min(damage, Math.Max(0, enemy.Health - 1));
+        if (protectedWave is { } wave) damage = LimitProtectedDamage(wave, enemy, damage);
         if (damage > 0) enemy.SleepUntil = 0;
         enemy.Enmity[actor.Id] = enemy.Enmity.GetValueOrDefault(actor.Id) +
             damage * actor.StanceEnmityMultiplier * Gameplay.Number(ability, "enmityMultiplier", 1);
@@ -526,6 +527,7 @@ public sealed partial class CombatWorld
         enemy.Dots.Clear();
         Emit("enemy-defeated", actor.Id, enemy.Definition.Id, ability.Id,
             enemy.Definition.ExperienceReward, SourceAction(ability), instance, enemy.Definition.IsBoss ? "boss" : "enemy");
+        if (protectedWave != null) AdvanceGuardJudgment();
         OnEnemyDefeated(enemy);
     }
 }

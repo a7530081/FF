@@ -12,7 +12,8 @@ public sealed partial class FieldWorlds
 
     /// <summary>The host has validated the marker interaction and left territory 140.
     /// Claim an attempt before the field run begins. Failed starts cannot return a verdict.</summary>
-    public void StartArchon(Career career, StoryQuestBattle def, TerritoryMap host, TownLocation launch, long tick)
+    public void StartArchon(Career career, StoryQuestBattle def, TerritoryMap host, TownLocation launch, long tick,
+        Func<bool>? expired = null)
     {
         if (sessions.ContainsKey(career.CharacterId) || LevelSync.GetValueOrDefault(1049) != 50 ||
             host is not { TerritoryId: 140, Kind: "field", BgName: "w1f1" } || launch.TerritoryId != 140 ||
@@ -28,14 +29,14 @@ public sealed partial class FieldWorlds
             Waves = def.Waves.Select(w => w with { Members = w.Members.ToArray() }).ToArray(),
             Enemies = def.Enemies.ToArray(), Allies = []
         };
-        var attempt = new ArchonRun(runs, career, def);
+        var attempt = new ArchonRun(runs, career, def, expired);
         StartQuestBattleInstance(career, def, host, launch, tick, false, attempt);
     }
 
     /// <summary>Single-use transfer to the host immediately before Leave. Replay only
     /// after Leave. No deferred verdict is keyed by owner, save or character name.</summary>
     public Receipt? TakeArchonVictory(string characterId) =>
-        sessions.TryGetValue(characterId, out var s) && s.Battle is { Outcome: "won", Archon: { } trial }
+        sessions.TryGetValue(characterId, out var s) && s.Battle is { Outcome: "won", Reported: true, Archon: { } trial }
             ? trial.Take(s) : null;
 
     private sealed class ArchonRun
@@ -92,12 +93,14 @@ public sealed partial class FieldWorlds
         private readonly List<CombatEvent> events = [];
         private readonly Dictionary<string, Member> members = new(StringComparer.Ordinal);
         private Session? live;
+        private Func<bool>? expired;
         private long cursor, serial, resumeAt = -1, endAt = -1;
         private bool cancelled, transferred, bound, attached;
         internal bool Ready { get; private set; }
 
-        internal ArchonRun(RunService service, Career career, StoryQuestBattle def)
+        internal ArchonRun(RunService service, Career career, StoryQuestBattle def, Func<bool>? expired)
         {
+            this.expired = expired;
             // Receipt generations start at one. A fresh field placement starts at zero.
             Receipt.Actor Id(string param) => new((uint)def.Enemies.Single(e => e.Param == param).LevelId, 1);
             actors = new(new(5060, 1), Id("opening"), Id("a"), Id("b"), Id("c"), Id("d"));
@@ -288,6 +291,11 @@ public sealed partial class FieldWorlds
                 if (!bound || members.Count != 6) { Reject("missing-stage"); return; }
                 if (endAt < 0) endAt = world.Tick + SurvivalTicks;
                 if (world.Tick < endAt) return;
+                // The host checks its deadline after field ticks. Check its same clock
+                // at the only winning edge, so an exact tie cannot overrule a timeout.
+                // The ordinary three-second exit delay is outside the fight.
+                if (expired?.Invoke() == true) { Reject("time-limit", "timeout"); return; }
+                expired = null;
                 if (!Push(actors.Director, Receipt.Kind.EndConfirmed)) { Reject("survival"); return; }
                 Ready = true;
                 fields.Finish(s, b, "won", tick);

@@ -232,16 +232,21 @@ public sealed partial class RunService : IDisposable
         {
             var career = Own(state, operation);
             RequireOutsideRunOrField(state, career);
-            if (amount < 0) throw Error("negative-experience");
-            if (originalUnits && questRules?.Catalog.QuestExp is { } qx)
-            {
-                var lvl = Level(career, career.SelectedJobId);
-                amount = (long)Math.Round(amount * (double)CareerExperienceToNext(lvl) / qx.ExpToNext[Math.Clamp(lvl, 1, qx.ExpToNext.Length) - 1]);
-            }
-            AddCareerExperience(career, career.SelectedJobId, amount);
-            if (career.ActiveRunId is { } id && state.Runs.TryGetValue(id, out var run)) RefreshOriginalKit(career, run);
+            ApplyDutyExperience(state, career, amount, originalUnits);
             return View(state, career);
         });
+
+    private void ApplyDutyExperience(SaveState state, Career career, long amount, bool originalUnits)
+    {
+        if (amount < 0) throw Error("negative-experience");
+        if (originalUnits && questRules?.Catalog.QuestExp is { } qx)
+        {
+            var lvl = Level(career, career.SelectedJobId);
+            amount = (long)Math.Round(amount * (double)CareerExperienceToNext(lvl) / qx.ExpToNext[Math.Clamp(lvl, 1, qx.ExpToNext.Length) - 1]);
+        }
+        AddCareerExperience(career, career.SelectedJobId, amount);
+        if (career.ActiveRunId is { } id && state.Runs.TryGetValue(id, out var run)) RefreshOriginalKit(career, run);
+    }
 
     public CharacterView GrantUnlockFlag(Operation operation, string flag) => store.Mutate(operation,
         new { kind = "unlock-flag", operation.CharacterId, flag }, state =>

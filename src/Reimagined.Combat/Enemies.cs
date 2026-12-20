@@ -50,10 +50,11 @@ public sealed partial class CombatWorld
             var attack = enemy.PendingAttack!;
             var targetAtImpact = enemy.AttackTargetId is {} id ? actors.GetValueOrDefault(id) : null;
             var hitIds = new List<string>();
+            var fatalJudgment = protectedWave != null && ResolveProtectedWave(enemy, attack);
             var power = LinkedPower(enemy);
             foreach (var actor in actors.Values)
             {
-                if (actor.Health <= 0 || !(warning.Shape=="single" ? actor==targetAtImpact : InTelegraph(actor.Position,warning))) continue;
+                if (actor.Health <= 0 || !fatalJudgment && !(warning.Shape=="single" ? actor==targetAtImpact : InTelegraph(actor.Position,warning))) continue;
                 // Range limits a tracked target. Locked areas retain their own footprint and
                 // check current sight and height independently for each recipient.
                 if (enemy.PendingFieldRange > 0 &&
@@ -64,7 +65,7 @@ public sealed partial class CombatWorld
                 var blocked = Math.Min(actor.Barrier, incoming);
                 actor.Barrier -= blocked;
                 if (blocked > 0 && actor.Barrier == 0 && OptionalSage()) SageShieldBroken(actor);
-                var damage = ClampToHealthFloor(actor, incoming - blocked);
+                var damage = fatalJudgment ? actor.Health : ClampToHealthFloor(actor, incoming - blocked);
                 FillLimitFromDamageTaken(actor, Math.Min(actor.Health, damage));
                 actor.Health = Math.Max(0, actor.Health - damage);
                 if (actor.Health > 0 && attack.Poison is { } poison) ApplyPoison(actor, enemy.Definition.Id, poison);

@@ -325,6 +325,7 @@ public sealed partial class FieldWorlds
         public required CombatWorld World;
         public required Monster[] Monsters;
         public SastashaEncounter? Sastasha;
+        public ThunderEncounter? Thunder;
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
         public readonly Dictionary<string, Monster> QuestMonsters = new(StringComparer.Ordinal);
@@ -723,6 +724,7 @@ public sealed partial class FieldWorlds
             Territory = field, World = world, Defeats = new(id, world), Monsters = monsters, ById = monsters.ToDictionary(m => m.Spawn.Id, StringComparer.Ordinal),
             Feet = feet, Facing = facing, LastSeen = tick, LastSaveTick = tick, Unsaved = true, PeaceSince = tick, Random = StableSeed(nonce) | 1, Battle = battle };
         session.Sastasha = SastashaEncounter.Bind(session);
+        session.Thunder = ThunderEncounter.Bind(session);
         var profile = runs.GetCharacter(owner, id);
         AddActor(world, profile, ToCombat(feet), false);
         world.SetAutoCast(id, career.AutoBattle);
@@ -1045,6 +1047,9 @@ public sealed partial class FieldWorlds
                 var profile = runs.SetFieldCompanions(operation, enabled);
                 if (!enabled)
                 {
+                    // A repeated "off" is a no-op. The host replays this setting
+                    // when toggling auto combat. Only a real dismissal ends threat.
+                    if (s.Companions.Count==0) { result=profile; return true; }
                     foreach (var companion in s.Companions.ToArray())
                     {
                         foreach (var m in s.Engaged) s.World.RemoveEnemy(m.Spawn.Id, "companion-left");
@@ -1184,6 +1189,7 @@ public sealed partial class FieldWorlds
         SteerCompanions(s, tick);
         var before = s.Feet;
         w.Advance();
+        s.Thunder?.Update(this, s, tick);
         ReportPractice(s);
         if (s.Mount == 0 && w.TryGetActor(s.Id, out var at, out _, out _))
         {
@@ -1237,7 +1243,7 @@ public sealed partial class FieldWorlds
             if (!w.TryGetActor(companion.Id, out var position, out var health, out _)) continue;
             if (fight && health > 0 && !riding)
             {
-                if (CompanionFormation && (KeptTarget(s, companion) ?? SpreadTarget(s) ?? FightTarget(s)) is { } foe)
+                if (CompanionFormation && (s.Thunder?.Priority(s) ?? KeptTarget(s, companion) ?? SpreadTarget(s) ?? FightTarget(s)) is { } foe)
                 {
                     // E6 formation (implementation_choice, see CompanionFormation): own stand point and target, auto-cast on
                     if (!companion.Fighting || w.TargetOf(companion.Id) != foe.Id) w.SetTarget(companion.Id, foe.Id);
@@ -1651,7 +1657,11 @@ public sealed partial class FieldWorlds
     {
         if (m.State != MonsterState.Idle || s.Revival == DutyRevival.Restarting) return;
         var definition = m.Spawn.Template with { Position = ToCombat(m.Position) };
-        try { s.World.AddEnemy(definition, actorId, 1, s.InCombat ? FieldJoinedEvent : FieldEngagedEvent); }
+        try
+        {
+            s.World.AddEnemy(definition, actorId, 1, s.InCombat ? FieldJoinedEvent : FieldEngagedEvent);
+            s.Thunder?.Arm(s, m);
+        }
         catch (ArgumentException error)
         {
             // A placement the combat geometry rejects stays idle (no fight) instead of failing the command or the tick.
@@ -1675,6 +1685,7 @@ public sealed partial class FieldWorlds
         s.Engaged.Remove(m);
         if (m.State == MonsterState.Engaged) { m.State = MonsterState.Returning; m.Health = m.Spawn.Template.MaxHealth; }
         s.Sastasha?.End(s, m.Spawn.InstanceId);
+        s.Thunder?.End(this, s, m, tick);
     }
 
     /// <summary>E24: final-boss BNpcName ids per duty instance territory (set by the duty host).</summary>
@@ -1704,6 +1715,7 @@ public sealed partial class FieldWorlds
     public int ReleasePlacements(string characterId, IEnumerable<long> instanceIds, long tick)
     {
         if (!sessions.TryGetValue(characterId, out var s)) return 0;
+        if (s.Thunder != null) return 0; // This wave can only begin at the protected HP threshold.
         var ids = instanceIds.ToHashSet();
         if (s.Sastasha?.DirectorRelease(this, s, ids, tick) is int joined) return joined;
         var n = 0;
@@ -1745,6 +1757,7 @@ public sealed partial class FieldWorlds
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
         // Dedicated post-tick judges. No field kills, loot or quest credit.
         if (s.Battle?.Contest != null || s.Battle?.Archon != null) return;
+        if (s.Thunder?.ConsumeGuardian(m, reason) == true) return;
         if (s.Sastasha is { } encounter)
         {
             encounter.End(s, m.Spawn.InstanceId);

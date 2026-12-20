@@ -2,12 +2,20 @@
 # One fresh character for each selected profile. No service, listener or UI.
 param(
     [switch]$GuardsOnly, [switch]$BeforeBattle, [switch]$FromArchon,
-    [ValidateSet('manual','uldah-finale','limsa-finale','gridania-finale','all')]
+    [switch]$ThroughDawn, [switch]$Parallel,
+    [ValidateSet('manual','uldah-finale','limsa-finale','gridania-finale','uldah-dawn','limsa-dawn','gridania-dawn','all')]
     [string]$Profile='manual',
     [ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage
 )
 $ErrorActionPreference = 'Stop'
+if ($Parallel -and $Profile -ne 'all') { throw 'Parallel requires -Profile all' }
 if ($GuardsOnly -and $BeforeBattle) { throw 'Choose only one probe' }
+if ($Profile -like '*-dawn') { $ThroughDawn = $true }
+if ($ThroughDawn) {
+    if ($Profile -ne 'all' -and $Profile -notlike '*-dawn') { throw 'Use -Profile all or a named dawn profile' }
+    if ($BeforeBattle -or $GuardsOnly) { throw 'Dawn requires the full 70057 to 66711 route' }
+    $FromArchon = $true
+}
 if ($FromArchon -and $Profile -eq 'manual') { throw 'Use -Profile all or a named city with -FromArchon' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 function Get-FinaleInput([string]$Relative) {
@@ -71,7 +79,7 @@ try {
         [Environment]::SetEnvironmentVariable($key, $envMap[$key], 'Process')
     }
     $buildLog = Join-Path $out 'build.log'
-    & $net build $proj -c Release --configfile $offline --source $feed --artifacts-path $out --disable-build-servers "-p:HostPackage=$package" -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:2 *> $buildLog
+    & $net build $proj -c Release --configfile $offline --source $feed --artifacts-path $out --disable-build-servers "-p:HostPackage=$package" "-p:ThroughDawn=$($ThroughDawn.IsPresent)" -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:2 *> $buildLog
     if ($LASTEXITCODE) { Get-Content -LiteralPath $buildLog -Tail 12; throw 'build failed' }
     $bin = Join-Path $out 'bin/FinaleLiveHost/release'
     $dll = Join-Path $bin 'FinaleLiveHost.dll'
@@ -81,14 +89,55 @@ try {
         }
     }
     if ($Stage) { Write-Output "Verified five assemblies for $($manifest.release)" }
-    $selected = if ($Profile -eq 'all') { 'uldah-finale','gridania-finale','limsa-finale' } else { $Profile }
-    foreach ($case in $selected) {
-        $inputs = @()
-        if ($Stage) { $inputs += '--stage', $Stage }
-        if ($FromArchon) { $inputs += '--from-archon' }
-        if ($GuardsOnly) { $inputs += '--guards' } elseif ($BeforeBattle) { $inputs += '--before-battle' }
-        & $net $dll @inputs --profile $case
-        if ($LASTEXITCODE) { throw "in-process check failed $case" }
+    $selected = if ($Profile -ne 'all') { $Profile }
+        elseif ($ThroughDawn) { 'uldah-dawn','gridania-dawn','limsa-dawn' }
+        else { 'uldah-finale','gridania-finale','limsa-finale' }
+    $inputs = @()
+    if ($Stage) { $inputs += '--stage', $Stage }
+    if ($FromArchon) { $inputs += '--from-archon' }
+    if ($GuardsOnly) { $inputs += '--guards' } elseif ($BeforeBattle) { $inputs += '--before-battle' }
+    if (-not $Parallel) {
+        foreach ($case in $selected) {
+            & $net $dll @inputs --profile $case
+            if ($LASTEXITCODE) { throw "in-process check failed $case" }
+        }
+    } else {
+        # One build, exactly three children. Their private state and logs each
+        # have a fresh GUID. A failed profile must never hide a sibling failure.
+        $children = [ordered]@{}
+        $failed = @()
+        try {
+            foreach ($case in $selected) {
+                $start = [Diagnostics.ProcessStartInfo]::new($net)
+                $start.WorkingDirectory = $root
+                $start.UseShellExecute = $false
+                $start.CreateNoWindow = $true
+                $start.RedirectStandardOutput = $true
+                $start.RedirectStandardError = $true
+                foreach ($arg in (@($dll) + $inputs + @('--profile',$case))) { $start.ArgumentList.Add($arg) }
+                $child = [Diagnostics.Process]::Start($start)
+                $children[$case] = @{
+                    Process = $child
+                    Output = $child.StandardOutput.ReadToEndAsync()
+                    Errors = $child.StandardError.ReadToEndAsync()
+                }
+                Write-Output "Started $case"
+            }
+        } finally {
+            foreach ($case in $children.Keys) {
+                $child = $children[$case].Process
+                try {
+                    $child.WaitForExit()
+                    if ($child.ExitCode -ne 0) { $failed += $case }
+                    foreach ($stream in $children[$case].Output, $children[$case].Errors) {
+                        $messages = $stream.GetAwaiter().GetResult().TrimEnd()
+                        if ($messages) { Write-Output $messages }
+                    }
+                    Write-Output "Finished $case exit $($child.ExitCode)"
+                } finally { $child.Dispose() }
+            }
+        }
+        if ($failed.Count) { throw "Failed profiles $($failed -join ', ')" }
     }
 } finally {
     Pop-Location

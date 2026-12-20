@@ -115,9 +115,10 @@ internal static class FieldChecks
         }
         Console.WriteLine("PASS direct field admission, disabled, malformed, timeout, abandonment, loss and forced-win rejection");
 
-        foreach (var (actor, weapon, active) in new[]
+        foreach (var (actor, weapon, active, atDeadline) in new[]
         {
-            ("PGL", 1708, false), ("PGL", 1708, true), ("PGL", 1733, true), ("THM", 2097, true)
+            ("PGL", 1708, false, false), ("PGL", 1708, true, false), ("PGL", 1733, true, true),
+            ("PGL", 1733, true, false), ("THM", 2097, true, false)
         })
         {
             if (actor != job) Register(actor);
@@ -127,7 +128,8 @@ internal static class FieldChecks
             int power = runs.EquippedFieldWeaponPower(career, job, 49);
             Need(power > 0 && career.AutoBattle == active, "weapon or controls");
             Console.WriteLine($"field job={job} auto={active} weapon={weapon} power={power}");
-            fields.StartArchon(career, def, host, launch, ++tick);
+            int checksAtEnd = 0;
+            fields.StartArchon(career, def, host, launch, ++tick, () => { checksAtEnd++; return atDeadline; });
             var paths = fields.WaitQuestBattleRoutes(player, TimeSpan.FromSeconds(30));
             Need(paths.Missing.Count == 0, "unreachable placement");
             long max = tick + 300 * CombatWorld.TicksPerSecond;
@@ -179,10 +181,23 @@ internal static class FieldChecks
                 Need(Seq() == 3, "KO advanced progress");
                 continue;
             }
+            Need(fields.TakeArchonVictory(player) == null, "cannot transfer an unreported result");
+            if (atDeadline)
+            {
+                Need(checksAtEnd == 1 && bound && battle is { Outcome: "timeout", OutcomeReason: "qb5060:time-limit" } &&
+                    battle.Enemies.Count(e => e.State == "dead") == 6, "deadline at the final survival check");
+                fields.Leave(player, "timeout", ++tick, launch);
+                Need(Seq() == 3, "tied deadline advanced");
+                Console.WriteLine("PASS host deadline veto after final survival check, before any victory");
+                continue;
+            }
             if (weapon == 1708)
             {
                 Need(battle?.Outcome is "won" or "lost" && damage > 0 && Seq() == 3, "under-level weapon");
+                for (int i = 0; i < FieldWorlds.QuestBattleReturnSeconds * CombatWorld.TicksPerSecond; i++) fields.Tick(++tick);
+                Need(fields.TakeFinishedQuestBattles(tick).Count == 1, "low-weapon report");
                 var stale = fields.TakeArchonVictory(player);
+                Need((battle?.Outcome == "won") == (stale != null), "low-weapon verdict");
                 fields.Leave(player, "disconnect", ++tick, launch);
                 Need(fields.TakeArchonVictory(player) == null && Seq() == 3, "discarded verdict");
                 if (stale != null)
@@ -195,7 +210,7 @@ internal static class FieldChecks
                 continue;
             }
             Need(damage > 0 && (job != "THM" || healing == 0), "damage and no-healer control");
-            Need(battle is { Outcome: "won", Wave: 3 } && bound && battle.Enemies.Count(e => e.State == "dead") == 6 &&
+            Need(checksAtEnd == 1 && battle is { Outcome: "won", Wave: 3 } && bound && battle.Enemies.Count(e => e.State == "dead") == 6 &&
                 fields.KillEvents.Count == 0 && Seq() == 3,
                 $"unexpected {battle?.Outcome} {battle?.OutcomeReason} tick {tick}, wave {battle?.Wave}, bound {bound}");
             for (int i = 0; i < FieldWorlds.QuestBattleReturnSeconds * CombatWorld.TicksPerSecond; i++) fields.Tick(++tick);

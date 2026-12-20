@@ -8,8 +8,8 @@ using Reimagined.Runs;
 using Reimagined.Server;
 
 // No Program.Main, Serve, listener, existing character, privileged battle event, or supplied save path.
-if (args.Length!=2 || args[1]!="source" && !System.Text.RegularExpressions.Regex.IsMatch(args[1],"^v2-[a-z0-9_-]{8}$"))
-    throw new InvalidDataException("use check.ps1 [-Stage <stage>]");
+if (args.Length is <2 or >3 || args.Length==3 && args[2] is not ("control" or "success" or "wipe") || args[1]!="source" && !System.Text.RegularExpressions.Regex.IsMatch(args[1],"^v2-[a-z0-9_-]{8}$"))
+    throw new InvalidDataException("use check.ps1 [-Stage <stage>] [-Case control|success|wipe|all]");
 var root=Path.GetFullPath(args[0]);
 var output=new DirectoryInfo(Environment.CurrentDirectory);
 if (output.Parent?.FullName!=Path.GetFullPath(Path.Combine(root,"work/e27/suite/results")) ||
@@ -18,6 +18,8 @@ if (output.Parent?.FullName!=Path.GetFullPath(Path.Combine(root,"work/e27/suite/
     output.Attributes.HasFlag(FileAttributes.ReparsePoint) || output.Parent.Attributes.HasFlag(FileAttributes.ReparsePoint))
     throw new InvalidDataException("expected a private suite directory");
 var stage=args[1];
+var mode=args.Length==3?args[2]:"control";
+bool phased=mode!="control",preventClear=mode=="wipe";
 var manifest=stage=="source" ? null :
     JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/e27/suite",stage,"package/manifest.json")))
         ?? throw new InvalidDataException("missing stage manifest");
@@ -46,6 +48,7 @@ foreach (var flag in new[]{"EXPANSION_TERRAIN","DUTY","DUTY_COMBAT","DUTY_DIFFIC
     "SCENES_NEW","QUEST_RANGE","QUEST_RANGE_FALLBACK","QUEST_VARS","QUEST_ALLOW_HANDOVER","DUTY_COMPANION_DODGE"})
     Environment.SetEnvironmentVariable("OF_"+flag,"1");
 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","69421");
+if(phased) Environment.SetEnvironmentVariable("OF_THUNDER_PHASES","1");
 const string actor="fresh-thunder", job="THM";
 const int quest=69421;
 int checks=0;
@@ -204,7 +207,23 @@ try
     Place(bridge,approach); Accept(Quest("range",4,12,0,8361398));
     Need(host.Unlocked().Contains(77) && Step() is {Seq:5,ThunderArrived:true},"range unlock");
     saved.WriteLine("PASS quest 69421 accept, 3 talks, local range 8361398, finder 77 unlock");
-    var target=fields.Territories[374].Spawns.Single();
+    var spawns=fields.Territories[374].Spawns;
+    var target=spawns.Single(m=>m.InstanceId==4712010);
+    var guards=spawns.Where(m=>m!=target).ToArray();
+    Need(guards.Length==(phased?3:0) && guards.All(g=>g is {BNpcBaseId:2989,BNpcNameId:2833,Template:{IsBoss:false,Attacks:[{ActionId:2282}]}}),
+        "unexpected guardian definitions");
+    var ids=guards.Select(g=>g.InstanceId).ToArray();
+    if(phased)
+    {
+        Need(ids.SequenceEqual([907729891L,907729892L,907729893L]),"guardian ids");
+        var phaseInfo=typeof(FieldWorlds).GetMethod("ThunderPhaseManifest",BindingFlags.Static|BindingFlags.NonPublic)!;
+        var details=JsonSerializer.SerializeToNode(phaseInfo.Invoke(null,[fields.Territories[374]]))!;
+        Need((int?)details["trigger"]==60 && (int?)details["judgment"]==2279 &&
+            details["guardians"]!.AsArray().Select(g=>(long)g!["site"]!).SequenceEqual(ids) &&
+            details["guardians"]!.AsArray().All(g=>(bool?)g!["held"]==true && (int?)g!["baseId"]==2989 &&
+                (int?)g!["nameId"]==2833 && g!["actions"]!.AsArray().Count==1 && (int?)g!["actions"]![0]==2282),
+            "host phase manifest");
+    }
     DutySession Enter()
     {
         Accept(Duty("register"));
@@ -213,7 +232,9 @@ try
         var active=host.Active!;
         Need(bridge.InDutyWorld && fields.TerritoryOf(actor)==374 && fields.PartyAlive(actor)==(8,8) &&
             DutyParty.HasFullParty(active.Party,8) && active.Instance==Step().ThunderInstance && active.Phase==DutyPhase.Entered &&
-            fields.DirectorMobs(actor).Single() is {InstanceId:4712010,Dead:false,Held:false,Percent:100},"initial live roster");
+            fields.DirectorMobs(actor).Single(m=>m.InstanceId==4712010) is {InstanceId:4712010,Dead:false,Held:false,Percent:100},"initial live roster");
+        if(phased) Need(fields.DirectorMobs(actor).Count(g=>ids.Contains(g.InstanceId) && g.Held && g.Dead)==3 &&
+            fields.ReleasePlacements(actor,ids,active.StartedTick)==0,"early guardian release");
         return active;
     }
     JsonObject Raw()=>Duty("event",new(){["kind"]="boss-down",["bnpcName"]=2832});
@@ -255,9 +276,16 @@ try
     saved.WriteLine($"PASS 152 > 374 > 152 abandon, spoof and stale session denied, re-entered with 8/8, HP {target.Template.MaxHealth}");
     int ticks=0,awards=0,updates=0;
     bool combat=false,wounded=false;
+    int shieldTicks=0,guardStart=-1,guardEnd=-1,judgedAt=-1;
+    int judgmentCount=0,drainTicks=0;
+    string? judgmentInstance=null;
+    var judgmentTargets=new HashSet<string>();
+    var origins=new HashSet<string>();
     var casts=new Dictionary<int,double>();
     var resolved=new HashSet<int>();
-    while(ticks<360*tps && session.Phase==DutyPhase.Entered && session.Wipes==0)
+    // The field publishes wipes immediately. The bridge batches visual effects every other tick.
+    while(ticks<360*tps && session.Phase==DutyPhase.Entered &&
+        (session.Wipes==0 || preventClear && judgedAt==-1 && ++drainTicks<=3))
     {
         Approach(ticks);
         bridge.Tick();
@@ -267,7 +295,7 @@ try
         foreach(var line in bridge.Drain())
         {
             if (!line.Contains("duty-result") && !line.Contains("quest-update") &&
-                !line.Contains("2274") && !line.Contains("2275") && !line.Contains("2446")) continue;
+                !line.Contains("2274") && !line.Contains("2275") && !line.Contains("2446") && !line.Contains("2279") && !line.Contains("2282")) continue;
             var result=JsonNode.Parse(line)!;
             if ((string?)result["type"]=="duty-result" && (string?)result["action"]=="award")
             {
@@ -277,25 +305,107 @@ try
                 awards++;
             }
             if ((string?)result["type"]=="quest-update") updates++;
-            if ((string?)result["source"]==target.Id && (int?)result["actionId"] is (2446 or 2274 or 2275) and int id)
+            var src=(string?)result["source"];
+            if ((int?)result["actionId"] is (2446 or 2274 or 2275 or 2279 or 2282) and int id &&
+                (id==2282 ? guards.Any(g=>g.Id==src) : src==target.Id))
             {
-                if ((string?)result["type"]=="cast") casts[id]=(double)result["castSeconds"]!;
-                if ((string?)result["type"]=="effect") resolved.Add(id);
+                if ((string?)result["type"]=="cast")
+                {
+                    casts[id]=(double)result["castSeconds"]!;
+                    if(id==2279) { judgmentCount++; judgmentInstance=(string?)result["instance"]; }
+                }
+                if ((string?)result["type"]=="effect")
+                {
+                    resolved.Add(id);
+                    if(id==2279)
+                    {
+                        if(judgmentInstance==null || (string?)result["instance"]!=judgmentInstance ||
+                            (string?)result["target"] is not {} recipient || !judgmentTargets.Add(recipient))
+                            throw new InvalidDataException("orphan or duplicate judgment effect");
+                        judgedAt=ticks;
+                    }
+                    if(id==2282) origins.Add(src!);
+                }
             }
         }
         combat|=bridge.DutyInCombat;
+        var roster=fields.DirectorMobs(actor);
+        var pct=roster.Single(m=>m.InstanceId==4712010).Percent;
+        int live=roster.Count(g=>ids.Contains(g.InstanceId) && !g.Dead && !g.Held);
+        if(live>0)
+        {
+            if (guardStart==-1)
+            {
+                guardStart=ticks;
+                Need(live==3 && roster.Count(g=>ids.Contains(g.InstanceId) && g.Engaged)==3,"incomplete release");
+                Need(!Ok(Raw()) && !Ok(Quest("duty-cleared",5,0)) && Step().Seq==5,"guardian bypass");
+                if(preventClear)
+                {
+                    var world=(CombatWorld)typeof(FieldWorlds).GetMethod("WorldOf", BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(fields,[actor])!;
+                    var members=world.Snapshot().Actors;
+                    Need(members.Count==8 && members.All(a=>world.SetOutputScale(a.Id,parity:.1,condition:.1)),"negative fixture scale");
+                }
+                saved.WriteLine($"WAVE released t={ticks/(double)tps:F2} hp={pct:F3}, adds={live}, negative={preventClear}");
+            }
+            if(Math.Abs(pct-60)>.001 || awards!=0 || updates!=0) throw new InvalidDataException($"guardian bypass hp {pct}");
+            shieldTicks++;
+        }
+        else if(guardStart>=0 && guardEnd==-1 && roster.Count(g=>ids.Contains(g.InstanceId) && g.Dead && !g.Held)==3)
+        {
+            guardEnd=ticks;
+            saved.WriteLine($"WAVE defeated t={ticks/(double)tps:F2} hp={pct:F3}");
+        }
         if(ticks%tps==0)
         {
-            var pct=fields.DirectorMobs(actor).Single().Percent;
             wounded|=pct>0 && pct<100;
             if(ticks%(20*tps)==0) saved.WriteLine($"combat t={ticks/tps} hp={pct:F1}% alive={fields.PartyAlive(actor).Alive}");
         }
     }
     saved.WriteLine($"combat t={ticks/(double)tps:F1}s, awards={awards}, updates={updates}, wipes={session.Wipes} casts={JsonSerializer.Serialize(casts)} effects={string.Join(',',resolved)}");
-    Need(casts.Count==3 && casts[2446]==0 && casts[2274]==0 && Math.Abs(casts[2275]-3)<.02 &&
-        resolved.SetEquals([2446,2274,2275]),"incomplete skill cycle");
+    if(phased)
+    {
+        saved.WriteLine($"WAVE shield ticks={shieldTicks}, guards start={guardStart} end={guardEnd}, judgment={judgedAt}, counts={judgmentCount} targets={judgmentTargets.Count} origins={origins.Count}");
+        Need(guardStart>0 && shieldTicks>tps && judgmentCount==1 && judgmentTargets.Count==8 && judgedAt>guardStart &&
+            Math.Abs(casts[2279]-3)<.02 && Math.Abs(casts[2282]-3)<.02 &&
+            origins.Count==3 && !fields.KillEvents.Any(k=>k.TerritoryId==374 && k.BNpcNameId!=2832),"phase cycle");
+        if(preventClear)
+        {
+            Need(guardEnd<0 && session.Wipes==1 && awards==0 && updates==0 && Step().Seq==5 &&
+                !host.Cleared.Contains(77) && !session.ThunderFieldCleared && !Ok(Raw()),"incorrect wipe credit");
+            Need(fields.DirectorMobs(actor).Count(g=>ids.Contains(g.InstanceId) && g.Held && g.Dead)==3,"uncleared adds after wipe");
+            Need(fields.PartyAlive(actor)==(0,8),"missing real party wipe");
+            // This test uses --auto-engage for the fight. The entrance is only 16 m from the
+            // leader, so explicitly turn it off before verifying the idle state after recovery.
+            bridge.Handle(new JsonObject{["type"]="command",["name"]="auto off"});
+            Need(bridge.Drain().Any(line=>line.Contains("\"auto\":false")),"stop auto-engage on wipe");
+            bool revived=false;
+            for(int i=0;i<8*tps && !revived;i++)
+            {
+                bridge.Tick();
+                foreach(var line in bridge.Drain())
+                {
+                    if(line.Contains("quest-update") || line.Contains("\"award\"")) throw new InvalidDataException("progress during wipe reset");
+                    if(line.Contains("duty wipe restart")) revived=true;
+                }
+            }
+            Need(revived && fields.PartyAlive(actor)==(8,8) && session.Wipes==1 && session.Phase==DutyPhase.Entered &&
+                fields.DirectorMobs(actor).Single(m=>m.InstanceId==4712010) is {Dead:false,Held:false,Engaged:false,Percent:100}
+                && fields.DirectorMobs(actor).Count(g=>ids.Contains(g.InstanceId) && g.Held && g.Dead)==3,
+                $"wipe restart={revived} alive={fields.PartyAlive(actor)} wipes={session.Wipes} phase={session.Phase} " +
+                $"leader={fields.DirectorMobs(actor).Single(m=>m.InstanceId==4712010)}");
+            Accept(Duty("abandon")); Ready();
+            Need(!bridge.InDuty && fields.TerritoryOf(actor)==152 && !host.Cleared.Contains(77) && Step().Seq==5,"wipe exit");
+            File.WriteAllText("summary-wipe.json",JsonSerializer.Serialize(new { stage, mode, assemblyHashes=hashes,
+                checks, shieldTicks,guardStart,guardEnd,judgedAt,judgmentCount,targets=judgmentTargets.Count,awards,updates,wipes=session.Wipes,revived,client=false }));
+            saved.WriteLine($"PASS {checks} checks, wipe with guardians alive, zero grants, held on reset, abandoned");
+            return;
+        }
+        Need(guardEnd>guardStart && judgedAt>=guardEnd && judgedAt<ticks,"judgment bypass");
+    }
+    Need(casts.Count==(phased?5:3) && casts[2446]==0 && casts[2274]==0 && Math.Abs(casts[2275]-3)<.02 &&
+        resolved.SetEquals(phased?[2446,2274,2275,2279,2282]:[2446,2274,2275]),"incomplete skill cycle");
     Need(combat && wounded && session is {Phase:DutyPhase.Cleared,ThunderFieldCleared:true,ThunderDefeatObserved:false} &&
-        fields.DirectorMobs(actor).Single() is {Dead:true,Percent:0} && awards==1 && updates==1 &&
+        fields.DirectorMobs(actor).Single(m=>m.InstanceId==4712010) is {Dead:true,Percent:0} && awards==1 && updates==1 &&
         Step() is {Seq:6,ThunderReturned:false} && host.Cleared.Contains(77),"active battle did not grant one clear");
     Need(!Ok(Raw()) && !Ok(Quest("duty-cleared",5,0)) && !Ok(Quest("scene-finished",6,18,0,374)) &&
         Step().Seq==6,"duplicate or early result");
@@ -316,7 +426,8 @@ try
     var reopened=verify.GetCharacter(Bridge.Owner,actor).Career;
     Need(reopened.ClientQuests!.Completed.Contains(quest) && !reopened.ClientQuests.Active.ContainsKey(quest) &&
         reopened.RewardedQuestIds.Contains(quest) && reopened.Gil==Career().Gil,"durable reward");
-    File.WriteAllText("summary.json",JsonSerializer.Serialize(new {
+    File.WriteAllText(phased?"summary-success.json":"summary.json",JsonSerializer.Serialize(new {
+        mode,shieldTicks,guardStart,guardEnd,judgedAt,judgmentCount,targets=judgmentTargets.Count,origins,
         stage,release=(string?)manifest?["release"],assemblyHashes=hashes,checks,quest,cfc=77,territory=374,
         shop=1011228,purchases=cart.Count,spent=budget,itemLevel=67,party=8,
         hp=target.Template.MaxHealth,seconds=ticks/(double)tps,awards,updates,wipes=session.Wipes,casts,

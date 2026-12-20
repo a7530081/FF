@@ -28,6 +28,25 @@ class TrialModels(unittest.TestCase):
                 self.assertTrue(any(out[1872]['gear']))
             self.assertTrue(all(v is out[k] for k, v in self.base.items()))
 
+    def test_estimated_guardians_are_opt_in(self):
+        env = dict(self.config, OF_THUNDER_PHASES='1', OF_QUEST_TRIAL='69421')
+        out = bf.trial_bnpc_models(self.base, env, bf.load_json)
+        self.assertEqual(set(out) - set(self.base), {2987, 2989})
+        self.assertEqual(out[2989], {'modelChara': 418, 'modelType': 3, 'scale': 1.0})
+        for field, value in [('scale', True), ('npcEquip', 0), ('modelType', 1), ('modelChara', 345)]:
+            invalid = bf.load_json('bnpc-models-trials.json')
+            invalid['bases']['2989'][field] = value
+            with self.assertRaises(ValueError):
+                bf.trial_bnpc_models(self.base, env, lambda _: invalid)
+        prior = bf.load_json('bnpc-models-trials.json')
+        del prior['bases']['2989']
+        with self.assertRaises(ValueError):
+            bf.trial_bnpc_models(self.base, env, lambda _: prior)
+        control = bf.trial_bnpc_models(self.base, self.config, lambda _: prior)
+        self.assertEqual(set(control)-set(self.base), {1439, 1872, 2987})
+        env.pop('OF_DUTY_THUNDER_TRIAL')
+        self.assertIs(bf.trial_bnpc_models(self.base, env, self.fail), self.base)
+
     def test_conflict_and_invalid_actor(self):
         with self.assertRaises(ValueError):
             bf.trial_bnpc_models({1439: {}}, self.config, bf.load_json)

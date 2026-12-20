@@ -50,21 +50,21 @@ public static partial class Archon
         return new { quest=Quest, characterId=host.CharacterId, checks, events=Milestones.ToArray() };
     }
 
-    static void Full(Bridge host, Scenario test)
+    static void Full(Bridge host, Scenario test, bool knockout=false)
     {
         var quest = Field<QuestCatalog>(host,"quests").Find(Quest);
         var table = Field<QuestBattleInstanceHost>(host,"qbInstance").Table;
         Need(quest is { IsTrial:true, Level:49, Previous:[66058], QuestBattleIds:[Battle] } &&
             table.Values.Count(row=>row.QuestId==Quest && row.QuestBattleId==Battle)==1,
             "host did not attach the quest and its battle");
-        test.Route(quest!);
+        test.Route(quest!,knockout);
     }
 
     static int Main(string[] args)
     {
         try
         {
-            if (args.Length != 3 || args[1] is not ("probe" or "disabled" or "full" or "minimum" or "restart"))
+            if (args.Length != 3 || args[1] is not ("probe" or "disabled" or "full" or "minimum" or "restart" or "toggle" or "knockout"))
                 throw new ArgumentException("Use check.ps1");
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             var (root, mode, release) = (Path.GetFullPath(args[0]), args[1], args[2]);
@@ -100,14 +100,15 @@ public static partial class Archon
                 Report.WriteLine($"{mode} release={release} trial={attached} instance={instance}");
                 Milestones.Add(new { mode, release, attached, instance });
                 if (mode == "probe") test.ProbePositions();
+                if (mode == "toggle") test.VerifySoloToggle();
                 if (mode == "disabled")
                 {
                     Need(quest == null && !instance, "disabled trial leaked");
                     test.Disabled();
                 }
-                if (mode is "full" or "minimum") Full(host,test);
+                if (mode is "full" or "minimum" or "knockout") Full(host,test,mode=="knockout");
             }
-            if (mode is "full" or "minimum" or "restart")
+            if (mode is "full" or "minimum" or "restart" or "knockout")
             {
                 using var resumed = Open(config with { Territory = Launch, TestCareerLevel = 0 });
                 var replay = new Scenario(resumed, dir);
@@ -148,10 +149,10 @@ public static partial class Archon
         Operation Op(string name) => new($"archon-{++serial}-{name}", Bridge.Owner, id);
         int Stage() => Current().ClientQuests?.Active.GetValueOrDefault(Quest)?.Seq ?? -1;
         bool Paid() => Current().RewardedQuestIds.Contains(Quest);
-        string Ledger()
+        string Ledger(bool includeInventory=true)
         {
             var c = Current();
-            return JsonSerializer.Serialize(new { c.Gil, c.Progress, c.RewardedQuestIds, c.ClientInventory,
+            return JsonSerializer.Serialize(new { c.Gil, c.Progress, c.RewardedQuestIds, inventory=includeInventory ? c.ClientInventory : null,
                 c.ClientMail, c.ClientStore, c.QuestItems });
         }
         List<JsonObject> Drain() => h.Drain().Select(row => JsonNode.Parse(row)!.AsObject()).ToList();
@@ -235,6 +236,7 @@ public static partial class Archon
         {
             Place(212,39.292,1.205,.809);
             runs.QuestGrant(Op("preconditions"), [66058,66236]);
+            Milestones.Add(new { prerequisites=new[]{66058,66236} });
             Reject(Accept, "disabled accept");
             Need(!Paid() && Stage()==-1, "disabled quest progressed");
         }
@@ -298,8 +300,7 @@ public static partial class Archon
             var after = runs.GetInventorySnapshot(Op("profile"));
             Need(after.ItemLevel==(level==49 ? 48 : 115) && after.Level==level && after.Job=="THM" && after.Gil==before.Gil,
                 "starting fixture changed");
-            Milestones.Add(new { synthetic=true, after.Job, after.Level, after.ItemLevel, startingItems=items,
-                prerequisites=new[]{66058,66236}, control="server auto combat with explicit player targets" });
+            Milestones.Add(new { synthetic=true, after.Job, after.Level, after.ItemLevel, startingItems=items });
         }
         void Advance(JsonObject reply, int expected)
         {
@@ -320,6 +321,7 @@ public static partial class Archon
             runs.QuestGrant(Op("prior"),[66058]);
             Reject(Accept,"missing chocobo");
             runs.QuestGrant(Op("mount"),[66236]);
+            Milestones.Add(new { prerequisites=new[]{66058,66236}, control="server auto combat with explicit player targets" });
             Reject(()=>Request("accept",0,1,1006690,4259226),"wrong issuer instance");
             Advance(Accept(),1);
             Reject(Accept,"repeat accept");
@@ -339,13 +341,14 @@ public static partial class Archon
             Reject(()=>Prompt("battle-enter",result:0),"cancel prompt");
             SavePoint("prompt",3);
         }
-        public void Route(QuestDef q)
+        public void Route(QuestDef q,bool knockout)
         {
             ToPrompt();
-            var before = Ledger();
-            var first = RunBattle(interrupt:true,priorNonce:null);
-            Need(Ledger()==before,"abandonment awarded progression");
-            SavePoint("abandoned",3);
+            var before = Ledger(!knockout);
+            var first = RunBattle(interrupt:!knockout,priorNonce:null,knockout:knockout);
+            Need(Ledger(!knockout)==before,"lost or abandoned attempt awarded progression");
+            SavePoint(knockout ? "knockout" : "abandoned",3);
+            before=Ledger();
             RunBattle(interrupt:false,priorNonce:first);
             Need(Ledger()==before,"arena awarded progression before report");
             ReportAfterWin(q);

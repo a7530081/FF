@@ -5,10 +5,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants Condition="'$(ThroughDawn)' == 'true'">$(DefineConstants);THROUGH_DAWN</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../archon-live-host/ArchonHost.csproj" />
+    <ProjectReference Include="../dawn-live-host/DawnLiveHost.csproj" Condition="'$(ThroughDawn)' == 'true'" />
     <ProjectReference Include="../../../../src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj"
                       Condition="'$(HostPackage)' == ''" />
   </ItemGroup>

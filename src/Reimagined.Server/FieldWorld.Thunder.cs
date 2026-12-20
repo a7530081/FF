@@ -62,11 +62,13 @@ public sealed partial class FieldWorlds
             home,0,"vision",10,0,50,3600,0,null,1,1,enemy,evidence);
         var terrain=FieldTerritory.Load(map,project,[],readSpawns:false);
         if (terrain.Spawns.Count!=0) throw new InvalidDataException("Unexpected 374 actors");
+        var spawns=Environment.GetEnvironmentVariable("OF_THUNDER_PHASES")=="1"
+            ? WithArbiters(spawn,Path.Combine(duties,"cfc-77.json"),source,hp,Floor) : [spawn];
         var field=new FieldTerritory
         {
-            Map=map, Spawns=[spawn], MusicRanges=terrain.MusicRanges, BaseSituation=terrain.BaseSituation,
+            Map=map, Spawns=spawns, MusicRanges=terrain.MusicRanges, BaseSituation=terrain.BaseSituation,
             Regions=terrain.Regions, GroundedPops=terrain.GroundedPops,
-            Grid=new Dictionary<(int,int),int[]> { [FieldTerritory.Cell(home)]=[0] }
+            Grid=Enumerable.Range(0,spawns.Length).GroupBy(i=>FieldTerritory.Cell(spawns[i].Home)).ToDictionary(g=>g.Key,g=>g.ToArray())
         };
         return new(field,target,results);
     }
@@ -134,7 +136,7 @@ public sealed partial class FieldWorlds
             !fields.TryGetValue(374,out var current) || current.IsValueCreated ||
             !ReferenceEquals(territories.Map(374),plan.Field.Map)) return false;
         fields[374]=new Lazy<FieldTerritory>(()=>plan.Field);
-        spawnNames[374]=new HashSet<int>{plan.Target.NameId};
+        spawnNames[374]=plan.Field.Spawns.Select(s=>s.BNpcNameId).ToHashSet();
         InstanceFinalBosses[374]=[plan.Target.NameId];
         runs.AttachThunderResults(plan.Results);
         return true;
@@ -147,7 +149,8 @@ public sealed partial class FieldWorlds
             duty.TimedOut(tick,CombatWorld.TicksPerSecond) || s.Companions.Count!=7 ||
             PartyAlive(character) is not { Members:8, Alive:>0 } ||
             s.Territory.Map is not { Kind:"instance", TerritoryId:374, BgName:"f1fb" } ||
-            s.Territory.Spawns is not [var original] || !ReferenceEquals(spawn,original) ||
+            s.Territory.Spawns.Count==0 || !ReferenceEquals(spawn,s.Territory.Spawns[0]) ||
+            s.Territory.Spawns.Count!=1 && s.Thunder?.Cleared(s)!=true ||
             !s.ById.TryGetValue(spawn.Id,out var actor) || !ReferenceEquals(actor.Spawn,spawn) ||
             actor.State!=MonsterState.Dead || actor.Health!=0 || actor.Held || RetreatedIds.Contains(spawn.Id) ||
             kill is not { TerritoryId:374, BNpcNameId:2832, Level:50 } || kill.MonsterId!=spawn.Id ||

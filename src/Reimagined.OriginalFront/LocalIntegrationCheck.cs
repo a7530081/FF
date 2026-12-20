@@ -158,6 +158,7 @@ internal static class LocalIntegrationCheck
                 chapterRegistered = (int?)story["registered"] ?? 0,
                 terrain398 = host.IntegrationTerrain398, contest = host.IntegrationContest,
                 archonBound = host.IntegrationArchon, archonReturn = host.IntegrationArchonReturn,
+                dawnRoute = host.IntegrationDawnRoute(),
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -181,6 +182,20 @@ public sealed partial class Bridge
         qbInstance is { ArchonDestination.Territory:140, TakeArchonReceipt:not null } && archonDestination==qbInstance.ArchonDestination;
     internal object? IntegrationArchonReturn => IntegrationArchon
         ? new { territory = archonDestination!.Territory, pop = ArchonReturnPop } : null;
+
+    internal int[]? IntegrationDawnRoute()
+    {
+        if (questHost is not {ChaseTrial:true,ChaseCorpses:not null} ||
+            (!QuestHost.EventEnemiesEnabled && !questHost.StationEventEnemies)) return null;
+        int[] route = [69410,69411,69412,69413,66725];
+        int previous=66711;
+        foreach (int id in route)
+        {
+            if (!runs.HasDawnStep(id,previous)) return null;
+            previous=id;
+        }
+        return route;
+    }
 
     internal void IntegrationCounters()
     {
@@ -210,10 +225,12 @@ public sealed partial class Bridge
         {
             if (!fields.Territories.TryGetValue(d.Territory, out var field)) continue;
             var seen = field.Spawns;
-            var thunder = d.Cfc==77 && VerifyThunderField(d) && seen.Count==1 ? seen.Single() : null;
+            var thunder = d.Cfc==77 && VerifyThunderField(d)
+                ? seen.SingleOrDefault(s=>s is { InstanceId:4712010,BNpcBaseId:2987,BNpcNameId:2832 }) : null;
             rows.Add(new
             {
                 cfc = d.Cfc, territory = d.Territory, placements = seen.Count,
+                thunderPhases = d.Cfc==77 ? Reimagined.Server.FieldWorlds.ThunderPhaseManifest(field) : null,
                 thunderBound = thunder!=null,
                 thunderTarget = thunder==null ? null : new { site=thunder.InstanceId, hp=thunder.Template.MaxHealth,
                     actions=thunder.Template.Attacks?.Select(a=>a.ActionId).ToArray() },

@@ -88,6 +88,11 @@ public sealed partial class RunService
             return Refuse("replay-marshal101",65624,"unfinished");
         });
 
+    // Registration evidence comes from the same rules that perform each interaction.
+    public bool HasDawnStep(int id,int prerequisite) =>
+        QuestRules.IsDawnQuest(id) && questRules?.Catalog.Find(id) is { Previous:[var before] } quest &&
+        before==prerequisite && questRules.DawnReady(quest);
+
     public bool ArchonReady => QuestBattlePrompt.ArchonTrial && questRules?.Catalog.Find(70057) is {} q &&
         QuestRules.ArchonShape(q) && questRules.Catalog.Battles.Served(q.Id);
 
@@ -530,8 +535,8 @@ public sealed partial class RunService
         if (OriginalSoulCrystals && OriginalJobQuestBlock(career, q, SoulPromotion(questId)) is { } jobBlock)
             return Refuse("accept", questId, jobBlock);
         // TC InstanceContentJoin=1. Interpret as three historical clears, never as active objectives.
-        if (questId==65899 && (!QuestRules.PillarsReady(q) || career.ClientStore?.ClearedDuties is not {} clears ||
-            !clears.IsSupersetOf(q.InstanceCfcIds))) return Refuse("accept",questId,"pillars-clears-required");
+        if (questId==65899 && (!QuestRules.PillarsReady(q) ||
+            !KnownClears(career).IsSupersetOf(q.InstanceCfcIds))) return Refuse("accept",questId,"pillars-clears-required");
         // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");

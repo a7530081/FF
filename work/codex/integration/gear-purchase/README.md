@@ -2,12 +2,19 @@
 
 **八職已能在新版主機買裝、穿戴和重載，啟用 `thunder-check` 後都能進入 77。** 以 `v2-6b12dbec55250cb5` 的 [Bridge.Handle](../../../../src/Reimagined.OriginalFront/Program.cs#L1134) 處理 49 筆購物與 89 筆穿戴，裝等從 1 提升到 70 至 72。進入區域 374 時，場內有一名玩家、七名同伴與一個存活敵人。另八個裝等 1 的角色全遭拒。這次直接呼叫正式主機程式，全程未啟動遊戲、連網或監聽。預設設定仍未開放此入口。
 
+## 第二包重驗
+
+`v2-d0sw5_99` 的 `v2-03f1496dca856630` 重新建立八職角色，1,484 項檢查通過。結果在 `work/e27/suite/results/gear-purchase-927bfca029b946bc918e1042e1c361b1/summary.json`。逐項比對前包摘要只有 release 改變。八職逐人核對購物明細、金幣差額、重登裝等、卸裝拒絕、穿回後進場與離場。所有輸入資料均為本輪產生的隔離角色。沒有使用玩家存檔。
+
 ## 重跑方式
 
 在 Codex 專案根目錄使用本機 PowerShell 7。直接驗目前主機時，建置會寫進這批測試結果的獨立子目錄。
 
 ```powershell
-# 驗收時使用的套件
+# 第二批
+pwsh -NoProfile -NonInteractive -File work/codex/integration/gear-purchase/check.ps1 -Build v2-d0sw5_99 -Release v2-03f1496dca856630
+
+# 第一批
 pwsh -NoProfile -NonInteractive -File work/codex/integration/gear-purchase/check.ps1 -Build v2-hn1a59ea -Release v2-6b12dbec55250cb5
 
 # 使用目前原始碼重新建置

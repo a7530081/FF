@@ -1,0 +1,491 @@
+{
+  "test": "finale-live-host",
+  "mode": "in-process-Bridge.Load/Handle/Tick",
+  "liveClient": false,
+  "listener": false,
+  "commands": {
+    "source": "pwsh -NoProfile -NonInteractive -File work/codex/integration/finale-live-host/check.ps1 -Profile all -FromArchon",
+    "package": "pwsh -NoProfile -NonInteractive -File work/codex/integration/finale-live-host/check.ps1 -Profile limsa-finale -FromArchon -Stage v2-hn1a59ea",
+    "sourceNote": "三個城市各自使用新角色，在同一建置中以獨立程序執行。-Profile all 可依序重跑三次。",
+    "packageNote": "使用另一個獨立新角色。啟動前與實際載入後均已逐一比對五個 DLL 的清單雜湊。"
+  },
+  "fixture": {
+    "job": "THM",
+    "level": 50,
+    "itemLevel": 115,
+    "completed": [
+      66058,
+      66236
+    ],
+    "newCharacterPerProfile": true,
+    "sharedWithinRun": true
+  },
+  "assisted": [
+    "初始裝備",
+    "NPC 與物件定位",
+    "對話與過場輸入",
+    "duty next bosses",
+    "伺服器自動戰鬥及指定目標"
+  ],
+  "limitations": [
+    "未使用網路、客戶端、啟動器或原始角色資料",
+    "未驗證完整徒步路線與手動操作",
+    "套件只核對五個主機 DLL，設定與資料由專案載入"
+  ],
+  "modules": {
+    "source": {
+      "Reimagined.OriginalFront": "5e9f1192a2f79d2ad325cbf01f60712819fbb451b16bbad6fedd2bd824de9098",
+      "Reimagined.Runs": "cdb20dbbdae561d36ed7679d3eb0fc330620067b42e9ed8d1cdca2bd3af1aaec",
+      "Reimagined.Server": "575d73fe8c48d92a8f3a05c9a6c87dbcfaf48eeebf7e398ee1083a490f06e7cf",
+      "Reimagined.Combat": "3a152c107dd4a2f61283b6f562133cf6d7f4815723eb0a4851dff308020fdeba",
+      "Reimagined.Geometry": "29208d67b11a8a72a7f1bc93ecbb07796c52bdc37488cd408f84fad7c055a267"
+    },
+    "v2-6b12dbec55250cb5": {
+      "Reimagined.OriginalFront": "c1d1b3cbf4b2fd2a9f4fd176e326ccedb6ee4222ffdcac3f4cbd639c58e7b93a",
+      "Reimagined.Runs": "38dcb9c3444c90b04fe267b3c280a1ea5c16d1dee68b38357f41d9f6714a41b5",
+      "Reimagined.Server": "8a0da9ce829e4afc9b837da9bf817a0a62aeebb1179fbabbd05456b051a800ea",
+      "Reimagined.Combat": "dfa6dbddbbddd4e43bc54c318a7fe69d760d023dcddc256c347b55defe74b533",
+      "Reimagined.Geometry": "659132b3ea44c8af7cf43f631e4497bde7d7ad53b028571731b8e00aea7277c9"
+    }
+  },
+  "records": [
+    {
+      "release": "source",
+      "selector": "gridania-finale",
+      "service": "systems",
+      "systems": 53,
+      "overlaySha256": "3d6367c82731586e7823ee122f9d77b228a1e83e2c07f97ea55c885815ae48ef",
+      "trialCount": 90,
+      "checks": {
+        "archon": 144,
+        "finale": 342
+      },
+      "finaleSnapshots": 19,
+      "qb5060": {
+        "outcome": [
+          "abandoned",
+          "won"
+        ],
+        "waves": [
+          1,
+          2,
+          3
+        ],
+        "kills": 6,
+        "bound": true,
+        "hpAtWin": 3190,
+        "wonSeq": 4,
+        "returnZone": 140,
+        "credits": 1,
+        "deltaGil": 3463,
+        "deltaCareerExp": 331
+      },
+      "duty": [
+        {
+          "cfc": 15,
+          "ticks": 26705,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 16,
+          "ticks": 21768,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 830,
+          "ticks": 46188,
+          "assists": 2,
+          "dead": 2,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 1
+        }
+      ],
+      "qb5061": {
+        "battle": 5061,
+        "target": "qb5061.legacy4305720",
+        "won": 1,
+        "credits": 1,
+        "returned": 1,
+        "arrived": 1,
+        "ticks": 659,
+        "destination": 212
+      }
+    },
+    {
+      "release": "source",
+      "selector": "uldah-finale",
+      "service": "systems",
+      "systems": 53,
+      "overlaySha256": "7b32fe583c05dd2660df1338079cc097316a1ac47c9de5f913e765d914d2ed9c",
+      "trialCount": 87,
+      "checks": {
+        "archon": 144,
+        "finale": 342
+      },
+      "finaleSnapshots": 19,
+      "qb5060": {
+        "outcome": [
+          "abandoned",
+          "won"
+        ],
+        "waves": [
+          1,
+          2,
+          3
+        ],
+        "kills": 6,
+        "bound": true,
+        "hpAtWin": 3190,
+        "wonSeq": 4,
+        "returnZone": 140,
+        "credits": 1,
+        "deltaGil": 3463,
+        "deltaCareerExp": 331
+      },
+      "duty": [
+        {
+          "cfc": 15,
+          "ticks": 26323,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 16,
+          "ticks": 21710,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 830,
+          "ticks": 46188,
+          "assists": 2,
+          "dead": 2,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 1
+        }
+      ],
+      "qb5061": {
+        "battle": 5061,
+        "target": "qb5061.legacy4305720",
+        "won": 1,
+        "credits": 1,
+        "returned": 1,
+        "arrived": 1,
+        "ticks": 659,
+        "destination": 212
+      }
+    },
+    {
+      "release": "source",
+      "selector": "limsa-finale",
+      "service": "systems",
+      "systems": 53,
+      "overlaySha256": "3534ec771363e38495729002953fff9d8828960f1ba385bbd53e151ebfde0db2",
+      "trialCount": 91,
+      "checks": {
+        "archon": 144,
+        "finale": 344
+      },
+      "finaleSnapshots": 19,
+      "qb5060": {
+        "outcome": [
+          "abandoned",
+          "won"
+        ],
+        "waves": [
+          1,
+          2,
+          3
+        ],
+        "kills": 6,
+        "bound": true,
+        "hpAtWin": 3190,
+        "wonSeq": 4,
+        "returnZone": 140,
+        "credits": 1,
+        "deltaGil": 3463,
+        "deltaCareerExp": 331
+      },
+      "duty": [
+        {
+          "cfc": 15,
+          "ticks": 27417,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 16,
+          "ticks": 21696,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 830,
+          "ticks": 46290,
+          "assists": 2,
+          "dead": 2,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 1
+        }
+      ],
+      "qb5061": {
+        "battle": 5061,
+        "target": "qb5061.legacy4305720",
+        "won": 1,
+        "credits": 1,
+        "returned": 1,
+        "arrived": 1,
+        "ticks": 659,
+        "destination": 212
+      }
+    },
+    {
+      "release": "v2-6b12dbec55250cb5",
+      "selector": "limsa-finale",
+      "service": "systems",
+      "systems": 53,
+      "overlaySha256": "3534ec771363e38495729002953fff9d8828960f1ba385bbd53e151ebfde0db2",
+      "trialCount": 91,
+      "checks": {
+        "archon": 144,
+        "finale": 351
+      },
+      "finaleSnapshots": 19,
+      "qb5060": {
+        "outcome": [
+          "abandoned",
+          "won"
+        ],
+        "waves": [
+          1,
+          2,
+          3
+        ],
+        "kills": 6,
+        "bound": true,
+        "hpAtWin": 3190,
+        "wonSeq": 4,
+        "returnZone": 140,
+        "credits": 1,
+        "deltaGil": 3463,
+        "deltaCareerExp": 331
+      },
+      "duty": [
+        {
+          "cfc": 15,
+          "ticks": 26387,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 16,
+          "ticks": 21710,
+          "assists": 3,
+          "dead": 3,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 0
+        },
+        {
+          "cfc": 830,
+          "ticks": 46188,
+          "assists": 2,
+          "dead": 2,
+          "wipes": 0,
+          "awards": 1,
+          "updates": 1,
+          "phaseChanges": 1
+        }
+      ],
+      "qb5061": {
+        "battle": 5061,
+        "target": "qb5061.legacy4305720",
+        "won": 1,
+        "credits": 1,
+        "returned": 1,
+        "arrived": 1,
+        "ticks": 659,
+        "destination": 212
+      }
+    }
+  ],
+  "common": {
+    "quests": [
+      70057,
+      66573,
+      69408,
+      69409,
+      70058,
+      66711
+    ],
+    "rewarded": [
+      66573,
+      66711,
+      69408,
+      69409,
+      70057,
+      70058
+    ],
+    "receiptsAfter70057": [
+      {
+        "payment": 66573,
+        "choice": -1,
+        "exp": 331,
+        "gil": 0,
+        "items": [
+          {
+            "ItemId": 31337,
+            "Count": 1
+          }
+        ]
+      },
+      {
+        "payment": 69408,
+        "choice": 0,
+        "exp": 331,
+        "gil": 1646,
+        "items": [
+          {
+            "ItemId": 4281,
+            "Count": 1
+          }
+        ]
+      },
+      {
+        "payment": 69409,
+        "choice": 0,
+        "exp": 28,
+        "gil": 5368,
+        "items": [
+          {
+            "ItemId": 4279,
+            "Count": 1
+          }
+        ]
+      },
+      {
+        "payment": 70058,
+        "choice": -1,
+        "exp": 28,
+        "gil": 15000,
+        "items": [
+          {
+            "ItemId": 6008,
+            "Count": 1
+          },
+          {
+            "ItemId": 6221,
+            "Count": 1
+          }
+        ]
+      },
+      {
+        "payment": 66711,
+        "choice": 0,
+        "exp": 28,
+        "gil": 939,
+        "items": [
+          {
+            "ItemId": 4523,
+            "Count": 1
+          }
+        ]
+      }
+    ],
+    "duties": [
+      {
+        "cfc": 15,
+        "targets": [
+          4248226,
+          4248840,
+          4302710
+        ],
+        "hp": [
+          66977,
+          77022,
+          108500
+        ],
+        "timeLimitMin": 90
+      },
+      {
+        "cfc": 16,
+        "targets": [
+          4304853,
+          4305469,
+          4305650
+        ],
+        "hp": [
+          62291,
+          75000,
+          94000
+        ],
+        "timeLimitMin": 120
+      },
+      {
+        "cfc": 830,
+        "targets": [
+          4305689,
+          4305719
+        ],
+        "hp": [
+          262421,
+          244634
+        ],
+        "timeLimitMin": 60
+      }
+    ]
+  },
+  "separateLegacyChecks": [
+    {
+      "args": "duty-availability/check.ps1 -Isolated",
+      "assertions": 1434,
+      "battle": "以合成死亡回執快速驗證，另列，不計入完整戰鬥。"
+    },
+    {
+      "args": "duty-availability/check.ps1 -Isolated -FinaleRelay",
+      "assertions": 115,
+      "battle": "從 70058 第 2 段預置起跑，由主機完成 CFC 16、830 和 QB5061。"
+    }
+  ],
+  "earlierFailures": [
+    "初次在 5060 棄戰回區後仍自動接敵，現於回區與戰鬥以外的階段關閉測試自動戰鬥。",
+    "裝等同步後，先前固定的 720 秒測試上限在 CFC 830 第二階段結束前就會觸發。現在依副本限時，另加 90 秒無進展檢查。"
+  ]
+}

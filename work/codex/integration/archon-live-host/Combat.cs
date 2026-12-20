@@ -18,13 +18,24 @@ public static partial class Archon
             return p==null ? Guid.Empty : (Guid)(ticket?.GetValue(p) ?? throw new InvalidOperationException("attempt missing"));
         }
         FieldWorldView View() => fields.View(Current(),Field<long>(h,"tick")) ?? throw new InvalidDataException("missing field");
-        Attempt RunBattle(bool interrupt,Attempt? priorNonce,string? disconnect=null)
+        SlotChange[] Slots() => runs.GetInventorySnapshot(Op("durability")).Slots
+            .OrderBy(x=>x.Container).ThenBy(x=>x.Slot).ToArray();
+        void CheckKnockoutWear(SlotChange[] before)
         {
-            var expected = interrupt ? "abandoned" : "won";
-            var preflight=Ledger();
+            var expected = before.Select(s => s.Container==InvContainers.Equipped && s.Quantity>0
+                ? s with { Condition=Math.Max(0,s.Condition-RunService.DurabilityPerKo) } : s).ToArray();
+            int worn = expected.Zip(before).Count(pair=>pair.First.Condition<pair.Second.Condition);
+            Need(worn==Gear.Length && expected.SequenceEqual(Slots()),"incorrect KO wear or unintended inventory change");
+            Milestones.Add(new { naturalKnockout=true, worn, conditionLost=RunService.DurabilityPerKo });
+        }
+        Attempt RunBattle(bool interrupt,Attempt? priorNonce,string? disconnect=null,bool knockout=false)
+        {
+            var expected = interrupt ? "abandoned" : knockout ? "lost" : "won";
+            var preflight=Ledger(!knockout);
+            var equipment=knockout ? Slots() : null;
             var kills = fields.KillEvents.ToArray();
             Advance(Prompt(),3);
-            Need(battle.Current==null && !fields.InQuestBattle(id) && Ledger()==preflight,
+            Need(battle.Current==null && !fields.InQuestBattle(id) && Ledger(!knockout)==preflight,
                 "check changed battle or rewards");
             Advance(Prompt("battle-enter"),3);
             var active = battle.Current ?? throw new InvalidOperationException("battle did not open");
@@ -140,10 +151,17 @@ public static partial class Archon
                      bound && tick==fieldEnded+CombatWorld.TicksPerSecond))
                 {
                     Need(Stage()==3 && !Paid() && states.Count==0 && results.Count==0 && returns.Count==0 &&
-                        Ledger()==preflight && hpLast>0,"unexpected advance before disconnect");
+                        Ledger(!knockout)==preflight && hpLast>0,"unexpected advance before disconnect");
                     return Disconnect(attempt,disconnect,tick,deaths.Count);
                 }
                 if (fieldEnded>=0) continue;
+                if (knockout && fight.Wave>=2)
+                {
+                    // Stop casting and let the real reinforcement pack defeat the player.
+                    // Do not issue a loss command or alter health, timing, aggro or the outcome.
+                    if (h.Auto) Observe(Send(new { type="command", name="auto off" }));
+                    continue;
+                }
                 if (interrupt && deaths.TryGetValue(Enemies[0],out var firstDeath) && tick>=firstDeath+12)
                 {
                     // Interrupt a real fight after a kill, before the remaining enemies can die.
@@ -170,7 +188,7 @@ public static partial class Archon
                 $"spawned={spawns.Count} dead={deaths.Count} damage={damages.Values.Sum()} hp={hpLast}, " +
                 $"ended={fieldEnded}/{ended} returned={tick} advances={results.Count} stage={Stage()}");
             Need(states.Count==1 && (string?)actual!["outcome"]==expected && (int?)actual["questBattleId"]==Battle &&
-                (int?)actual["questId"]==Quest && fieldEnded>0 && ended>fieldEnded && ended<=tick && tick<=deadline,
+                (int?)actual["questId"]==Quest && fieldEnded>0 && (knockout ? ended>=fieldEnded : ended>fieldEnded) && ended<=tick && tick<=deadline,
                 $"battle not resolved normally: {actual}, wave={string.Join(',',waves)}, actions={string.Join(',',actions)}");
             Need(returns.Count==1 && Ok(returns[0]) && (string?)returns[0]["kind"]=="quest-battle" &&
                 (string?)returns[0]["outcome"]==expected && (int?)returns[0]["cfc"]==865 &&
@@ -178,11 +196,17 @@ public static partial class Archon
                 zones.Count==1 && (int?)zones[0]["territory"]==Launch && Zone==Launch && View().TerritoryId==Launch &&
                 battle.Current==null && !fields.InQuestBattle(id) && !h.InDuty && !fields.LevelSync.ContainsKey(Arena),
                 "battle did not return exactly once to zone 140");
-            Need(fields.KillEvents.SequenceEqual(kills) && !Paid() && Ledger()==preflight,
+            Need(fields.KillEvents.SequenceEqual(kills) && !Paid() && Ledger(!knockout)==preflight,
                 "arena leaked outdoor rewards, quest payout or kill credit");
             Need(deaths.ContainsKey(Enemies[0]) && damages.GetValueOrDefault(Enemies[0])>0 &&
                 spawns.GetValueOrDefault(Enemies[0])>0,"no observed first enemy defeat");
-            if (interrupt)
+            if (knockout)
+            {
+                Need(hpAtWin==0 && waves.Contains(2) && intake.Sum(x=>x.total)>0 && deaths.Count==1 &&
+                    Stage()==3 && results.Count==0 && View().Self.Health>0,"missing natural KO, recovery or retained stage");
+                CheckKnockoutWear(equipment!);
+            }
+            else if (interrupt)
             {
                 Need(Stage()==3 && results.Count==0 && deaths.Count<Enemies.Length,"abandonment changed stage");
             }
@@ -205,7 +229,7 @@ public static partial class Archon
             Ready();
             for (var i=0; i<CombatWorld.TicksPerSecond; i++) { h.Tick(); Observe(Drain()); }
             Need(!h.Auto && fields.CanInteract(id),"unexpected outdoor engagement after leaving");
-            Need(returns.Count==1 && states.Count==1 && zones.Count==1 && results.Count==(interrupt?0:1),
+            Need(returns.Count==1 && states.Count==1 && zones.Count==1 && results.Count==((interrupt || knockout) ? 0 : 1),
                 "delayed duplicate event");
             return attempt;
         }

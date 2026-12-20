@@ -37,7 +37,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         return resolve(seq,session.Duty.Cfc,session.Duty.Territory);
     }
     public DutySession? Active { get; private set; }
-    public HashSet<int> Cleared { get; } = [];
+    public IReadOnlySet<int> Cleared => runs.DutyClearSnapshot(op("duty-clear-sync"));
     /// <summary>store lane: called once per clear with (duty, first clear, clear key); Program.cs awards 戰利水晶 (OF_STORE_CURRENCY=1).</summary>
     public Action<DutyDef, bool, string>? StoreClear { get; set; }
     private int nextInstance = 1;
@@ -105,16 +105,10 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
 
     private object Award(long ctx, string name, DutySession s)
     {
-        var first = Cleared.Add(s.Duty.Cfc);
+        long exp = ClearExp.TryGetValue(s.Duty.Cfc, out var ce) && ce > 0 ? ce : 0;
+        var (first, gil) = runs.AwardDutyClear(op("duty-clear-award"), s.Duty.Cfc, s.Duty.ClearGil, exp);
         StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");
-        long gil = 0;
-        if (first && s.Duty.ClearGil > 0) { runs.ChangeGil(op("duty-clear-gil"), s.Duty.ClearGil); gil = s.Duty.ClearGil; }
-        long exp = 0;
-        if (ClearExp.TryGetValue(s.Duty.Cfc, out var ce) && ce > 0)
-        {   // E22 original-duty-clear-exp-v1: every clear, to the player's current job
-            runs.GrantDutyClearExperience(op("duty-clear-exp"), ce, originalUnits: true); exp = ce;   // E24: TC units -> career units   // field-run safe (the launch field run stays open)
-            say($"duty clear EXP {ce} ({s.Duty.Name}, InstanceContent T1)");
-        }
+        if (exp > 0) say($"duty clear EXP {exp} ({s.Duty.Name}, InstanceContent T1)");
         return Result(ctx, name, true, null, "award", new { firstClear = first, gil, exp, coffers = s.Duty.Coffers.Count });
     }
 

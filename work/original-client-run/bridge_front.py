@@ -277,10 +277,13 @@ def trial_bnpc_models(models, env, load):
         need.update({1439: (546, 596), 1872: (0, 379)})
     if '69421' in selected and env.get('OF_DUTY_THUNDER_TRIAL') == '1':
         need[2987] = (345, 795)
+        if env.get('OF_THUNDER_PHASES') == '1':
+            need[2989] = (418, None)
     if not need:
         return models
     rows = load('bnpc-models-trials.json')['bases']
-    if not isinstance(rows, dict) or set(rows) != {'1439', '1872', '2987'}:
+    if (not isinstance(rows, dict) or not set(map(str, need)).issubset(rows) or
+            not set(rows).issubset({'1439', '1872', '2987', '2989'})):
         raise ValueError('unexpected trial actor set')
 
     def valid_array(values, count, maximum):
@@ -290,6 +293,13 @@ def trial_bnpc_models(models, env, load):
     out = dict(models)
     for key, (model, equipment) in need.items():
         row = rows[str(key)]
+        # This local actor has neither NpcEquip nor a customization record.
+        if key == 2989:
+            if (key in out or row != {'modelChara': model, 'scale': 1.0, 'modelType': 3} or
+                    type(row['scale']) not in (int, float)):
+                raise ValueError('invalid or conflicting trial guardian')
+            out[key] = row
+            continue
         if (key in out or not isinstance(row, dict) or
                 type(row.get('modelChara')) is not int or row['modelChara'] != model or
                 type(row.get('npcEquip')) is not int or row['npcEquip'] != equipment or

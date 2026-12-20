@@ -78,7 +78,7 @@ def raid():
     assert talk(f,Q,4258062)==[12] and not ret(f,Q,12).rules
     sent,posted=[],[]
     b=SimpleNamespace(evflow=f,lock=RLock(),in_world=True,zoning=False,a=SimpleNamespace(territory=137),
-                      link=SimpleNamespace(send=lambda **kw:sent.append(kw)),_events_apply=posted.append,
+                      link=SimpleNamespace(send=lambda **kw:sent.append(kw)),_events_apply=posted.append,_refresh_content=lambda:None,
                       L=lambda _:None,_events_rules=lambda msg:b.evflow.on_rules(msg))
     pos=(26.998,54.107,486.18)
     rg.on_pos(b,(35,54,486),1)

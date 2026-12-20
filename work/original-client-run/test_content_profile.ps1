@@ -21,7 +21,7 @@ if ($checker.Count -ne 1 -or $selectorLine.Count -ne 1 -or $childArgs.Count -ne 
     $childArgs[0].Right.Extent.Text -cne "'/d /c Play-Trial.cmd -CheckOnly'") { throw 'Preflight contract changed.' }
 $checkResult = $checker[0].Body.GetScriptBlock()
 $bind = [scriptblock]::Create(($checkAst.ParamBlock.Extent.Text,$selectorLine[0].Extent.Text,'$selector') -join [Environment]::NewLine)
-$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','thunder-check'
+$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','thunder-check','thunder-phases-check'
 foreach ($session in 'live-65781004','live-ced46277') {
     foreach ($routeName in $routes) {
         if ((& $bind -Session $session -Route $routeName) -cne $routeName) { throw 'Bad explicit route binding.' }
@@ -33,7 +33,7 @@ foreach ($session in 'live-65781004','live-ced46277') {
         }
     }
 }
-foreach ($invalid in (@{Route='all'},@{Route='uldah-council'},@{Route='THUNDER-CHECK'},
+foreach ($invalid in (@{Route='all'},@{Route='uldah-council'},@{Route='uldah-dawn-66726'},@{Route='THUNDER-CHECK'},
                       @{Route='uldah-finale,limsa-finale'},@{Route='thunder-check';City='limsa'},
                       @{Route='limsa-archon';Duty='sastasha'},@{Route='uldah-archon';City='uldah';Duty='tamtara'})) {
     try {
@@ -65,16 +65,16 @@ if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selecte
 $cityStages = @(
     'sastasha','tamtara','copperbell','camp','ifrit','companies','sylph','sylph-rescue','wine','toto',
     'wilred','manor','coast','contest','banquet','titan','aftermath','highlands','vigil','return',
-    'campfire','wind','breakout','council','archon','finale','sastasha-check','tamtara-check','copperbell-check'
+    'campfire','wind','breakout','council','archon','finale','dawn','sastasha-check','tamtara-check','copperbell-check'
 )
-$profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check')
+$profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check','thunder-phases-check')
 foreach ($city in 'uldah','gridania','limsa') {
     foreach ($stage in $cityStages) { $profiles += "$city-$stage" }
 }
 $listed = & $py -I -S -B -X utf8 "$PSScriptRoot/content_profiles.py" --list
 if ($LASTEXITCODE -ne 0 -or -not $listed) { throw 'Preset list unavailable.' }
 $actual = $listed | ConvertFrom-Json
-if ($profiles.Count -ne 91 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
+if ($profiles.Count -ne 95 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
     throw 'Unreviewed preset list.'
 }
 foreach ($name in $profiles) {
@@ -87,8 +87,8 @@ foreach ($name in $profiles) {
             throw "Missing or incorrect selection line for $name"
         }
     } elseif ($messages.Count) { throw 'Unexpected preflight marker.' }
-    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale)$')) { throw 'Unexpected contest selection.' }
-    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale)$')) { throw 'Unexpected Titan selection.' }
+    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn)$')) { throw 'Unexpected contest selection.' }
+    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
     if ($name -match '-(tamtara|copperbell)-check$') {
@@ -102,16 +102,32 @@ foreach ($name in $profiles) {
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
             $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
     }
-    $archon = $name -cmatch '-(archon|finale)$'
-    $finale = $name.EndsWith('-finale')
-    $thunder = $name -ceq 'thunder-check'
+    $archon = $name -cmatch '-(archon|finale|dawn)$'
+    $dawn = $name.EndsWith('-dawn')
+    $finale = $dawn -or $name.EndsWith('-finale')
+    if (($settings.OF_DAWN -ceq '1') -ne $dawn -or ($settings.OF_CHASE -ceq '1') -ne $dawn) {
+        throw 'Dawn setting missing or leaked.'
+    }
+    $phases = $name -ceq 'thunder-phases-check'
+    $thunder = $phases -or $name -ceq 'thunder-check'
+    if ($settings.ContainsKey('OF_THUNDER_PHASES') -ne $phases -or
+        ($phases -and $settings.OF_THUNDER_PHASES -cne '1')) { throw 'Unexpected Thunder phase option.' }
+    if ($thunder) {
+        $wrongPhase = $settings.Clone()
+        if ($phases) { $wrongPhase.Remove('OF_THUNDER_PHASES') } else { $wrongPhase['OF_THUNDER_PHASES'] = '1' }
+        $refused = $false
+        try { Assert-ProjectStoryRoute $name $wrongPhase } catch { $refused = $true }
+        if (-not $refused) { throw 'Mismatched Thunder mode accepted.' }
+    }
     if (($settings.OF_QB5060 -ceq '1') -ne $archon) { throw 'Archon setting missing or leaked.' }
     foreach ($key in 'OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL','OF_DUTY_ULTIMA_TRIAL','OF_QB5061') {
         if (($settings[$key] -ceq '1') -ne $finale) { throw "Finale setting missing or leaked: $key" }
     }
     if ($archon) {
         $tail = if ($finale) { ',66058,70057,69408,69409,70058' } else { ',66058,70057' }
-        if (-not $settings.OF_QUEST_TRIAL.EndsWith($tail) -or $settings.OF_QUEST_TRIAL -match '(^|,)(66573|66711|69421)(,|$)') {
+        if ($dawn) { $tail += ',69410' }
+        if (-not $settings.OF_QUEST_TRIAL.EndsWith($tail) -or
+            $settings.OF_QUEST_TRIAL -match '(^|,)(66573|66711|69411|69412|69413|66725|66726|69421)(,|$)') {
             throw 'Incorrect end-of-ARR trial order.'
         }
     }
@@ -122,7 +138,7 @@ foreach ($name in $profiles) {
         $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929,finder-only-77' -or
         $settings.ContainsKey('OF_THUNDER_REPLAY'))) { throw 'Incomplete Thunder selection.' }
     if ($name -in $routes) {
-        $key = if ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
+        $key = if ($dawn) { 'OF_CHASE' } elseif ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
         foreach ($wrong in ($key,'OF_QUEST_TRIAL','OF_DUTY_WIRE')) {
             $incomplete = $settings.Clone()
             $incomplete[$wrong] = '0'
@@ -152,8 +168,9 @@ foreach ($name in $profiles) {
         if ($again[$key] -cne $settings[$key]) { throw "Setting changed after rollback: $key" }
     }
 }
+if (Test-Path Env:OF_THUNDER_PHASES) { throw 'Thunder phase setting leaked.' }
 'PASS preflight parameter binding for both sessions and exact no-start markers (no wrapper invoked)'
-"PASS $($profiles.Count) paired profiles including Archon, finale and Thunder"
+"PASS $($profiles.Count) paired profiles including Archon, finale, Dawn and Thunder"
 foreach ($city in $null,'limsa-banquet') {
     $env:OF_ARR_PROFILE = $city
     foreach ($profile in 'chapters','chapters-scenes') {

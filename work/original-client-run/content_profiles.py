@@ -59,6 +59,8 @@ _EXTENSIONS = {
     "finale": (((66573, "base"), (69408, "trial-scene"), (69409, "trial"), (70058, "trial"),
                 (66711, "base")), ("DUTY_CASTRUM_TRIAL", "DUTY_PRAETORIUM_TRIAL",
                                    "DUTY_ULTIMA_TRIAL", "QB5061")),
+    "dawn": (((69410, "trial-scene"), (69411, "base"), (69412, "base"), (69413, "base"),
+              (66725, "base")), ("DAWN", "CHASE")),
 }
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
                  for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", *_EXTENSIONS) for city in continuation.CITIES}
@@ -96,7 +98,8 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _SEGMENTS[_stage] = _SEGMENTS[_previous] + _quests
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
-_LATE_FLAGS = _STAGE_FLAGS["finale"] | {"OF_DUTY_THUNDER_TRIAL"}
+_LATE_FLAGS = _STAGE_FLAGS["dawn"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
+_THUNDER = ("thunder-check", "thunder-phases-check")
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
 _SASTASHA_CHECK = {f"{city}-sastasha-check": f"{city}-sastasha" for city in continuation.CITIES}
@@ -106,7 +109,7 @@ _NEXT_DUTY_CHECK = {f"{city}-{suffix}-check": (f"{city}-{suffix}", cfc, required
                         ("copperbell", 3, ("65781", "66213", "66196")))}
 _PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                 "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
-PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK) + ("thunder-check",)
+PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK) + _THUNDER
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
@@ -256,6 +259,7 @@ def _check_trial_actors(expected):
         if ((row["modelChara"], row["modelType"]) != (model, kind) or len(row["gear"]) != 10
                 or kind == 1 and len(row["customize26"]) != 26):
             raise ValueError(f"Incomplete trial actor {base}")
+    return bases
 
 
 def _check_final_battle(q, battles, scene):
@@ -346,6 +350,84 @@ def _check_late_duties(*cfcs):
             raise ValueError(f"Mismatched trial encounter {cfc}")
 
 
+# Sequence, territory, ENpcBase, placement and first scene. A dialogue at
+# another location or a repeat line cannot stand in for a progress target.
+_DAWN_TARGETS = {
+    69410: ((0, 212, 1006693, 4497337, 0), (1, 212, 1007722, 4497327, 2),
+            (2, 137, 1006273, 4258385, 3), (3, 137, 1006309, 4258213, 5),
+            (3, 137, 1006306, 4258196, 6), (4, 137, 1006305, 4258062, 7),
+            (6, 137, 1007738, 4500963, 13), (255, 137, 1007752, 4497680, 14)),
+    69411: ((0, 137, 1007739, 4497684, 0), (255, 212, 1006693, 4497337, 4)),
+    69412: ((0, 212, 1006693, 4497337, 0), (1, 212, 1006693, 4497337, 3),
+            (255, 156, 1006530, 4264514, 4)),
+    69413: ((0, 156, 1006530, 4264514, 0), (1, 140, 1003785, 3985698, 2),
+            (2, 212, 1006693, 4497337, 4), (255, 132, 1000168, 1141151, 6)),
+    66725: ((0, 132, 1000168, 1141151, 0), (1, 205, 1003027, 3877984, 2),
+            (255, 133, 1000692, 1170796, 8)),
+}
+
+
+def _check_dawn_placements():
+    required = {}
+    for targets in _DAWN_TARGETS.values():
+        for _, zone, actor, row, _ in targets:
+            required.setdefault(zone, set()).add((actor, row))
+    for zone, targets in required.items():
+        doc = json.loads(_dependency(f"npcs/{zone}.json", 1024*1024))
+        placed = [(a["enpcBaseId"], a["instanceId"]) for a in doc["npcs"]]
+        if doc["territory"] != zone or any(placed.count(pair) != 1 for pair in targets):
+            raise ValueError(f"Missing or ambiguous Dawn actor in {zone}")
+        if zone == 137 and [(a["eobjBaseId"], a["instanceId"]) for a in doc["eobjs"]
+                            if a["instanceId"] == 4500970] != [(2002841, 4500970)]:
+            raise ValueError("Mismatched chase object")
+
+
+def _check_dawn(q, scene):
+    qid = q["questId"]
+    targets = _DAWN_TARGETS[qid]
+    actors = [(s["seq"], t["territoryId"], t["enpcBaseId"], t["levelRow"])
+              for s in q["steps"] for t in s["targetEnpc"]]
+    expected = [(seq, actor, head) for seq, _, actor, _, head in targets]
+    mapped = [(i["sequence"], i["actor"]["id"], i["headScene"])
+              for i in scene["interactions"] if i["completesStep"]]
+    actions = [(s["seq"], i["actorId"], i["headScene"]) for s in q["steps"]
+               for i in s["interactions"] if i["completesStep"]]
+    steps = {s["seq"]: s for s in q["steps"]}
+    if (q["level"] != 50 or actors != [t[:4] for t in targets] or mapped != expected or actions != expected
+            or [s["seq"] for s in q["steps"]] != [*range(len(steps) - 1), 255]
+            or len(steps) != len({s[0] for s in targets}) + int(qid == 69410)):
+        raise ValueError(f"Incomplete Dawn targets for {qid}")
+    if qid == 69412:
+        # This handover must be attached to the report, not the previous talk.
+        for records in (steps[255]["interactions"], scene["interactions"]):
+            if [(i["headScene"], [t["eventItemId"] for t in i["tradeItems"]])
+                    for i in records if i["handsOverItems"]] != [(4, [2002997])]:
+                raise ValueError("Unexpected Dawn handover")
+        if _scene_rows(scene, (255,)) != [(255, 1006530, [4, 5])]:
+            raise ValueError("Missing Dawn handover response")
+    if qid != 69410:
+        return
+    # Entering the range alone is not a win. Require the reviewed enemy
+    # placement and keep the three warning/denial lines non-progressing.
+    triggers = json.loads(_dependency("quests/range-triggers.json", 256*1024))["rows"]
+    ranges = [r for r in triggers if r["questId"] == qid]
+    step = steps[5]
+    if (q["trial"]["switch"] != "OF_CHASE" or step["type"] != "station-proof"
+            or [(t["qty"], t["counter"]) for t in steps[3]["todos"]] != [(2, "UI8AL")]
+            or [(t["territoryId"], t["eobjId"], t["levelRow"]) for t in step["targetEobj"]]
+            != [(137, 2002841, 4500970)] or ranges != [step["eventRange"]]
+            or [(r["seq"], r["territory"], r["levelRow"], r["eventType"], r["shape"], r["serverEffect"])
+                for r in ranges] != [(5, 137, 8308399, 10, "cylinder", "none")]
+            or _scene_rows(scene, (5,)) != [(5, 1007738, [8]), (5, 2002841, [10]), (5, 1006305, [12])]):
+        raise ValueError("Mismatched Dawn chase trigger")
+    enemies = [(e["bnpcBaseId"], e["bnpcNameId"], e["eventEnemy"]["levelRow"],
+                e["eventEnemy"]["placement"]["territoryId"], e["eventEnemy"]["placement"]["object"])
+               for e in q["trial"]["eventEnemies"]]
+    models = json.loads(_dependency("bnpc-models.json", 1024*1024))["bases"]
+    if enemies != [(320, 687, 4500980, 137, 320)] or models["320"]["modelChara"] != 198:
+        raise ValueError("Missing Dawn chase enemy")
+
+
 def _check_extension(q, scene):
     qid = q["questId"]
     battles = [(s["seq"], s["questBattleId"]) for s in q["steps"] if s.get("questBattleId")]
@@ -360,6 +442,8 @@ def _check_extension(q, scene):
             raise ValueError(f"Invalid quest battle source for {qid}")
     elif battles:
         raise ValueError(f"Unexpected quest battle for {qid}")
+    if qid in _DAWN_TARGETS:
+        _check_dawn(q, scene)
     if qid != 66055:
         return
     doc = json.loads(_dependency("duties/cfc-58.json", 1024*1024))
@@ -469,7 +553,7 @@ def _checked_trials(base, segment, previous):
                       69409: [(2, 15)], 70058: [(2, 16), (4, 830)]}.get(qid, []):
             raise ValueError(f"Unexpected duty requirement for {qid}")
         expected = ("data/original-client/" + override) if source == "trial-scene" else scene
-        if qid == 69421:
+        if qid in (69410, 69421):
             expected = "trial/" + scene
         if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
             raise ValueError(f"Ambiguous scene source for {qid}")
@@ -492,8 +576,10 @@ def _banquet_trials(base, phase):
     """Check the entire next stage before adding any trial to the requested list."""
     try:
         additions = _checked_trials(base, _SEGMENTS[phase], 66347)
-        if phase == "finale":
+        if phase in ("finale", "dawn"):
             _check_late_duties(15, 16, 830)
+        if phase == "dawn":
+            _check_dawn_placements()
         _check_bray()
         if phase != "banquet":
             _check_titan()
@@ -517,7 +603,6 @@ def _check_thunder(q, scene):
                          (6, "instance-entry", []), (255, "report", [1009097])]
             or any(s.get("dutyClearCfcId") is not None for s in q["steps"])):
         raise ValueError("Unexpected Thunder progression")
-    _check_trial_actors(((2987, 345, 3),))
     _check_late_duties(77)
     ranges = json.loads(_dependency("quests/range-triggers.json", 256*1024))
     hints = [(r["seq"], r["territory"], r["levelRow"], r["eventType"], r["counter"], r["shape"], r["threshold"])
@@ -561,6 +646,16 @@ def _thunder(options):
     try:
         base = json.loads(_dependency("quests/playable.json", 4*1024*1024))
         _checked_trials(base["quests"], ((69421, "trial-scene"),), 66984)
+        actors = _check_trial_actors(((2987, 345, 3),))
+        if options[SELECTOR] == "thunder-phases-check":
+            # This add has no equipment or customization data. The single-boss
+            # comparison route must remain usable without a 2989 entry.
+            add = actors.get("2989")
+            if (add != {"modelChara": 418, "scale": 1.0, "modelType": 3}
+                    or type(add["modelChara"]) is not int or type(add["modelType"]) is not int
+                    or type(add["scale"]) not in (float, int)):
+                raise ValueError("Mismatched Thunder reinforcement model")
+            wanted["OF_THUNDER_PHASES"] = "1"
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
         raise ValueError("Malformed Thunder trial source") from exc
     wanted["OF_DUTY_WIRE"] = "spawnid,acs-late,finder,finder-929,finder-only-77"
@@ -588,7 +683,7 @@ def _arr(env):
         raise ValueError("The Brayflox switch must come from a named profile")
     if options.get(_LOCK, "") not in ("", "0"):
         raise ValueError("Temporary skill grants conflict with ARR progression")
-    if selected == "thunder-check":
+    if selected in _THUNDER:
         if any(raw.upper() == CONTENT and env[raw] for raw in env):
             raise ValueError("Thunder requires a separate session")
         return _thunder(options)
@@ -652,6 +747,11 @@ def _arr(env):
                 overlay[_TITAN] = "1"
             if phase in _STAGE_FLAGS:
                 overlay.update(dict.fromkeys(_STAGE_FLAGS[phase], "1"))
+            if phase == "dawn":
+                required = ("OF_SCENES_NEW", "OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_EVENT_ENEMIES",
+                            "OF_QUEST_VARS", "OF_QUEST_VARS_SEED", "OF_QUEST_RANGE", "OF_QUEST_RANGE_FALLBACK")
+                if any(merged.get(key) != "1" for key in required):
+                    raise ValueError("Incomplete Dawn route")
     if not overlay.keys() <= KEYS:
         raise ValueError("Unapproved ARR setting")
     overlay[_LOCK] = "0"

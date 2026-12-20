@@ -2944,7 +2944,7 @@ public sealed partial class Bridge : IDisposable
                     ?? throw new RuleException("contest-entry-refused", "Quest contest is not available.");
                 fields.StartQuestContest(career, story, host, launch, tick, contestAttempt);
             }
-            else if (archon) fields.StartArchon(career,story,host,launch,tick);
+            else if (archon) fields.StartArchon(career,story,host,launch,tick,() => qbInstance!.Due()!=null);
             else fields.StartQuestBattleInstance(career, story, host, launch, tick, companions);
         }
         catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)

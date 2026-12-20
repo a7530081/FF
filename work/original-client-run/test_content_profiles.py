@@ -41,8 +41,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 91)
-        self.assertEqual(len(set(profiles.PROFILES)), 91)
+        self.assertEqual(len(profiles.PROFILES), 95)
+        self.assertEqual(len(set(profiles.PROFILES)), 95)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -77,7 +77,7 @@ class ContentProfiles(unittest.TestCase):
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL", "OF_QB5060", "OF_QB5061", "OF_DUTY_CASTRUM_TRIAL",
             "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_DUTY_THUNDER_TRIAL",
-            "OF_EXPANSION_TERRAIN"}, profiles.KEYS)
+            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_THUNDER_PHASES"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -189,6 +189,27 @@ class ContentProfiles(unittest.TestCase):
                     self.assertEqual(full[LOCK], "0")
                     self.assertEqual(full["OF_DUTY_WIRE"], DEFAULTS["OF_DUTY_WIRE"])
 
+    def test_dawn_reuses_finale_and_stops_at_66725(self):
+        for city in ("uldah", "gridania", "limsa"):
+            for defaults in ({}, {**DEFAULTS, **SYSTEMS}):
+                with self.subTest(city=city, systems=bool(defaults)):
+                    prior = profiles.resolve({SELECT: city + "-finale", **defaults})
+                    delta = profiles.resolve({SELECT: city + "-dawn", **defaults})
+                    self.assertEqual(delta, {**prior, IDS: prior[IDS] + ",69410", "OF_DAWN": "1", "OF_CHASE": "1"})
+                    full = {**defaults, **delta}
+                    for name in ("OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_EVENT_ENEMIES", "OF_QUEST_VARS",
+                                 "OF_QUEST_RANGE", "OF_QUEST_RANGE_FALLBACK", "OF_QUEST_VARS_SEED", "OF_SCENES_NEW"):
+                        self.assertEqual(full[name], "1")
+                    self.assertTrue(set(delta[IDS].split(",")).isdisjoint(
+                        {"66711", "69411", "69412", "69413", "66725", "66726", "69421"}))
+        self.assertEqual(profiles._SEGMENTS["dawn"][-5:], ((69410, "trial-scene"), (69411, "base"),
+                         (69412, "base"), (69413, "base"), (66725, "base")))
+        for key, value in (("OF_DAWN", "1"), ("OF_CHASE", "1"), ("OF_QUEST_ALLOW_HANDOVER", "0"),
+                           ("OF_QUEST_EVENT_ENEMIES", "0"), ("OF_QUEST_RANGE", "0"), ("OF_QUEST_RANGE_FALLBACK", "0"),
+                           ("OF_QUEST_VARS_COMPLETE", "first"), ("OF_QUEST_VARS_SEED", "off"), (IDS, "69410,66726")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "uldah-dawn", key: value})
+
     def test_thunder_separate_finder_and_no_replay(self):
         expected = {IDS: "69421", LOCK: "0", "OF_DUTY_THUNDER_TRIAL": "1", "OF_DUTY_COMBAT": "1",
                     "OF_QUEST_RANGE": "1", "OF_QUEST_RANGE_FALLBACK": "1", "OF_EXPANSION_TERRAIN": "1",
@@ -207,6 +228,38 @@ class ContentProfiles(unittest.TestCase):
                        {profiles.CONTENT: "chapters"}, {"OF_DUTY_THUNDER_TRIAL": "1"}, {"OF_QB5060": "1"}):
             with self.subTest(manual=manual), self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "thunder-check", **manual})
+
+    def test_thunder_phases_only_adds_the_reinforcement_switch(self):
+        phase = "OF_THUNDER_PHASES"
+        for defaults in ({}, DEFAULTS, {**DEFAULTS, **SYSTEMS}):
+            regular = profiles.resolve({SELECT: "thunder-check", **defaults})
+            alternate = profiles.resolve({SELECT: "thunder-phases-check", **defaults})
+            self.assertNotIn(phase, regular)
+            self.assertEqual(alternate, {**regular, phase: "1"})
+        for profile in ("thunder-check", "thunder-phases-check", "limsa-dawn", "uldah-sastasha-check"):
+            for value in ("0", "1"):
+                with self.subTest(profile=profile, value=value), self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: profile, phase: value})
+
+    def test_thunder_phases_refuses_missing_wrong_or_equipped_actor(self):
+        read = profiles._dependency
+        regular = profiles.resolve({SELECT: "thunder-check"})
+        for change in (None, dict(modelChara=345), dict(modelType=1), dict(scale=1.2), dict(scale=True),
+                       dict(gear=[]), dict(npcEquip=0), dict(customize26=[]), dict(other=0)):
+            def variant(key, limit):
+                raw = read(key, limit)
+                if key != "bnpc-models-trials.json":
+                    return raw
+                doc = json.loads(raw)
+                if change is None:
+                    del doc["bases"]["2989"]
+                else:
+                    doc["bases"]["2989"].update(change)
+                return json.dumps(doc).encode()
+            with self.subTest(change=change), patch.object(profiles, "_dependency", variant):
+                self.assertEqual(profiles.resolve({SELECT: "thunder-check"}), regular)
+                with self.assertRaisesRegex(ValueError, "reinforcement model"):
+                    profiles.resolve({SELECT: "thunder-phases-check"})
 
     def test_archon_and_finale_refuse_manual_activations(self):
         for key, value in (("OF_QB5060", "1"), ("OF_QB5061", "1"), ("OF_DUTY_CASTRUM_TRIAL", "1"),
@@ -233,6 +286,17 @@ class ContentProfiles(unittest.TestCase):
             ("gridania-finale", "spawns/encounters/1043.json", lambda d: d.update(ambient=[])),
             ("gridania-finale", "duties/cfc-16.json", lambda d: d["duty"].update(territoryType=1048)),
             ("gridania-finale", "spawns/encounters/1048.json", lambda d: d["ambient"].pop()),
+            ("limsa-dawn", "quests/trial/69410.json", lambda d: d["trial"].update(eventEnemies=[])),
+            ("limsa-dawn", "quests/trial/69410.json", lambda d: d["steps"][3]["targetEnpc"].reverse()),
+            ("limsa-dawn", "quests/trial/scenes/69410.json",
+             lambda d: next(i for i in d["interactions"] if i["sequence"] == 5).update(completesStep=True)),
+            ("limsa-dawn", "quests/range-triggers.json", lambda d: d.update(rows=[])),
+            ("limsa-dawn", "quests/scenes/69412.json",
+             lambda d: next(i for i in d["interactions"] if i["sequence"] == 255).update(tradeItems=[])),
+            ("limsa-dawn", "quests/playable.json",
+             lambda d: next(i for i in d["quests"] if i["questId"] == 66725)["requirements"].update(previous=[69412])),
+            ("limsa-dawn", "npcs/205.json", lambda d: d.update(npcs=[])),
+            ("limsa-dawn", "spawns/encounters/1048.json", lambda d: d.update(ambient=[])),
             ("thunder-check", "quests/trial/69421.json", lambda d: d["steps"][5].update(dutyClearCfcId=77)),
             ("thunder-check", "bnpc-models-trials.json", lambda d: d["bases"].pop("2987")),
             ("thunder-check", "quests/range-triggers.json", lambda d: d.update(rows=[])),
@@ -253,6 +317,8 @@ class ContentProfiles(unittest.TestCase):
                 profiles.resolve({SELECT: name})
         for name, path in (("limsa-finale", "spawns/1044.json"), ("limsa-finale", "spawns/1048.json"),
                            ("limsa-finale", "quests/trial/66573.json"), ("limsa-finale", "quests/trial/66711.json"),
+                           ("limsa-dawn", "quests/trial/69411.json"), ("limsa-dawn", "quests/trial/66725.json"),
+                           ("limsa-dawn", "quests/scenes/69413.json"), ("limsa-dawn", "quests/trial/scenes/69410.json"),
                            ("limsa-archon", "quests/trial/scenes/70057.json"), ("thunder-check", "npcs/152.json"),
                            ("thunder-check", "spawns/374.json"), ("thunder-check", "spawns/encounters/374.json")):
             with self.subTest(path=path), patch.object(profiles, "_exists", lambda p: exists(p) != (p == path)):
@@ -593,6 +659,10 @@ class ContentProfiles(unittest.TestCase):
                                      profiles.resolve({SELECT: "gridania-copperbell-check", **DEFAULTS})),
                                     ([], {SELECT: "thunder-check", **DEFAULTS},
                                      profiles.resolve({SELECT: "thunder-check", **DEFAULTS})),
+                                    ([], {SELECT: "thunder-phases-check", **DEFAULTS},
+                                     profiles.resolve({SELECT: "thunder-phases-check", **DEFAULTS})),
+                                    ([], {SELECT: "limsa-dawn", **DEFAULTS},
+                                     profiles.resolve({SELECT: "limsa-dawn", **DEFAULTS})),
                                     ([], {SELECT: "uldah-finale", **DEFAULTS, **SYSTEMS},
                                      profiles.resolve({SELECT: "uldah-finale", **DEFAULTS, **SYSTEMS})),
                                     ([], {SELECT: "limsa-banquet"}, profiles.resolve({SELECT: "limsa-banquet"})),

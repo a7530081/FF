@@ -15,8 +15,11 @@ pwsh -NoProfile -NonInteractive -File work/codex/integration/archon-live-host/ch
 | Full | 使用正式 Bridge.Load、Handle、Tick 和 Drain 完成下列各項。 |
 | Batch | 使用相同組件先驗 Disabled 再驗 Full。 |
 | Minimum | 只改成任務接取等級 THM 49、裝等 48 的起始裝備，完整重跑 Full。 |
+| Toggle | 在 140 標記等野怪自然開戰，切換自動戰鬥時須保留同一敵人、仇恨與空隊伍狀況。 |
 | Matrix | 同一套組件依次跑 Disabled、Full、Minimum，每次都另開全新測試資料與程序。 |
-| Restart | 第二波剛開始及戰場判勝待返回時，分別呼叫正式斷線處理、關閉 Bridge、使用同一隔離資料重開。兩次都應回到戰前標記且停在階段 3，最後重打才可領獎。 |
+| Verify | 一次建置後依次跑 Matrix、Restart、Toggle，每個模式使用不同角色。 |
+| Knockout | 獨立檢查死亡重試。擊倒首敵後停止施法，等增援實際打倒角色，再驗裝備耐久、回區、重新挑戰及單次獎勵。 |
+| Restart | 第二波剛開始及戰場判勝待返回時，分別呼叫正式斷線處理、關閉 Bridge、使用同一隔離資料重開。兩次都應回到戰前標記且停在階段 3，若 140 的騎士主動攻擊，用正常技能請求擊倒後才可重進。野外經驗單獨列出，最後重打才可領任務獎勵。 |
 
 ## 驗收範圍
 
@@ -28,4 +31,4 @@ pwsh -NoProfile -NonInteractive -File work/codex/integration/archon-live-host/ch
 
 ## 讀取結果
 
-每個驗收輸出目錄的 `bridge.log` 留存伺服器訊息。全部通過才建立 `result.json`，內含模式、建置來源、斷言數與檢查紀錄。戰鬥紀錄中的 `intake` 逐波統計每 tick 角色生命值淨下降量，未計生命上限異動的 tick，同一 tick 的傷害與回復會相抵。Probe 的 `probeOnly` 為 true，不能當作通關。此驗收不啟動遊戲、不監聽網路。實機顯示、任務標誌、過場與選項對應、實際按鍵施放、戰鬥平衡和客戶端戰鬥表現仍需另驗。
+`Verify` 與 `Knockout` 需各跑一次才能涵蓋所有情境。每個驗收輸出目錄的 `bridge.log` 留存伺服器訊息。全部通過才建立 `result.json`，內含模式、建置來源、斷言數與檢查紀錄。戰鬥紀錄中的 `intake` 逐波統計每 tick 角色生命值淨下降量，未計生命上限異動的 tick，同一 tick 的傷害與回復會相抵。Probe 的 `probeOnly` 為 true，不能當作通關。此驗收不啟動遊戲、不監聽網路。實機顯示、任務標誌、過場與選項對應、實際按鍵施放、戰鬥平衡和客戶端戰鬥表現仍需另驗。

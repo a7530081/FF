@@ -1,0 +1,472 @@
+{
+  "test": "archon-live-host",
+  "route": {
+    "questId": 70057,
+    "battleId": 5060,
+    "territories": [
+      212,
+      140,
+      1049,
+      140
+    ],
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      255,
+      "completed"
+    ]
+  },
+  "scope": "Bridge.Load / Handle / Tick / Drain / CloseFrontSession / Dispose",
+  "network": false,
+  "listener": false,
+  "liveClient": false,
+  "fixture": "各模式各自建立 THM 合成角色。只準備起始裝備、等級和任務先決條件 66058 與 66236。以 travel 輔助定位，任務戰鬥使用伺服器自動施法及目標選取。",
+  "restrictions": [
+    "未注入勝利或修改角色進度通關。",
+    "Restart 在同一測試程序內關閉並重建 Bridge，各次均讀回該次新角色。",
+    "掉線復原會產生新的公開野外場次。若遭第四大隊騎士主動攻擊，須以技能請求正常擊倒。每隻野怪的 70 經驗另計。"
+  ],
+  "commands": {
+    "source": "pwsh -NoProfile -NonInteractive -File work/codex/integration/archon-live-host/check.ps1 -Mode Verify",
+    "package": "相同命令另附 -Stage 與 work/e27/suite 下的套件資料夾名稱，驗證套件清單中五個 DLL 的 SHA-256。",
+    "legacy": "舊包 v2-hn1a59ea 先分別執行 -Mode Matrix 和 -Mode Restart，再單獨跑 -Mode Toggle 重現仇恨問題。",
+    "restart": "使用舊包的 Restart 不會切換野外自動戰鬥，會送出技能請求清怪。",
+    "currentPackage": [
+      "pwsh -NoProfile -NonInteractive -File work/codex/integration/archon-live-host/check.ps1 -Mode Verify -Stage v2-d0sw5_99",
+      "pwsh -NoProfile -NonInteractive -File work/codex/integration/archon-live-host/check.ps1 -Mode Knockout -Stage v2-d0sw5_99"
+    ]
+  },
+  "evidence": "resultId 對應工作目錄 work/e27/suite/results/archon-live-host-<resultId>/result.json。失敗案例只留 bridge.log。",
+  "tickRate": 60,
+  "oldPackage": {
+    "stage": "v2-hn1a59ea",
+    "release": "v2-6b12dbec55250cb5",
+    "verifiedModules": 5,
+    "passed": 503,
+    "runs": [
+      {
+        "mode": "disabled",
+        "passed": 10,
+        "resultId": "a19604da29aa4e75876ee040f116c964",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "full",
+        "passed": 155,
+        "resultId": "ee5a201376af4d4796d53d5d3bf811e9",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "minimum",
+        "passed": 155,
+        "resultId": "91f1612f942c4be897938ce3fc6ca6c0",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "restart",
+        "passed": 183,
+        "resultId": "6b9221580de749058c4aca4ad8b157a9",
+        "sameSummaryAsPatchedSource": true
+      }
+    ],
+    "failingToggle": {
+      "resultId": "6463e2c22d304d95b294f16537efe6f4",
+      "actor": "m140.4308071",
+      "command": "auto on",
+      "before": "engaged",
+      "immediate": "returning",
+      "nextTick": "returning",
+      "combat": false,
+      "killDelta": 0
+    }
+  },
+  "correctedSource": {
+    "passed": 537,
+    "moduleSha256": {
+      "OriginalFront": "a7d0630bd7279d8f9555395660e132636931d68688a302169846426555285862",
+      "Server": "d5d3b85e5a9222fc306f6296a8e412aa9f09a988ea9c267714290f49acdc2059",
+      "Runs": "9b099e7a0dd365d6a80915a283afd5649ca27c3663c861a4d2a225411d82ff7c",
+      "Combat": "8a594b4c79b7e3f6cbbb0d2ca6ad163f97288d82b8c0671fe23723cf921e45e9",
+      "Geometry": "dfd99af10a96ef8b29c396f37dafe5083167b80742ca6181e7f52b548d14dde4"
+    },
+    "runs": [
+      {
+        "mode": "disabled",
+        "passed": 10,
+        "resultId": "10db6c8270d6463991bf5cae31c5a58c",
+        "trial": false,
+        "battle": false,
+        "accept": false
+      },
+      {
+        "mode": "full",
+        "passed": 155,
+        "resultId": "45ed18d554e446aab7e4718f9e3a4db6",
+        "start": {
+          "job": "THM",
+          "level": 50,
+          "itemLevel": 115
+        },
+        "first": {
+          "outcome": "abandoned",
+          "defeated": 1,
+          "stage": 3,
+          "award": false,
+          "outdoorKills": 0
+        },
+        "finish": {
+          "enemies": 6,
+          "waves": [
+            1,
+            2,
+            3
+          ],
+          "actorDamage": 15067,
+          "bossHeldAt1": 3975,
+          "recoveryTick": 4005,
+          "restoredHp": 1181,
+          "bound": true,
+          "finalDefeat": 4265,
+          "victoryTick": 4325,
+          "victoryHp": 2806,
+          "returnTick": 4505,
+          "territory": 140,
+          "landing": {
+            "X": -461.61,
+            "Y": 22.911,
+            "Z": -477.19
+          },
+          "stage": 4,
+          "advances": 1,
+          "earlyAward": false,
+          "outdoorKills": 0
+        },
+        "report": {
+          "paidOnce": true,
+          "deltaGil": 3463,
+          "deltaCareerExp": 331,
+          "choice": 3,
+          "item": 5826,
+          "quantity": 2
+        },
+        "duplicateClaimsRejected": 2,
+        "persisted": [
+          "prompt",
+          "abandoned",
+          "returned",
+          "reportable",
+          "paid",
+          "reopened"
+        ]
+      },
+      {
+        "mode": "minimum",
+        "passed": 155,
+        "resultId": "01962f4dcf3d4ef182d13953d8ca6979",
+        "start": {
+          "job": "THM",
+          "level": 49,
+          "itemLevel": 48
+        },
+        "first": {
+          "outcome": "abandoned",
+          "defeated": 1,
+          "stage": 3,
+          "award": false,
+          "outdoorKills": 0
+        },
+        "finish": {
+          "enemies": 6,
+          "waves": [
+            1,
+            2,
+            3
+          ],
+          "actorDamage": 15134,
+          "bossHeldAt1": 4974,
+          "recoveryTick": 5004,
+          "restoredHp": 1181,
+          "bound": true,
+          "finalDefeat": 5490,
+          "victoryTick": 5550,
+          "victoryHp": 1110,
+          "returnTick": 5730,
+          "territory": 140,
+          "landing": {
+            "X": -461.61,
+            "Y": 22.911,
+            "Z": -477.19
+          },
+          "stage": 4,
+          "advances": 1,
+          "earlyAward": false,
+          "outdoorKills": 0
+        },
+        "report": {
+          "paidOnce": true,
+          "deltaGil": 3463,
+          "deltaCareerExp": 527,
+          "choice": 3,
+          "item": 5826,
+          "quantity": 2
+        },
+        "duplicateClaimsRejected": 2,
+        "persisted": [
+          "prompt",
+          "abandoned",
+          "returned",
+          "reportable",
+          "paid",
+          "reopened"
+        ]
+      },
+      {
+        "mode": "restart",
+        "passed": 183,
+        "resultId": "7dc09d06c64b4fd592cb76d3313d31dc",
+        "start": {
+          "job": "THM",
+          "level": 50,
+          "itemLevel": 115
+        },
+        "interruptions": [
+          {
+            "disconnect": "mid-fight",
+            "tick": 574,
+            "kills": 1,
+            "seq": 3,
+            "issuedReward": false
+          },
+          {
+            "outdoorCombat": true,
+            "hostiles": [
+              "m140.4308071"
+            ],
+            "spells": [
+              152,
+              141,
+              141,
+              141
+            ],
+            "elapsed": 620,
+            "gil": 0,
+            "careerExp": 70,
+            "seq": 3,
+            "preventedEntry": true
+          },
+          {
+            "disconnect": "pending-return",
+            "tick": 4319,
+            "kills": 6,
+            "seq": 3,
+            "issuedReward": false
+          },
+          {
+            "outdoorCombat": true,
+            "hostiles": [
+              "m140.4308071"
+            ],
+            "spells": [
+              152,
+              141,
+              141,
+              141
+            ],
+            "elapsed": 620,
+            "gil": 0,
+            "careerExp": 70,
+            "seq": 3,
+            "preventedEntry": true
+          }
+        ],
+        "finish": {
+          "enemies": 6,
+          "waves": [
+            1,
+            2,
+            3
+          ],
+          "actorDamage": 15067,
+          "bossHeldAt1": 3909,
+          "recoveryTick": 3939,
+          "restoredHp": 1181,
+          "bound": true,
+          "finalDefeat": 4199,
+          "victoryTick": 4259,
+          "victoryHp": 2771,
+          "returnTick": 4439,
+          "territory": 140,
+          "landing": {
+            "X": -461.61,
+            "Y": 22.911,
+            "Z": -477.19
+          },
+          "stage": 4,
+          "advances": 1,
+          "earlyAward": false,
+          "outdoorKills": 0
+        },
+        "report": {
+          "paidOnce": true,
+          "deltaGil": 3463,
+          "deltaCareerExp": 331,
+          "choice": 3,
+          "item": 5826,
+          "quantity": 2
+        },
+        "duplicateClaimsRejected": 2,
+        "persisted": [
+          "prompt",
+          "mid-fight",
+          "pending-return",
+          "returned",
+          "reportable",
+          "paid",
+          "reopened"
+        ]
+      },
+      {
+        "mode": "toggle",
+        "passed": 34,
+        "resultId": "da52faf0af134c2aa48928bec4412fcf",
+        "start": {
+          "job": "THM",
+          "level": 50,
+          "itemLevel": 115
+        },
+        "target": "m140.4308071",
+        "switches": [
+          "auto on",
+          "auto off",
+          "auto off"
+        ],
+        "combatKept": true
+      }
+    ]
+  },
+  "remaining": [
+    "客戶端事件、鏡頭、選項與過場未測。",
+    "實體配置、血量、回復比例、束縛與存活判定時間均為本機改編參數。",
+    "未驗證原版操作難度，其他職業未納入這組測試。"
+  ],
+  "currentPackage": {
+    "stage": "v2-d0sw5_99",
+    "release": "v2-03f1496dca856630",
+    "verifiedModules": 5,
+    "moduleSha256": {
+      "OriginalFront": "6048a2ec6a6b6e26d8cc9b2687c200a894df8c00d04e71f77fa0f130745dfd2c",
+      "Server": "7483955b1936704267cc3c06517f57f5994345f678b08ab0475e27a3e1edb8d4",
+      "Runs": "b67a64f7bd4370407ceb9239f4a2a6433661b6c0637d0b26ad25224d17385aed",
+      "Combat": "818d96102a357d824f94e03b272b31b001ec9abea5bb6ccb19b395120b5b99d0",
+      "Geometry": "59754b617790b75e5766cad6ab912eefbf3ac63f5a63b4a68933e40b6663ca4f"
+    },
+    "passed": 693,
+    "verified": 537,
+    "knockout": 156,
+    "runs": [
+      {
+        "mode": "disabled",
+        "passed": 10,
+        "resultId": "8b9e90b4c475425e9aa777eb7eec061a",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "full",
+        "passed": 155,
+        "resultId": "91711de9701d40b4a5ce0d1c94d3c32e",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "minimum",
+        "passed": 155,
+        "resultId": "47c8b8669e0c4a4aacd42d26d70e4c26",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "restart",
+        "passed": 183,
+        "resultId": "1017093ac08a49a3a8617c632f3e7990",
+        "sameSummaryAsPatchedSource": true
+      },
+      {
+        "mode": "toggle",
+        "passed": 34,
+        "resultId": "c8e56a87270a4d07bf4d114077d094dd",
+        "sameSummaryAsPatchedSource": true
+      }
+    ],
+    "deathAndRetry": {
+      "mode": "knockout",
+      "passed": 156,
+      "resultId": "53426dfc42a54fd0b669070fe4aadc30",
+      "start": {
+        "job": "THM",
+        "level": 50,
+        "itemLevel": 115
+      },
+      "finish": {
+        "enemies": 6,
+        "waves": [
+          1,
+          2,
+          3
+        ],
+        "actorDamage": 15067,
+        "bossHeldAt1": 3975,
+        "recoveryTick": 4005,
+        "restoredHp": 1181,
+        "bound": true,
+        "finalDefeat": 4265,
+        "victoryTick": 4325,
+        "victoryHp": 2814,
+        "returnTick": 4505,
+        "territory": 140,
+        "landing": {
+          "X": -461.61,
+          "Y": 22.911,
+          "Z": -477.19
+        },
+        "stage": 4,
+        "advances": 1,
+        "earlyAward": false,
+        "outdoorKills": 0
+      },
+      "report": {
+        "paidOnce": true,
+        "deltaGil": 3463,
+        "deltaCareerExp": 331,
+        "choice": 3,
+        "item": 5826,
+        "quantity": 2
+      },
+      "duplicateClaimsRejected": 2,
+      "persisted": [
+        "prompt",
+        "knockout",
+        "returned",
+        "reportable",
+        "paid",
+        "reopened"
+      ],
+      "first": {
+        "outcome": "lost",
+        "reason": "qb5060:actor",
+        "wave": 2,
+        "actorHp": 0,
+        "defeated": 1,
+        "knockoutTick": 5940,
+        "returnTick": 6120,
+        "territory": 140,
+        "stage": 3,
+        "advances": 0,
+        "outdoorKills": 0,
+        "earlyAward": false,
+        "damagedEquipment": 11,
+        "conditionLostPerItem": 600
+      }
+    }
+  }
+}

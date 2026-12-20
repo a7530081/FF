@@ -3,7 +3,8 @@
 param(
     [Parameter(ParameterSetName='Package',Mandatory=$true)]
     [ValidatePattern('^v2-[a-z0-9_-]{8}$')][string]$Stage,
-    [Parameter(ParameterSetName='Source')][switch]$Source
+    [Parameter(ParameterSetName='Source')][switch]$Source,
+    [ValidateSet('control','success','wipe','all')][string]$Case='control'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
@@ -89,7 +90,11 @@ Invoke-ThunderHostCheck @('build',(Join-Path $PSScriptRoot 'ThunderHost.csproj')
     '--disable-build-servers','-m:1','-v:q','-p:UseSharedCompilation=false','-p:NuGetAudit=false',"-p:PackageDir=$package")
 $bin = Join-Path $out 'bin/ThunderHost/release'
 if ($Stage) { Assert-ThunderStage $bin }
-Invoke-ThunderHostCheck @((Join-Path $bin 'ThunderHost.dll'),$root,$mode)
+$cases = if ($Case -eq 'all') { @('control','success','wipe') } else { @($Case.ToLowerInvariant()) }
+foreach ($scenario in $cases) {
+    Write-Output "Scenario $scenario"
+    Invoke-ThunderHostCheck @((Join-Path $bin 'ThunderHost.dll'),$root,$mode,$scenario)
+}
 if ($Stage) {
     Assert-ThunderStage $package
     Assert-ThunderStage $bin

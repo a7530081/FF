@@ -11,8 +11,21 @@ snapshots. Use it without `--check` or `--write`.
 The current inventory includes 70057 and 69421 alongside the 19 compiled
 routes. Of the same 1,035 rows, 311 have a source and 224 meet the merged
 prerequisite graph. The 2.0 graph includes 218 rows across all three cities.
-69421 still requires 66984, which is outside that closure. Its independent
-profile cannot extend a city route.
+69421 still requires 66984, which is outside that closure. Both independent
+Thunder profiles select 69421 and contribute one distinct source together.
+
+The three Dawn profiles now select 69410 after 66711. The default quests
+69411, 69412, 69413 and 66725 then satisfy their graph prerequisites.
+The 95 ARR profiles cover 114 distinct trial IDs. Combined with the 143
+default IDs, that gives 257 named or default sources. Their merged graph
+reaches the same 224 rows as the full source inventory. The reference
+graph ignores mutually exclusive profiles, quest flags and character state.
+
+Both graphs stop at 66726. Adding that row in memory gives the named graph
+two more rows, 66726 and 66727. Trial 66728 lacks a named profile. The
+full graph instead reaches 239 rows before 66897. A second simulated
+addition of 66897 gives another 12 rows, including 66984 and 69421.
+Neither simulated addition counts toward the current inventory.
 
 Of 724 one-source simulations, only 66726 changes the closure. It connects
 14 existing rows in addition to itself. Of the 87 existing rows outside the

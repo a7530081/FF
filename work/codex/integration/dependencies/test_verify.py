@@ -27,10 +27,10 @@ def info(size=41, mode=stat.S_IFREG, links=1, attrs=0, mtime=10):
                            st_dev=14, st_ino=55, st_mtime_ns=mtime)
 
 
-def index():
+def index(profile=v.PROFILE):
     return {
-        "profile": v.PROFILE, "release": RELEASE, "absent": list(v.ABSENT),
-        "files": {p: {"bytes": 41, "sha256": "f" * 64, "group": g} for p, g in v.FILES.items()},
+        "profile": profile, "release": RELEASE, "absent": list(v.absent(profile)),
+        "files": {p: {"bytes": 41, "sha256": "f" * 64, "group": g} for p, g in v.selection(profile).items()},
     }
 
 
@@ -51,7 +51,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V11_FILES), 1182)
         self.assertEqual(len(v.V12_FILES), 1192)
         self.assertEqual(len(v.V13_FILES), 1215)
-        self.assertEqual(len(v.FILES), 1243)
+        self.assertEqual(len(v.V14_FILES), 1243)
+        self.assertEqual(len(v.FILES), 1250)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -59,7 +60,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V11_ABSENT), 107)
         self.assertEqual(len(v.V12_ABSENT), 121)
         self.assertEqual(len(v.V13_ABSENT), 129)
-        self.assertEqual(len(v.ABSENT), 139)
+        self.assertEqual(len(v.V14_ABSENT), 139)
+        self.assertEqual(len(v.ABSENT), 147)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -460,6 +462,87 @@ class BindingChecks(unittest.TestCase):
                 self.assertTrue(doc["interactions"])
             previous = qid
 
+    def test_dawn_inputs_match_selected_route(self):
+        folder = v.CLIENT + "/quests"
+        tree = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
+        targets, = [ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+                    and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "_DAWN_TARGETS"]
+        self.assertEqual(tuple(targets), (69410, 69411, 69412, 69413, 66725))
+        self.assertEqual(v.DAWN_BASE, tuple(targets)[1:])
+        self.assertEqual(set(v.FILES) - set(v.V14_FILES),
+                         {f"{folder}/trial/69410.json", f"{folder}/trial/scenes/69410.json",
+                          *(f"{folder}/scenes/{qid}.json" for qid in targets)})
+        self.assertEqual(set(v.ABSENT) - set(v.V14_ABSENT),
+                         {f"{folder}/trial/{prefix}{qid}.json" for qid in v.DAWN_BASE for prefix in ("", "scenes/")})
+        self.assertNotIn(f"{folder}/e27-gap-cap-3/69410.json", v.FILES)
+        base = self.table(folder + "/playable.json")["quests"]
+        zones = {zone for group in targets.values() for _, zone, _, _, _ in group}
+        self.assertEqual(zones, {212, 137, 156, 140, 132, 205, 133})
+        npc = {zone: self.table(f"{v.CLIENT}/npcs/{zone}.json") for zone in zones}
+        previous = 66711
+        for qid, sites in targets.items():
+            rows = [r for r in base if r["questId"] == qid]
+            if qid == 69410:
+                self.assertFalse(rows)
+                quest = self.table(f"{folder}/trial/69410.json")
+            else:
+                quest, = rows
+            scene = f"scenes/{qid}.json"
+            selected = "trial/" + scene if qid == 69410 else scene
+            self.assertEqual(quest["sceneMapFile"], selected)
+            req = quest["requirements"]
+            self.assertEqual((quest["level"], req["previous"], req["previousJoin"]), (50, [previous], "all"))
+            doc = self.table(f"{folder}/{selected}")
+            for source in (doc, self.table(f"{folder}/{scene}")):
+                self.assertEqual((source["questId"], source["nativeId"]), (qid, quest["nativeId"]))
+            resolved = [(i["sequence"], i["actor"]["id"], i["headScene"])
+                        for i in doc["interactions"] if i["completesStep"]]
+            self.assertEqual(resolved, [(seq, actor, head) for seq, _, actor, _, head in sites])
+            for _, zone, actor, row, _ in sites:
+                self.assertEqual([(r["enpcBaseId"], r["instanceId"]) for r in npc[zone]["npcs"]
+                                  if r["instanceId"] == row], [(actor, row)])
+            previous = qid
+        self.assertEqual([(r["eobjBaseId"], r["instanceId"]) for r in npc[137]["eobjs"]
+                          if r["instanceId"] == 4500970], [(2002841, 4500970)])
+
+    def test_chase_and_handover_inputs(self):
+        folder = f"{v.CLIENT}/quests"
+        trial = self.table(f"{folder}/trial/69410.json")
+        self.assertEqual(trial["trial"]["switch"], "OF_CHASE")
+        enemy, = trial["trial"]["eventEnemies"]
+        point = enemy["eventEnemy"]["placement"]
+        self.assertEqual((enemy["bnpcBaseId"], enemy["bnpcNameId"], point["levelId"], point["territoryId"],
+                          point["object"]), (320, 687, 4500980, 137, 320))
+        self.assertEqual(self.table(f"{v.CLIENT}/bnpc-models.json")["bases"]["320"]["modelChara"], 198)
+        trigger, = [r for r in self.table(f"{folder}/range-triggers.json")["rows"] if r["questId"] == 69410]
+        self.assertEqual((trigger["seq"], trigger["levelRow"], trigger["serverEffect"]), (5, 8308399, "none"))
+        self.assertEqual(trial["steps"][5]["eventRange"], trigger)
+        exchange, = [r for r in self.table(f"{folder}/quest-vars.json")["quests"] if r["questId"] == 69412]
+        items = [(s["seq"], r["eventItemId"], r["var"], r["seed"]) for s in exchange["seqs"] for r in s["items"]]
+        self.assertEqual(items, [(1, 2002997, "UI8BH", None), (255, 2002997, "UI8BH", 1)])
+        scenes = self.table(f"{folder}/scenes/69412.json")["interactions"]
+        self.assertEqual([(s["sequence"], s["headScene"], t["eventItemId"]) for s in scenes if s["handsOverItems"]
+                          for t in s["tradeItems"]], [(255, 4, 2002997)])
+
+    def test_scholar_existing_action_and_duty_add(self):
+        starter = self.table(v.SCH_STARTER)
+        scholar, = [r for r in starter["jobs"] if r["id"] == "SCH"]
+        self.assertEqual((scholar["sourceClassJobId"], scholar["requiredUnlocks"]), (28, ["jobquest.66633"]))
+        self.assertEqual(scholar["requiredRoleAbilityIds"][1:4], ["sch.physick", "sch.adloquium", "sch.succor"])
+        self.assertEqual(scholar["requiredRoleAbilityIds"].count("sch.adloquium"), 1)
+        self.assertIn("sch.adloquium", scholar["allowedSkillIds"])
+        entry, = [a for a in starter["abilities"] if a["id"] == "sch.adloquium"]
+        self.assertEqual((entry["sourceActionIds"], entry["jobIds"], entry["minPermanentLevel"]), ([185], ["SCH"], 30))
+        skill, = [a for a in self.table(f"{v.JOBS}/generated/sch/actions.json")["actions"] if a["id"] == 185]
+        self.assertEqual((skill["owner"]["classJobId"], skill["sheet"]["unlockLevel"],
+                          skill["sheet"]["unlockLink"]), (28, 30, 66633))
+        kit = self.table(f"{v.JOBS}/curated/sch.kit.json")["levelBindings"]
+        self.assertEqual([b["actionId"] for b in kit if b["abilityId"] == "sch.adloquium"], [185])
+        skills = self.table(f"{v.JOBS}/curated/sch.json")["dispositions"]
+        self.assertEqual([r["disposition"] for r in skills if r["actionId"] == 185], ["tactical"])
+        model = self.table(v.TRIAL_MODELS)["bases"]["2989"]
+        self.assertEqual(model, {"modelChara": 418, "scale": 1.0, "modelType": 3})
+
     def test_late_profile_reads_are_pinned(self):
         # Parse constants only. Never import a profile or open an unlisted path.
         tree = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
@@ -579,7 +662,7 @@ class BindingChecks(unittest.TestCase):
             self.assertEqual(encounter["x_arr"]["contentFinderCondition"]["contentFinderConditionId"], cfc)
             self.assertIn(f"{v.CLIENT}/spawns/encounters/{zone}.hp.json", v.ABSENT)
         models = self.table(f"{v.CLIENT}/bnpc-models-trials.json")["bases"]
-        self.assertEqual({k: r["modelChara"] for k, r in models.items()}, {"1439": 546, "1872": 0, "2987": 345})
+        self.assertEqual({k: r["modelChara"] for k, r in models.items()}, {"1439": 546, "1872": 0, "2987": 345, "2989": 418})
         self.assertGreater(models["1872"]["npcEquip"], 0)
         self.assertEqual(len(models["1872"]["customize26"]), 26)
         levels = self.table(f"{v.CLIENT}/e27-level-cap/level-mods.json")["levels"]
@@ -1522,7 +1605,7 @@ class Upgrade(unittest.TestCase):
     OLD = "v2-ffeeddccbbaa9988"
 
     def setUp(self):
-        self.current = index()
+        self.current = index(v.V14)
         self.helper = v.FRONT + "/bridge_front.py"
         self.previous = {self.helper: b"original helper\r\n"}
         old = dict(profile=v.V13, release=self.OLD, absent=list(v.V13_ABSENT),
@@ -1537,23 +1620,23 @@ class Upgrade(unittest.TestCase):
             prior = v.snapshot(self.OLD, v.V13)
             stamp = v.token(prior)
             with self.assertRaises(v.CheckError):
-                v.snapshot(RELEASE)
-        with fixture_tree(v.PROFILE):
+                v.snapshot(RELEASE, v.V14)
+        with fixture_tree(v.V14):
             with self.assertRaisesRegex(v.CheckError, "Unexpected override"):
                 v.snapshot(self.OLD, v.V13)
             candidate = v.upgrade_from_v13(self.OLD, stamp, RELEASE, original)
-            self.assertEqual(candidate, v.snapshot(RELEASE))
-            self.assertEqual(candidate["files"].keys() - prior["files"].keys(), v.FILES.keys() - v.V13_FILES.keys())
+            self.assertEqual(candidate, v.snapshot(RELEASE, v.V14))
+            self.assertEqual(candidate["files"].keys() - prior["files"].keys(), v.V14_FILES.keys() - v.V13_FILES.keys())
             changed = {path for path, record in prior["files"].items() if record != candidate["files"][path]}
             self.assertEqual(changed, set(original))
-        with fixture_tree(v.PROFILE, {v.CLIENT + "/duties/cfc-77.json": b"unexpected data change"}):
+        with fixture_tree(v.V14, {v.CLIENT + "/duties/cfc-77.json": b"unexpected data change"}):
             with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                 v.upgrade_from_v13(self.OLD, stamp, RELEASE, original)
 
     def test_upgrade_returns_only_the_full_new_snapshot(self):
-        self.assertLess(v.V13_FILES.items(), v.FILES.items())
-        self.assertEqual(set(v.V13_ABSENT) - set(v.ABSENT), {v.ARCHON_SCENE})
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertLess(v.V13_FILES.items(), v.V14_FILES.items())
+        self.assertEqual(set(v.V13_ABSENT) - set(v.V14_ABSENT), {v.ARCHON_SCENE})
+        self.assertEqual(v.token(dict(profile=v.V14, files=v.V14_FILES, absent=v.V14_ABSENT)),
                          "adc4cd71ba7fde15a6df1188ad95ad778d909ac9584aabe1b750b90a65488458")
         expected = {f"{v.FRONT}/{name}.py": "bridge" for name in (
             "bridge_front", "content_profiles", "event_flow", "qb_prompt", "quest_trial", "range_flow", "station_flow")}
@@ -1563,7 +1646,7 @@ class Upgrade(unittest.TestCase):
         expected = v.token(self.current)
         with patch.object(v, "snapshot", return_value=self.current) as scan:
             actual = v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
-            scan.assert_called_once_with(RELEASE, v.PROFILE)
+            scan.assert_called_once_with(RELEASE, v.V14)
         self.assertEqual(v.token(actual), expected)
         self.assertNotEqual(v.token(actual), self.digest)
         self.assertIn(v.ARCHON_SCENE, actual["files"])
@@ -1609,7 +1692,7 @@ class Upgrade(unittest.TestCase):
 
     def test_old_profiles_reject_live_override_without_reading_files(self):
         with patch.object(v, "file_hash", side_effect=AssertionError):
-            for profile in v.PROFILES[1:]:
+            for profile in v.PROFILES[2:]:
                 with self.subTest(profile=profile):
                     code, data, err = cli(["--profile", profile, "--index"])
                     self.assertEqual((code, data), (1, ""))
@@ -1650,6 +1733,90 @@ def fixture_tree(profile=v.V13, replacements=None):
     with patch.object(Path, "lstat", new=lstat), patch.object(Path, "open", new=open_file), \
             patch.object(v.os, "fstat", new=metadata.__getitem__):
         yield
+
+
+class DawnUpgrade(unittest.TestCase):
+    OLD = "v2-0123456789abcde0"
+
+    def setUp(self):
+        self.front = {path: ("old " + path).encode("ascii") for path in v.V14_MIGRATION_FRONT}
+        self.old = {
+            v.SCH_STARTER: v.encoded({"jobs": [{"id": "SCH", "allowedSkillIds": ["sch.adloquium"],
+                                                "requiredRoleAbilityIds": ["acn.resurrection", "sch.physick",
+                                                                          "sch.succor"]}]}).encode(),
+            v.TRIAL_MODELS: v.encoded({"bases": {"1439": {}, "1872": {}, "2987": {"modelChara": 345}}}).encode(),
+        }
+        self.new = {
+            v.SCH_STARTER: self.old[v.SCH_STARTER].replace(b'"sch.succor"', b'"sch.adloquium","sch.succor"'),
+            v.TRIAL_MODELS: self.old[v.TRIAL_MODELS].replace(
+                b'"1439":', b'"2989":{"modelChara":418,"scale":1.0,"modelType":3},"1439":'),
+        }
+
+    def expected(self):
+        with fixture_tree(v.V14, {**self.old, **self.front}):
+            return v.snapshot(self.OLD, v.V14)
+
+    def test_exact_dawn_scope_and_ancestry(self):
+        self.assertLess(v.V14_FILES.items(), v.FILES.items())
+        self.assertLess(set(v.V14_ABSENT), set(v.ABSENT))
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "321949618622b9900d2497bee0ab3276863dfd3e87494dae95fb243db7fef9f1")
+        self.assertEqual(v.V14_MIGRATION_FRONT, (*v.MIGRATION_FRONT, v.FRONT + "/duty_finder.py"))
+        self.assertEqual(v.V14_MIGRATION_DATA, ("data/jobs/arcanist-starter.json",
+                                              "data/original-client/bnpc-models-trials.json"))
+        previous = self.expected()
+        pin = v.token(previous)
+        with fixture_tree(v.PROFILE, self.new):
+            candidate = v.upgrade_from_v14(self.OLD, pin, RELEASE, self.front, self.old)
+            self.assertEqual(candidate, v.snapshot(RELEASE))
+            self.assertEqual({n for n, r in previous["files"].items() if r != candidate["files"][n]},
+                             set(self.old) | set(self.front))
+            self.assertNotEqual(v.token(v.snapshot(self.OLD, v.V14)), pin)
+            with self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(v.encoded(previous).encode()), self.OLD, pin)
+            self.assertEqual(v.read_reference(io.BytesIO(v.encoded(previous).encode()), self.OLD, pin, v.V14), previous)
+
+    def test_unchanged_data_outside_the_two_tables_is_required(self):
+        pin = v.token(self.expected())
+        with fixture_tree(v.PROFILE, {**self.new, v.CLIENT + "/bnpc-models.json": b"changed unrelated file"}):
+            with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                v.upgrade_from_v14(self.OLD, pin, RELEASE, self.front, self.old)
+        with fixture_tree(v.PROFILE, self.new):
+            for helpers, tables, digest in (({}, self.old, pin), (self.front, self.old, "a" * 64),
+                                           (self.front, {**self.old, v.TRIAL_MODELS: b"forged"}, pin)):
+                with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                    v.upgrade_from_v14(self.OLD, digest, RELEASE, helpers, tables)
+
+    def test_exact_old_paths_before_scan(self):
+        for helpers, tables in ((None, self.old), (self.front, []), (self.front, {}),
+                                (self.front, {v.SCH_STARTER: b"incomplete"}),
+                                ({v.SCH_STARTER: b"wrong group"}, self.old), ({"Play-Original.ps1": b"x"}, self.old),
+                                ({v.FRONT + "/other.py": b"x"}, self.old), (self.front, {**self.old, "other": b"x"}),
+                                (self.front, {**self.old, v.TRIAL_MODELS: b""}),
+                                (self.front, {**self.old, v.SCH_STARTER: "file"}),
+                                (self.front, {**self.old, v.SCH_STARTER: b"x" * (v.DELTA_LIMIT + 1)})):
+            with patch.object(v, "snapshot", side_effect=AssertionError), self.assertRaises(v.CheckError):
+                v.upgrade_from_v14(self.OLD, "a" * 64, RELEASE, helpers, tables)
+
+    def test_only_authorized_json_changes_are_accepted(self):
+        starter, models = self.new[v.SCH_STARTER], self.new[v.TRIAL_MODELS]
+        changes = (
+            (v.SCH_STARTER, self.old[v.SCH_STARTER]), (v.TRIAL_MODELS, self.old[v.TRIAL_MODELS]),
+            (v.SCH_STARTER, starter.replace(b'"sch.succor"', b'"sch.esuna"')),
+            (v.SCH_STARTER, starter.replace(b'"jobs":', b'"jobs":[],"jobs":')),
+            (v.TRIAL_MODELS, models.replace(b"418", b"419")),
+            (v.TRIAL_MODELS, models.replace(b"345", b"346")),
+            (v.TRIAL_MODELS, models.replace(b'"scale":1.0', b'"scale":true')),
+            (v.TRIAL_MODELS, models.replace(b'"scale":1.0', b'"scale":1.0,"npcEquip":0')),
+            (v.TRIAL_MODELS, b'{"broken"'),
+        )
+        for name, raw in changes:
+            record = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            with self.subTest(path=name), fixture_tree(v.PROFILE, {name: raw}):
+                with self.assertRaisesRegex(v.CheckError, "Unexpected table delta"):
+                    v._check_table_delta(name, self.old[name], record)
+        with fixture_tree(v.PROFILE, self.new), self.assertRaisesRegex(v.CheckError, "Changed table during upgrade"):
+            v._check_table_delta(v.TRIAL_MODELS, self.old[v.TRIAL_MODELS], dict(bytes=len(models), sha256="a" * 64))
 
 
 class Index(unittest.TestCase):

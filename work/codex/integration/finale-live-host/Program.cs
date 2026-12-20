@@ -60,7 +60,8 @@ internal static partial class Finale
         {
             if (args is [.., "--profile", var city])
             {
-                Must(city is "manual" or "uldah-finale" or "limsa-finale" or "gridania-finale", "unexpected profile");
+                Must(city is "manual" or "uldah-finale" or "limsa-finale" or "gridania-finale"
+                    or "uldah-dawn" or "limsa-dawn" or "gridania-dawn","unexpected profile");
                 profile=city;
                 args=args[..^2];
             }
@@ -76,6 +77,11 @@ internal static partial class Finale
                 args=args[1..];
             }
             Must(args is [] or ["--guards"] or ["--before-battle"], "unexpected arguments");
+#if THROUGH_DAWN
+            Must(throughDawn && fromArchon && args.Length==0, "full dawn route expected");
+#else
+            Must(!throughDawn,"compile with -ThroughDawn");
+#endif
             var folder = new DirectoryInfo(Output);
             const string prefix = "finale-live-host-";
             Must(folder.Name.StartsWith(prefix, StringComparison.Ordinal) &&
@@ -94,11 +100,8 @@ internal static partial class Finale
                 var args0 = new Reimagined.OriginalFront.Args(Root, State, 0, fromArchon ? 212 : 140, true, 0, true,
                     fromArchon ? "ArchonCheck" : "FinaleChain", false, TestCareerLevel:50, ClientTimed:false, NativeMove:false)
                     {ExplicitTerritory=true};
-                using var session = new Bridge(args0) {
-                    QuestTrialIds = QuestTrial.FromEnvironment(), StationSwitches = StationTrial.FromEnvironment()
-                };
-                host=session;
-                host.Load();
+                using var lifetime = new HostLifetime();
+                host=lifetime.Start(args0);
                 object? archon = null;
                 if (fromArchon)
                 {
@@ -175,18 +178,31 @@ internal static partial class Finale
                 Checkpoint("fort",69409,2);
                 if (args is ["--before-battle"])
                 {
-                    Status.WriteLine($"PASS {count} checks to CFC 15, two turn-ins, no combat attempted.");
+                    Status.WriteLine($"PASS {count} checks before CFC 15, {(fromArchon?3:2)} turn-ins. No CFC entered.");
                     return 0;
                 }
                 FinishRoute();
+                object? dawn=null;
+#if THROUGH_DAWN
+                var prior=Read().RewardedQuestIds.Order().ToArray();
+                dawn=global::DawnProbe.Continue(host,State,h=>ReconnectAtDelivery(h,lifetime));
+                var last=JsonSerializer.SerializeToElement(dawn);
+                var expected=prior.Concat([69410,69411,69412,69413,66725]).Order();
+                Must(reconnected && last.GetProperty("characterId").GetString()==actor && last.GetProperty("finalQuest").GetInt32()==66725 &&
+                     last.GetProperty("linked").GetBoolean() && last.GetProperty("completionSeed").GetArrayLength()==0 &&
+                     last.GetProperty("profile").GetString()==profile && Read().RewardedQuestIds.Order().SequenceEqual(expected) &&
+                     Read().ClientQuests!.Completed.Order().SequenceEqual(expected.Concat([66058,66236]).Order()),
+                     "Dawn handoff ledger");
+                Checkpoint("linked-dawn",66725,-1);
+#endif
                 var report = new { mode = "in-process-Bridge", release, profile, applied, modules=Modules(), job = "THM",
                     seed = new { level=50, ilvl=115, completed=fromArchon ? new[] {66058,66236} : new[] {70057} },
-                    archon, counts=count, syntheticNpcPositioning=true, syntheticScenes=true, liveClient=false, journey=Proof };
+                    archon, dawn, counts=count, syntheticNpcPositioning=true, syntheticScenes=true, liveClient=false, journey=Proof };
                 var suffix = fromArchon ? "-archon" : "";
                 using var result=File.Open(Path.Combine(Output, $"result-{profile}{suffix}.json"), FileMode.CreateNew);
                 JsonSerializer.Serialize(result,report,new JsonSerializerOptions { WriteIndented=true });
                 result.WriteByte((byte)'\n');
-                Status.WriteLine($"PASS {count} finale checks on one new THM, {(fromArchon?70057:66573)} to 66711.");
+                Status.WriteLine($"PASS {count} finale checks on one new THM, {(fromArchon?70057:66573)} to {(throughDawn?66725:66711)}.");
                 return 0;
             }
             finally { Console.SetOut(Status); }
