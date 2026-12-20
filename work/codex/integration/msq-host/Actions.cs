@@ -103,7 +103,9 @@ internal static partial class Probe
         static JsonObject WaitRequest(Row q,Stage s)
         {
             var site=s.Sites.Single();
-            Require(site.EventAction>0 && s.Op is "wait" or "complete" && site.Kind is "eobj" or "npc","bad wait start");
+            Require(site.EventAction>0 && site.Kind is "eobj" or "npc" &&
+                (s.Op is "wait" or "complete" || s.Op=="interact" && site is {Kind:"eobj",EventAction:50}),
+                "bad wait start");
             var message=new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
                 ["seq"]=s.Seq,["npc"]=site.Kind=="npc" ? site.Actor : 0,
                 ["instance"]=site.Instance,["eventAction"]=site.EventAction};
@@ -200,6 +202,8 @@ internal static partial class Probe
                 Require(seconds>0 && seconds==action.GetProperty("row").GetProperty("CastTime").GetInt32(),
                     "wait duration differs from EventAction");
             }
+            if(s.Op=="interact")
+                Require(site.EventAction==50 && seconds==5,"invalid investigation duration");
             var projected=quests.Find(q.Id)?.Step(s.Seq);
             Require(projected!=null && (site.Kind=="npc"
                 ? site.EventAction is 26 or 35 or 53 or 72 && projected.TargetNpcs.Contains(site.Actor) &&
@@ -215,15 +219,18 @@ internal static partial class Probe
             {
                 Deny(q,s,ev,"missing-wait");
                 Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1);
-                if(site.Kind=="npc")
+                if(site.Kind=="npc" || s.Op=="interact")
                 {
                     Deny(q,s,ev,"wrong-instance",m=>m["instance"]=int.MaxValue,begin:true);
                     Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1,begin:true);
+                }
+                if(site.Kind=="npc")
+                {
                     Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor,begin:true);
                     Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
                     Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
                 }
-                if(site.Prompt!=null || s.Op=="complete")
+                if(site.Prompt!=null || s.Op is "complete" or "interact")
                 {
                     var cancelled=BeginWait(q,s);
                     Deny(q,s,ev,"cancelled",m=>{m["waitNonce"]=cancelled; m["result"]=0;});

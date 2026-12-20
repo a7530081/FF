@@ -18,34 +18,94 @@ internal static partial class Probe
         if (id<=0 || step.Seq is <=0 or >=255 || step.Sites.Length>8) return false;
         var sites=step.Sites;
         var triggers=step.Triggers??[];
-        if(step.Triggers is {Length:0 or >3} ||
+        if(step.Triggers is {Length:0 or >4} ||
             step.HuntGroupCounter!=(triggers.Length>1 ? "UI8AH" : null)) return false;
         if(triggers.Length>0)
         {
             if(triggers.Length!=triggers.Select(t=>t.Instance).Distinct().Count() ||
                 triggers.Length!=triggers.Select(t=>t.Actor).Distinct().Count() ||
                 triggers.Any(t=>t is not {Kind:"eobj",Actor:>0,Instance:>0,Position.Length:3,
-                    Scenes:[>0,_],Clips:[],Fade:false,Enemy:null,Move:null,Flag:null,EventAction:0,EventItem:0,SnipeScene:0} ||
+                    Scenes:[>0,_],Clips:[],Fade:false,Enemy:null,Move:null,Flag:null,EventAction:0 or 50,EventItem:0,SnipeScene:0} ||
                     t.Scenes[1]!=t.Scenes[0]+1 || t.Territory!=sites[0].Territory || !float.IsFinite(t.Point.LengthSquared()) ||
                     sites.Any(s=>s.Instance==t.Instance))) return false;
             if(triggers.SelectMany(t=>t.Scenes).Distinct().Count()!=triggers.Length*2 ||
-                !triggers.Select(t=>t.Instance).ToHashSet().SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
-                sites.Select(s=>s.Enemy?.Counter).Distinct().Count()!=triggers.Length ||
-                sites.Any(s=>s.Enemy is not {Wave:1,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH" or ""} e ||
-                    e.Counter=="" && (triggers.Length!=1 || sites.Length!=2) ||
-                    !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin))) return false;
+                !triggers.Where(t=>!t.SearchOnly).Select(t=>t.Instance).ToHashSet()
+                    .SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
+                sites.Any(s=>s.Enemy is not {Wave:>=1 and <=8,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH" or ""} e ||
+                    !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin &&
+                        (t.EventAction==50 || e.Wave==1 && (e.Counter.Length>0 || triggers.Length==1 && sites.Length==2)))))
+                return false;
+            // Count an empty counter as unbound. Each bound nibble belongs to one group.
+            var counters=new HashSet<string>();
+            foreach(var t in triggers)
+            {
+                if(t.SearchOnly)
+                {
+                    if(t.EventAction!=50 || t.SearchCounter is not ("UI8AL" or "UI8BH") ||
+                        !counters.Add(t.SearchCounter)) return false;
+                }
+                else
+                {
+                    var counter=sites.First(s=>s.Enemy!.Range==t.Instance).Enemy!.Counter;
+                    if(t.SearchCounter!=null || counter.Length>0 && !counters.Add(counter)) return false;
+                }
+            }
         }
         return sites.Select(s=>s.Instance).Distinct().Count()==sites.Length &&
             sites.All(s=>s is {Kind:"enemy",Actor:>0,Instance:>0,Territory:>0,Position.Length:3,
                 Scenes:[],Clips:[],Fade:false,Move:null,EventItem:0,EventAction:0,
                 Enemy:{NameId:>0,Range:>0,Center.Length:3,Radius:>0,Wave:>=1 and <=8} e} &&
                 s.Territory==sites[0].Territory && float.IsFinite(s.Point.LengthSquared()) && float.IsFinite(e.Origin.LengthSquared()) &&
-                float.IsFinite(e.Radius) && (e.Counter is "" or "UI8AL" or "UI8BH" ||
+                (e.Human ? e.Model==0 : e.Model>0) && float.IsFinite(e.Radius) &&
+                (e.Counter is "" or "UI8AL" or "UI8BH" ||
                     triggers.Length>0 && e.Counter=="UI8BL")) &&
             sites.Select(s=>s.Enemy!).GroupBy(e=>e.Range).All(g=>
                 g.Select(e=>e.Wave).Distinct().Order().SequenceEqual(Enumerable.Range(1,g.Max(e=>e.Wave))) &&
                 g.All(e=>e.Origin==g.First().Origin &&
                     e.Radius==g.First().Radius && e.Counter==g.First().Counter && e.Scene==g.First().Scene));
+    }
+
+    // Keep one search for the end so clearing the final wave cannot finish a mixed stage.
+    // Earlier searches must survive both combat and reconnect.
+    static IEnumerable<(Site? Trigger,Site[] Enemies)> Encounters(Stage step)
+    {
+        var triggers=step.Triggers??[];
+        var searches=triggers.Where(t=>t.SearchOnly).ToArray();
+        foreach(var site in searches.SkipLast(1)) yield return (site,[]);
+        foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
+            yield return (triggers.SingleOrDefault(t=>t.Instance==area.Key),area.OrderBy(s=>s.Enemy!.Wave).ToArray());
+        if(searches.Length>0) yield return (searches[^1],[]);
+    }
+
+    static IEnumerable<Site> EncounterOrder(Stage step)
+    {
+        foreach(var (trigger,enemies) in Encounters(step))
+        {
+            if(trigger!=null) yield return trigger;
+            foreach(var enemy in enemies) yield return enemy;
+        }
+    }
+
+    static int[] CombatVars(Stage step,int[] pending)
+    {
+        var vars=new int[6];
+        void Add(string? counter)
+        {
+            if(counter=="UI8AL") vars[0]++;
+            if(counter=="UI8BL") vars[1]++;
+            if(counter=="UI8BH") vars[1]+=16;
+        }
+        foreach(var site in step.Sites.Where(s=>pending.Contains(s.Instance)))
+            Add(site.Enemy!.Counter);
+        foreach(var t in step.Triggers??[])
+        {
+            if(!pending.Contains(t.Instance)) continue;
+            if(t.SearchOnly) Add(t.SearchCounter);
+            if(step.HuntGroupCounter=="UI8AH" &&
+                step.Sites.Where(s=>s.Enemy!.Range==t.Instance).All(s=>pending.Contains(s.Instance)))
+                vars[0]+=16;
+        }
+        return vars;
     }
 
     static IEnumerable<(int Seq,string Op)> EncounterActions(Stage step)
@@ -56,46 +116,48 @@ internal static partial class Probe
                 for(int n=0;n<target.Quantity;n++) yield return (step.Seq,step.Op);
             yield break;
         }
-        foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
-        {
-            if(step.Triggers is {Length:>0}) yield return (step.Seq,"interact");
-            foreach(var _ in area) yield return (step.Seq,"kill");
-        }
+        foreach(var site in EncounterOrder(step))
+            yield return (step.Seq,site.Enemy==null ? "interact" : "kill");
     }
 
     static bool ValidDefeats(Stage step,Evidence ev)
     {
         if(step.Op=="wild") return ValidWildDefeats(step,ev);
         var actions=ev.Progress.Where(p=>p.Seq==step.Seq).ToArray();
-        var planned=EncounterActions(step).ToArray();
-        if(!actions.Select(p=>(p.Seq,p.Op)).SequenceEqual(planned.Take(actions.Length)) ||
-            ev.Paid && actions.Length!=planned.Length) return false;
-        var triggers=step.Triggers??[];
+        var planned=EncounterOrder(step).ToArray();
+        if(actions.Length>planned.Length || ev.Paid && actions.Length!=planned.Length) return false;
         var seen=new HashSet<int>();
-        var kills=new HashSet<int>();
-        int current=0;
-        foreach(var p in actions)
+        int triggers=0, timed=0;
+        for(int i=0;i<actions.Length;i++)
         {
-            if(!seen.Add(p.Instance)) return false;
-            if(p.Op=="interact")
+            var p=actions[i];
+            var target=planned[i];
+            bool last=i==planned.Length-1;
+            if(!seen.Add(p.Instance) || p.Zone!=target.Territory || p.Next is not int next ||
+                (last ? next<=step.Seq : next!=step.Seq)) return false;
+            if(target.Enemy==null)
             {
-                if(p.Kill!=null || p.Next!=step.Seq || !(p.Distance<=6) ||
-                    !triggers.Any(t=>t.Instance==p.Instance && t.Territory==p.Zone && t.Scenes.SequenceEqual(p.Scenes)))
-                    return false;
-                current=p.Instance;
+                if(p.Op!="interact" || p.Kill!=null || !(p.Distance<=6) ||
+                    p.Instance!=target.Instance || !target.Scenes.SequenceEqual(p.Scenes)) return false;
+                triggers++;
+                if(target.EventAction>0) timed++;
                 continue;
             }
-            if(p.Kill is not {Wild:null} hit || !kills.Add(p.Instance) || triggers.Length>0 && current!=hit.Range ||
-                !step.Sites.Any(s=>s.Instance==p.Instance && s.Actor==hit.Base && s.Territory==p.Zone &&
-                    s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Range==hit.Range && enemy.Wave==hit.Wave))
-                return false;
-            if(kills.Count<step.Sites.Length ? p.Next!=step.Seq || !hit.BatchSeen.SequenceEqual(seen.Order()) :
-                p.Next==step.Seq || hit.BatchSeen.Length!=0) return false;
+            // Death order can vary within a wave, but no member of a later wave can be credited.
+            if(p.Op!="kill" || p.Kill is not {Wild:null} hit ||
+                hit.Range!=target.Enemy.Range || hit.Wave!=target.Enemy.Wave ||
+                !step.Sites.Any(s=>s.Instance==p.Instance && s.Actor==hit.Base &&
+                    s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Counter==hit.Counter &&
+                    enemy.Range==hit.Range && enemy.Wave==hit.Wave)) return false;
+            int[] pending=last ? [] : seen.Order().ToArray();
+            if(!hit.BatchSeen.SequenceEqual(pending) || !hit.Vars.SequenceEqual(CombatVars(step,pending))) return false;
         }
-        bool Refused(string name)=>ev.Refusals.Any(r=>r.Seq==step.Seq && r.Test==name);
-        return (kills.Count==0 || Refused("direct-kill")) && (triggers.Length==0 || actions.Length==0 ||
-            Refused("repeat-trigger") && Refused("wrong-trigger") && Refused("missing-trigger-scene") &&
-            (!ev.Paid || Refused("repeat-trigger-after-login")));
+        int Refused(string name)=>ev.Refusals.Count(r=>r.Seq==step.Seq && r.Test==name);
+        return (triggers==actions.Length || Refused("direct-kill")>0) &&
+            Refused("repeat-trigger")+Refused("repeat-stage")>=triggers && Refused("wrong-trigger")>=triggers &&
+            Refused("missing-trigger-scene")>=triggers && Refused("missing-wait")>=timed &&
+            Refused("early-wait")>=timed && Refused("spent-wait")>=timed && Refused("replaced-wait")>=timed &&
+            (!ev.Paid || triggers==0 || Refused("repeat-trigger-after-login")>0);
     }
 
     sealed partial class Session
@@ -213,17 +275,9 @@ internal static partial class Probe
             int next=step.Seq;
             void UpdateExpected()
             {
-                expected=new int[6];
+                next=opened.Count==triggers.Length && credited.Count==step.Sites.Length ? following : step.Seq;
                 pending=next==step.Seq ? opened.Concat(credited).Order().ToArray() : [];
-                if(next!=step.Seq) return;
-                foreach(var hit in step.Sites.Where(s=>credited.Contains(s.Instance)))
-                {
-                    if(hit.Enemy!.Counter=="UI8AL") expected[0]++;
-                    if(hit.Enemy!.Counter=="UI8BL") expected[1]++;
-                    if(hit.Enemy!.Counter=="UI8BH") expected[1]+=16;
-                }
-                if(step.HuntGroupCounter=="UI8AH")
-                    expected[0]+=16*step.Sites.GroupBy(s=>s.Enemy!.Range).Count(g=>g.All(s=>credited.Contains(s.Instance)));
+                expected=CombatVars(step,pending);
             }
 
             void CheckEntry(JsonObject entry)
@@ -306,7 +360,6 @@ internal static partial class Probe
                     var receipt=view.RecentKills.Single(k=>k.MonsterId==id && k.Generation==victim.Generation);
                     Require(layout==site.Instance && receipt.TerritoryId==site.Territory && receipt.BNpcNameId==enemy.NameId &&
                         tick-receipt.Tick is 0 or 1 && credited.Add(site.Instance),"unconfirmed or repeated field kill");
-                    next=credited.Count==step.Sites.Length ? following : step.Seq;
                     UpdateExpected();
                     CheckEntry(entry);
                     var at=Feet;
@@ -384,31 +437,35 @@ internal static partial class Probe
                 if(!fields.IsField(site.Territory)) return "field-unavailable";
                 var action=new Stage(step.Seq,"interact",[site],"");
                 if(Place(site,true) is {} far) return far;
-                if(triggers.Length==3 && opened.Count>0) RestBetweenGroups();
+                if(triggers.Length>=3 && credited.Count>0 && !site.SearchOnly) RestBetweenGroups();
                 Deny(row,action,ev,"outside-range");
                 if(Place(site) is {} near) return near;
                 NoSpawn();
-                DenyKill(row,step,ev,wave[0]);
-                Deny(row,action,ev,"wrong-instance",m=>m["instance"]=wave[0].Instance);
+                var decoy=wave.FirstOrDefault()??step.Sites[0];
+                DenyKill(row,step,ev,decoy);
+                Deny(row,action,ev,"wrong-instance",m=>m["instance"]=decoy.Instance);
                 Deny(row,action,ev,"wrong-trigger",m=>m["eobj"]=site.Actor+1);
                 Deny(row,action,ev,"cancelled",m=>m["result"]=0);
                 Deny(row,action,ev,"missing-trigger-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
-                Deny(row,action,ev,"fabricated-count",m=>m["count"]=wave.Length);
+                Deny(row,action,ev,"fabricated-count",m=>m["count"]=Math.Max(1,wave.Length));
                 Require(Placements([]),"unopened group queued");
                 var at=Feet;
-                var reply=SendStage(row,action);
+                var reply=SendStage(row,action,ev,out var nonce);
                 Require((bool?)reply["accepted"]==true && (bool?)reply["completeFlag"]!=true &&
                     reply["reward"]==null && Zone==site.Territory && Feet==at && opened.Add(site.Instance),
                     "object trigger refused or changed location "+Reason(reply));
                 UpdateExpected();
                 CheckEntry(reply["entry"]!.AsObject());
                 Journal();
-                Deny(row,action,ev,"repeat-trigger");
-                ev.Progress.Add(new(step.Seq,action.Op,Zone,site.Instance,step.Seq,
+                Deny(row,action,ev,next==step.Seq ? "repeat-trigger" : "repeat-stage",
+                    nonce==null ? null : m=>m["waitNonce"]=nonce);
+                if(nonce!=null && next==step.Seq) Deny(row,action,ev,"repeat-wait-begin",begin:true);
+                ev.Progress.Add(new(step.Seq,action.Op,Zone,site.Instance,next,
                     Math.Round(Vector3.Distance(site.Point,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3)));
                 lastWalk=0;
                 if(!Placements(wave)) return "field-trigger-mismatch";
-                FieldParty(true);
+                if(site.SearchOnly) NoSpawn();
+                else FieldParty(true);
                 return null;
             }
 
@@ -432,7 +489,7 @@ internal static partial class Probe
                     wave.Select(s=>s.Instance).Order()) && monsters.Length==wave.Length &&
                     monsters.All(m=>alive.TryGetValue(m.Id,out var live) && m.BNpcNameId==live.Site.Enemy!.NameId),
                     "field wave membership");
-                if(triggers.Length==3)
+                if(triggers.Length>=3)
                 {
                     var view=fields.View(Read(),Field<long>(host,"tick"))
                         ?? throw new InvalidDataException("missing hunt party");
@@ -449,7 +506,8 @@ internal static partial class Probe
             string? Rejoin(Site trigger,Site[] wave,int issueCount)
             {
                 var survivors=wave.Where(s=>!credited.Contains(s.Instance)).ToArray();
-                Require(survivors.Length>0 && (survivors.Length<wave.Length || wave.Length==1 && opened.Contains(trigger.Instance)) &&
+                Require(survivors.Length>0 && opened.Contains(trigger.Instance) &&
+                    (survivors.Length<wave.Length || wave.Length==1 || wave[0].Enemy!.Wave>1) &&
                     alive.Values.Select(m=>m.Site.Instance).Order().SequenceEqual(survivors.Select(s=>s.Instance).Order()),
                     "no active group to restore");
                 var old=alive.Keys.ToHashSet();
@@ -463,7 +521,9 @@ internal static partial class Probe
                 // Reject replay while out of combat. Leave the sphere, then
                 // return without issuing any interaction on the fresh approach.
                 if(Place(trigger) is {} first) return first;
-                Deny(row,new Stage(step.Seq,"interact",[trigger],""),ev,"repeat-trigger-after-login");
+                var action=new Stage(step.Seq,"interact",[trigger],"");
+                Deny(row,action,ev,"repeat-trigger-after-login");
+                if(trigger.EventAction!=0) Deny(row,action,ev,"repeat-begin-after-login",begin:true);
                 if(Place(trigger,true) is {} far) return far;
                 NoSpawn();
                 if(Place(trigger) is {} near) return near;
@@ -478,22 +538,24 @@ internal static partial class Probe
             Journal();
             if(!Placements(triggers.Length==0 ? step.Sites.Where(s=>s.Enemy!.Wave==1).ToArray() : []))
                 return "field-trigger-mismatch";
-            foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
+            bool multiWave=triggers.Length>0 && step.Sites.Any(s=>s.Enemy!.Wave>1);
+            foreach(var (trigger,area) in Encounters(step))
             {
                 var issueCount=fields.QuestSpawnIssues.Count;
                 try
                 {
-                    var trigger=triggers.SingleOrDefault(t=>t.Instance==area.Key);
-                    var issue=trigger==null ? EnterRange(row,area.First().Territory,area.First().Enemy!) :
-                        Trigger(trigger,area.ToArray());
+                    var issue=trigger==null ? EnterRange(row,area[0].Territory,area[0].Enemy!) :
+                        Trigger(trigger,area.Where(s=>s.Enemy!.Wave==1).ToArray());
                     if(issue!=null) return issue;
                     foreach(var group in area.GroupBy(s=>s.Enemy!.Wave).OrderBy(g=>g.Key))
                     {
                         var wave=group.ToArray();
+                        if(trigger!=null && !Placements(wave)) return "field-wave-mismatch";
                         if(LoadWave(wave,issueCount) is {} missing) return missing;
-                        // A single enemy cannot survive a partial clear. Verify the trigger before attacking it.
-                        if(trigger!=null && !resumed && wave.Length==1 &&
-                            Rejoin(trigger,wave,issueCount) is {} singleError) return singleError;
+                        // Prefer the second wave so a reconnect must retain the first wave's clear.
+                        // In a single wave, reconnect after the first kill when possible.
+                        if(trigger!=null && !resumed && (multiWave ? group.Key==2 : wave.Length==1) &&
+                            Rejoin(trigger,wave,issueCount) is {} waveError) return waveError;
                         while(alive.Count>0)
                         {
                             var target=alive.Keys.First();
@@ -522,7 +584,7 @@ internal static partial class Probe
                             var count=alive.Count;
                             for(int n=0;n<150*CombatWorld.TicksPerSecond && alive.Count==count;n++) Pulse(wave);
                             if(alive.Count==count) return "field-combat-timeout";
-                            if(trigger!=null && !resumed && alive.Count>0 &&
+                            if(trigger!=null && !multiWave && !resumed && alive.Count>0 &&
                                 Rejoin(trigger,wave,issueCount) is {} error) return error;
                         }
                     }

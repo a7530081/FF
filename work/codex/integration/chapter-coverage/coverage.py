@@ -253,17 +253,22 @@ def report(name, folder):
                 check(len(available) == len(st["sites"]) > 0 and not st["block"], f"{qid}: invalid encounter")
                 triggers = {s["instance"]: s for s in st.get("triggers", [])}
                 groups = {s["enemy"]["range"] for s in st["sites"]}
-                check(not triggers or (set(triggers) == groups and not triggers.keys() & available.keys()
-                      and len(triggers) == len(st["triggers"]) and
-                      st.get("huntGroupCounter") == ("UI8AH" if len(groups) > 1 else None)), f"{qid}: invalid trigger groups")
+                empty = {i for i, t in triggers.items() if t.get("searchOnly")}
+                check(not triggers or (set(triggers) - empty == groups and not triggers.keys() & available.keys()
+                      and all(triggers[i].get("searchCounter") in ("UI8AL","UI8BH") for i in empty)
+                      and len(triggers) == len(st["triggers"]) and st.get("huntGroupCounter") ==
+                      ("UI8AH" if len(triggers) > 1 else None)), f"{qid}: invalid trigger groups")
                 seen = []
                 meters = Counter()
-                while len(steps) < len(progress) and available:
+                while len(steps) < len(progress) and (available or triggers):
                     hit = progress[len(steps)]
                     if hit["op"] == "interact":
                         trigger = triggers.pop(hit["instance"], None)
                         check(trigger and "kill" not in hit and trigger["kind"] == "eobj"
-                              and hit["next"] == st["seq"], f"{qid}: repeated or unknown trigger")
+                              and (hit["next"] == st["seq"]) == bool(available or triggers),
+                              f"{qid}: repeated or unknown trigger")
+                        if trigger.get("searchOnly"):
+                            meters[trigger["searchCounter"]] = 1
                         seen.append(trigger["instance"])
                         steps.append(dict(seq=st["seq"], op="interact", sites=[trigger], block=""))
                         continue
@@ -283,10 +288,12 @@ def report(name, folder):
                     if enemy["counter"]:
                         meters[enemy["counter"]] += 1
                     if st.get("huntGroupCounter"):
-                        meters["UI8AH"] = len(groups - {s["enemy"]["range"] for s in available.values()})
+                        meters["UI8AH"] = (len(groups - {s["enemy"]["range"] for s in available.values()})
+                                           + len(empty - triggers.keys()))
+                    pending = bool(available or triggers)
                     expected = [meters["UI8AL"] | meters["UI8AH"] << 4,
-                                meters["UI8BL"] | meters["UI8BH"] << 4, 0, 0, 0, 0] if available else [0]*6
-                    check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if available else []),
+                                meters["UI8BL"] | meters["UI8BH"] << 4, 0, 0, 0, 0] if pending else [0]*6
+                    check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if pending else []),
                           f"{qid}: inconsistent kill progress")
                     steps.append(dict(st, sites=[site]))
                 steps.extend(dict(seq=st["seq"], op="interact", sites=[trigger], block="") for trigger in triggers.values())

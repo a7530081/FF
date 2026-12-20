@@ -54,7 +54,9 @@ internal static partial class Probe
                 Op=s.Op=="mixed" ? (site.EventAction>0 ? "wait" : "talk") : s.Op, Sites=[site]
             })).ToArray() };
     sealed record EnemySpec(int NameId,string Name,int Model,float Scale,float Yaw,int Range,
-        float[] Center,float Radius,string Counter,int Scene,int Wave)
+        float[] Center,float Radius,string Counter,int Scene,int Wave,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        bool Human=false)
     {
         internal Vector3 Origin => new(Center[0],Center[1],Center[2]);
     }
@@ -117,7 +119,11 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int Radius=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        string? TradeCounter=null)
+        string? TradeCounter=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        bool SearchOnly=false,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        string? SearchCounter=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
         internal int TradeItem => TradeItems?[0] ?? EventItem;
@@ -216,6 +222,10 @@ internal static partial class Probe
     static bool ContactStage(Stage step)
     {
         var sites=step.Sites;
+        if(step.Op=="complete" && sites.Any(t=>t.EventAction==26) &&
+            (sites is not [{Kind:"npc",Actor:>0,Instance:>0,EventAction:26,Scenes:[>0,>0],RewardScene:>0}] ||
+             sites[0].Scenes[1]!=sites[0].Scenes[0]+1 || sites[0].RewardScene!=sites[0].Scenes[1] ||
+             MsqWaitTicket.DurationSeconds(26)!=2)) return false;
         if(sites.Any(t=>t.SelectItem!=0) && (step.Op is not ("talk" or "interact") ||
             sites.Any(t=>t.SelectFrom<1 || t.SelectFrom>step.Seq || t.SelectItem is <2_000_000 or >=3_000_000 ||
                 t.SelectCounter is not ("UI8BH" or "UI8CH") || t.SelectCounter==t.Flag || t.SelectCounter==step.Counter ||
@@ -300,6 +310,8 @@ internal static partial class Probe
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
                     Require(step.Departure?.Flag==null && step.Departure?.TradeItems==null &&
+                        step.Departure?.SearchOnly!=true && step.Departure?.SearchCounter==null &&
+                        step.Sites.All(t=>!t.SearchOnly && t.SearchCounter==null) &&
                         (step.Op=="wild" || step.Objectives==null) &&
                         (step.Op=="kill" || step.Triggers==null && step.HuntGroupCounter==null) &&
                         (step.Op=="complete" && q.Steps[^2].Op=="wild" || step.Sites.All(t=>t.TradeItems==null)) &&

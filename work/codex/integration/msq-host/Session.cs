@@ -137,17 +137,20 @@ internal static partial class Probe
             var required=Enumerable.Range(1,row.Level-1).Sum(RunService.CareerExperienceToNext);
             runs.GrantCareerExperience(Operation(),"THM",required);
             Require(Read().Progress["THM"].Level==row.Level,"level fixture");
-            if(row.Steps.Any(s=>s.Op=="wild" || s is {Op:"kill",Triggers.Length:3})) EquipHuntFixture(row);
+            if(NeedsFieldGear(row) || row.Steps.Any(s=>s is {Op:"kill",Triggers.Length:3})) EquipHuntFixture(row);
             Act(new JsonObject{["type"]="command",["name"]="auto off"});
             Require(!host.Auto,"autobattle");
         }
+
+        static bool NeedsFieldGear(Row row) => row.Steps.Any(s=>s.Op=="wild" ||
+            s.Op=="kill" && (s.Triggers?.Any(t=>t.EventAction>0)==true || s.Sites.Any(t=>t.Enemy?.Human==true)));
 
         // The recommendation track stops at 50. For later field objectives,
         // resolve the main hand and armour against this host's loaded TC rows.
         // The old three-group hunt keeps its original three-piece fixture.
         Dictionary<int,int> HuntGear(Row row,HashSet<int> rewardIds)
         {
-            if(!row.Steps.Any(s=>s.Op=="wild"))
+            if(!NeedsFieldGear(row))
             {
                 var set=RecommendedGear.Load(Root)?.For("THM",row.Level)
                     ?? throw new InvalidDataException("missing THM hunt gear");

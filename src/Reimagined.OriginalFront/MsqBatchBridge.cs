@@ -92,7 +92,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
             m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
-                !(action is "wait" or "complete" && p.Key is "eventAction" or "waitNonce") &&
+                !(action is "wait" or "interact" or "complete" && p.Key is "eventAction" or "waitNonce") &&
                 !(action is "deliver" or "complete" && p.Key is "eventItem" or "tradeResult") &&
                 !(action is "interact" or "talk" && p.Key is "snipeDone" or "selectedItem") &&
                 !(action == "say" && p.Key is "sayText" or "sayBit" or "channel") &&

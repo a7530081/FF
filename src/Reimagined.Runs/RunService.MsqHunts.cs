@@ -11,7 +11,20 @@ public sealed partial class RunService
         stage.Triggers == null || stage.Triggers.Any(t=>t.Instance==enemy.Enemy!.Range && HasCredit(p,t));
 
     private static int ClearedGroups(MsqBatchStage stage, QuestProgress p) =>
-        stage.Triggers?.Count(t=>stage.Sites.All(s=>s.Enemy!.Range!=t.Instance || HasCredit(p,s))) ?? 0;
+        stage.Triggers?.Count(t=>HasCredit(p,t) &&
+            stage.Sites.All(s=>s.Enemy!.Range!=t.Instance || HasCredit(p,s))) ?? 0;
+
+    // Empty search sites and field deaths can both be the last objective.
+    // Calculate the journal from distinct layout rows in either order.
+    private static void SettleHunt(QuestDef def, MsqBatchStage stage, QuestProgress p)
+    {
+        foreach (var t in stage.Triggers ?? [])
+            if (t.SearchCounter is {} flag && HasCredit(p,t)) p.Counters[flag]=1;
+        if (stage.HuntGroupCounter is {} meter && ClearedGroups(stage,p) is >0 and var cleared)
+            p.Counters[meter]=cleared;
+        if (stage.Sites.All(s=>HasCredit(p,s)) && (stage.Triggers?.All(t=>HasCredit(p,t)) ?? true))
+            QuestRules.Advance(def,p);
+    }
 
     // Persist the original placement identities, not a client-provided count. Recheck
     // the relation after a reconnect, including authorization and earlier waves.
@@ -20,12 +33,16 @@ public sealed partial class RunService
         var sites=stage.Sites;
         if (p.Credited is {Count:>0} credited && !credited.IsSubsetOf(
                 sites.Concat(stage.Triggers ?? []).Select(QuestRules.BatchKey))) return false;
+        foreach (var t in stage.Triggers ?? [])
+            if (t.SearchCounter is {} flag && p.Counters.GetValueOrDefault(flag)!=(HasCredit(p,t) ? 1 : 0))
+                return false;
         foreach (var (key,value) in p.Counters)
         {
             if (key==stage.HuntGroupCounter)
             {
                 if (value!=ClearedGroups(stage,p)) return false;
             }
+            else if (stage.Triggers?.Any(t=>t.SearchCounter==key)==true) continue;
             else if (key.Length==0 || !sites.Any(s=>s.Enemy!.Counter==key) ||
                      value!=sites.Count(s=>s.Enemy!.Counter==key && HasCredit(p,s))) return false;
         }
@@ -87,11 +104,7 @@ public sealed partial class RunService
             return Refuse("kill",id,"batch-wrong-target");
         var meter=target.Enemy!.Counter;
         if (meter.Length>0) p.Counters[meter]=p.Counters.GetValueOrDefault(meter)+1;
-        var stage=def.Step(seq)!.BatchHunt!;
-        if (stage.HuntGroupCounter is {} counter && ClearedGroups(stage,p) is >0 and var cleared)
-            p.Counters[counter]=cleared;
-        // A trigger is not a defeat. Only the complete set of actual enemy rows advances the quest.
-        if (stage.Sites.All(s=>HasCredit(p,s))) QuestRules.Advance(def,p);
+        SettleHunt(def,def.Step(seq)!.BatchHunt!,p);
         return new QuestOutcome("kill",id,true,null,JournalView(id,p),false,false,null,[],p.Slot);
     });
 }

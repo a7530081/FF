@@ -232,7 +232,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=66, complete=633, wait=79,
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=65, complete=633, wait=80,
                                                  arrival=34, deliver=23, say=6, probe=1))
 
     def test_paired_signals_and_timed_search(self):
@@ -733,11 +733,12 @@ class MsqBatchTests(unittest.TestCase):
     def _hunt_entry(self, q, seq, seen):
         stage = self.batch.stages[q, seq]
         enemies = stage['sites']
-        if all(s['instance'] in seen for s in enemies):
+        if all(s['instance'] in seen for s in enemies + stage.get('triggers', [])):
             return stage_entry(self.plans, q, self.plans.next_seq(q, seq))
         counts = Counter(s['enemy']['counter'] for s in enemies if s['instance'] in seen and s['enemy']['counter'])
         if 'huntGroupCounter' in stage:
-            groups = {s['enemy']['range'] for s in enemies}
+            groups = {s['instance'] for s in stage['triggers'] if s['instance'] in seen}
+            counts.update(t['searchCounter'] for t in stage['triggers'] if 'searchCounter' in t and t['instance'] in seen)
             pending = {s['enemy']['range'] for s in enemies if s['instance'] not in seen}
             if groups - pending:
                 counts['UI8AH'] = len(groups - pending)
@@ -790,6 +791,64 @@ class MsqBatchTests(unittest.TestCase):
             self.assertEqual(result['op'], op)
             if op == 'wait':
                 self.assertEqual(result['eventAction'],53)
+
+    def test_search_sites_waves_and_human_appearance(self):
+        ids = {67123, 67987, 69983, 70208}
+        self.assertEqual(self._replay(only=ids), Counter(accept=4, talk=7, wait=1, complete=4))
+        import field_model_lookup
+        models = field_model_lookup.FieldModelLookup()
+        for (q, seq), stage in self.batch.stages.items():
+            if q not in ids or stage['op'] != 'kill':
+                continue
+            enemies, triggers = stage['sites'], stage.get('triggers', [])
+            zone = enemies[0]['territory']
+            for s in enemies:
+                e = s['enemy']
+                row = models.lookup({}, zone, s['actor'], e['nameId'])
+                self.assertEqual(row['modelChara'], e['model'])
+                if e.get('human'):
+                    self.assertEqual((row['modelType'], len(row['customize26'])), (1, 26))
+                    row['gear'].clear()
+                    self.assertEqual(len(models.lookup({}, zone, s['actor'], e['nameId'])['gear']), 10)
+            for order in (triggers, triggers[::-1]) if len(triggers) > 1 else (triggers,):
+                flow = stage_flow(self.plans, placement(zone), q, seq)
+                seen = set()
+                for i, t in enumerate(order or [None]):
+                    group = [s for s in enemies if not t or s['enemy']['range'] == t['instance']]
+                    if t:
+                        flow.attune_position = tuple(t['position'])
+                        req = self.play(flow, q, t, 'interact', ctx=2*i+1)
+                        self.assertEqual((req['eventAction'], req['waitNonce'], req['op']), (50, 'a'*32, 'interact'))
+                        seen.add(t['instance'])
+                        entry = self._hunt_entry(q, seq, seen)
+                        msg = dict(type='quest-result', ctx=req['ctx'], questId=q, op='interact', slot=1,
+                                   accepted=True, entry=entry)
+                        self.assertEqual(flow.on_rules(msg).finished, [q])
+                        self.assertTrue(flow.on_rules(msg).ignored_reply)
+                        self.assertEqual(flow.mirror.active[q]['seq'], entry['seq'])
+                    for s in sorted(group[::-1], key=lambda e: e['enemy']['wave']):
+                        row = s['instance']
+                        if s['enemy']['wave'] == 1:
+                            for later in group:
+                                if later['enemy']['wave'] > 1:
+                                    fake = self._hunt_entry(q, seq, seen | {later['instance']})
+                                    self.assertIsNone(rt._progress(stage, fake, reply=True))
+                        seen.add(row)
+                        entry = self._hunt_entry(q, seq, seen)
+                        msg = dict(type='quest-update', hunt=row, entry=entry)
+                        self.assertFalse(flow.on_rules(msg).ignored_reply, (q, row))
+                        self.assertTrue(flow.on_rules(msg).ignored_reply)
+                        fresh = ev.QuestMirror()
+                        fresh.apply_entry(entry)
+                        self.assertEqual(fresh.active[q], flow.mirror.active[q])
+                        self.assertIs(self.batch._current(flow, q), self.batch.stages[q, entry['seq']])
+                self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
+        stage = self.batch.stages[70208, 2]
+        a, b, c, d = stage['triggers']
+        for invalid in ([a,b,c,dict(d, searchCounter='UI8AL')], [dict(a, eventAction=26),b,c,d],
+                        [dict(a, searchOnly=True, searchCounter='UI8AL'),b,c,d]):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(70208, dict(stage, triggers=invalid))
 
     def test_triggered_hunts(self):
         self._check_triggers(((67195, 2, 399, 3, {'UI8AL'}),

@@ -3,6 +3,7 @@
 The server owns the journal, position, completion, and rewards. A route can
 have a verified offer and still stop at a stage that has no verified action.
 """
+from copy import deepcopy
 from functools import lru_cache
 import hashlib
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '8d4163050dc3dcda3e276969b2c67f7ea61a87431077698939ff84c554138518'
+INDEX_SHA256 = '7c94ce6db9df8071530d1e64e2ead4c338a0da31425adc0a753c109af6522ba7'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -58,6 +59,12 @@ def _source(path, expected):
     return json.loads(raw.decode('utf-8'))
 
 
+# Existing appearances verified against the TC BNpcBase, equipment and
+# customize rows. Only the rendering data is shared; layout identities stay distinct.
+_HUMAN_ROWS = {(397, 4377, 3894): 4377, (397, 4378, 3894): 4378,
+               (397, 4379, 3894): 4377, (612, 7553, 2234): 7221}
+
+
 def _validate_hunt(sites, triggered=False):
     _require(1 <= len(sites) <= 8, 'invalid MSQ encounter size')
     groups = {}
@@ -67,8 +74,11 @@ def _validate_hunt(sites, triggered=False):
                  and all(_ident(s[k]) for k in ('actor', 'instance', 'territory')) and s['actor'] < 1000000
                  and _point(s['position']) and s['territory'] == sites[0]['territory'], 'invalid MSQ enemy')
         e = s['enemy']
-        _require(_keys(e, 'nameId name model scale yaw range center radius counter scene wave')
-                 and all(_ident(e[k]) for k in ('nameId', 'model', 'range', 'scene', 'wave'))
+        human = isinstance(e, dict) and e.get('human') is True
+        _require(_keys(e, 'nameId name model scale yaw range center radius counter scene wave' + (' human' if human else ''))
+                 and all(_ident(e[k]) for k in ('nameId', 'range', 'scene', 'wave'))
+                 and (type(e['model']) is int and e['model'] == 0 and e['scale'] == 1
+                      and (s['territory'], s['actor'], e['nameId']) in _HUMAN_ROWS if human else _ident(e['model']))
                  and e['scene'] <= 65535 and e['wave'] <= 8 and _point(e['center'])
                  and isinstance(e['name'], str) and e['name'].strip() and len(e['name']) <= 128
                  and e['counter'] in (('', 'UI8AL', 'UI8BH', 'UI8BL') if triggered else ('', 'UI8AL', 'UI8BH'))
@@ -87,18 +97,32 @@ def _validate_hunt(sites, triggered=False):
 
 def _validate_triggers(qid, stage, groups):
     sites, objects = stage['sites'], stage['triggers']
-    _require(isinstance(objects, list) and 1 <= len(objects) <= 3 and len(objects) == len(groups)
-             and ('huntGroupCounter' not in stage if len(objects) == 1 else stage.get('huntGroupCounter') == 'UI8AH')
-             and len({g[0]['counter'] for g in groups.values()}) == len(groups), 'invalid MSQ hunt groups')
+    _require(isinstance(objects, list) and 1 <= len(objects) <= 4
+             and ('huntGroupCounter' not in stage if len(objects) == 1 else stage.get('huntGroupCounter') == 'UI8AH'),
+             'invalid MSQ hunt groups')
+    fields = [g[0]['counter'] for g in groups.values() if g[0]['counter']]
     for trigger in objects:
-        _validate_site(qid, 'interact', trigger)
+        _require(isinstance(trigger, dict), 'invalid hunt object')
+        target = trigger.copy()
+        timed = 'eventAction' in target
+        if timed:
+            action = target.pop('eventAction')
+            _require(_ident(action) and action == 50, 'invalid search action')
+        search = 'searchOnly' in target
+        if search:
+            _require(timed and target.pop('searchOnly') is True and target.get('searchCounter') in ('UI8AL', 'UI8BH'),
+                     'invalid search flag')
+            fields.append(target.pop('searchCounter'))
+        _validate_site(qid, 'interact', target)
         scenes = trigger['scenes']
-        group = groups.get(trigger['instance'])
-        _require(group and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
-                 and (group[0]['counter'] or len(objects) == 1 and len(sites) == 2)
+        group = groups.get(trigger['instance'], [])
+        _require(bool(group) != search and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
                  and scenes == [scenes[0], scenes[0]+1] and not trigger['clips'] and not trigger['fade']
-                 and all(e['wave'] == 1 and e['radius'] == 6 and e['center'] == trigger['position']
-                         and e['scene'] == scenes[-1] for e in group), 'unbound MSQ hunt trigger')
+                 and all(e['radius'] == 6 and e['center'] == trigger['position'] and e['scene'] == scenes[-1]
+                         and (timed or e['wave'] == 1 and (e['counter'] or len(objects) == 1 and len(sites) == 2))
+                         for e in group), 'unbound MSQ hunt trigger')
+    _require(len(fields) == len(set(fields)) and set(groups) == {
+        t['instance'] for t in objects if 'searchOnly' not in t}, 'ambiguous MSQ hunt counters')
     _require(_ids([t['actor'] for t in objects]) and _ids([s['instance'] for s in sites + objects])
              and _ids([n for t in objects for n in t['scenes']]), 'ambiguous MSQ hunt trigger')
 
@@ -335,8 +359,9 @@ def _validate_site(qid, op, site, departure=None):
         keys += ' prompt'
     timed_reward = op == 'complete' and isinstance(site, dict) and 'eventAction' in site
     if timed_reward:
-        _require(site.get('kind') == 'eobj' and _ident(site['eventAction']) and site['eventAction'] == 1
-                 and site.get('fade') is True and 'rewardScene' in site and 'move' in site
+        _require(_ident(site['eventAction']) and site.get('fade') is True and 'rewardScene' in site
+                 and (site.get('kind') == 'eobj' and site['eventAction'] == 1 and 'move' in site
+                      or site.get('kind') == 'npc' and site['eventAction'] == 26 and 'move' not in site)
                  and 'prompt' not in site and 'eventItem' not in site, 'invalid timed MSQ reward')
         keys += ' eventAction'
     if isinstance(site, dict) and 'rewardScene' in site:
@@ -461,7 +486,8 @@ def _validate_site(qid, op, site, departure=None):
                  'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']
-        _require(timed_reward and scenes == list(range(reward-3, reward+1)) and clips == [reward]
+        _require(timed_reward and (site['eventAction'] == 1 and scenes == list(range(reward-3, reward+1)) and clips == [reward]
+                                   or site['eventAction'] == 26 and scenes == [reward-1, reward] and not clips)
                  or not timed_reward and (scenes == [reward-1, reward] and (clips in ([], [reward]) or opening_film or
                  'eventItem' not in site and 'prompt' not in site and not site['fade'] and clips == [reward-1])
                  or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
@@ -648,8 +674,17 @@ def _hunt_models(directory, digest):
     return result
 
 
+@lru_cache(maxsize=1)
+def _human_appearances(directory):
+    rows = _source(directory.parents[1] / 'bnpc-models.json',
+                   'cc61ac4b6edafd17a863be9576b8bb4df2bdea77ce2540af166fc5573f6bd1a9')['bases']
+    return {key: rows[str(base)] for key, base in _HUMAN_ROWS.items()}
+
+
 def hunt_model(territory, base, name):
     item = _hunt_models(DIRECTORY, INDEX_SHA256).get((territory, base, name)) if enabled() else None
+    if item and item[0] == 0:
+        return deepcopy(_human_appearances(DIRECTORY)[territory, base, name])
     return dict(modelChara=item[0], modelType=3, scale=item[1]) if item else {}
 
 
@@ -834,10 +869,10 @@ def _wave_ready(sites, enemy, seen):
 
 def _trigger_progress(stage, seen, values, held, counters):
     # The journal mixes authorized object instances with actual enemy deaths.
-    # A trigger cannot contribute to a kill count or finish its group.
+    # A search without enemies settles on its own trigger, never on an empty list.
     sites, triggers = stage['sites'], stage['triggers']
     if (not _ids(seen) or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in sites + triggers}
-            or all(s['instance'] in seen for s in sites)):
+            or len(seen) == len(sites) + len(triggers)):
         return None
     expected = {}
     cleared = 0
@@ -845,11 +880,14 @@ def _trigger_progress(stage, seen, values, held, counters):
         key = trigger['instance']
         group = [s for s in sites if s['enemy']['range'] == key]
         dead = sum(s['instance'] in seen for s in group)
-        if dead and key not in seen:
+        if dead and (key not in seen or any(s['instance'] in seen and not _wave_ready(group, s['enemy'], seen)
+                                           for s in group)):
             return None
-        if group[0]['enemy']['counter']:
+        if 'searchCounter' in trigger:
+            expected[trigger['searchCounter']] = int(key in seen)
+        if group and group[0]['enemy']['counter']:
             expected[group[0]['enemy']['counter']] = dead
-        cleared += dead == len(group)
+        cleared += key in seen and dead == len(group)
     if 'huntGroupCounter' in stage:
         expected[stage['huntGroupCounter']] = cleared
     if counters is not None and (
@@ -1088,7 +1126,7 @@ class MsqRuntime:
                 or 'triggers' in current and site['enemy']['range'] not in seen
                 or not _wave_ready(sites, site['enemy'], seen)):
             return False
-        if any(s['instance'] != row and s['instance'] not in seen for s in sites):
+        if any(s['instance'] != row and s['instance'] not in seen for s in sites + current.get('triggers', [])):
             return (entry['seq'] == current['seq'] and
                     _progress(current, entry, reply=True) == tuple(sorted((*seen, row))))
         nxt = self.stages.get((q, flow.plans.next_seq(q, current['seq'])))
@@ -1502,7 +1540,7 @@ class MsqRuntime:
                     or req['instance'] != site['instance'] or req['instance'] in before):
                 return False
             after = tuple(sorted((*before, req['instance'])))
-            if 'triggers' in stage or len(after) < len(stage['sites']):
+            if len(after) < len(stage['sites']) + len(stage.get('triggers', [])):
                 return entry['seq'] == stage['seq'] and _progress(stage, entry, reply=True) == after
         nxt = self.stages.get((q, flow.plans.next_seq(q, stage['seq'])))
         return nxt is not None and entry['seq'] == nxt['seq'] and _progress(nxt, entry, reply=True) == ()

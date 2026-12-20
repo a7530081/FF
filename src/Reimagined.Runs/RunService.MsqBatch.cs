@@ -149,7 +149,7 @@ public sealed partial class RunService
             if (BatchProgressBlock(career,route.Definition,seq) != null) return null;
             var p = LogOf(career).Active[id];
             return new WaitApproval(career.SelectedJobId,
-                stage.Counter != null && p.Credited?.Contains(QuestRules.BatchKey(site)) == true);
+                (stage.Counter != null || stage.Op == "kill") && HasCredit(p,site));
         });
         if (check == null) return null;
         if (check.Credited) { refusal = "already-credited"; return null; }
@@ -237,9 +237,9 @@ public sealed partial class RunService
                 return new QuestOutcome(action,id,true,null,JournalView(id,progress,entry),false,false,null,[],progress.Slot);
             }
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);
-            if (action == "wait")
+            if (site.EventAction > 0)
             {
-                if (step.Counter != null && log.Active[id].Credited?.Contains(QuestRules.BatchKey(site)) == true)
+                if ((step.Counter != null || step.Op == "kill") && HasCredit(log.Active[id],site))
                     return Refuse(action,id,"already-credited");
                 if (ticket == null) return Refuse(action,id,"batch-wait-stale");
                 if (ticket.Consume(operation,career.SelectedJobId,catalog,id,seq,site) is {} issue)
@@ -250,6 +250,7 @@ public sealed partial class RunService
             {
                 if (!ValidHunt(step,current)) return Refuse(action,id,"batch-stage-invalid");
                 if (!(current.Credited??=[]).Add(QuestRules.BatchKey(site))) return Refuse(action,id,"already-credited");
+                SettleHunt(def,step,current);
                 return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
             }
             if (step.Counter != null)

@@ -239,15 +239,18 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             # Some XDEF rows only list the first instance per base. A full
             # listener/placement check by the provider is mandatory instead.
             objects = stage["triggers"]
-            require(stage == verified_hunt and type(objects) is list and 1 <= len(objects) <= 3
+            require(stage == verified_hunt and type(objects) is list and 1 <= len(objects) <= 4
                     and stage["seq"] == seq and 1 <= seq < 255 and not stage["block"]
                     and 0 < len(sites) <= 8 and len({s["instance"] for s in sites + objects}) == len(sites + objects)
-                    and {s["enemy"]["range"] for s in sites} == {t["instance"] for t in objects}
+                    and {s["enemy"]["range"] for s in sites} == {t["instance"] for t in objects if "searchOnly" not in t}
                     and stage.get("huntGroupCounter") == ("UI8AH" if len(objects) > 1 else None),
                     "unverified trigger and encounter placement")
             for t in objects:
                 order = t["scenes"]
                 require(t["kind"] == "eobj" and not t["fade"] and not t["clips"] and
+                        ("eventAction" not in t or integer(t["eventAction"]) and t["eventAction"] == 50) and
+                        ("searchOnly" not in t and "searchCounter" not in t or t.get("searchOnly") is True
+                         and t.get("searchCounter") in ("UI8AL","UI8BH") and "eventAction" in t) and
                         len(order) == 2 and order[1] == order[0]+1 and all(script[n] == 1 for n in order) and
                         all(s["enemy"]["center"] == t["position"] and s["enemy"]["scene"] == order[-1]
                             and s["territory"] == t["territory"] for s in sites if s["enemy"]["range"] == t["instance"]),
@@ -257,7 +260,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 and 1 <= seq < 255 and source["type"] == "kill"
                 and type(sites) is list and 0 < len(sites) == len(source["kills"]) <= 8,
                 "invalid encounter stage")
-        available = {k["levelRow"]: k for k in source["kills"]}
+        available = {}
+        for k in source["kills"]:
+            if "levelRow" not in k:
+                require(verified_hunt == stage, "unreviewed nested encounter placement")
+                point, = k["placement"]["levelRows"]
+                require(point["levelType"] == 9 and point.get("levelObject", k["bnpcBaseId"]) == k["bnpcBaseId"],
+                        "mismatched encounter placement")
+                k = dict(point, bnpcBaseId=k["bnpcBaseId"])
+            available[k["levelRow"]] = k
         require(len(available) == len(sites), "ambiguous encounter placement")
         for site in sites:
             k = available.pop(site.get("instance"), None)
@@ -268,9 +279,12 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     and site["position"] == k["position"] and site["scenes"] == site["clips"] == []
                     and site["fade"] is False, "invalid encounter placement")
             e = site["enemy"]
-            require(set(e) == {"nameId", "name", "model", "scale", "yaw", "range", "center", "radius",
-                               "counter", "scene", "wave"} and isinstance(e["name"], str) and e["name"].strip()
-                    and all(integer(e[key]) for key in ("nameId", "model", "range", "scene", "wave"))
+            human = e.get("human") is True
+            keys = {"nameId", "name", "model", "scale", "yaw", "range", "center", "radius", "counter", "scene", "wave"}
+            require(set(e) == (keys | {"human"} if human else keys) and isinstance(e["name"], str) and e["name"].strip()
+                    and all(integer(e[key]) for key in ("nameId", "range", "scene", "wave"))
+                    and (verified_hunt == stage and type(e["model"]) is int and e["model"] == 0
+                         if human else integer(e["model"]))
                     and e["counter"] in ("", "UI8AL", "UI8BH") and e["wave"] <= 8
                     and len(e["center"]) == len(site["position"]) == 3
                     and all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100000
@@ -365,9 +379,11 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
     timed_reward = op == "complete" and "eventAction" in site
     if timed_reward:
         fields.add("eventAction")
-        require(verified_contact == stage and site["kind"] == "eobj" and type(site["eventAction"]) is int
-                and site["eventAction"] == 1 and site["fade"] and "prompt" not in site and "eventItem" not in site
-                and site.get("move", {}).get("territory") == site["territory"] and "rewardScene" in site,
+        require(verified_contact == stage and type(site["eventAction"]) is int and site["fade"]
+                and "prompt" not in site and "eventItem" not in site and "rewardScene" in site
+                and (site["kind"] == "eobj" and site["eventAction"] == 1
+                     and site.get("move", {}).get("territory") == site["territory"]
+                     or site["kind"] == "npc" and site["eventAction"] == 26 and "move" not in site),
                 "unverified timed reward")
     if "move" in site:
         require(timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
@@ -444,8 +460,10 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                         and site["scenes"] == [reward-1, reward] and site["clips"] == [reward-1])
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         if timed_reward:
-            require(integer(reward, 4, 65535) and site["scenes"] == list(range(reward-3, reward+1))
-                    and site["clips"] == [reward], "invalid timed reward sequence")
+            require(site["eventAction"] == 1 and integer(reward, 4, 65535)
+                    and site["scenes"] == list(range(reward-3, reward+1)) and site["clips"] == [reward]
+                    or site["eventAction"] == 26 and integer(reward, 2, 65535) and pair and not site["clips"],
+                    "invalid timed reward sequence")
         else:
             require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
                     or report_return or opening_film or pair and "eventItem" not in site and
@@ -722,7 +740,11 @@ def compile_row(ctx, adapters):
                     ctx, original, seqs[seqs.index(stage["seq"]) + 1], "special-objective")
                 require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
         verified = None
-        if "triggers" in stage:
+        if stage["op"] == "kill" and stages is reviewed and (
+                middle.msq_wave_search.matches(ctx,stage) or middle.msq_winter_search.matches(ctx,stage)
+                or middle.msq_patrol_hunt.matches(ctx,stage)):
+            verified = stage
+        elif "triggers" in stage:
             require(middle.msq_object_hunt.matches(ctx,stage) or middle.msq_hunt_sequence.matches(ctx,stage)
                     or middle.msq_dt_hunt.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
             verified = stage
