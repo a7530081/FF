@@ -160,6 +160,9 @@ def report(name, folder):
                       gate["kind"] == "npc" and len(gate["scenes"]) == 1 and not gate["clips"] and
                       gate["move"]["territory"] == st["sites"][0]["territory"] != gate["territory"] and
                       (st["op"] == "arrival" or
+                       st["op"] == "talk" and to["fade"] and gap == 2 and len(to["scenes"]) == 2
+                       and to["scenes"][1] == gate["scenes"][0]-1 and to["clips"] == to["scenes"][1:]
+                       and to.get("move", {}).get("territory") == gate["territory"] or
                        st["op"] == "complete" and len(to["scenes"]) == 3 and gate["scenes"][0] > to["scenes"][-1]
                        and to["clips"] == to["scenes"][:1] and to["move"]["territory"] == gate["territory"]
                        or len(to["scenes"]) == 1 and gap > 0 and

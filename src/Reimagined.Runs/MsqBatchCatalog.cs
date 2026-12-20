@@ -12,7 +12,7 @@ public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Sca
     int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
-    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null);
+    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null);
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
@@ -31,7 +31,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "750a3c175b0279e8869ba4372e8366813f32d301a95a8b8bc34b3ddf16e03c02";
+    public const string IndexHash = "ac37b9a93c34a119de0fa80fa41a4f17ebd2f6923e880dd8507e283eaff3f9e5";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -228,7 +228,10 @@ public sealed class MsqBatchCatalog
                 (op == "arrival" ? from.Scenes[0] == to.Scenes[^1] + 1 &&
                     (to.Move == null || to.Move.Territory == from.Territory) &&
                     (!to.Fade || to.Move != null || to.Scenes.Length == 2)
-                : op == "complete" && to.Scenes.Length == 3 && to.Clips is [var film] && film == to.Scenes[0] &&
+                : op == "talk" && to.Fade && to.Scenes.Length == 2 && to.Scenes[1] == to.Scenes[0]+1 &&
+                    from.Scenes[0] == to.Scenes[1]+1 && to.Clips is [var last] && last == to.Scenes[1] &&
+                    to.Move?.Territory == from.Territory ||
+                  op == "complete" && to.Scenes.Length == 3 && to.Clips is [var film] && film == to.Scenes[0] &&
                     from.Scenes[0] > to.Scenes[^1] && to.Move?.Territory == from.Territory ||
                   to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
                     (to.Move == null && (from.Fade || op == "talk" && from.Scenes[0] >= to.Scenes[0] + 2) ||
@@ -307,6 +310,9 @@ public sealed class MsqBatchCatalog
             Need(op is "talk" or "wait" && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
                 "invalid target flag");
         }
+        bool nativeAim = valueSite.TryGetProperty("snipeScene", out _);
+        int snipeScene = nativeAim ? Number(valueSite,"snipeScene") : 0;
+        if (nativeAim) keys = [..keys, "snipeScene"];
         bool prompted = valueSite.TryGetProperty("prompt", out var prompt);
         if (prompted) keys = [..keys, "prompt"];
         bool prelude = valueSite.TryGetProperty("rewardScene", out var reward);
@@ -335,7 +341,7 @@ public sealed class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
-            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag);
+            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
         bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
@@ -343,14 +349,19 @@ public sealed class MsqBatchCatalog
             !trade && move != null && clips.Length == 1 && clips[0] == scenes[0];
         bool reportTravel = prelude && three && site.Fade && move != null && prompted &&
             clips.Length == 1 && clips[0] == scenes[1];
+        if (nativeAim)
+            Need(op == "interact" && kind == "eobj" && three && scenes[1] == snipeScene && lastFilm &&
+                !site.Fade && move?.Territory == territory, "invalid aim sequence");
         if (move != null && op is "accept" or "deliver")
-            Need(kind == "npc" && lastFilm, "invalid movement after movie");
+            Need(kind == "npc" && (lastFilm || op == "accept" && scenes is [0,1] &&
+                site.Fade && clips.Length == 0 && move.Territory != territory), "invalid movement after offer or delivery");
         if (prompted)
         {
             bool normal = prompt.GetString() == "normal";
             Need(op switch {
                 "talk" => kind == "npc" && (pair && lastFilm && (normal || prompt.GetString() == "flag") ||
-                          normal && three && lastFilm && site.Fade && move != null ||
+                          normal && three && site.Fade && move != null &&
+                              (lastFilm || clips.Length == 0 && move.Territory == territory) ||
                           normal && clips.Length == 0 && site.Fade &&
                           (scenes is [> 0] && move != null || pair && move == null)),
                 "wait" => normal && eventAction == 12 && site.Fade && scenes.Length is 2 or 3 &&

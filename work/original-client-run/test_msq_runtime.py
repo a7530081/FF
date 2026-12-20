@@ -200,7 +200,65 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1040, interact=57, complete=611, wait=21, arrival=22, deliver=12))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1053, interact=62, complete=611, wait=23, arrival=22, deliver=12))
+
+    def test_multi_stage_routes(self):
+        ids = {67139, 67187, 67188, 67692, 67889, 68866, 69312, 69993, 70494}
+        self.assertEqual(self._replay(only=ids), Counter(accept=9, talk=20, interact=7, wait=2, complete=9))
+        self._guide_checks(((67188, 1),))
+
+    def test_chain_movements_reject_wrong_stages(self):
+        key = 67188, 1
+        st = self.batch.stages[key]
+        visit, = st['sites']
+        for site in (dict(visit, clips=[]), dict(visit, move=st['departure']['move']), dict(visit, fade=False)):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(key[0], dict(st, sites=[site]))
+        st = self.batch.stages[67692, 0]
+        with self.assertRaises(ValueError):
+            rt._validate_stage(67692, dict(st, sites=[dict(st['sites'][0], fade=False)]))
+        f, site = self.start(70494, 1)
+        click(f, 70494, site)
+        self.assertFalse(f.on_scene_return(70494, site['scenes'][0], 0x32, [0, 0]).rules)
+        self.assertEqual(f.mirror.active[70494]['seq'], 1)
+        self.assertNotIn(70494, f.open)
+        q = 69993
+        old = self.batch.stages[q, 2]['sites'][0]
+        f, site = self.start(q, 3)
+        self.assertEqual(old['instance'], site['instance'])
+        begin, = click(f, q, site).rules
+        f.on_rules(dict(type='quest-result', ctx=begin['ctx'], questId=q, op='wait-begin',
+                        accepted=True, waitNonce='c'*32))
+        s = f.open[q]
+        with mock.patch.object(rt.time, 'monotonic', return_value=s.ctx['msq_due']):
+            self.assertIn('EventPlay', (p[0] for p in station_flow.cast_finish(f, s).packets))
+        self.assertFalse(f.on_scene_return(q, old['scenes'][0], 0, [0, 0]).rules)
+        self.assertEqual(f.mirror.active[q]['seq'], 3)
+        self.assertNotIn(q, f.open)
+
+    def test_aim_requires_normal_return_and_movie(self):
+        q, seq = 68866, 4
+        tail = [0, 0]
+        for status, params, mode in ((0x32, tail, 'failure'), (0x33, tail, 'cancel'),
+                                     (0, [1]+tail, 'wrong-args'), (0, tail, 'skip'),
+                                     (0, tail, 'lost'), (0, tail, 'cancel-film')):
+            with self.subTest(mode=mode):
+                flow, site = self.start(q, seq)
+                first, aim, film = site['scenes']
+                self.assertEqual((site['snipeScene'], site['clips']), (aim, [film]))
+                click(flow, q, site)
+                self.assertFalse(flow.on_scene_return(q, first, 0, tail).rules)
+                if mode != 'skip':
+                    self.assertFalse(flow.on_scene_return(q, aim, status, params).rules)
+                if mode == 'lost':
+                    flow.open[q].ctx.pop('msq_aim')
+                self.assertFalse(flow.on_scene_return(q, film, 0x32 if mode == 'cancel-film' else 0, tail).rules)
+                self.assertEqual(flow.mirror.active[q]['seq'], seq)
+                self.assertNotIn(q, flow.open)
+        st = self.batch.stages[q, seq]
+        for patch in (dict(snipeScene=8), dict(clips=[]), dict(fade=True), dict(scenes=[8, 10])):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(st, sites=[dict(st['sites'][0], **patch)]))
 
     def test_timed_objects_and_room_reports(self):
         # Exercise changed rows only. Some now have verified reward data but
@@ -560,6 +618,8 @@ class MsqBatchTests(unittest.TestCase):
             expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
         if site['clips']:
             expected['cutsceneDone'] = site['clips']
+        if 'snipeScene' in site:
+            expected['snipeDone'] = site['snipeScene']
         self.assertEqual(request, expected)
         answer = flow.on_rules(answered(flow, request))
         self.assertEqual(answer.finished, [q], answer.notes)

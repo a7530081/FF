@@ -89,6 +89,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
                 !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
                 !(action is "deliver" or "complete" && p.Key is "eventItem" or "tradeResult") &&
+                !(action == "interact" && p.Key == "snipeDone") &&
                 !(action == "arrival" && p.Key == "arrival")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
@@ -107,6 +108,10 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
              : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
              : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
             return No("batch-wrong-target");
+        // The local scene runs the aiming interaction. Only a successful
+        // return from its declared scene can precede the closing movie.
+        if (site.SnipeScene == 0 ? m.ContainsKey("snipeDone") : Number(m["snipeDone"]) != site.SnipeScene)
+            return No("batch-snipe-unconfirmed");
         if (Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
             (site.Clips.Length == 0 ? m.ContainsKey("cutsceneDone") : !Sequence(m["cutsceneDone"],site.Clips)))
             return No("batch-scene-incomplete");

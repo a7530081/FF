@@ -286,7 +286,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                      site["clips"] == site["scenes"][:1])
     if "move" in site:
         require(op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
-                and site["clips"] == site["scenes"][-1:]) or (op == "arrival" and "departure" in stage
+                and (site["clips"] == site["scenes"][-1:] or op == "accept" and site["scenes"] == [0, 1]
+                     and site["fade"] and not site["clips"] and site["move"]["territory"] != site["territory"]))
+                or (op == "arrival" and "departure" in stage
                 and site["move"]["territory"] == stage["departure"]["territory"]) or (op == "complete" and site["kind"] == "npc"
                 and (report_return or site["move"]["territory"] == site["territory"] or
                  site.get("prompt") == "normal" and "rewardScene" in site and site["fade"] and
@@ -301,6 +303,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                 contact["clips"] == [] and len(contact["scenes"]) == 1 and
                 (contact["scenes"] == [site["scenes"][-1] + 1] if op == "arrival" else
                  report_return and contact["scenes"][0] > site["scenes"][-1] or
+                 op == "talk" and len(site["scenes"]) == 2 and site["fade"] and
+                 contact["scenes"][0] == site["scenes"][1] + 1 == site["scenes"][0] + 2 and
+                 site["clips"] == site["scenes"][1:] and site.get("move", {}).get("territory") == contact["territory"] or
                  len(site["scenes"]) == 1 and contact["scenes"][0] > site["scenes"][0] and
                  (((contact["fade"] is True or op == "talk" and contact["fade"] is False
                      and contact["scenes"][0] >= site["scenes"][0] + 2) and "move" not in site) or
@@ -322,7 +327,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                   not site["clips"] and site["fade"] and "move" in site or normal and len(order) == 2 and
                    order[1] == order[0] + 1 and not site["clips"] and site["fade"] and "move" not in site
                   or normal and "move" in site and site["fade"] and order == list(range(order[0], order[0]+3))
-                  and site["clips"] == order[-1:]))
+                  and (site["clips"] == order[-1:] or not site["clips"] and
+                       site["move"]["territory"] == site["territory"])))
                 or (op == "wait" and normal and site.get("eventAction") == 12 and site["fade"] and
                     len(order) in (2, 3) and order == sorted(order) and site["clips"] in ([], order[-1:]))
                 or (op == "complete" and normal and "rewardScene" in site and
@@ -378,6 +384,12 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                 and len(trades[0].get("tradeItems", ())) == 1
                 and trades[0]["tradeItems"][0].get("eventItemId") == site["eventItem"],
                 f"unverified delivery: {seq}")
+    if "snipeScene" in site:
+        fields.add("snipeScene")
+        n = site["snipeScene"]
+        require(integer(n, 2, 65534) and op == "interact" and site["kind"] == "eobj" and
+                site["scenes"] == [n-1, n, n+1] and site["clips"] == [n+1] and not site["fade"] and
+                site.get("move", {}).get("territory") == site["territory"], "unverified snipe scene")
     if op == "wait":
         fields.add("eventAction")
         require(site.get("kind") == "eobj" and integer(site.get("eventAction"))
@@ -451,6 +463,8 @@ def compile_row(ctx, adapters):
         candidate = stages
         if stages[-1]["block"] == "site-report-handover":
             candidate = middle.msq_report_trade.bind(ctx, stages) or stages
+        candidate = middle.msq_chain_contacts.bind(ctx, candidate) or candidate
+        candidate = middle.msq_chain_objects.bind(ctx, candidate) or candidate
         candidate = middle.msq_sequence_contacts.bind_sequence(ctx, candidate) or candidate
         candidate = middle.recover_single(ctx, candidate) or candidate
         if q in (65963, 68817, 69911):
@@ -483,6 +497,9 @@ def compile_row(ctx, adapters):
                 a["fade"] or len(a["scenes"]) == 2 and a["clips"] for a in stage["sites"])):
             trade = middle.msq_delivery.resolve(ctx, original, seqs[seqs.index(stage["seq"]) + 1])
             require(stage == trade, f"delivery history not verified: {q}/{stage['seq']}")
+        if any("snipeScene" in s for s in stage["sites"]):
+            native = middle.msq_local_minigame.resolve(ctx, original, seqs[seqs.index(stage["seq"]) + 1], "scene-role")
+            require(stage == native, "uncertified snipe completion")
         if stage["op"] == "wait" and original["type"] == "interact-eobj":
             timed = middle.msq_object_evidence.resolve(
                 ctx, original, seqs[seqs.index(stage["seq"]) + 1], "special-objective")

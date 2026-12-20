@@ -32,6 +32,9 @@ import msq_target_flags
 import msq_object_evidence
 import msq_room_routes
 import msq_sequence_contacts
+import msq_chain_contacts
+import msq_chain_objects
+import msq_local_minigame
 
 
 def recover_single(ctx, stages):
@@ -54,6 +57,7 @@ def recover_single(ctx, stages):
         "scene-index": (msq_dialogue_evidence, msq_scene_contact, msq_contact_recovery),
         "scene-target-count": (msq_scene_contact,),
         "scene-gap": (msq_dialogue_evidence,),
+        "scene-role": (msq_local_minigame,),
         "scene-choice": (msq_branch_dialogue, msq_choice_stages),
         "scene-branch": (msq_branch_dialogue,),
     }

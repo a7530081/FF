@@ -39,6 +39,7 @@ internal static partial class Probe
                 m["eventItem"]=site.EventItem;
                 m["tradeResult"]=1;
             }
+            if(site.SnipeScene>0) m["snipeDone"]=site.SnipeScene;
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
             return m;
@@ -243,6 +244,7 @@ internal static partial class Probe
                 "cancelled" => "batch-cancelled",
                 "missing-wait" or "spent-wait" or "replaced-wait" or "switched-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
+                "missing-aim" or "wrong-aim" => "batch-snipe-unconfirmed",
                 "missing-clip" or "short-handover" or "short-prompt" => "batch-scene-incomplete",
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
@@ -636,6 +638,11 @@ internal static partial class Probe
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     if(site.Flag!=null) Deny(q,s,ev,"forged-flag",m=>m["flag"]=site.Flag);
+                    if(site.SnipeScene!=0)
+                    {
+                        Deny(q,s,ev,"missing-aim",m=>m.Remove("snipeDone"));
+                        Deny(q,s,ev,"wrong-aim",m=>m["snipeDone"]=site.SnipeScene+1);
+                    }
                     if(s.Op=="wait" && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
                     {
                         ev.Blocker=SwitchWait(q,s,q.Steps[i+1],ev);
@@ -670,7 +677,9 @@ internal static partial class Probe
                         "unexpected stage before action");
                     if(site.Move!=null && s.Op is "accept" or "deliver")
                     {
-                        Require(site.Kind=="npc" && site.Clips.SequenceEqual(site.Scenes[^1..]),"invalid move film");
+                        Require(site.Kind=="npc" && (site.Clips.SequenceEqual(site.Scenes[^1..]) ||
+                            s.Op=="accept" && site.Scenes is [0,1] && site.Fade && site.Clips.Length==0 &&
+                            site.Move.Territory!=site.Territory),"invalid movement after offer or delivery");
                         Deny(q,s,ev,"failed-landing");
                     }
                     var here=Feet;

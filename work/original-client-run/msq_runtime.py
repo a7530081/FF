@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '750a3c175b0279e8869ba4372e8366813f32d301a95a8b8bc34b3ddf16e03c02'
+INDEX_SHA256 = 'ac37b9a93c34a119de0fa80fa41a4f17ebd2f6923e880dd8507e283eaff3f9e5'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -127,7 +127,11 @@ def _validate_stage(qid, stage):
                      'invalid MSQ departure')
         else:
             gap = departure['scenes'][0] - arrival['scenes'][0]
-            _require(op == 'complete' and len(arrival['scenes']) == 3 and
+            _require(op == 'talk' and arrival['fade'] and gap == 2 and
+                     arrival['scenes'] == [departure['scenes'][0]-2, departure['scenes'][0]-1] and
+                     arrival['clips'] == arrival['scenes'][1:] and
+                     arrival.get('move', {}).get('territory') == departure['territory'] or
+                     op == 'complete' and len(arrival['scenes']) == 3 and
                      departure['scenes'][0] > arrival['scenes'][-1] and arrival['clips'] == arrival['scenes'][:1]
                      and arrival.get('move', {}).get('territory') == departure['territory'] or
                      len(arrival['scenes']) == 1 and gap > 0 and (
@@ -157,6 +161,8 @@ def _validate_site(qid, op, site, departure=None):
                  and site.get('fade') is True and isinstance(site.get('scenes'), list) and len(site['scenes']) == 3
                  and site.get('clips') == site['scenes'][:1])
     keys = 'kind actor instance territory position scenes clips fade'
+    if isinstance(site, dict) and 'snipeScene' in site:
+        keys += ' snipeScene'
     if isinstance(site, dict) and 'flag' in site:
         _require(op in ('talk', 'wait') and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
         keys += ' flag'
@@ -214,7 +220,14 @@ def _validate_site(qid, op, site, departure=None):
                  or site['fade'] and 'move' not in site and scenes == [scenes[0], scenes[0]+1]
                  and clips == scenes[:1], 'invalid MSQ arrival')
     if 'move' in site and op in ('accept', 'deliver'):
-        _require(clips == scenes[-1:], 'invalid MSQ movement after movie')
+        _require(clips == scenes[-1:] or op == 'accept' and scenes == [0, 1] and not clips
+                 and site['fade'] and site['move']['territory'] != site['territory'],
+                 'invalid MSQ offer or delivery movement')
+    if 'snipeScene' in site:
+        aim = site['snipeScene']
+        _require(op == 'interact' and _ident(aim) and aim > 1 and scenes == [aim-1, aim, aim+1]
+                 and clips == [aim+1] and not site['fade']
+                 and site.get('move', {}).get('territory') == site['territory'], 'invalid MSQ aim sequence')
     if op == 'depart':
         _require(site['kind'] == 'npc' and 'move' in site and len(scenes) == 1 and not clips, 'invalid MSQ guide')
     if op == 'deliver':
@@ -227,7 +240,8 @@ def _validate_site(qid, op, site, departure=None):
         movie = scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:]
         travel = ('move' in site and site['fade'] and site['prompt'] == 'normal'
                   and scenes == list(range(scenes[0], scenes[0]+3)))
-        _require(op == 'talk' and (movie or travel and clips == scenes[-1:]
+        _require(op == 'talk' and (movie or travel and (clips == scenes[-1:]
+                 or not clips and site['move']['territory'] == site['territory'])
                  or site['prompt'] == 'normal' and not clips and site['fade']
                  and (len(scenes) == 1 and 'move' in site or
                       scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
@@ -883,6 +897,10 @@ class MsqRuntime:
         elif args:
             return stop('unexpected branch')
 
+        if scene == site.get('snipeScene'):
+            # The native script sends CancelEventScene on failure. A normal
+            # return carries no result fields beyond the ordinary quest tail.
+            s.ctx['msq_aim'] = scene
         seen.append(scene)
         if scene in clips:
             returned.append(scene)
@@ -903,6 +921,10 @@ class MsqRuntime:
         request = dict(type='quest-op', op=op, questId=q, seq=stage['seq'], npc=0,
                        instance=site['instance'], scene=scene, scenes=list(seen), result=1)
         request[site['kind']] = site['actor']
+        if 'snipeScene' in site:
+            if s.ctx.get('msq_aim') != site['snipeScene']:
+                return stop('unconfirmed aim')
+            request['snipeDone'] = site['snipeScene']
         if returned:
             request['cutsceneDone'] = list(returned)
         if op == 'complete':
