@@ -28,6 +28,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
     public const string OpeningRefusal = "opening-territory";
 
     internal Func<Operation,string,bool,TravelOutcome>? RubyWater { get; init; }
+    internal Func<(string Id,string Movement)?>? WaterActor { get; init; }
     internal TravelCatalog? ChapterCatalog { get; init; }
     internal Func<System.Numerics.Vector3?>? ChapterFeet { get; init; }
 
@@ -89,6 +90,17 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
         mounted = o.Mounted, seats = o.Seats, order = o.Order, flying = o.Flying, diving = o.Diving, passengers = o.Passengers, companionMounts = o.CompanionMounts ?? [], released = o.Released, gil = o.GilAfter, notes = o.Notes,
         unlockedMount
     };
+
+    // The front needs an explicit marker: older hosts returned town coordinates
+    // for water. Keep the common result and other territories byte-compatible.
+    internal static JsonObject WaterFrame(object frame,string actor,string mode,string movement)
+    {
+        var tagged=System.Text.Json.JsonSerializer.SerializeToNode(frame)!.AsObject();
+        tagged["characterId"]=actor;
+        tagged["waterMode"]=mode;
+        tagged["waterState"]=movement;
+        return tagged;
+    }
 
     // Only travel-sync opts into correlation. Keep legacy replies unchanged, including missing fields.
     private static object SyncReply(JsonObject request, object reply)
@@ -183,7 +195,11 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
                 "move" => runs.TravelMove(op(what), (double?)m["x"] ?? 0, (double?)m["y"] ?? 0, (double?)m["z"] ?? 0, (double?)m["rot"] ?? 0),
                 _ => TravelOutcome.No(what, "unknown-op")
             };
-            return Result(ctxId, o, what == "unlock-mount" && o.Accepted ? I("mount") : 0);
+            var result=Result(ctxId, o, what == "unlock-mount" && o.Accepted ? I("mount") : 0);
+            if (what=="water" && o.Accepted && c.Territory is 813 or 957 && o.Territory==c.Territory &&
+                Environment.GetEnvironmentVariable("OF_DIVE")=="1" && WaterActor?.Invoke() is {} actor)
+                return WaterFrame(result,actor.Id,(string?)m["mode"]??"",actor.Movement);
+            return result;
         }
         catch (Exception e)
         {

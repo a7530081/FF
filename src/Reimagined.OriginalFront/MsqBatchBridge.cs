@@ -95,6 +95,8 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
                 !(action is "deliver" or "complete" && p.Key is "eventItem" or "tradeResult") &&
                 !(action is "interact" or "talk" && p.Key is "snipeDone" or "selectedItem") &&
+                !(action == "say" && p.Key is "sayText" or "sayBit" or "channel") &&
+                !(action == "probe" && p.Key is "probe" or "probeItem") &&
                 !(action == "arrival" && p.Key == "arrival")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
@@ -112,8 +114,17 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             site.Instance != instance ||
             (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
              : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
+             : site.Kind == "probe" ? Number(m["npc"]) != 0 || Number(m["probe"]) != site.Actor || m.ContainsKey("eobj")
              : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
             return No("batch-wrong-target");
+        // The front forwards just the matched phrase from the pinned catalog.
+        // A hint click, a different chat channel or an ordinary item never grants credit.
+        if (site.Signal is {Phrase:{} phrase} signal &&
+            (Number(m["channel"])!=10 || Number(m["sayBit"])!=signal.Bit ||
+             m["sayText"] is not JsonValue str || !str.TryGetValue<string>(out var word) ||
+             !string.Equals(word,phrase,StringComparison.Ordinal))) return No("batch-invalid-speech");
+        if (site.Signal is {ProbeItem:>0} instrument && Number(m["probeItem"])!=instrument.ProbeItem)
+            return No("batch-wrong-item");
         // The local scene runs the aiming interaction. Only a successful
         // return from its declared scene can precede the closing movie.
         if (site.Picker is {} picker ? Number(m["selectedItem"])!=picker.Item : m.ContainsKey("selectedItem"))
@@ -134,9 +145,10 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         else if (m.ContainsKey("choice")) return No("batch-invalid-frame");
         var (zone,feet) = locate();
         // EnterTerritory is scoped to the current map. The journal marker is not a proximity trigger.
+        float radius=site.Signal?.Radius??6f;
         if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
             !float.IsFinite(here.LengthSquared()) ||
-            (site.Kind != "arrival" && !(Vector3.DistanceSquared(site.Position,here) <= 36f)))
+            (site.Kind != "arrival" && !(Vector3.DistanceSquared(site.Position,here) <= radius*radius)))
             return No("batch-wrong-site");
         MsqWaitTicket? ticket = null;
         if (action == "wait")

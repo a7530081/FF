@@ -12,14 +12,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'be825a8834b854abc897b57aaf48ce44ea8bc3f336362758a5d2c96def194d41'
+INDEX_SHA256 = 'b3e76617be45a264a594f00f14749cbf074b73f977a1afb6a79e8945d5e8882f'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 72: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 72: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -181,7 +181,7 @@ def _validate_stage(qid, stage):
         return
     _require(not stage['block'] and
              (op == 'accept' if seq == 0 else op == 'complete' if seq == 255
-              else op in ('talk', 'interact', 'wait', 'arrival', 'deliver', 'mixed')),
+              else op in ('talk', 'interact', 'wait', 'arrival', 'deliver', 'mixed', 'say', 'probe')),
              'ambiguous MSQ stage')
     rescue = op == 'mixed' and stage.get('counter') == ''
     if op == 'mixed':
@@ -191,7 +191,7 @@ def _validate_stage(qid, stage):
                       or rescue and all(s['kind'] == 'npc' for s in sites)
                       and {s.get('eventAction') for s in sites} == {None, 26}), 'invalid mixed MSQ objective')
     elif multi:
-        _require(op in ('talk', 'interact', 'deliver', 'wait') and stage['counter'] in ('', 'UI8AL', 'UI8AH')
+        _require(op in ('talk', 'interact', 'deliver', 'wait', 'say') and stage['counter'] in ('', 'UI8AL', 'UI8AH')
                  and 2 <= len(sites) <= 5, 'invalid MSQ target count or counter')
     else:
         _require(len(sites) == 1, 'ambiguous MSQ stage')
@@ -204,6 +204,11 @@ def _validate_stage(qid, stage):
                      and (len(scenes) == 1 if 'eventAction' not in site else
                           site['eventAction'] in ((26,) if rescue else (2, 31, 41, 54)) and scenes == [scenes[0], scenes[0]+1]),
                      'invalid mixed MSQ scenes')
+    if op == 'say':
+        _require((not multi or stage['counter'] == 'UI8AL')
+                 and sorted(t['sayBit'] for t in sites) == list(range(1, len(sites)+1))
+                 and len({t['sayText'] for t in sites}) == 1
+                 and len({t['sayHint'] for t in sites}) == len(sites), 'ambiguous speech contacts')
     if op == 'wait' and any(s['kind'] == 'npc' for s in sites):
         _require((stage['counter'] == 'UI8AL'
                   and all(s['kind'] == 'npc' and s['eventAction'] == sites[0]['eventAction']
@@ -269,6 +274,24 @@ _TARGET_FIELDS = ('UI8AL', 'UI8AH', 'UI8BL', 'UI8BH', 'UI8CL', 'UI8CH')
 
 
 def _validate_site(qid, op, site, departure=None):
+    if op in ('say', 'probe'):
+        required = ('sayText sayMode sayHint sayRadius sayBit' if op == 'say' else 'probeItem radius')
+        _require(_keys(site, 'kind actor instance territory position scenes clips fade ' + required)
+                 and _point(site['position']) and all(_ident(site[k]) for k in ('actor','instance','territory'))
+                 and _ids(site['scenes']) and len(site['scenes']) == 1 and site['scenes'][0] < 65536
+                 and site['fade'] is False and site['clips'] in ([], site['scenes']), 'invalid signal site')
+        if op == 'say':
+            _require(site['kind'] in ('npc','eobj') and site['actor']//1000000 == (1 if site['kind']=='npc' else 2)
+                     and type(site['sayRadius']) in (int,float) and site['sayRadius'] == 1
+                     and site['sayMode'] == 'include' and _ident(site['sayBit']) and _ident(site['sayHint'])
+                     and site['sayHint']+1 == site['scenes'][0] and type(site['sayText']) is str
+                     and site['sayText'].strip() and site['sayText'].isprintable() and len(site['sayText']) <= 80,
+                     'invalid speech site')
+        else:
+            _require(site['kind']=='probe' and site['actor']==5010000 and not site['clips']
+                     and _ident(site['probeItem']) and 2000000 <= site['probeItem'] < 3000000
+                     and _ident(site['radius']) and site['radius']==15, 'invalid probe site')
+        return
     # A two-scene report may move after the final film. A prelude with the
     # reward in the film itself only authorizes a same-territory landing.
     report_film = (op == 'complete' and isinstance(site, dict) and site.get('kind') == 'npc'
@@ -484,6 +507,11 @@ def _validate_row(row):
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
     seqs = [s['seq'] for s in steps]
     _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
+    if any(st['op']=='probe' for st in steps):
+        _require(sum(st['op']=='probe' for st in steps)==1 and all(
+            st['op'] in ('accept','talk','probe','wait','complete') and 'counter' not in st
+            and 'departure' not in st and not any(set(t).intersection(('eventItem','selectItem','consumeItem'))
+                                                  for t in st['sites']) for st in steps), 'ambiguous probe inventory')
     for step in steps:
         if step['op'] == 'arrival' and 'departure' not in step and 'move' in step['sites'][0]:
             _require(step['seq'] == 1 and steps[0]['sites'] and
@@ -633,6 +661,8 @@ def _plan(row):
                     s['eventItemId'] = site['eventItem']
             elif site['kind'] == 'arrival':
                 s.update(listener=site['actor'], arrivalTerritory=site['territory'], **target)
+            elif site['kind'] == 'probe':
+                s.update(listener=site['actor'], eventItemId=site['probeItem'], **target)
             else:
                 s['targetEobj'].append(dict(target, eobjId=site['actor']))
             s['scenes'].extend(site['scenes'])
@@ -933,6 +963,10 @@ class MsqRuntime:
                         for st in row['steps']:
                             if 0 < st['seq'] <= stage['seq']:
                                 self.stages[q, st['seq']] = dict(st, batchItem=site['consumeItem'])
+            for use in row['steps']:
+                if use['op'] == 'probe':
+                    for st in row['steps'][1:]:
+                        self.stages[q, st['seq']] = dict(st, batchItem=use['sites'][0]['probeItem'])
             for receiver in row['steps'][-1]['sites']:
                 if 'heldFrom' in receiver:
                     for st in row['steps']:
@@ -1064,12 +1098,68 @@ class MsqRuntime:
         flow._scene_begin(s, step, _interaction(stage), 'msq-batch')
         return step
 
+    def signal(self, flow, mode, value, channel=None):
+        """Select one active, nearby event. A click never stands in for speech or item use."""
+        from event_flow import Session, Step, ep
+
+        if flow.open or mode not in ('say', 'probe') or not _ident(flow.player_id):
+            return None
+        if mode == 'say' and (type(channel) is not int or channel != 10 or type(value) is not str):
+            return None
+        if mode == 'probe' and not _ident(value):
+            return None
+        matches = []
+        for q, entry in flow.mirror.active.items():
+            stage = self._current(flow, q)
+            if not stage or stage['op'] != mode:
+                continue
+            for site in stage['sites']:
+                if (site['territory'] != flow.table.territory
+                        or site['instance'] in entry.get('batchSeen', ())
+                        or not _at(getattr(flow, 'attune_position', None), site, site.get('sayRadius', site.get('radius')))):
+                    continue
+                ctx = dict(quest=q, seq=stage['seq'], slot=entry['slot'], returned=[], clips=[],
+                           msq_seen=tuple(entry.get('batchSeen', ())), msq_stage=stage, msq_site=site)
+                if mode == 'say':
+                    if site['sayText'] not in value:
+                        continue
+                    key = (site['kind'], site['instance'])
+                    target = flow.table.entity_of.get(key, (1 << 32) | site['instance'])
+                    if site['kind'] == 'npc':
+                        ctx.update(npc=flow.table.by_instance.get(site['instance']), base=site['actor'])
+                    else:
+                        ctx.update(eobj=site['actor'], eobjInstance=site['instance'])
+                    args = ep.EVENT_TYPE['Say'], 0
+                else:
+                    if value != site['probeItem'] or stage.get('batchItem') != value:
+                        continue
+                    target, args = flow.player_id, (8, value)
+                matches.append((q, stage, site, Session('Quest', q, target, *args, msq_signal=mode, **ctx)))
+        if len(matches) != 1:
+            return None
+        q, stage, site, session = matches[0]
+        step = Step()
+        flow._start(session, step)
+        if self._site(flow, session, stage) is not site:
+            flow._finish(session, step, result=0)
+        else:
+            flow._scene_begin(session, step, _interaction(stage, site), 'msq-batch')
+        return step
+
     def _site(self, flow, s, stage):
         q, table = s.handler, flow.table
         if (not stage or stage['op'] in ('blocked', 'wild') or stage['op'] == 'kill' and not stage.get('triggers')
                 or len(flow.open) != 1 or flow.open.get(q) is not s
                 or stage['seq'] != s.ctx.get('seq')
                 or s.ctx.get('slot') != flow.mirror.active.get(q, {}).get('slot')):
+            return None
+        if stage['op'] == 'probe':
+            item, = stage['sites']
+            if (s.ctx.get('msq_signal') == 'probe' and s.ctx.get('msq_site') is item
+                    and s.ev_type == 8 and s.arg == item['probeItem'] and s.target == flow.player_id
+                    and table.territory == item['territory']
+                    and _at(getattr(flow, 'attune_position', None), item, item['radius'])):
+                return item
             return None
         if stage['op'] == 'arrival' or ('departure' in stage and table.territory == stage['departure']['territory']):
             from event_packets import EVENT_TYPE
@@ -1084,7 +1174,8 @@ class MsqRuntime:
                 return None
         else:
             site = next((r for r in stage.get('triggers', stage['sites']) if _target(table, s, r)), None)
-        if not site or not _at(getattr(flow, 'attune_position', None), site, 6):
+        limit = site['sayRadius'] if site and s.ctx.get('msq_signal') == 'say' else 6
+        if not site or not _at(getattr(flow, 'attune_position', None), site, limit):
             return None
         if 'counter' in stage or 'triggers' in stage:
             seen = tuple(flow.mirror.active[q].get('batchSeen', ()))
@@ -1120,6 +1211,12 @@ class MsqRuntime:
         s.ctx['msq_stage'] = stage
         if 'counter' in stage or 'triggers' in stage:
             s.ctx.update(msq_seen=tuple(a.get('batchSeen', ())), msq_site=site)
+        if stage['op'] == 'say':
+            # The ordinary interaction contains only the instruction scene.
+            s.ctx['msq_hint'] = True
+            hint = dict(site, scenes=[site['sayHint']], clips=[])
+            flow._scene_begin(s, step, _interaction(stage, hint), 'msq-batch')
+            return
         if _action(stage, site) == 'wait':
             s.ctx['msq_origin'] = tuple(flow.attune_position)
             request = dict(type='quest-op', op='wait-begin', questId=q, seq=stage['seq'], npc=0,
@@ -1200,6 +1297,9 @@ class MsqRuntime:
         stage = self._current(flow, q)
         site = self._site(flow, s, stage)
         run = s.ctx.get('run')
+        if s.ctx.get('msq_hint'):
+            flow._finish(s, step, result=0)
+            return step
         if (not site or s.ctx.get('msq_stage') is not stage or s.ctx.get('sceneMode') != 'msq-batch'
                 or not run or run.done or s.waiting != 'return' or s.target != run.target or run.handler != q
                 or type(status) is not int or status != 0 or type(scene) is not int or run.cur != scene
@@ -1279,6 +1379,13 @@ class MsqRuntime:
         request = dict(type='quest-op', op=op, questId=q, seq=stage['seq'], npc=0,
                        instance=site['instance'], scene=scene, scenes=list(seen), result=1)
         request[site['kind']] = site['actor']
+        if op in ('say', 'probe'):
+            if s.ctx.get('msq_signal') != op or s.ctx.get('msq_site') is not site:
+                return stop('unconfirmed action')
+            if op == 'say':
+                request.update(channel=10, sayBit=site['sayBit'], sayText=site['sayText'])
+            else:
+                request['probeItem'] = site['probeItem']
         if 'selectItem' in site:
             if s.ctx.get('msq_selected') != site['selectItem']:
                 return stop('unconfirmed quest item')

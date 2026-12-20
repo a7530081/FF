@@ -298,7 +298,7 @@ def report(name, folder):
             sites = {s["instance"]: s for s in st["sites"]}
             check(len(sites) == len(st["sites"]) and (st.get("counter") in ("UI8AL", "UI8AH")
                   or st.get("counter") == "" and all(s.get("flag") for s in st["sites"]))
-                  and st["op"] in ("talk", "interact", "deliver", "wait", "mixed") and not st["block"], f"{qid}: ambiguous counter")
+                  and st["op"] in ("talk", "interact", "deliver", "wait", "mixed", "say") and not st["block"], f"{qid}: ambiguous counter")
             if st["op"] == "mixed":
                 check((st["counter"] == "UI8AH" and {s["kind"] for s in sites.values()} == {"npc", "eobj"}
                       and len({s["flag"] for s in sites.values()} - {"UI8AH"}) == len(sites)

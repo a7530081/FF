@@ -497,6 +497,25 @@ internal static partial class Probe
                         while(alive.Count>0)
                         {
                             var target=alive.Keys.First();
+                            // An interaction may spawn a monster just outside the targeting radius.
+                            // Close the gap with the real position handler, keeping the active group.
+                            for(int n=0;n<8;n++)
+                            {
+                                var view=fields.View(Read(),Field<long>(host,"tick"));
+                                var enemy=view?.Monsters.SingleOrDefault(m=>m.Id==target);
+                                if(enemy==null) return "field-target-not-visible";
+                                var start=Feet;
+                                var gap=new Vector3((float)enemy.X-start.X,0,(float)enemy.Z-start.Z);
+                                if(gap.Length()<=FieldWorlds.TargetRadius-.25) break;
+                                var mover=world.Map(Zone)!.Collision.Mover;
+                                var end=mover.Move(start,Vector3.Normalize(gap)*1.4f).Position;
+                                if(!mover.CanStandAt(end) || Vector3.Distance(start,end)<.2f) return "field-target-path";
+                                Act(new JsonObject {["type"]="pos",["x"]=(double)end.X,["y"]=(double)end.Y,
+                                    ["z"]=(double)end.Z,["rot"]=0d});
+                                if(actor!=Id || Zone!=view!.TerritoryId || !(Vector3.Distance(Feet,end)<.3f))
+                                    return "field-target-walk-refused";
+                                lastWalk+=Vector3.Distance(start,Feet);
+                            }
                             Act(new JsonObject {["type"]="player-target",["target"]=target});
                             Require(fields.QuestMonsters(actor).Any(m=>m.Id==target && m.State=="Engaged"),
                                 "field target not engaged");

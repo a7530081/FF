@@ -1310,13 +1310,13 @@ def refresh_search_areas(old_release, expected_old_sha256, new_release, previous
     return _checked_career_catalog(current)
 
 
-MSQ_PREVIOUS_INDEX = "f6f6347edfe08b3eca73352b0fd2612709d9fd3b83d755df5c2830c0a72adb98"
-MSQ_CURRENT_INDEX = "be825a8834b854abc897b57aaf48ce44ea8bc3f336362758a5d2c96def194d41"
+MSQ_PREVIOUS_INDEX = "be825a8834b854abc897b57aaf48ce44ea8bc3f336362758a5d2c96def194d41"
+MSQ_CURRENT_INDEX = "b3e76617be45a264a594f00f14749cbf074b73f977a1afb6a79e8945d5e8882f"
 CHAPTER_INPUTS = {
     f"{INTEGRATION}/terrain-runtime/packs.json": "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed",
-    f"{FRONT}/msq_runtime.py": "8377807143d5a32ef2d8842f04d802fb918ff70a757e9ee093c29ecf370d2ce3",
+    f"{FRONT}/msq_runtime.py": "d898e2a79b9b13665105eb00c80347f723bde7a39ccbf4c8d28824f41a279d8b",
     f"{FRONT}/event_flow.py": "e2494d22fe4377de0b082a266c987e8c899a1e9c9ae1719522eed7e3e59dbdea",
-    f"{FRONT}/bridge_front.py": "932b4eeb702f2bc52652569002c1365691a408031969552ac5f6d9146a957afe",
+    f"{FRONT}/bridge_front.py": "46bb7032bcb33773e3fd62c43ed3c4c872ca2eb67f3a6a39353d18cacd4f6716",
     f"{FRONT}/station_flow.py": "432555af29bab0f3e934008cb3db989cafa166046ead7be271c540a40f9fe1e0",
     f"{FRONT}/e27_teleport_wire.py": "7f71e98f826ac48fd3c8981fac989df3a10716ac7b0d5dfabb44ba8f5c1c501a",
 }
@@ -1354,7 +1354,7 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
 # every shared file we did not edit, including terrain and the other helpers.
 FIELD_LOOKUP = f"{FRONT}/field_model_lookup.py"
 V20_LOOKUP_DIGEST = "cec46305fc1ef410f5a91358328da4a6765e9327788e4432998626e548e8834e"
-MSQ_REFRESH = (FIELD_LOOKUP, f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json",
+MSQ_REFRESH = (FIELD_LOOKUP, f"{FRONT}/event_flow.py", f"{FRONT}/bridge_front.py", f"{MSQ_BATCH}/2x.json",
                f"{CLIENT}/ambient-expansion.json", *MSQ_AREA_CHANGES)
 MSQ_FRONT_DIGEST = {name: CHAPTER_INPUTS[name] for name in MSQ_REFRESH if name in CHAPTER_INPUTS}
 MSQ_FRONT_DIGEST[FIELD_LOOKUP] = "45e26201c4f15cef89ac920049a57823ca3e657f7431ab320fca5b3c63c9ed7e"

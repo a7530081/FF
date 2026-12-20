@@ -100,6 +100,20 @@ internal static partial class Probe
         int CollectInstance=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? CollectField=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SayBit=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SayHint=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? SayText=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? SayMode=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        float SayRadius=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int ProbeItem=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int Radius=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? TradeCounter=null)
     {
@@ -230,12 +244,12 @@ internal static partial class Probe
                   s is {Kind:"eobj",Scenes:[>0,>0],EventAction:2 or 31 or 41 or 54} &&
                   MsqWaitTicket.DurationSeconds(s.EventAction)>0)))) return false;
         if(step.Counter==null) return sites is [{Flag:null}];
-        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait" or "mixed") ||
+        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait" or "mixed" or "say") ||
             step.Departure!=null || sites.Length is <2 or >5 || sites.Any(s=>s.Move!=null || s.Territory!=sites[0].Territory) ||
             sites.Select(s=>s.Actor).Distinct().Count()!=sites.Length ||
             sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
         if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
-        return (step.Op is "talk" or "wait" or "mixed" ||
+        return (step.Op is "talk" or "wait" or "mixed" or "say" ||
             step.Op=="deliver" && sites.All(v=>v.TradeCount>0 && v.TradeCounter!=v.Flag) || step.Op=="interact" && sites.All(v=>v.SelectItem>0)) &&
             sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op is "wait" or "interact" ? "eobj" : "npc")) &&
             s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&

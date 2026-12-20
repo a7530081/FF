@@ -285,9 +285,11 @@ internal static partial class Probe
 
         // Find actual collision under the target or one of the nearest points in reach.
         // Missing geometry is an explicit open result and is never approximated.
+        static float VisitRadius(Site t)=>t.SayRadius>0 ? t.SayRadius : t.Radius>0 ? t.Radius : 6f;
         Vector3? Ground(Site site,bool far)
         {
             if(world.Map(site.Territory) is not {} map) return null;
+            float limit=VisitRadius(site), minFar=(limit+1)*(limit+1);
             var radii=far ? new[]{8,10,12,16,24,32,48} : new[]{0,1,2,3,4,5};
             foreach(int r in radii)
             for(int j=0;j<(r==0?1:16);j++)
@@ -296,14 +298,14 @@ internal static partial class Probe
                 var at=site.Point + r*new Vector3(MathF.Cos(t),0,MathF.Sin(t));
                 if(FieldTerritory.Stand(map.Collision,at,3,4) is not {} floor) continue;
                 var d=Vector3.DistanceSquared(site.Point,floor);
-                if(float.IsFinite(d) && (far?d>=49:d<35.9f)) return floor;
+                if(float.IsFinite(d) && (far?d>=minFar:d<(limit==6 ? 35.9f : limit*limit))) return floor;
             }
             if(far)
             {
                 foreach(var pop in map.Pops.Values.OrderBy(p=>Vector3.DistanceSquared(p.Position,site.Point)))
                 {
                     if(FieldTerritory.Stand(map.Collision,pop.Position) is {} valid &&
-                        Vector3.DistanceSquared(valid,site.Point)>=49) return valid;
+                        Vector3.DistanceSquared(valid,site.Point)>=minFar) return valid;
                 }
                 return null;
             }
@@ -321,9 +323,9 @@ internal static partial class Probe
                     if(!mover.World.TryGetGround(x,z,site.Point.Y+h,site.Point.Y+h-1,mover.Settings.MinStandNormalY,
                         out float y,out _)) continue;
                     var at=new Vector3(x,y,z);
-                    if(!(Vector3.DistanceSquared(at,site.Point)<=36) || !mover.CanStandAt(at)) continue;
+                    if(!(Vector3.DistanceSquared(at,site.Point)<=limit*limit) || !mover.CanStandAt(at)) continue;
                     if(fields.IsField(site.Territory) && (FieldTerritory.Stand(map.Collision,at) is not {} projected ||
-                        !(Vector3.DistanceSquared(projected,site.Point)<=36))) continue;
+                        !(Vector3.DistanceSquared(projected,site.Point)<=limit*limit))) continue;
                     return at;
                 }
             }
@@ -337,16 +339,17 @@ internal static partial class Probe
         (Vector3 Start, Vector3 End)? Approach(Site site, TerritoryMap map)
         {
             var mover=map.Collision.Mover;
+            float limit=VisitRadius(site);
             for(int i=0;i<12;i++)
             {
                 var t=i*MathF.Tau/12;
                 var direction=new Vector3(MathF.Cos(t),0,MathF.Sin(t));
-                if(FieldTerritory.Stand(map.Collision,site.Point+direction*6.6f,3,4) is not {} start ||
-                    !(Vector3.DistanceSquared(start,site.Point)>40f) || !mover.CanStandAt(start) ||
+                if(FieldTerritory.Stand(map.Collision,site.Point+direction*(limit+.6f),3,4) is not {} start ||
+                    !(Vector3.DistanceSquared(start,site.Point)>(limit==6 ? 40f : limit*limit)) || !mover.CanStandAt(start) ||
                     FieldTerritory.Stand(map.Collision,start) is not {} stable ||
                     !(Vector3.DistanceSquared(stable,start)<.02f)) continue;
-                var end=mover.Move(start,-direction*1.65f).Position;
-                if(Vector3.DistanceSquared(end,site.Point)<34f && mover.CanStandAt(end)) return (start,end);
+                var end=mover.Move(start,-direction*MathF.Min(1.65f,limit+.55f)).Position;
+                if(Vector3.DistanceSquared(end,site.Point)<(limit==6 ? 34f : limit*limit*.98f) && mover.CanStandAt(end)) return (start,end);
             }
             return null;
         }
@@ -454,6 +457,7 @@ internal static partial class Probe
             if(rubyRow is {} row && ReferenceEquals(site,row.Steps[0].Sites[0]))
                 return ApproachRuby(row,site,far);
             if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
+            float limit=VisitRadius(site);
             var walk=far || site.Kind=="arrival" ? null : Approach(site,map);
             // A journal marker can be above a gate or in mid-air. A territory
             // event needs a real landing in that map, not a made-up marker floor.
@@ -477,7 +481,7 @@ internal static partial class Probe
             {
                 var start=Feet;
                 if(!(Vector3.DistanceSquared(start,leg.Start)<.09f) ||
-                    !(Vector3.DistanceSquared(start,site.Point)>36f)) return "approach-start";
+                    !(Vector3.DistanceSquared(start,site.Point)>limit*limit)) return "approach-start";
                 Act(new JsonObject {["type"]="pos",["x"]=(double)leg.End.X,["y"]=(double)leg.End.Y,
                     ["z"]=(double)leg.End.Z,["rot"]=0d});
                 if(actor!=Id || Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,leg.End)<.09f))
@@ -485,7 +489,7 @@ internal static partial class Probe
                 lastWalk=Math.Round(Vector3.Distance(start,Feet),3);
             }
             var d=Vector3.DistanceSquared(Feet,site.Point);
-            return float.IsFinite(d) && (far?d>36:site.Kind=="arrival" || d<=36) ? null : "position-unverified";
+            return float.IsFinite(d) && (far?d>limit*limit:site.Kind=="arrival" || d<=limit*limit) ? null : "position-unverified";
         }
     }
 }

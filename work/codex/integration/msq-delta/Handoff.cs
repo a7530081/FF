@@ -101,13 +101,13 @@ internal static partial class Probe
                 // before-claim refusal often use exactly the same actor. Stay on
                 // the host's current floor when the actor is already in range.
                 if (a.Progress.Count > 0 && Id == actor && site.Kind == "npc" &&
-                    Zone == site.Territory && Vector3.DistanceSquared(Feet, site.Point) <= 36)
+                    Zone == site.Territory && Vector3.DistanceSquared(Feet, site.Point) <= VisitRadius(site)*VisitRadius(site))
                 {
                     lastWalk=0;
                     return Feet;
                 }
                 if(Place(site) is {} why) throw new InvalidDataException($"handoff {step.Seq}/{site.Territory} {why}");
-                Require(Id==actor && Zone==site.Territory && (site.Kind=="arrival" || Vector3.DistanceSquared(Feet,site.Point)<=36),"wrong handoff position");
+                Require(Id==actor && Zone==site.Territory && (site.Kind=="arrival" || Vector3.DistanceSquared(Feet,site.Point)<=VisitRadius(site)*VisitRadius(site)),"wrong handoff position");
                 return Feet;
             }
             void Step(Row q, Evidence ev, int i)
@@ -135,7 +135,7 @@ internal static partial class Probe
                     if(ApproachLanding(site) is {} issue)
                         throw new InvalidDataException($"handoff {q.Id} after reward: {issue}");
                     feet=Feet;
-                    Require(Id==actor && Zone==site.Territory && Vector3.DistanceSquared(feet,site.Point)<=36,
+                    Require(Id==actor && Zone==site.Territory && Vector3.DistanceSquared(feet,site.Point)<=VisitRadius(site)*VisitRadius(site),
                         "next issuer out of range after walking from the reward landing");
                 }
                 if(s.Departure!=null) Require(Zone==site.Territory,"wrong arrival zone");
@@ -159,7 +159,7 @@ internal static partial class Probe
                 else
                 {
                     Payout(q,ev,result,before,after);
-                    Deny(q,s,ev,site.Move!=null && Vector3.DistanceSquared(Feet,site.Point)>36
+                    Deny(q,s,ev,site.Move!=null && Vector3.DistanceSquared(Feet,site.Point)>VisitRadius(site)*VisitRadius(site)
                         ? "replayed-move" : "repeat-claim");
                     ev.ClaimReplayRejected=true;
                 }

@@ -108,7 +108,7 @@ def _say(ctx, result, calls):
         _check(site["clips"] == ([15] if seq == 3 else []))
         # A click shows instructions only. Level radius is a conservative
         # local limit, not a measurement of the client's chat detection range.
-        site.update(scenes=[hint+1], sayHint=hint, sayText=phrase, sayRadius=radius, sayBit=1)
+        site.update(scenes=[hint+1], sayHint=hint, sayText=phrase, sayMode="include", sayRadius=radius, sayBit=1)
         result[seq] = dict(seq=seq, op="say", sites=[site], block="")
 
     # Thancred and Minfilia leave together at the manor. The generated

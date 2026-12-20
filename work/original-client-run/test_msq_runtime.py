@@ -146,6 +146,11 @@ class MsqBatchTests(unittest.TestCase):
             flow.player_id = 0x10000001
             started = flow.plans.msq_runtime.arrival(flow)
             self.assertIsNotNone(started, (q, site['territory']))
+        elif op in ('say', 'probe'):
+            flow.player_id = 0x10000001
+            value = 'test ' + site['sayText'] if op == 'say' else site['probeItem']
+            started = self.batch.signal(flow, op, value, 10 if op == 'say' else None)
+            self.assertIsNotNone(started, (q, site['instance']))
         else:
             started = click(flow, q, site)
         if op == 'wait':
@@ -227,7 +232,42 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1125, interact=66, complete=633, wait=70, arrival=34, deliver=23))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1129, interact=65, complete=633, wait=72,
+                                                 arrival=34, deliver=23, say=6, probe=1))
+
+    def test_local_speech_and_item_use(self):
+        self.assertEqual(self._replay(only={68846, 68875, 70405, 70406, 70465}), Counter(
+            accept=5, talk=12, wait=2, complete=5, say=6, probe=1))
+        for q, seq in ((68846, 1), (68846, 2), (68846, 3), (70406, 1)):
+            stage = self.batch.stages[q, seq]
+            site = stage['sites'][0]
+            f = stage_flow(self.plans, placement(site['territory']), q, seq)
+            f.player_id = 0x10000001
+            for channel in (0, 11, 12, 14, '10'):
+                self.assertIsNone(self.batch.signal(f, 'say', site['sayText'], channel))
+            self.assertIsNone(self.batch.signal(f, 'say', 'other', 10))
+            f.attune_position = [v+2 for v in site['position']]
+            self.assertIsNone(self.batch.signal(f, 'say', site['sayText'], 10))
+            f.attune_position = site['position']
+            hint = click(f,q,site)
+            self.assertFalse(hint.rules)
+            self.assertEqual([p[0] for p in hint.packets], ['EventStart','EventPlay'])
+            self.assertFalse(f.on_scene_return(q,site['sayHint'],0,[0,0]).rules)
+            self.assertFalse(f.open)
+            self.assertEqual(f.mirror.active[q]['seq'], seq)
+        f, tool = self.start(68875,2)
+        f.player_id = 0x10000001
+        self.assertEqual(f.mirror.active[68875]['vars'][1],16)
+        self.assertIsNone(self.batch.signal(f,'probe',2554))
+        f.attune_position = list(tool['position'])
+        f.attune_position[0] += 15.1
+        self.assertIsNone(self.batch.signal(f,'probe',tool['probeItem']))
+        self.assertFalse(f.open)
+        f.attune_position[0] -= .2
+        step = self.batch.signal(f,'probe',tool['probeItem'])
+        self.assertFalse(step.rules)
+        self.assertFalse(f.on_scene_return(68875,12,0x32,[0,0]).rules)
+        self.assertEqual(f.mirror.active[68875]['seq'], 2)
 
     def test_entry_choices_and_reentry(self):
         ids = {67130, 67772, 67893, 68012, 68083, 68681, 69182, 69988, 70286, 70400, 70448, 70489, 70780, 70903}
@@ -1089,6 +1129,10 @@ class MsqBatchTests(unittest.TestCase):
         expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=ctx,
                         npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
         expected[site['kind']] = site['actor']
+        if op == 'say':
+            expected.update(sayText=site['sayText'], sayBit=site['sayBit'], channel=10)
+        if op == 'probe':
+            expected['probeItem'] = site['probeItem']
         if op == 'wait':
             expected.update(ctx=ctx+1, eventAction=site['eventAction'], waitNonce='a'*32)
         if 'eventItem' in site:

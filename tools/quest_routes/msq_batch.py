@@ -204,6 +204,31 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                    verified_contact=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
+    if stage["op"] in ("say", "probe"):
+        # A hint click or standing on a marker cannot complete either operation.
+        targets = stage["sites"]
+        require(verified_contact == stage and seq == stage["seq"] and 0 < seq < 255
+                and not stage["block"] and 1 <= len(targets) <= 5
+                and len({t["instance"] for t in targets}) == len(targets)
+                and set(stage) == fields | ({"counter"} if len(targets) > 1 else set())
+                and all(len(t["scenes"]) == 1 and script[t["scenes"][0]] == 1
+                        and not t["fade"] and "move" not in t and 0 < t["scenes"][0] < 65536
+                        and t["clips"] in ([], t["scenes"]) for t in targets), "invalid action trigger")
+        if stage["op"] == "say":
+            require(source["type"] in ("talk", "interact-eobj")
+                    and (len(targets)==1 or stage["counter"]=="UI8AL")
+                    and sorted(t["sayBit"] for t in targets)==list(range(1,len(targets)+1))
+                    and len({t["sayText"] for t in targets})==1
+                    and all(t["kind"] in ("npc","eobj") and t["sayMode"]=="include"
+                            and t["sayRadius"] == 1 and t["sayText"].strip()
+                            and script[t["sayHint"]] == 1 and t["sayHint"]+1 == t["scenes"][0]
+                            for t in targets), "invalid local speech")
+        else:
+            require(source["type"]=="unknown" and source["kinds"]==["other:special"] and len(targets)==1
+                    and targets[0]["kind"]=="probe" and targets[0]["actor"]==5010000
+                    and targets[0]["radius"]==15 and not targets[0]["clips"]
+                    and integer(targets[0]["probeItem"], 2000000,2999999), "invalid event-item probe")
+        return
     if stage.get("op") == "wild":
         require(source["type"] == "kill" and stage == verified_hunt and not stage["sites"]
                 and stage["seq"] == seq and not stage["block"] and stage["objectives"], "unverified field hunt")
@@ -517,7 +542,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 55) or site["eventAction"]==53 and len(site["scenes"])==3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 30, 55) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and
@@ -680,7 +705,8 @@ def compile_row(ctx, adapters):
                 require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
         verified = None
         if "triggers" in stage:
-            require(middle.msq_object_hunt.matches(ctx,stage) or middle.msq_hunt_sequence.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
+            require(middle.msq_object_hunt.matches(ctx,stage) or middle.msq_hunt_sequence.matches(ctx,stage)
+                    or middle.msq_dt_hunt.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
             verified = stage
         verified_search = None
         if original["type"] == "enter-area" and stage["op"] == "talk":

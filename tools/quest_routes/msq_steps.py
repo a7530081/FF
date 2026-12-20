@@ -57,11 +57,15 @@ import msq_hunt_sequence
 import msq_reviewed_contacts
 import msq_reviewed_passages
 import msq_courier_film
+import msq_mine_contacts
+import msq_dt_hunt
 
 
 # Reviewed providers reconstruct a complete route from the original stops. A
 # successful route is atomic. Do not combine its pickup with another report.
 REVIEWED_BINDERS = (
+    msq_verified_visits.say_route, msq_reviewed_contacts.say_route,
+    msq_mine_contacts.bind, msq_dt_hunt.bind,
     msq_seek_contacts.bind, msq_verified_visits.bind, msq_choice_visits.bind, msq_choice_visits.bind_transfer,
     msq_collection_chain.bind, msq_ishgard_passage.bind, msq_submerged_scenes.bind,
     msq_grouped_flags.bind, msq_split_delivery.bind, msq_item_select.bind,

@@ -607,6 +607,7 @@ public sealed partial class Bridge : IDisposable
                 ChapterCatalog = travelCatalog,
                 ChapterFeet = () => !clientReady || deathReturning || RoomWarpNow().ZonePending ? null :
                     StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
+                WaterActor=()=>fields.View(Career(),tick)?.Self is {} self ? (self.Id,self.Movement) : null,
                 RubyWater=(op,mode,release)=>
                     !clientReady || deathReturning ? TravelOutcome.No("water","ruby-water-unavailable") : fields.RubyWater(op,mode,release) };   // E26-opening: no way out of an opening territory but the quest move
             e27Teleport = E27.TeleportWire.Attach(travelCatalog, Console.WriteLine);   // E27 wire-teleport: null unless OF_E27_TELEPORT=1
@@ -3633,8 +3634,15 @@ public sealed partial class Bridge : IDisposable
         snapSettleUntil = tick + (long)(SnapSettleSeconds * CombatWorld.TicksPerSecond);   // E11: entry ground snap
         var career = Career();
         double x, y, z, rot; int hp = 0, mp = 0;
+        string? waterState=null;
         if (fields.Present(CharacterId) && fields.View(career, tick) is { } v)
-        { x = v.Self.X; y = v.Self.Y; z = v.Self.Z; rot = v.Self.Facing; hp = v.Self.Health; }
+        {
+            x = v.Self.X; y = v.Self.Y; z = v.Self.Z; rot = v.Self.Facing; hp = v.Self.Health;
+            // A scripted dive changes zones without a client dive request.
+            if (kind=="zone" && territory is 813 or 957 && v.Self.Movement is "dive" or "swim" &&
+                !InDuty && Environment.GetEnvironmentVariable("OF_DIVE")=="1")
+                waterState=v.Self.Movement;
+        }
         else { x = townFeet.X; y = townFeet.Y; z = townFeet.Z; rot = townFacing; }
         if (fields.Present(CharacterId) && fields.WorldOf(CharacterId).Snapshot().Actors.FirstOrDefault(p => p.Id == CharacterId) is { } me)
         { hp = me.Health; mp = me.Mana; }
@@ -3647,9 +3655,11 @@ public sealed partial class Bridge : IDisposable
         try { entryStats = CurrentStats(tick); } catch (Exception error) { Say("player stats: " + error.Message); }
         if (entryStats is not null) hpMax = entryStats.MaxHp;        if (hp <= 0 && hpMax > 0 && !fields.Present(CharacterId)) hp = hpMax;
         if (mp <= 0 && !fields.Present(CharacterId)) mp = 10000;
-        Emit(new { type = kind, territory, x, y, z, rot, characterId = CharacterId, name = career.DisplayName, jobId = career.SelectedJobId,
+        var entry = new { type = kind, territory, x, y, z, rot, characterId = CharacterId, name = career.DisplayName, jobId = career.SelectedJobId,
             level = lvl, hp, hpMax, mp, auto = Auto, allies = wantAllies,
-            howtoSeen = HowtoSeenList(), startingJobId = career.OriginalClass });
+            howtoSeen = HowtoSeenList(), startingJobId = career.OriginalClass };
+        if (waterState!=null) Emit(TravelHost.WaterFrame(entry,CharacterId,"zone",waterState));
+        else Emit(entry);
         if (entryStats is not null) { lastStatsKey = ""; ApplyPlayerStats(tick); }
     }
 

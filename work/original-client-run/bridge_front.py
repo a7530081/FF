@@ -1004,6 +1004,7 @@ class BridgeConn(e3.E3):
                 self.link.send(type='zonejump', exitId=zj[0])
         elif op == C_CHAT:
             ch = decode_chat(p)
+            if ch and ch[0] == 10 and getattr(self, 'evflow', None) and self._msq_signal('say', ch[1], ch[0]): return
             if ch and self.link and sq.on_chat(self, ch[1]): return
             self.L('CHAT %s' % (ch,))
             if ch and self.link:
@@ -1074,6 +1075,19 @@ class BridgeConn(e3.E3):
         self.link.send(**msg)
 
     # ---- events lane (work/lane-events/PATCH.md): NPC spawns, Talk/quest/shop/aetheryte flows. Engineering check only; not accepted by the client yet.
+    def _msq_signal(self, mode, value, channel=None):
+        flow = getattr(self, 'evflow', None)
+        runtime = getattr(getattr(flow, 'plans', None), 'msq_runtime', None)
+        if (runtime is None or not self._events_on() or not getattr(self, 'in_world', False)
+                or getattr(self, 'zoning', False) or getattr(self, 'evmirror', None) is not flow.mirror):
+            return False
+        flow.attune_position = getattr(self, 'pos', None)
+        step = runtime.signal(flow, mode, value, channel)
+        if step is None:
+            return False
+        self._events_apply(step)
+        return True
+
     def _events_on(self):
         return evf is not None and self.link is not None and os.environ.get('OF_EVENTS', '1') != '0'
 
@@ -1497,8 +1511,13 @@ class BridgeConn(e3.E3):
         if not self._travel_on() or not self.in_world or self.zoning or len(p) < 2:
             return
         cmd = struct.unpack_from('<H', p, 0)[0]
+        if self._column_profile() and cmd in (tfl.CT_BEGIN_SWIMMING, tfl.CT_END_SWIMMING) and len(p) < 32:
+            return
         m = tfl.client_message(tpk.C_CLIENT_TRIGGER, p)
         if m is None:
+            return
+        if m['op'] == 'water' and self._column_profile():
+            self._column_request(m['mode'])
             return
         if m['op'] == 'teleport-cancel' and self.__dict__.get('travel_cast') is not None:
             self.travel_cast_cancel('client CT %d' % cmd)       # E16: the client ended its own cast; no ACS 700 needed
@@ -1718,10 +1737,129 @@ class BridgeConn(e3.E3):
             if now and self.link is not None:
                 self.link.send(type='quest-sync')       # the answer resends 503 with the fly quests (_events_apply)
 
+    # The two column maps project every water transition on the host. Older
+    # water replies carry town coordinates and lack waterMode / waterState.
+    def _column_profile(self):
+        return (ffl is not None and ffl.on('OF_DIVE') and
+                getattr(getattr(self, 'a', None), 'territory', None) in (813, 957))
+
+    def _column_active(self, owner, territory):
+        return (self._column_profile() and self._travel_on() and self.link.conn is self
+                and not getattr(self.link, 'closed', False) and self.in_world and not self.zoning
+                and not self.__dict__.get('in_duty_zone') and self.__dict__.get('ready_sent')
+                and owner and owner == self.rules_player and territory == self.a.territory
+                and (getattr(self.link, 'entered', None) or {}).get('characterId', owner) == owner)
+
+    def _column_clear(self):
+        pending = self.__dict__.pop('_column_pending', None)
+        if pending is not None:
+            pending.timer.cancel()
+            self.travel_ctx.pop(pending.ctx, None)
+
+    def _column_conditions(self, state):
+        # Apply the field's single movement state together, preserving other held bits.
+        old = self.__dict__.get('cond_held') or {}
+        held = ffl.set_held(old, ffl.COND_SWIMMING, state == 'swim')
+        held = ffl.set_held(held, ffl.COND_DIVING, state == 'dive')
+        if held != old:
+            self.cond_held = held
+            self._conditions_release('field water ' + state, hold_update=True)
+
+    def _column_request(self, mode):
+        with self.lock:
+            owner = self.__dict__.get('rules_player')
+            if not self._column_active(owner, self.a.territory):
+                self.L('WATER %s unavailable: no ready field link' % mode)
+                return
+            previous = self.__dict__.get('_column_pending')
+            if previous is not None:
+                if previous.target is None or previous.mode == mode:
+                    return  # no overlapping requests or repeats during a transition
+                self._column_clear()
+            ctx = self._travel_op('water', 'field ' + mode, mode=mode)
+            req = SimpleNamespace(ctx=ctx, mode=mode, owner=owner, territory=self.a.territory, target=None)
+            req.timer = threading.Timer(ffl.DIVE_SAFETY_S, self._column_timeout, args=(req,))
+            req.timer.daemon = True
+            self._column_pending = req
+            req.timer.start()
+
+    def _column_release(self, req, why):
+        self._column_clear()
+        self.L('WATER %s: %s' % (req.mode, why))
+        # A denied surface (or lost response) never implies a dry character.
+        # End only the fade. Do not warp to a client-supplied origin or clear bits.
+        if req.mode in ('dive', 'surface') and self._column_active(req.owner, req.territory):
+            self.c.ipc('ActorControlSelf', tpk.acs_zone_in(1, 0, 0, 0), opcode=tpk.S_ACTOR_CONTROL_SELF)
+            self._conditions_release('field water release', hold_update=True)
+
+    def _column_timeout(self, req):
+        with self.lock:
+            if self.__dict__.get('_column_pending') is req:
+                self._column_release(req, 'no host result' if req.target is None else 'client did not settle')
+
+    @staticmethod
+    def _column_coordinates(m):
+        return all(type(m.get(k)) in (int, float) and abs(m[k]) < 10000 and math.isfinite(m[k])
+                   for k in ('x', 'y', 'z', 'rot'))
+
+    def _column_result(self, m):
+        req = self.__dict__.get('_column_pending')
+        if req is None or req.target is not None or type(m.get('ctx')) is not int or m['ctx'] != req.ctx:
+            return
+        if not self._column_active(req.owner, req.territory):
+            self._column_clear()
+            return
+        if m.get('accepted') is not True:
+            self._column_release(req, 'refused: %s' % m.get('reason'))
+            return
+        state = {'swim': 'swim', 'shore': 'foot', 'dive': 'dive', 'surface': 'swim'}[req.mode]
+        if (m.get('type') != 'travel-result' or m.get('waterMode') != req.mode or m.get('waterState') != state
+                or m.get('territory') != req.territory or m.get('characterId') != req.owner
+                or m.get('diving') is not (state == 'dive') or m.get('flying') is not False
+                or m.get('mounted') != 0 or not self._column_coordinates(m)):
+            self._column_release(req, 'unconfirmed field position or mode')
+            return
+        self.travel_ctx.pop(req.ctx, None)
+        # The ready fallback can precede FinishZoning. A more recent host
+        # transition supersedes the movement announced in that zone frame.
+        self.__dict__.pop('_column_entry', None)
+        req.target = (m['x'], m['y'], m['z'])
+        self.flying = False
+        self.ride_mount = 0
+        self.c.zs.chara['rot'] = m['rot']
+        if m.get('released') and os.environ.get(e27mm.SWITCH) == '1':
+            steps = e27mm.water_result_steps(m, self.player, self._travel_actor_ids(),
+                                            self.__dict__.setdefault('pillion_seats', {}),
+                                            ffl if ffl.on('OF_PILLION') else None)
+            if steps:
+                self._tsteps(steps, e27mm.describe(m))
+        if req.mode in ('swim', 'shore'):
+            self._column_clear()
+            self.r_warp(m)
+        else:
+            # Keep the E17 packet builders; only the field chooses the destination.
+            self.pos = self.c.zs.chara['pos'] = req.target
+            self.rot = m['rot']
+            if req.mode == 'dive':
+                steps = ffl.dive_reply(req.territory, dict(rot=self.rot, target=req.target))
+            else:
+                steps = ffl.surface_reply(req.territory, dict(pos=req.target, p=[e3.quant_rot(self.rot)]))
+            for name, op, payload in steps:
+                self.c.ipc(name, payload, opcode=op)
+        self._column_conditions(state)
+        self.L('WATER %s confirmed by field at %s' % (req.mode, req.target))
+
     def _e17_zone_change(self, m, iz):
         """Called by zone_change before the InitZone goes out: the zone change lands everything (held bits, seats, dive) and, with OF_FLIGHT=1,
         recomputes InitZone flag 0x10 for the destination (never for a duty instance: m['_initZone'])."""
         self.cond_held = {}; self.pillion_seats = {}; self.flying = False
+        self._column_clear()
+        self.__dict__.pop('_column_entry', None)
+        if (self._column_profile() and m.get('type') == 'zone' and not m.get('_initZone')
+                and m.get('waterMode') == 'zone' and m.get('waterState') in ('dive', 'swim')
+                and m.get('characterId') and m['characterId'] == self.rules_player
+                and m.get('territory') == self.a.territory and self._column_coordinates(m)):
+            self._column_entry = (m['characterId'], m['territory'], m['waterState'])
         d = self.__dict__.pop('dive', None)
         if d is not None:
             self.L('DIVE pending %s dropped by the zone change' % d.get('kind'))
@@ -1751,6 +1889,13 @@ class BridgeConn(e3.E3):
             self._dive_request('dive', fp_decode=ffl.fp.decode_dive(p), raw=p)
         elif dv and op == ffl.C_WORLD_INTERACTION and len(p) >= 32 and struct.unpack_from('<I', p, 0)[0] == ffl.WI_SURFACE:
             self._dive_request('surface', fp_decode=ffl.fp.decode_world_interaction(p), raw=p)
+        req = self.__dict__.get('_column_pending')
+        if req is not None and req.target is not None and op in (e3.C_POS, e3.C_POS_INSTANCE):
+            pos = e3.decode_position(op, p)
+            if pos and math.dist(pos['pos'], req.target) <= ffl.DIVE_SETTLE_M:
+                with self.lock:
+                    if self.__dict__.get('_column_pending') is req:
+                        self._column_clear()
         if dv and self.__dict__.get('dive') and op in (e3.C_POS, e3.C_POS_INSTANCE):
             d = self.dive; pos = e3.decode_position(op, p)
             if pos and d.get('replied') and not d.get('settled') and math.dist(pos['pos'], d['target']) <= ffl.DIVE_SETTLE_M:
@@ -1760,6 +1905,9 @@ class BridgeConn(e3.E3):
     def _dive_request(self, kind, fp_decode, raw):
         """OF_DIVE=1: client 599 (dive) / 220 0x25f (surface). The rules decide (travel-op water, dive from flight allowed); the reply is sent on
         acceptance. A 5 s safety timer is armed NOW, so no answer, a refusal or an unverified reply never leaves the character in a transition."""
+        if self._column_profile():
+            self._column_request(kind)
+            return
         gen = self.__dict__.get('dive_gen', 0) + 1; self.dive_gen = gen
         if kind == 'dive':
             d = dict(kind=kind, gen=gen, rot=fp_decode['rot'], target=tuple(fp_decode['target']), origin=tuple(fp_decode['origin']), replied=False, settled=False, w=None)
@@ -1862,6 +2010,12 @@ class BridgeConn(e3.E3):
         return {rid: a['id'] for rid, a in self.actors.items()}
 
     def r_travel_result(self, m):
+        req = self.__dict__.get('_column_pending')
+        if req is not None and m.get('ctx') == req.ctx and m.get('op') != 'water':
+            return
+        if m.get('op') == 'water' and (self._column_profile() or 'waterState' in m or req is not None):
+            self._column_result(m)
+            return
         if m.get('op') == 'city-fare' or (m.get('op') == 'city-flight' and not m.get('accepted')):
             # A quote or refusal carries no movement and must not reset the mount/arrival context.
             self.L('TRAVEL city desk %s accepted=%s fee=%s reason=%s' %
@@ -1965,6 +2119,8 @@ class BridgeConn(e3.E3):
                 self.r_travel_state(ticket.result)
 
     def _reset_travel_sync(self):
+        self._column_clear()
+        self.__dict__.pop('_column_entry', None)
         self.__dict__.pop('_content_owner', None)
         self.__dict__.pop('_content_rows', None)
         for key in ('_travel_login_ticket', '_held_travel', 'travel_state', 'home_sent', '_attuned_sent'):
@@ -2025,6 +2181,11 @@ class BridgeConn(e3.E3):
     def _travel_arrived(self):
         """After the client's CT 201 of a travel zone change: ACS 200 ZoneIn (REFERENCE) and LocationDiscovered for the new map.
         OF_TRAVEL_ZONEIN=0 skips it (the E12/E13 zone change sent nothing here and the client faded in by itself)."""
+        # The scripted 957 entry has no client dive request. Wait for actual
+        # FinishZoning before setting conditions, never the readiness timeout.
+        entry = self.__dict__.pop('_column_entry', None)
+        if entry and self._column_active(entry[0], entry[1]):
+            self._column_conditions(entry[2])
         # E19 (owner session F:29352/R:351): the front opened flight in a TEST AID zone (InitZone 0x10) while the rules' FlightZones did not
         # have it, so take-off was refused 'flight-locked' and dismount never matched. The test-aid zone is unlocked in the rules too.
         terr = int(getattr(self.a, 'territory', 0) or 0)
@@ -2509,7 +2670,14 @@ class BridgeConn(e3.E3):
                 return True
         if d is None or d.get('type') != 2:
             return False
-        raw = d['action']; item = raw % 1000000; arg = d.get('arg', 0) & 0xFFFFFFFF
+        raw = d['action']
+        # Key items are event inputs. Never turn one into an ordinary bag
+        # item by stripping its high digits, including while out of range.
+        if 2000000 <= raw < 3000000:
+            if getattr(self, 'evflow', None):
+                self._msq_signal('probe', raw)
+            return True
+        item = raw % 1000000; arg = d.get('arg', 0) & 0xFFFFFFFF
         c, s = arg >> 16, arg & 0xFFFF
         held = self.inv_mirror.slots.get((c, s)) if self.inv_mirror is not None else None
         if c == 0xFFFF or c > 10000 or held is None or int(held.get('item', 0)) != item:     # e19-own: a queued use sends arg 0 (bag 0 slot 0)

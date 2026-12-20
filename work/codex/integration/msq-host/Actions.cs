@@ -32,7 +32,9 @@ internal static partial class Probe
                 ["npc"]=site.Kind=="npc"?site.Actor:0, ["instance"]=site.Instance,
                 ["scene"]=site.Scenes[^1], ["scenes"]=JsonSerializer.SerializeToNode(site.Scenes), ["result"]=1
             };
-            if(site.Kind is "eobj" or "arrival") m[site.Kind]=site.Actor;
+            if(site.Kind is "eobj" or "arrival" or "probe") m[site.Kind]=site.Actor;
+            if(s.Op=="say") { m["channel"]=10; m["sayBit"]=site.SayBit; m["sayText"]=site.SayText; }
+            if(s.Op=="probe") m["probeItem"]=site.ProbeItem;
             if(s.Op=="wait") m["eventAction"]=site.EventAction;
             if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
             {
@@ -188,8 +190,8 @@ internal static partial class Probe
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
             // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 7 or 21 or 23 or 54 or 55 or 60 or 72)
-                Require(seconds==(site.EventAction==21 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
+            if(site.EventAction is 7 or 21 or 23 or 30 or 54 or 55 or 60 or 72)
+                Require(seconds==(site.EventAction is 21 or 30 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
             else
             {
                 using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));
@@ -292,6 +294,9 @@ internal static partial class Probe
                 "wrong-contact-op" or "talk-wait-begin" => "batch-wrong-target",
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
+                "wrong-speech" or "wrong-bit" or "wrong-channel" => "batch-invalid-speech",
+                "wrong-tool" => "batch-wrong-item",
+                "hint-instead" => "batch-scene-incomplete",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
                 "repeat-contact" or "repeat-after-login" or "repeat-wait-begin" or "repeat-begin-after-login" or
                     "repeat-trigger" or "repeat-trigger-after-login" => "already-credited",
@@ -714,6 +719,15 @@ internal static partial class Probe
                         Require(i>0 && site.Territory!=Zone,"arrival must follow a zone change");
                         Deny(q,s,ev,"wrong-territory");
                     }
+                    if(s.Op is "say" or "probe")
+                    {
+                        if(Place(site,true) is {} distant)
+                        {
+                            ev.Blocker=distant;
+                            return ev;
+                        }
+                        Deny(q,s,ev,"outside-range");
+                    }
                     ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : Place(site);
                     if(ev.Blocker!=null) return ev;
                     if(s.Op=="arrival")
@@ -742,6 +756,17 @@ internal static partial class Probe
                     // Reject the right scene at the wrong instance and cancellation.
                     Deny(q,s,ev,"wrong-instance",m=>m["instance"]=int.MaxValue);
                     Deny(q,s,ev,"cancelled",m=>m["result"]=0);
+                    if(s.Op=="say")
+                    {
+                        Deny(q,s,ev,"wrong-channel",m=>m["channel"]=14);
+                        Deny(q,s,ev,"wrong-bit",m=>m["sayBit"]=site.SayBit+1);
+                        Deny(q,s,ev,"wrong-speech",m=>m["sayText"]="");
+                        Deny(q,s,ev,"hint-instead",m=>{
+                            m["scene"]=site.SayHint;
+                            m["scenes"]=new JsonArray(site.SayHint);
+                        });
+                    }
+                    if(s.Op=="probe") Deny(q,s,ev,"wrong-tool",m=>m["probeItem"]=site.ProbeItem%1_000_000);
                     if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
                     if(s.Op=="complete" && q.Rewards.Optional.Length>0)
                         Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
@@ -851,6 +876,7 @@ internal static partial class Probe
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
+                    if(q.Steps.Any(t=>t.Op=="probe") && next.HasValue) VerifyHandover(q.Id,result,old,fresh,1);
                     if(split!=null && next is int num && num>=split.HeldFrom &&
                         (site.TradeCount>0 || q.Steps.Skip(i+1).Any(t=>t.Sites[0].TradeCount>0)))
                         VerifySplit(q,i+1,result,old,fresh);
