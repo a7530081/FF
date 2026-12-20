@@ -327,6 +327,9 @@ class QuestMirror:
             # Keep this private to the mirror. Only the six packed vars are sent to the client.
             seen = e['batchSeen']
             self.active[q]['batchSeen'] = list(seen) if isinstance(seen, list) and isinstance(e.get('vars'), list) else None
+        if os.environ.get('OF_MSQ_BATCH') == '1' and isinstance(e.get('counters'), dict) and 'UI8BH' in e['counters']:
+            # A delivery needs both the host's count and its exact packed representation.
+            self.active[q]['batchHeld'] = e['counters']['UI8BH'] if isinstance(e.get('vars'), list) else None
         arr_events.snapshot(q, e, self.active[q])
         if q in (67232, 67548) and os.environ.get('OF_HW_QUESTS') == '1':
             counters = e.get('counters') or {}

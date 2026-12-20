@@ -10,6 +10,7 @@ import json
 from msq_sites import _zone_file, validate_site
 import msq_area_evidence
 import msq_arrival
+import msq_delivery
 import msq_multi
 import msq_dialogue_evidence
 import msq_wait_evidence
@@ -670,6 +671,10 @@ def make_steps(ctx):
         try:
             result.append(_compile(ctx, step, following))
         except _Stop as exc:
+            if str(exc) == "deliver-item" and not any(s["block"] for s in result):
+                delivery = msq_delivery.resolve(ctx, step, following)
+                result.append(delivery or _blocked(step["seq"], "deliver-item"))
+                continue
             # Counted targets are independently witnessed. A later unresolved
             # objective still blocks the route at its own sequence.
             result.append(msq_multi.resolve(ctx, step, following, str(exc)) or _blocked(step["seq"], str(exc)))

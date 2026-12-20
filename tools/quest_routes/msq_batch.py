@@ -214,7 +214,7 @@ def validate_stage(source, stage, script):
         require(stage["block"] and not stage["sites"], f"unsafe closed step: {seq}")
         return
     expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact",
-                "wait-at-location": "wait", "report": "complete"}
+                "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
     if source["type"] == "unknown" and source.get("kinds") == ["zone-arrival"]:
         expected["unknown"] = "arrival"
     require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
@@ -222,6 +222,27 @@ def validate_stage(source, stage, script):
             f"unverified operation: {seq}")
     site, = stage["sites"]
     fields = {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
+    if op == "deliver":
+        fields.add("eventItem")
+        scenes = site.get("scenes")
+        targets = source.get("targetEnpc", ())
+        trades = [v for v in source.get("interactions", ()) if v.get("completesStep") is True]
+        require(site.get("kind") == "npc" and integer(site.get("eventItem"), 2000000, 2999999)
+                and site.get("fade") is False and site.get("clips") == []
+                and type(scenes) is list and len(scenes) == 2 and integer(scenes[0], 1, 65534)
+                and scenes[1] == scenes[0] + 1 and len(source.get("todos", ())) == 1
+                and integer(source["todos"][0].get("qty"), 1, 1)
+                and len(targets) == 1 and not source.get("targetEobj")
+                and targets[0].get("enpcBaseId") == site.get("actor")
+                and targets[0].get("levelRow") == site.get("instance")
+                and targets[0].get("territoryId") == site.get("territory")
+                and len(trades) == 1 and trades[0].get("actorId") == site.get("actor")
+                and trades[0].get("trigger") == "talk" and not trades[0].get("startsQuestBattle")
+                and trades[0].get("hasCutscene") is trades[0].get("needsFadeOrZoneMove") is False
+                and trades[0].get("handsOverItems") is True and trades[0].get("headScene") == scenes[0]
+                and len(trades[0].get("tradeItems", ())) == 1
+                and trades[0]["tradeItems"][0].get("eventItemId") == site["eventItem"],
+                f"unverified delivery: {seq}")
     if op == "wait":
         fields.add("eventAction")
         require(site.get("kind") == "eobj" and integer(site.get("eventAction"), 11, 13),

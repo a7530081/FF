@@ -74,6 +74,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
                 !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
+                !(action == "deliver" && p.Key is "eventItem" or "tradeResult") &&
                 !(action == "arrival" && p.Key == "arrival")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
@@ -107,7 +108,8 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             if (challenge != null && ReferenceEquals(site,challenge.Site) && m["waitNonce"] is JsonValue token &&
                 token.TryGetValue<string>(out var value) && value == challenge.Ticket.Nonce) ticket = challenge.Ticket;
         }
-        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,instance,ticket);
+        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,instance,ticket,
+            Number(m["eventItem"]) ?? 0, Number(m["tradeResult"]) ?? 0);
     }
 
     private static int? Number(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out int i) ? i : null;

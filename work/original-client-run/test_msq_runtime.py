@@ -24,6 +24,13 @@ def plans_for_test():
     return plans
 
 
+def stage_entry(plans, q, seq):
+    entry = dict(quest=q, seq=seq, slot=1, vars=[0]*6)
+    if plans.msq_runtime.stages[q, seq]['op'] == 'deliver':
+        entry.update(counters={'UI8BH': 1}, vars=[0, 16, 0, 0, 0, 0])
+    return entry
+
+
 def stage_flow(plans, table, q, seq=0):
     row = plans.msq_runtime.routes[q]
     done = set(row['previous'])
@@ -34,7 +41,7 @@ def stage_flow(plans, table, q, seq=0):
     if q == 69186 and seq == 255:
         done.add(68784)
     mirror = ev.QuestMirror()
-    active = [dict(quest=q, seq=seq, slot=1, vars=[0]*6)] if seq else []
+    active = [stage_entry(plans, q, seq)] if seq else []
     mirror.apply_sync(dict(jobId=19, level=row['level'], classBlocked=[], completed=sorted(done),
                            active=active, dutyClears=row['clears']))
     flow = ev.EventFlow(table, plans, mirror, scene_docs=object())
@@ -49,7 +56,7 @@ def click(flow, q, site):
 
 
 def reply_args(op, i):
-    if op == 'accept' and i == 0:
+    if op in ('accept', 'deliver') and i == 0:
         return [1, 0, 0]
     if op == 'complete':
         return [1, 0, 0, 0]
@@ -66,7 +73,7 @@ def answered(flow, req):
     result = dict(type='quest-result', questId=q, ctx=req['ctx'], op=req['op'], accepted=True,
                   entry=None, slot=1, cleared=False, completeFlag=False, updated=[], reward=None)
     if req['op'] != 'complete':
-        result['entry'] = dict(quest=q, slot=1, seq=flow.plans.next_seq(q, req['seq']), vars=[0]*6)
+        result['entry'] = stage_entry(flow.plans, q, flow.plans.next_seq(q, req['seq']))
         stage = flow.plans.msq_runtime.stages[q, req['seq']]
         if 'counter' in stage:
             seen = sorted([*flow.mirror.active[q].get('batchSeen', []), req['instance']])
@@ -182,7 +189,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=970, interact=52, complete=591, wait=5, arrival=10))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=970, interact=52, complete=588, wait=5, arrival=10, deliver=7))
 
     def _replay(self, only=None):
         # Group by zone to load each table once. Each stage uses its own new mirror.
@@ -225,6 +232,8 @@ class MsqBatchTests(unittest.TestCase):
         expected[site['kind']] = site['actor']
         if op == 'wait':
             expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
+        if op == 'deliver':
+            expected.update(eventItem=site['eventItem'], tradeResult=1)
         if op == 'complete':
             expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
         if site['clips']:

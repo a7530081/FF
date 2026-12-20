@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'c1bbe7a14a0b8f88479a6cf2525a8ec265d6f7371a4b47ff10b61cd0a52d38c8'
+INDEX_SHA256 = '01d8dc82498a0a0018815697e2ae48ada69d0c3c81d6061e2879e99473d69bb9'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -69,7 +69,7 @@ def _validate_stage(qid, stage):
         return
     _require(not stage['block'] and
              (op == 'accept' if seq == 0 else op == 'complete' if seq == 255
-              else op in ('talk', 'interact', 'wait', 'arrival')),
+              else op in ('talk', 'interact', 'wait', 'arrival', 'deliver')),
              'ambiguous MSQ stage')
     if multi:
         _require(op in ('talk', 'interact') and stage['counter'] in ('UI8AL', 'UI8AH')
@@ -85,7 +85,7 @@ def _validate_stage(qid, stage):
 
 def _validate_site(qid, op, site):
     keys = 'kind actor instance territory position scenes clips fade'
-    _require(_keys(site, keys + (' eventAction' if op == 'wait' else ''))
+    _require(_keys(site, keys + {'wait': ' eventAction', 'deliver': ' eventItem'}.get(op, ''))
              and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
              and site['kind'] in ('npc', 'eobj', 'arrival') and _point(site['position'])
              and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
@@ -102,6 +102,9 @@ def _validate_site(qid, op, site):
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
     if op == 'arrival':
         _require(len(scenes) == 1 and scenes == clips and not site['fade'], 'invalid MSQ arrival')
+    if op == 'deliver':
+        _require(site['kind'] == 'npc' and _ident(site['eventItem']) and 2_000_000 <= site['eventItem'] < 3_000_000
+                 and scenes == [scenes[0], scenes[0] + 1] and not clips and not site['fade'], 'invalid MSQ delivery')
     if op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
@@ -176,7 +179,8 @@ def _plan(row):
     """Expose this same plan to journal, NPC visibility and the event-object resolver."""
     steps = []
     for st in row['steps']:
-        typ = {'complete': 'report', 'interact': 'interact-eobj', 'wait': 'wait-at-location'}.get(st['op'], st['op'])
+        typ = {'complete': 'report', 'interact': 'interact-eobj', 'wait': 'wait-at-location',
+               'deliver': 'deliver-item'}.get(st['op'], st['op'])
         s = dict(seq=st['seq'], type=typ, targetEnpc=[], targetEobj=[], scenes=[], block=st['block'])
         if 'counter' in st:
             s['counter'] = st['counter']
@@ -184,6 +188,8 @@ def _plan(row):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
             if site['kind'] == 'npc':
                 s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
+                if st['op'] == 'deliver':
+                    s['eventItemId'] = site['eventItem']
             elif site['kind'] == 'arrival':
                 s.update(listener=site['actor'], arrivalTerritory=site['territory'], **target)
             else:
@@ -284,11 +290,17 @@ def _interaction(stage, site=None):
     for i, n in enumerate(order):
         role = ('offer' if not i and op == 'accept' else 'reward' if not i and op == 'complete'
                 else 'cutscene' if n in clips else 'accepted' if op == 'accept' else 'talk')
-        plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=None))
-        scenes.append(dict(scene=n, role=role, isCutscene=n in clips, cutscenes=[], handsOverItems=False,
+        trade = op == 'deliver' and i == 0
+        when = dict(returnIndex=0, op='==', value=1) if op == 'deliver' and i == 1 else None
+        plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=when))
+        scenes.append(dict(scene=n, role='item-hand-over' if trade else role, isCutscene=n in clips,
+                           cutscenes=[], handsOverItems=trade,
                            fadeOutWithoutFadeIn=site['fade'] and n == order[-1]))
-    return dict(sequence=stage['seq'], stepType=op, actor=dict(id=site['actor'], kind=site['kind']),
-                headScene=order[0], playPlan=plan, scenes=scenes, completesStep=False)
+    interaction = dict(sequence=stage['seq'], stepType=op, actor=dict(id=site['actor'], kind=site['kind']),
+                       headScene=order[0], playPlan=plan, scenes=scenes, completesStep=False)
+    if op == 'deliver':
+        interaction.update(handsOverItems=True, tradeItems=[dict(eventItemId=site['eventItem'])])
+    return interaction
 
 
 def _object_on():
@@ -299,11 +311,23 @@ def _valid_slot(slot):
     return type(slot) is int and 0 <= slot < 30
 
 
-def _progress(stage, entry):
+def _progress(stage, entry, *, reply=False):
     """Return the exact credited instances, or None for inconsistent journal state."""
     values = entry.get('vars')
     if not isinstance(values, list) or len(values) != 6 or any(type(v) is not int for v in values):
         return None
+    # Login snapshots keep just this counter alongside the packed QuestWork bytes.
+    held = entry.get('batchHeld', 0)
+    if reply:
+        counters = entry.get('counters', {})
+        if not isinstance(counters, dict):
+            return None
+        held = counters.get('UI8BH', 0)
+    delivery = stage and stage['op'] == 'deliver'
+    if type(held) is not int or held != (1 if delivery else 0):
+        return None
+    if delivery:
+        return () if 'batchSeen' not in entry and values == [0, 16, 0, 0, 0, 0] else None
     if 'batchSeen' not in entry:
         return () if values == [0]*6 else None
     seen = entry['batchSeen']
@@ -557,6 +581,10 @@ class MsqRuntime:
             if args != [1]:
                 return stop('offer not confirmed')
             run.outcome['offerAccepted'] = True
+        elif op == 'deliver' and i == 0:
+            if args != [1]:
+                return stop('delivery not confirmed')
+            run.outcome['tradeConfirmed'] = True
         elif op == 'complete':
             options = [r['id'] for r in self.routes[q]['rewards']['optional']]
             choice = _choice(options, args)
@@ -593,6 +621,10 @@ class MsqRuntime:
             request['cutsceneDone'] = list(returned)
         if op == 'complete':
             request['choice'] = s.ctx['msq_choice']
+        if op == 'deliver':
+            if run.outcome.get('tradeConfirmed') is not True:
+                return stop('missing delivery confirmation')
+            request.update(eventItem=site['eventItem'], tradeResult=1)
         if op == 'wait':
             if s.ctx.get('msq_cast_done') != site['eventAction'] or not s.ctx.get('msq_nonce'):
                 return stop('missing timed action')
@@ -630,6 +662,8 @@ class MsqRuntime:
                 return False
         elif (not old or old.get('seq') != req['seq'] or old.get('slot') != slot or s.ctx['slot'] != slot):
             return False
+        if req['op'] == 'deliver' and ('tradeDone' in msg or _progress(stage, old) is None):
+            return False
         if req['op'] == 'complete':
             return (msg.get('cleared') is True and msg.get('completeFlag') is True and entry is None
                     and self._reward(flow, msg, req['choice']))
@@ -645,8 +679,9 @@ class MsqRuntime:
                 return False
             after = tuple(sorted((*before, req['instance'])))
             if len(after) < len(stage['sites']):
-                return entry['seq'] == stage['seq'] and _progress(stage, entry) == after
-        return entry['seq'] == flow.plans.next_seq(q, stage['seq']) and _progress(None, entry) == ()
+                return entry['seq'] == stage['seq'] and _progress(stage, entry, reply=True) == after
+        nxt = self.stages.get((q, flow.plans.next_seq(q, stage['seq'])))
+        return nxt is not None and entry['seq'] == nxt['seq'] and _progress(nxt, entry, reply=True) == ()
 
     def _reward(self, flow, msg, choice):
         from inventory_flow import capacity, ip

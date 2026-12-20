@@ -34,6 +34,11 @@ internal static partial class Probe
             };
             if(site.Kind is "eobj" or "arrival") m[site.Kind]=site.Actor;
             if(s.Op=="wait") m["eventAction"]=site.EventAction;
+            if(s.Op=="deliver")
+            {
+                m["eventItem"]=site.EventItem;
+                m["tradeResult"]=1;
+            }
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
             return m;
@@ -103,7 +108,10 @@ internal static partial class Probe
                 "cancelled" => "batch-cancelled",
                 "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
-                "missing-clip" => "batch-scene-incomplete",
+                "missing-clip" or "short-handover" => "batch-scene-incomplete",
+                "wrong-recipient" => "batch-wrong-target",
+                "missing-item" or "wrong-item" => "batch-wrong-item",
+                "trade-cancel" or "missing-confirm" => "batch-handover-required",
                 "repeat-contact" => "already-credited",
                 "fabricated-count" => "batch-invalid-frame",
                 "invalid-choice" => "bad-reward-choice",
@@ -182,6 +190,20 @@ internal static partial class Probe
                     progress.VarBytes().SequenceEqual(expected) && sync.Vars.SequenceEqual(expected),"counter drift");
         }
 
+        void VerifyHandover(int id, JsonObject reply, Career before, Career after, bool pending)
+        {
+            var snap=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==id);
+            var expected=pending ? 1 : 0;
+            var entry=reply["entry"]!.AsObject();
+            Require((int?)entry["seq"]==snap.Seq && snap.Counters.GetValueOrDefault("UI8BH")==expected &&
+                ((int?)entry["counters"]?["UI8BH"]??0)==expected &&
+                snap.Vars.SequenceEqual(new[]{0,expected<<4,0,0,0,0}) &&
+                entry["vars"]!.AsArray().Select(n=>(int)n!).SequenceEqual(snap.Vars),
+                "handover token differs in journal and login");
+            Require(JsonSerializer.Serialize(before.ClientInventory)==JsonSerializer.Serialize(after.ClientInventory),
+                "quest item changed physical inventory");
+        }
+
         public Evidence Run(Row q)
         {
             var ev=new Evidence(q);
@@ -252,6 +274,20 @@ internal static partial class Probe
                         Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
+                    if(s.Op=="deliver")
+                    {
+                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
+                            site.Scenes.Length==2 && site.Clips.Length==0 && !site.Fade,"bad trade fixture");
+                        Deny(q,s,ev,"wrong-recipient",m=>m["npc"]=site.Actor+1);
+                        Deny(q,s,ev,"short-handover",m=>m["scenes"]=new JsonArray(site.Scenes[1]));
+                        Deny(q,s,ev,"missing-item",m=>m.Remove("eventItem"));
+                        Deny(q,s,ev,"wrong-item",m=>m["eventItem"]=site.EventItem+1);
+                        Deny(q,s,ev,"missing-confirm",m=>m.Remove("tradeResult"));
+                        Deny(q,s,ev,"trade-cancel",m=>m["tradeResult"]=0);
+                        Deny(q,s,ev,"fabricated-count",m=>m["count"]=2);
+                        Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
+                            .Counters.GetValueOrDefault("UI8BH")==1,"trade refusal lost item");
+                    }
                     var old=Read();
                     Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)
                         && !old.ClientQuests.Completed.Contains(q.Id) && !old.RewardedQuestIds.Contains(q.Id),
@@ -285,6 +321,8 @@ internal static partial class Probe
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
+                    if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
+                        VerifyHandover(q.Id,result,old,fresh,s.Op!="deliver");
                     Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage");
                     if(next==null) ev.ClaimReplayRejected=true;
                 }

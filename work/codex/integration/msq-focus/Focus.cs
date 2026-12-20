@@ -105,7 +105,7 @@ internal static partial class Probe
                 // A requested sequence is only an observation point. Do not post its
                 // operation, including a report at 255 or acceptance at 0.
                 if(target==s.Seq) {status.Status="observed";return;}
-                if(s.Op is not ("accept" or "talk" or "interact" or "complete" or "wait" or "arrival"))
+                if(s.Op is not ("accept" or "talk" or "interact" or "complete" or "wait" or "arrival" or "deliver"))
                 {
                     status.Stop("open","fixture","unimplemented-operation");return;
                 }

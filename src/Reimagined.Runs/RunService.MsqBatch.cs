@@ -53,6 +53,21 @@ public sealed partial class QuestRules
 
 public sealed partial class RunService
 {
+    // The compiled handover consumes one temporary quest item. The active step is the sole
+    // proof of ownership, even for a role parked there when this step was still blocked.
+    // Project the client count onto a detached journal entry, never onto the player's bag.
+    private QuestEntry JournalView(int id, QuestProgress p, QuestEntry? prepared = null)
+    {
+        var entry = prepared ?? QuestRules.View(id,p);
+        if (p.BatchVersion == 1 && MsqBatchCatalog.Enabled &&
+            questRules?.Catalog.Find(id) is { BatchRoute:true } def && def.Step(p.Seq)?.Type == "deliver")
+        {
+            entry.Counters["UI8BH"] = 1;
+            entry.Vars[1] = (entry.Vars[1] & 15) | 16;
+        }
+        return entry;
+    }
+
     public MsqWaitTicket? BeginMsqWait(Operation operation, MsqBatchCatalog catalog, int id, int seq)
     {
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
@@ -74,7 +89,7 @@ public sealed partial class RunService
     // The bridge has already validated the interaction and the server's current position.
     // Resolve the step from the attached catalogue again, never from a client-supplied target.
     public QuestOutcome ApplyMsqBatch(Operation operation, MsqBatchCatalog catalog, int id, int seq, string action, int choice,
-                                      int instance, MsqWaitTicket? ticket = null)
+                                      int instance, MsqWaitTicket? ticket = null, int eventItem = 0, int tradeResult = 0)
     {
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
@@ -85,10 +100,16 @@ public sealed partial class RunService
             return Refuse(action,id,"batch-stage-blocked");
         if (step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site)
             return Refuse(action,id,"batch-wrong-target");
+        if (action == "deliver")
+        {
+            if (eventItem <= 0 || eventItem != site.EventItem) return Refuse(action,id,"batch-wrong-item");
+            if (tradeResult != 1) return Refuse(action,id,"batch-handover-required");
+        }
+        else if (eventItem != 0 || tradeResult != 0) return Refuse(action,id,"batch-invalid-frame");
         var def = route.Definition;
         if (action == "complete" && seq == 255)
             return QuestCompleteCore(operation,id,def.ReceiverNpc,choice,false,batch:route);
-        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival")))
+        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival" or "deliver")))
             return Refuse(action,id,"batch-stage-invalid");
         return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action, instance }, state =>
         {
@@ -101,7 +122,7 @@ public sealed partial class RunService
                 if (MsqBatchEligibility.Block(route,snapshot,KnownClears(career),ItemRules().Items) is {} why)
                     return Refuse(action,id,why);
                 var (progress, entry) = QRules().Accept(log,def,snapshot.JobId);
-                return new QuestOutcome(action,id,true,null,entry,false,false,null,[],progress.Slot);
+                return new QuestOutcome(action,id,true,null,JournalView(id,progress,entry),false,false,null,[],progress.Slot);
             }
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);
             if (action == "wait")
@@ -115,11 +136,11 @@ public sealed partial class RunService
             {
                 var result = QuestRules.CreditBatch(def,current,step,site);
                 return result.Ok
-                    ? new QuestOutcome(action,id,true,null,result.Entry,false,false,null,[],current.Slot)
+                    ? new QuestOutcome(action,id,true,null,JournalView(id,current,result.Entry),false,false,null,[],current.Slot)
                     : Refuse(action,id,result.Reason!);
             }
             QuestRules.Advance(def,current);
-            return new QuestOutcome(action,id,true,null,QuestRules.View(id,current),false,false,null,[],current.Slot);
+            return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
         });
     }
 

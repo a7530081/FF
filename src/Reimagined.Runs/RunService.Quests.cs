@@ -492,7 +492,7 @@ public sealed partial class RunService
 
     private static int OriginalClassJobId(Career c) => QuestCatalog.ClassJobIds.GetValueOrDefault(c.OriginalClass, 0);
 
-    private QuestSnapshot Snap(Career career) => new(LogOf(career).Active.Select(a => QuestRules.View(a.Key, a.Value)).OrderBy(e => e.Slot).ToList(),
+    private QuestSnapshot Snap(Career career) => new(LogOf(career).Active.Select(a => JournalView(a.Key, a.Value)).OrderBy(e => e.Slot).ToList(),
         LogOf(career).Completed.ToList(), LogOf(career).Attuned.ToList(), Level(career, career.SelectedJobId), career.SelectedJobId,
         QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
 

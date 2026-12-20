@@ -42,7 +42,9 @@ internal static partial class Probe
     sealed record Site(string Kind, int Actor, int Instance, int Territory, float[] Position,
         int[] Scenes, int[] Clips, bool Fade,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-        int EventAction=0)
+        int EventAction=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int EventItem=0)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
     }

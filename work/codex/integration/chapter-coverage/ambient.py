@@ -20,8 +20,8 @@ from coverage import DATA, ROOT, check, directory, maps, read, sha
 
 FRONT = ROOT / "work/original-client-run"
 sys.path.insert(0, str(FRONT))
-BASELINE = "msq-host-3a716025d07a4ef8bba467f9b9cc9572"
-BASELINE_SHA = "50bfac33530aa96ec4d5fa0e6d532c8adb6f4e9a51ec4ba4e32a799c9e2a04de"
+BASELINE = "msq-host-25bc99818e854d34b6d908597e873aaf"
+BASELINE_SHA = "799bf43ba0b4ac5a33d68595533d9f2ab201c6e5a33207f401004500d1de0f49"
 TALKS = ("DefaultTalk", "SwitchTalk")
 
 
