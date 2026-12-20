@@ -1,5 +1,5 @@
 // Isolated rules experiment, derived from QuestTrial.Checks and IntroTour.Checks.
-// One synthetic character per permutation. No grants, no event or scene simulation.
+// Synthetic characters only. Fixtures below document their starting grants and simulated actions.
 using Reimagined.Runs;
 using Reimagined.OriginalFront;
 using System.Text.Json;
@@ -158,7 +158,8 @@ if(parallelLimsa || parallelFrost || parallelCopper || args.Length==3 && args[2]
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--duty-hp" or "--duty-openers" or "--limsa-continuous" or "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
+bool envoyHandoff=args.Length==3 && args[2]=="--envoy-handoff";
+bool limsaBattleOnly=envoyHandoff || args.Length==3 && args[2] is "--duty-hp" or "--duty-openers" or "--limsa-continuous" or "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 var tmp = Path.GetFullPath(args[1]);
@@ -1347,7 +1348,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     return;
 }
 
-if(limsaBattleOnly && args[2]=="--uldah-shadow")
+if(envoyHandoff || (limsaBattleOnly && args[2]=="--uldah-shadow"))
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     foreach(var k in new[]{"OF_QB_PROMPT","OF_DUTY","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED",
@@ -1391,6 +1392,20 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         guard38 with {ZonePending=true},guard38 with {Territory=210},guard38 with {Feet=default},
         guard38 with {CompletedQuests=new HashSet<int>{66164,66087}},guard38 with {CompletedQuests=new HashSet<int>()}})
         Need(!Door38(bad),"blocked guard");
+    QuestCatalog? handoffCatalog=null;
+    if(envoyHandoff)
+    {
+        Need(manorMaps.RegisterInstance(1036,"s1d1","Sastasha") &&
+            manorMaps.RegisterInstance(1037,"f1d1","Tam-Tara") &&
+            manorMaps.RegisterInstance(1038,"w1d1","Copperbell"),"handoff terrain");
+        Environment.SetEnvironmentVariable("OF_QB44","1");
+        Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65781,66213,66196");
+        handoffCatalog=Trial38("handoff");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66087,66088,66064");
+        Need(new[]{65781,66213,66196}.All(id=>handoffCatalog.Find(id) is {IsTrial:true} q &&
+            handoffCatalog.ServedFor(q,"instance-duty")) && handoffCatalog.Battles.Served(66196),"handoff coverage");
+    }
     foreach(var job38 in new[]{"GLA","PGL","THM"})
     {
         var runs38=Fresh(job38,cat38,null);
@@ -1467,6 +1482,32 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         CheckDinner(job38,cat38);
         CheckBanquet(job38,cat38);
         CheckUldahEnvoy(job38,cat38);
+        if(handoffCatalog!=null)
+        {
+            // QB38's initial L14/66164 fixture and battle simulation still apply.
+            // Carry the earned envoy flag and travel receipts through every catalog reload.
+            var envoyStore=syntheticFile;
+            var previous=new List<int>{66087,66177,66088,66064,66209};
+            foreach(var (cfc,city,next) in new[]{
+                (4,128,new[]{65781,66212}), (2,132,new[]{66213,66214}), (3,130,new[]{66196,66045,66046})})
+            {
+                var current=Fresh(job38,handoffCatalog,null,true);
+                current.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
+                var progress=current.GetQuestSnapshot(Op());
+                Need(syntheticFile==envoyStore && progress.Active.Count==0 && previous.All(progress.Completed.Contains) &&
+                    !next.Any(progress.Completed.Contains) && current.TravelSync(Op()).Territory==city,
+                    $"handoff {job38} before CFC {cfc}");
+                Console.WriteLine($"handoff {job38} CFC {cfc} from {city} L{progress.Level} gil {current.TravelSync(Op()).Gil}");
+                CheckFirstDungeon(job38,handoffCatalog,cfc,fromEnvoy:true);
+                previous.AddRange(next);
+            }
+            var end=Fresh(job38,handoffCatalog,null,true);
+            end.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
+            var done=end.GetQuestSnapshot(Op());
+            Need(syntheticFile==envoyStore && done.Active.Count==0 && previous.All(done.Completed.Contains) &&
+                end.TravelSync(Op()).Territory==130,"handoff final reload");
+            Console.WriteLine($"PASS envoy handoff {job38} 66064/66209 -> CFC 4/2/3 -> QB44/66046, L{done.Level}, 3 paid fares");
+        }
         Console.WriteLine($"PASS QB38 offline {job38} five waves, 16 deaths, 5 allies, report and 66177/66088");
     }
     return;
@@ -14847,7 +14888,7 @@ void CheckBattle44(RunService s,string job,QuestCatalog cat)
         host.Return()!=null && seq()==255,"QB44 once");
 }
 
-void CheckFirstDungeon(string job,QuestCatalog cat,int cfc)
+void CheckFirstDungeon(string job,QuestCatalog cat,int cfc,bool fromEnvoy=false)
 {
     var (id,territory,wait,nameId,placement,basisId,issuer,desk,reportScene,city,outside)=cfc switch
     {
@@ -14858,7 +14899,7 @@ void CheckFirstDungeon(string job,QuestCatalog cat,int cfc)
     };
     bool tomb=cfc==2, copper=cfc==3;
     var s=Fresh(job,cat,null,true);
-    if(cfc==4) EquipTrialKit(s,job,15);
+    if(cfc==4 && !fromEnvoy) EquipTrialKit(s,job,15);
     int zone=city;
     long tick=0;
     var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,sastashaTrial:true,tamTaraTrial:tomb,copperbellTrial:copper);
@@ -14973,9 +15014,20 @@ void CheckFirstDungeon(string job,QuestCatalog cat,int cfc)
     s.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
     var ticket=new TownLocation(128,-25.925,92.002,-3.677,0);
     long wallet=s.TravelSync(Op()).Gil;
-    Need(!s.CityFlight(Op(),131106,4081477,ticket,true).Accepted,"no pass from sea work alone");
-    // The fixture grants only the originating quest. Add the matching envoy before testing the paid route.
-    s.QuestGrant(Op(),[job is "PGL" or "GLA" or "THM"?66064:job is "MRD" or "ACN"?66082:66043]);
+    if(fromEnvoy)
+    {
+        var completed=s.GetQuestSnapshot(Op()).Completed;
+        Need(completed.Contains(66064) && completed.Contains(66209) && completed.Contains(65781) &&
+            s.CityFlight(Op(),131106,4081477,ticket,false) is {Accepted:true,Fee:120} &&
+            s.TravelSync(Op()).Gil==wallet,"earned envoy, quote only");
+    }
+    else
+    {
+        Need(!s.CityFlight(Op(),131106,4081477,ticket,true).Accepted && s.TravelSync(Op()).Gil==wallet,
+            "no pass from sea work alone");
+        // Only the older standalone fixture grants the missing pass after the refusal.
+        s.QuestGrant(Op(),[job is "PGL" or "GLA" or "THM"?66064:job is "MRD" or "ACN"?66082:66043]);
+    }
     var buy=Op();
     for(int i=0;i<2;i++)
         Need(s.CityFlight(buy,131106,4081477,ticket,true) is {Accepted:true,Territory:132,Fee:120},"forest flight");
