@@ -688,7 +688,7 @@ internal static partial class Probe
             return report.HeldFrom;
         }
 
-        public Evidence Run(Row q)
+        public Evidence Run(Row q, Action<Evidence>? beforeClaim=null)
         {
             var ev=new Evidence(q);
             try
@@ -747,6 +747,10 @@ internal static partial class Probe
                         continue;
                     }
                     var site=s.Sites.Single();
+                    // Optional test-only observer. Keep the ordinary placement and all
+                    // of the source quest's negative controls, claim and replay checks.
+                    bool claiming=i==q.Steps.Length-1 && s.Op=="complete" && beforeClaim!=null;
+                    if(claiming && s.Departure==null) beforeClaim!(ev);
                     if(i==0)
                     {
                         ev.Blocker=QualificationControls(q,ev,s);
@@ -775,6 +779,9 @@ internal static partial class Probe
                     }
                     ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : directTransfer ? null : Place(site);
                     if(ev.Blocker!=null) return ev;
+                    // A gate must actually be used. Test the shared issuer only from
+                    // the position verified after travel; never stage an early arrival.
+                    if(claiming && s.Departure!=null) beforeClaim!(ev);
                     if(s.Op=="arrival")
                     {
                         if (site.HalfHeight>0)

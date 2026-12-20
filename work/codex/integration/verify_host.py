@@ -637,6 +637,24 @@ def probe(name, host, work):
     return {"name": name, "errors": validate(name, row), **row}
 
 
+def run_scenarios(pool, check, only):
+    """Gate a full run on the two batch profiles and their disabled baseline."""
+    names = list(dict.fromkeys(only or NAMES))
+    if set(names) != set(NAMES):
+        return list(pool.map(check, names))
+
+    # Finish this group before submitting any other processes. A release
+    # can supply all names via --only in a different order. Keep that order
+    # in checks.json and reuse the original reports and logs exactly once.
+    first = (BATCH, JOB_PROFILE, "chapters-scenes")
+    rows = dict(zip(first, pool.map(check, first), strict=True))
+    if any(row["errors"] for row in rows.values()):
+        return [rows[name] for name in names if name in rows]
+    remaining = [name for name in names if name not in rows]
+    rows.update(zip(remaining, pool.map(check, remaining), strict=True))
+    return [rows[name] for name in names]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", type=Path, default=PRIMARY)
@@ -655,9 +673,8 @@ def main():
     def hashes():
         return {m.name: hashlib.sha256(m.read_bytes()).hexdigest() for m in modules}
     start = hashes()
-    names = list(dict.fromkeys(args.only or NAMES))
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        rows = list(pool.map(lambda name: probe(name, host, work), names))
+        rows = run_scenarios(pool, lambda name: probe(name, host, work), args.only)
     if start != hashes():
         raise SystemExit("Host changed during verification")
     for r in rows:

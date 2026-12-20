@@ -5,6 +5,33 @@ internal static partial class Probe
 {
     sealed record Selection(int Id,string[] Reasons);
     sealed record DeltaOutcome(int Id, SceneStatus? Before, Evidence Now);
+    sealed record PairDigest(int From,int To,string Digest);
+
+    static Dictionary<int,Row> SharedLinks(string request,Row[] rows,Row[] catalog)
+    {
+        var links=new Dictionary<int,Row>();
+        if(request=="-") return links;
+        var byId=catalog.ToDictionary(q=>q.Id);
+        if(request=="auto")
+        {
+            var byOrder=catalog.ToLookup(q=>q.Order);
+            foreach(var q in rows)
+            {
+                var destinations=byOrder[q.Order+1].Where(n=>Session.CanShare(q,n)).ToArray();
+                if(destinations is [var next]) links.Add(q.Id,next);
+            }
+            return links;
+        }
+        foreach(var item in request.Split(','))
+        {
+            var ids=item.Split('>').Select(int.Parse).ToArray();
+            Require(ids.Length==2 && rows.Any(r=>r.Id==ids[0]) && byId.ContainsKey(ids[1]) &&
+                Session.CanShare(byId[ids[0]],byId[ids[1]]) && links.TryAdd(ids[0],byId[ids[1]]),
+                $"cannot share {item} with this delta; use standalone Handoff");
+        }
+        return links;
+    }
+
 
     static Selection[] Scope(Row[] rows,Saved previous,Dictionary<int,string> current,int[] terrain,int[] requested)
     {
@@ -42,7 +69,7 @@ internal static partial class Probe
     // Successful rows retain their original receipts. Missing, changed or stale
     // evidence rejects the resume before any character is created.
     static List<Evidence> ResumePaid(string resume,string stage,string prior,string baselineHash,
-        Dictionary<int,SceneStatus> old,Row[] rows)
+        Dictionary<int,SceneStatus> old,Row[] rows,Dictionary<int,Row> links,List<PairResult> pairs)
     {
         var result=new List<Evidence>();
         if(resume=="-") return result;
@@ -64,6 +91,8 @@ internal static partial class Probe
         var changes=root.GetProperty("changes").Deserialize<DeltaOutcome[]>(Wire)!;
         Require(changes.Any(c=>c.Now.Fault!=null) &&
             changes.Select(c=>c.Id).Order().SequenceEqual(rows.Select(q=>q.Id).Order()), "retry scope changed");
+        var digests=root.TryGetProperty("pairDigests",out var list) ?
+            list.Deserialize<PairDigest[]>(Wire)!.ToDictionary(p=>p.From) : new Dictionary<int,PairDigest>();
         foreach(var c in changes)
         {
             var ev=c.Now;
@@ -74,12 +103,32 @@ internal static partial class Probe
             Require(ev.Level==row.Level && ev.Accepted && ev.Version==versionOf[row.Id] &&
                 ev.Required.SequenceEqual(row.Previous) && ev.Historical.SequenceEqual(row.Clears),
                 "retry role mismatch");
+            if(links.TryGetValue(c.Id,out var next))
+            {
+                // A paid row without the requested link is not a handoff.
+                // Only replay that row if a new pair was requested on retry.
+                if(!digests.TryGetValue(c.Id,out var entry) || entry.To!=next.Id) continue;
+                var file=File.ReadAllBytes(Prior(key[0],$"pair-{c.Id}-{next.Id}.json"));
+                Require(Hash(file)==entry.Digest,"retry pair digest mismatch");
+                using var saved=JsonDocument.Parse(file);
+                var pair=saved.RootElement;
+                Require(pair.GetProperty("schema").GetInt32()==1 && pair.GetProperty("stage").GetString()==stage &&
+                    pair.GetProperty("release").GetString()==release && pair.GetProperty("profileHash").GetString()==profileHash &&
+                    pair.GetProperty("catalogHash").GetString()==catalogHash && !pair.GetProperty("liveClient").GetBoolean(),
+                    "retry pair inputs changed");
+                var link=pair.GetProperty("proof").Deserialize<PairResult>(Wire)!;
+                Require(link.From==c.Id && link.To==next.Id && link.Next.Id==next.Id &&
+                    link.Next.StoppedAt==next.Steps[1].Seq &&
+                    JsonSerializer.Serialize(ev,Wire)==JsonSerializer.Serialize(link.Previous,Wire),
+                    "retry pair source mismatch");
+                pairs.Add(link);
+            }
             result.Add(ev);
         }
         return result;
     }
 
-    static int Changed(string stage,string prior,string ids,Row[] catalog,string resume)
+    static int Changed(string stage,string prior,string ids,string requests,Row[] catalog,string resume)
     {
         var bytes=File.ReadAllBytes(Prior(prior,"baseline.json"));
         var previous=JsonSerializer.Deserialize<Saved>(bytes,Wire)!;
@@ -95,26 +144,52 @@ internal static partial class Probe
         var selected=scope.Select(x=>x.Id).ToHashSet();
         var rows=catalog.Where(q=>selected.Contains(q.Id)).OrderBy(q=>q.Steps[0].Sites.Single().Territory)
             .ThenBy(q=>q.Order).ToArray();
-        var results=ResumePaid(resume,stage,prior,Hash(bytes),old,rows);
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        var links=SharedLinks(requests,rows,catalog);
+        var pairs=new List<PairResult>();
+        var results=ResumePaid(resume,stage,prior,Hash(bytes),old,rows,links,pairs);
         var carried=results.Select(e=>e.Id).Order().ToArray();
         var run=rows.Where(q=>!carried.Contains(q.Id)).ToArray();
-        int loads=0;
+        int loads=0,approachHits=0,groundHits=0,searches=0,peakEntries=0;
         foreach(var group in run.Chunk(36))
         {
             using var session=new Session();
             loads++;
             foreach(var role in group)
             {
-                var proof=session.Run(role);
+                Evidence proof;
+                if(links.TryGetValue(role.Id,out var next))
+                {
+                    var pair=session.Link(role,next,catalog,inline:true);
+                    proof=pair.Previous;
+                    if(pair.AcceptedNext) pairs.Add(pair);
+                }
+                else proof=session.Run(role);
                 results.Add(proof);
                 Console.WriteLine($"DELTA {role.Id} {proof.Progress.Count} actions {proof.Fault??proof.Blocker??"paid"}");
                 if(results.Count>=3 && results.TakeLast(3).All(x=>x.Fault!=null)) throw new InvalidDataException("consecutive fixture failures");
             }
+            var stats=session.TakePlacementStats();
+            approachHits+=stats.ApproachHits;
+            groundHits+=stats.GroundHits;
+            searches+=stats.Searches;
+            peakEntries=Math.Max(peakEntries,stats.Entries);
         }
         CheckModules(stage);
+        var placements=new {approachHits,groundHits,searches,peakEntries};
+        var pairDigests=new List<PairDigest>();
+        foreach(var pair in pairs.OrderBy(p=>p.From))
+        {
+            SavePair(stage,pair);
+            var file=PathFor($"pair-{pair.From}-{pair.To}.json");
+            pairDigests.Add(new(pair.From,pair.To,Hash(File.ReadAllBytes(file))));
+        }
+        if(pairs.Count>0) SaveLinks(stage,pairs);
         Require(results.Select(r=>r.Id).Order().SequenceEqual(selected.Order()),"delta coverage");
         Require(catalogHash==Hash(CanonicalBytes(Path.Combine(Inputs,"index.json"))),"index changed during delta");
         var fresh=results.ToDictionary(e=>e.Id);
+        var pendingLinks=links.Keys.Except(pairs.Select(p=>p.From)).Order().ToArray();
+        Require(pendingLinks.All(id=>fresh[id].Fault!=null || !fresh[id].Paid),"missing paid handoff");
         foreach(var q in rows) CheckOutcome(fresh[q.Id],Visits(q));
         var changes=results.Select(e=>new DeltaOutcome(e.Id,old.GetValueOrDefault(e.Id),e)).ToArray();
         var totals=Totals(results.ToArray());
@@ -128,12 +203,13 @@ internal static partial class Probe
             profileChanged=profileHash!=previous.ProfileHash,includesUnchangedEvidence=false,
             assistedPlacement=true,syntheticScenes=true,liveClient=false,
             retrySource=resume=="-" ? null : resume,carried,executed=run.Select(q=>q.Id).Order().ToArray(),
-            loads,skipped=catalog.Length-selected.Count,scope,totals,changes
+            loads,skipped=catalog.Length-selected.Count,scope,totals,placements,elapsedMs=timer.ElapsedMilliseconds,
+            requestedLinks=links.Count,pairDigests,pendingLinks,changes
         };
         WriteNew("delta.json",report);
         Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="delta",loads,report.skipped,report.executed,carried,totals,report.addedMaps,
-            report.lostMaps,ids=selected.Order().Take(40).ToArray()},Wire));
-        if(results.Any(e=>e.Fault!=null)) return 1;
+            report.lostMaps,report.elapsedMs,placements,linked=pairs.Count,pendingLinks,ids=selected.Order().Take(40).ToArray()},Wire));
+        if(results.Any(e=>e.Fault!=null) || requests is not ("-" or "auto") && pendingLinks.Length>0) return 1;
         // The next baseline carries forward comparison facts only. The current
         // stage gets credit exclusively for its own entries in delta.json.
         var facts=catalog.OrderBy(q=>q.Id).Select(q=>fresh.TryGetValue(q.Id,out var e)

@@ -290,12 +290,26 @@ internal static partial class Probe
             ev.CharacterReady=true;
         }
 
+        // TerritoryMap is a reference type with a fixed collision source and pop table.
+        // Cache only geometry in this Session, never a character, reply or quest state.
+        readonly record struct PlacementKey(TerritoryMap Map,int Territory,string Kind,int Actor,int Instance,
+            Vector3 Point,int EventAction,int Radius,float SayRadius,int HalfHeight,bool Far);
+        const int PlacementLimit=512;
+        readonly Dictionary<PlacementKey,(Vector3 Floor,Vector3? End)> placements=[];
+        int approachHits,groundHits,placementSearches,placementHighWater;
+
+        internal (int ApproachHits,int GroundHits,int Searches,int Entries) TakePlacementStats()
+        {
+            var stats=(approachHits,groundHits,placementSearches,placementHighWater);
+            approachHits=groundHits=placementSearches=0;
+            return stats;
+        }
+
         // Find actual collision under the target or one of the nearest points in reach.
         // Missing geometry is an explicit open result and is never approximated.
         static float VisitRadius(Site t)=>t.SayRadius>0 ? t.SayRadius : t.Radius>0 ? t.Radius : 6f;
-        Vector3? Ground(Site site,bool far)
+        Vector3? Ground(Site site,TerritoryMap map,bool far)
         {
-            if(world.Map(site.Territory) is not {} map) return null;
             float limit=VisitRadius(site), minFar=(limit+1)*(limit+1);
             var radii=far ? new[]{8,10,12,16,24,32,48,(int)MathF.Ceiling(limit+2)} : new[]{0,1,2,3,4,5};
             foreach(int r in radii)
@@ -478,18 +492,31 @@ internal static partial class Probe
             if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
             float limit=VisitRadius(site);
             bool territoryOnly=site.Kind=="arrival" && site.HalfHeight==0;
-            var walk=far || territoryOnly ? null : Approach(site,map);
-            // A journal marker can be above a gate or in mid-air. A territory
-            // event needs a real landing in that map, not a made-up marker floor.
-            var startAt=walk?.Start;
-            if(territoryOnly && !far)
+            var key=new PlacementKey(map,site.Territory,site.Kind,site.Actor,site.Instance,site.Point,
+                site.EventAction,site.Radius,site.SayRadius,site.HalfHeight,far);
+            // Remove until the host confirms the entire placement again. A refusal,
+            // wrong distance or exception must leave no reusable entry behind.
+            if(!placements.Remove(key,out var visit))
             {
-                startAt=FieldTerritory.Stand(map.Collision,site.Point);
-                if(startAt==null)
-                    foreach(var p in map.Pops.Values.OrderBy(p=>Vector3.DistanceSquared(p.Position,site.Point)))
-                        if(FieldTerritory.Stand(map.Collision,p.Position) is {} entry) {startAt=entry;break;}
+                placementSearches++;
+                var walk=far || territoryOnly ? null : Approach(site,map);
+                var startAt=walk?.Start;
+                // The journal marker for a territory event can be above a gate or in mid-air.
+                if(territoryOnly && !far)
+                {
+                    startAt=FieldTerritory.Stand(map.Collision,site.Point);
+                    if(startAt==null)
+                        foreach(var p in map.Pops.Values.OrderBy(p=>Vector3.DistanceSquared(p.Position,site.Point)))
+                            if(FieldTerritory.Stand(map.Collision,p.Position) is {} entry) {startAt=entry;break;}
+                }
+                if((startAt ?? Ground(site,map,far)) is not {} found)
+                    return far ? "no-distant-floor" : "no-reachable-floor";
+                visit=(found,walk?.End);
             }
-            if((startAt ?? Ground(site,far)) is not {} floor) return far ? "no-distant-floor" : "no-reachable-floor";
+            else if(visit.End.HasValue) approachHits++;
+            else groundHits++;
+            // Even a same-position arrival performs host resets and zone callbacks.
+            var floor=visit.Floor;
             Require(!host.Auto && !host.InDuty && !fields.InQuestBattle(Id),"busy fixture");
             var actor=Id;
             if((bool)arrive.Invoke(host,[site.Territory,(double)floor.X,(double)floor.Y,(double)floor.Z,0d,
@@ -497,14 +524,14 @@ internal static partial class Probe
             host.Drain();
             Ready();
             Require(actor==Id && Zone==site.Territory,"unexpected arrival territory");
-            if(walk is {} leg)
+            if(visit.End is {} end)
             {
                 var start=Feet;
-                if(!(Vector3.DistanceSquared(start,leg.Start)<.09f) ||
+                if(!(Vector3.DistanceSquared(start,floor)<.09f) ||
                     !(Vector3.DistanceSquared(start,site.Point)>limit*limit)) return "approach-start";
-                Act(new JsonObject {["type"]="pos",["x"]=(double)leg.End.X,["y"]=(double)leg.End.Y,
-                    ["z"]=(double)leg.End.Z,["rot"]=0d});
-                if(actor!=Id || Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,leg.End)<.09f))
+                Act(new JsonObject {["type"]="pos",["x"]=(double)end.X,["y"]=(double)end.Y,
+                    ["z"]=(double)end.Z,["rot"]=0d});
+                if(actor!=Id || Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,end)<.09f))
                     return "approach-refused";
                 lastWalk=Math.Round(Vector3.Distance(start,Feet),3);
             }
@@ -513,7 +540,11 @@ internal static partial class Probe
             bool inside=site.HalfHeight>0
                 ? MathF.Abs(delta.Y)<=site.HalfHeight && delta.X*delta.X+delta.Z*delta.Z<=limit*limit
                 : territoryOnly || d<=limit*limit;
-            return float.IsFinite(d) && (far ? !inside : inside) ? null : "position-unverified";
+            if(!float.IsFinite(d) || inside==far) return "position-unverified";
+            if(placements.Count>=PlacementLimit) placements.Clear();
+            placements.Add(key,visit);
+            placementHighWater=Math.Max(placementHighWater,placements.Count);
+            return null;
         }
     }
 }

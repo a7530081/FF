@@ -11,11 +11,13 @@ param(
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}:[a-f0-9]{64}\z')][string]$Resume,
+    [switch]$WithHandoffs,
     [switch]$CompileOnly
 )
 $ErrorActionPreference='Stop'
 if (($Mode -in 'Baseline','Delta') -ne [bool]$Prior) {throw 'Use -Prior for Baseline or Delta only'}
-if ($Mode -ne 'Handoff' -and $Pairs) {throw 'Use -Pairs only for Handoff'}
+if ($Mode -notin 'Handoff','Delta' -and $Pairs) {throw 'Use -Pairs only for Handoff or Delta'}
+if ($WithHandoffs -and ($Mode -ne 'Delta' -or $Pairs)) {throw 'Use -WithHandoffs for Delta without -Pairs'}
 if ($Mode -eq 'Landing') {
     if ($Ids -notmatch '\A[1-9][0-9]{4}\z' -or $Resume -or $Pairs -or $Prior) {throw 'Landing requires one quest ID only'}
 } elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids and -Resume only for Delta'}
@@ -95,7 +97,7 @@ try {
 
     if ($CompileOnly) { Write-Output 'PASS compilation only. No host executed.'; return }
 
-    $callArgs = @($Mode.ToLowerInvariant(), ($Stage ? $Stage : 'source'), ($Prior ? $Prior : '-'), ($Ids ? $Ids : '-'), ($Pairs ? $Pairs : '-'))
+    $callArgs = @($Mode.ToLowerInvariant(), ($Stage ? $Stage : 'source'), ($Prior ? $Prior : '-'), ($Ids ? $Ids : '-'), ($WithHandoffs ? 'auto' : ($Pairs ? $Pairs : '-')))
     if ($Resume) { $callArgs += $Resume }
     & $net $dll @callArgs
     if($LASTEXITCODE){throw 'MSQ focused checks failed. See the isolated test result.'}

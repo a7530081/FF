@@ -39,7 +39,20 @@ internal static partial class Probe
             return false;
         }
 
-        public PairResult Link(Row first,Row next,IReadOnlyCollection<Row> rows)
+        // A role-gated report or a dive fixture can acquire another prerequisite
+        // inside Run. Do not apply a different fixture to prove an ordinary link.
+        public static bool CanShare(Row first,Row next) =>
+            first.Id is not (69186 or 69304 or 69951) && next.Id is not (69304 or 69951) &&
+            next.Order==first.Order+1 && next.Previous is [var parent] && parent==first.Id &&
+            next.Level<=first.Level && Extras(next.Id).Length==0 && !next.Clears.Except(first.Clears).Any() &&
+            first.Steps.All(s=>s.Op!="blocked") && first.Steps.Length>=2 &&
+            first.Steps[^1] is {Seq:255, Op:"complete", Sites:[{Kind:"npc", Move:null} end]} &&
+            next.Steps.Length>=2 && next.Steps[0] is {Seq:0, Op:"accept", Departure:null, Sites:[{Kind:"npc"} start]} &&
+            end.Territory==start.Territory && (first.Steps[^1].Departure==null ||
+                end.Actor==start.Actor && end.Instance==start.Instance && end.Point==start.Point &&
+                VisitRadius(end)<=VisitRadius(start));
+
+        public PairResult Link(Row first,Row next,IReadOnlyCollection<Row> rows,bool inline=false)
         {
             // A split chapter linearizes one branch before the other. Verify the
             // explicit prerequisite and the shared issuer, never infer a missing link.
@@ -74,26 +87,32 @@ internal static partial class Probe
                     def.Level==q.Level && def.Steps.Select(s=>s.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
                     "handoff not registered");
             }
+            var original=first;
+            if(inline) Require(CanShare(first,next),"handoff requires its own role");
             first=Visits(first);
             a.Registered=b.Registered=true;
             a.OfferMapServed=world.Map(first.Steps[0].Sites.Single().Territory)!=null;
             b.OfferMapServed=world.Map(next.Steps[0].Sites.Single().Territory)!=null;
             Require(a.OfferMapServed && b.OfferMapServed,"handoff territory missing");
             int level=Math.Max(first.Level,next.Level);
-            Fresh(first with {Level=level},"-to-"+next.Id);
-            var actor=Id;
+            string actor="";
             int[] historical=first.Clears.Concat(next.Clears).Distinct().Order().ToArray();
-            foreach(int duty in historical) runs.AwardDutyClear(Operation(),duty,0,0);
             var primary=first.Previous.Concat(Extras(first.Id)).Distinct().ToArray();
             var other=next.Previous.Concat(Extras(next.Id)).Where(id=>id!=first.Id && !primary.Contains(id)).Distinct().ToArray();
             var prepared=primary.Concat(other).Order().ToArray();
             Require(!prepared.Contains(first.Id) && !prepared.Contains(next.Id),"pair target was prepared");
-            Seed(first,primary);
-            Seed(next,other);
-            a.Seeded=b.Seeded=prepared;
-            a.CharacterReady=b.CharacterReady=true;
-            Require(Read().ClientQuests!.Completed.SetEquals(prepared) && Read().ClientQuests!.Active.Count==0 &&
-                Read().RewardedQuestIds.Count==0,"unearned handoff");
+            if(!inline)
+            {
+                Fresh(first with {Level=level},"-to-"+next.Id);
+                actor=Id;
+                foreach(int duty in historical) runs.AwardDutyClear(Operation(),duty,0,0);
+                Seed(first,primary);
+                Seed(next,other);
+                a.Seeded=b.Seeded=prepared;
+                a.CharacterReady=b.CharacterReady=true;
+                Require(Read().ClientQuests!.Completed.SetEquals(prepared) && Read().ClientQuests!.Active.Count==0 &&
+                    Read().RewardedQuestIds.Count==0,"unearned handoff");
+            }
             Vector3 At(Stage step)
             {
                 var site=step.Sites.Single();
@@ -175,22 +194,85 @@ internal static partial class Probe
                     site.Scenes,[feet.X,feet.Y,feet.Z],lastWalk));
             }
 
-            for(int i=0;i<first.Steps.Length-1;i++) Step(first,a,i);
-            Require(Read().ClientQuests!.Active[first.Id].Seq==255,"first quest not ready for handoff");
-            At(next.Steps[0]);
-            Deny(next,next.Steps[0],b,"missing-prerequisite");
-            Require(Read().ClientQuests!.Completed.SetEquals(prepared) && Read().ClientQuests!.Active[first.Id].Seq==255,
-                "second quest opened too early");
-            Step(first,a,first.Steps.Length-1);
-            Require(a.Paid && a.ClaimReplayRejected && Id==actor,"first claim missing");
-            Step(next,b,0);
-            var current=Read();
-            Require(Id==actor && current.ClientQuests!.Completed.SetEquals(prepared.Append(first.Id)) &&
-                current.RewardedQuestIds.SetEquals([first.Id]) && current.ClientQuests.Active.Count==1 &&
-                current.ClientQuests.Active[next.Id].Seq==next.Steps[1].Seq && !b.Paid,"handoff state mismatch");
-            b.StoppedAt=next.Steps[1].Seq;
-            return new(first.Id,next.Id,prepared,historical,level,Id==actor,true,a.Paid,a.ClaimReplayRejected,b.Accepted,a,b);
+            void BeforeClaim(Evidence source)
+            {
+                if(inline)
+                {
+                    actor=Id;
+                    a=source;
+                    Require(a.CharacterReady && a.Accepted && a.Seeded.Order().SequenceEqual(prepared) &&
+                        a.Historical.Distinct().Order().SequenceEqual(historical),"source role changed");
+                    b.Seeded=prepared;
+                    b.CharacterReady=true;
+                }
+                var current=Read();
+                Require(Id==actor && current.ClientQuests!.Active.Count==1 &&
+                    current.ClientQuests.Active[first.Id].Seq==255 &&
+                    current.ClientQuests.Completed.SetEquals(prepared) && current.RewardedQuestIds.Count==0,
+                    "first quest not ready for handoff");
+                if(inline && first.Steps[^1].Departure!=null)
+                {
+                    var start=next.Steps[0].Sites.Single();
+                    Require(Zone==start.Territory && Vector3.DistanceSquared(Feet,start.Point)<=VisitRadius(start)*VisitRadius(start),
+                        "shared issuer unreachable after travel");
+                }
+                else At(next.Steps[0]);
+                Deny(next,next.Steps[0],b,"missing-prerequisite");
+                Require(Id==actor && Read().ClientQuests!.Completed.SetEquals(prepared) &&
+                    Read().ClientQuests!.Active[first.Id].Seq==255, "second quest opened too early");
+            }
+
+            if(inline)
+            {
+                a=Run(original,BeforeClaim);
+                if(a.Fault!=null || a.Blocker!=null)
+                    return new(first.Id,next.Id,prepared,historical,level,false,b.Refusals.Count==1,
+                        a.Paid,a.ClaimReplayRejected,false,a,b);
+            }
+            else
+            {
+                for(int i=0;i<first.Steps.Length-1;i++) Step(first,a,i);
+                BeforeClaim(a);
+                Step(first,a,first.Steps.Length-1);
+            }
+            try
+            {
+                Require(a.Paid && a.ClaimReplayRejected && Id==actor,"first claim missing");
+                Step(next,b,0);
+                var current=Read();
+                Require(Id==actor && current.ClientQuests!.Completed.SetEquals(prepared.Append(first.Id)) &&
+                    current.RewardedQuestIds.SetEquals([first.Id]) && current.ClientQuests.Active.Count==1 &&
+                    current.ClientQuests.Active[next.Id].Seq==next.Steps[1].Seq && !b.Paid,"handoff state mismatch");
+                b.StoppedAt=next.Steps[1].Seq;
+                return new(first.Id,next.Id,prepared,historical,level,Id==actor,true,a.Paid,a.ClaimReplayRejected,b.Accepted,a,b);
+            }
+            catch(InvalidDataException err) when(inline)
+            {
+                // Keep the failed row retriable without losing sibling receipts.
+                a.Fault="handoff "+next.Id+": "+err.Message;
+                Console.WriteLine($"FAULT {first.Id} {a.Fault}");
+                return new(first.Id,next.Id,prepared,historical,level,false,b.Refusals.Count==1,
+                    a.Paid,a.ClaimReplayRejected,false,a,b);
+            }
         }
+    }
+
+    static void SavePair(string stage,PairResult proof)
+    {
+        Require(proof is {SameCharacter:true,DeniedBeforeClaim:true,Claimed:true,ReplayDenied:true,AcceptedNext:true} &&
+            proof.Previous is {Paid:true,ClaimReplayRejected:true,Fault:null,Blocker:null} &&
+            proof.Next is {Accepted:true,Paid:false} && proof.Next.Refusals is [{Test:"missing-prerequisite"}],
+            "incomplete handoff proof");
+        WriteNew($"pair-{proof.From}-{proof.To}.json",new {schema=1,stage,release,modules,catalogHash,
+            profileHash,profile=Profile,liveClient=false,assistedPlacement=true,syntheticScenes=true,proof});
+        Progress.WriteLine($"HANDOFF {proof.From} -> {proof.To} before={proof.Next.Refusals.Single().Reason}, "+
+            $"paid={proof.Claimed} replayDenied={proof.ReplayDenied} sameCharacter={proof.SameCharacter} accepted={proof.AcceptedNext}");
+    }
+
+    static void SaveLinks(string stage,List<PairResult> results)
+    {
+        WriteNew("handoff.json",new{schema=1,stage,release,modules,catalogHash,profileHash,profile=Profile,
+            mode="handoff",assistedPlacement=true,syntheticScenes=true,liveClient=false,stopAfterNextAcceptance=true,pairs=results});
     }
 
     static int Handoff(string stage,string ids,Row[] catalog)
@@ -206,15 +288,11 @@ internal static partial class Probe
             {
                 var proof=session.Link(byId[pair[0]],byId[pair[1]],byId.Values);
                 results.Add(proof);
-                WriteNew($"pair-{proof.From}-{proof.To}.json",new {schema=1,stage,release,modules,catalogHash,
-                    profileHash,profile=Profile,liveClient=false,assistedPlacement=true,syntheticScenes=true,proof});
-                Progress.WriteLine($"HANDOFF {proof.From} -> {proof.To} before={proof.Next.Refusals.Single().Reason}, "+
-                    $"paid={proof.Claimed} replayDenied={proof.ReplayDenied} sameCharacter={proof.SameCharacter} accepted={proof.AcceptedNext}");
+                SavePair(stage,proof);
             }
         }
         CheckModules(stage);
-        WriteNew("handoff.json",new{schema=1,stage,release,modules,catalogHash,profileHash,profile=Profile,
-            mode="handoff",assistedPlacement=true,syntheticScenes=true,liveClient=false,stopAfterNextAcceptance=true,pairs=results});
+        SaveLinks(stage,results);
         return 0;
     }
 }

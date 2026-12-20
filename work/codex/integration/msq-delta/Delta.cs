@@ -156,7 +156,7 @@ internal static partial class Probe
                     "water813"=>WaterQuest(stage,catalog,69304),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
-                    "delta"=>Changed(stage,args[2],args[3],catalog,args.Length==6 ? args[5] : "-"),
+                    "delta"=>Changed(stage,args[2],args[3],args[4],catalog,args.Length==6 ? args[5] : "-"),
                     _=>throw new InvalidDataException("unknown command")
                 };
             }
