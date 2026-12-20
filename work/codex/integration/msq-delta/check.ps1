@@ -6,14 +6,14 @@ param(
     [Parameter(Mandatory,ParameterSetName='Stage')]
     [ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
     [Parameter(Mandatory,ParameterSetName='Source')][switch]$Source,
-    [ValidateSet('Baseline','Delta','Handoff')][string]$Mode='Handoff',
+    [ValidateSet('Baseline','Delta','Handoff','Shops')][string]$Mode='Handoff',
     [ValidatePattern('\A[1-9][0-9]{4}(,[1-9][0-9]{4})*\z')][string]$Ids,
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,
     [switch]$CompileOnly
 )
 $ErrorActionPreference='Stop'
-if (($Mode -ne 'Handoff') -ne [bool]$Prior) {throw 'Use -Prior for Baseline or Delta only'}
+if (($Mode -in 'Baseline','Delta') -ne [bool]$Prior) {throw 'Use -Prior for Baseline or Delta only'}
 if ($Mode -ne 'Handoff' -and $Pairs) {throw 'Use -Pairs only for Handoff'}
 if ($Mode -ne 'Delta' -and $Ids) {throw 'Use -Ids only for Delta'}
 if ($Mode -eq 'Handoff' -and !$Pairs) {$Pairs='65899>65900,70839>70840'}

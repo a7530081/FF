@@ -89,6 +89,7 @@ internal static partial class Probe
             {
                 return args[0] switch
                 {
+                    "shops"=>CheckShops(stage,catalog),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
                     "delta"=>Changed(stage,args[2],args[3],catalog),
