@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^live-[0-9a-f]{8}$')][string]$Session,
-    [Parameter(Mandatory)][ValidateSet('uldah','gridania','limsa')][string]$City
+    [Parameter(Mandatory)][ValidateSet('uldah','gridania','limsa')][string]$City,
+    [ValidateSet('sastasha','tamtara','copperbell')][string]$Duty = 'sastasha'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath "$PSScriptRoot/../../../..").Path
@@ -16,7 +17,8 @@ foreach ($path in @("$root/work", "$root/work/codex", "$root/work/codex/cache", 
 }
 & $python -I -S -B -X utf8 "$dir/check.py"
 if ($LASTEXITCODE) {throw 'Session pin check failed'}
-$selector = "$($City.ToLowerInvariant())-sastasha-check"
+$selector = "$($City.ToLowerInvariant())-$($Duty.ToLowerInvariant())-check"
+$label = if ($Duty -eq 'sastasha') { 'first' } else { 'follow-up' }
 # Isolate this check from the caller, including any stale duty or quest options.
 # Start the checked wrapper only with -CheckOnly. Preserve the normal launcher.
 $start = [Diagnostics.ProcessStartInfo]::new()
@@ -38,7 +40,7 @@ try {
     $process.WaitForExit()
     $text = $output.GetAwaiter().GetResult()
     $err = $errors.GetAwaiter().GetResult()
-    if ($process.ExitCode -ne 0 -or -not $text.Contains("Selected first duty check $selector") -or
+    if ($process.ExitCode -ne 0 -or -not $text.Contains("Selected $label duty check $selector") -or
         $text -notmatch 'PASS preflight only\. No host or client started\.') {
         throw "Preflight failed for $selector (exit $($process.ExitCode)). $err"
     }

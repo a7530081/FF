@@ -14,13 +14,20 @@ $env:OF_ARR_PROFILE = $null
 $env:OF_QUEST_TRIAL = $null
 $env:OF_QUEST_LOCK_INTERIM = '0'
 if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selected.' }
-foreach ($name in 'uldah-envoy','uldah-sastasha-check','limsa-sastasha-check','gridania-sastasha-check','gridania-copperbell','limsa-coast','limsa-contest','limsa-banquet','limsa-titan','limsa-aftermath','limsa-highlands','limsa-vigil','limsa-return','limsa-campfire','limsa-wind','limsa-breakout','limsa-council') {
+foreach ($name in 'uldah-envoy','uldah-sastasha-check','limsa-sastasha-check','gridania-sastasha-check','uldah-tamtara-check','gridania-tamtara-check','limsa-tamtara-check','uldah-copperbell-check','gridania-copperbell-check','limsa-copperbell-check','gridania-copperbell','limsa-coast','limsa-contest','limsa-banquet','limsa-titan','limsa-aftermath','limsa-highlands','limsa-vigil','limsa-return','limsa-campfire','limsa-wind','limsa-breakout','limsa-council') {
     $env:OF_ARR_PROFILE = $name
     $settings = Get-ProjectContentOverlay $py
     if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected contest selection.' }
     if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
+    if ($name -match '-(tamtara|copperbell)-check$') {
+        $cfc = if ($name.EndsWith('-tamtara-check')) { 2 } else { 3 }
+        if ($settings.OF_CITY_FLIGHT -cne '1' -or $settings.OF_CITY_FLIGHT_CONFIRM -cne '1') { throw 'Missing flight desk.' }
+        if ($settings.OF_DUTY_WIRE -cne "spawnid,acs-late,finder,finder-929,finder-only-$cfc") { throw 'Unexpected follow-up duty setting.' }
+        if ($settings.ContainsKey('OF_DUTY_SASTASHA_GATE') -or $settings.ContainsKey('OF_DUTY_ENTER_ARG') -or $settings.ContainsKey('OF_DUTY_EOBJ_HANDLER')) { throw 'First duty settings leaked.' }
+    }
+    elseif ($settings.ContainsKey('OF_CITY_FLIGHT') -or $settings.ContainsKey('OF_CITY_FLIGHT_CONFIRM')) { throw 'City desk leaked.' }
     if ($name.EndsWith('-sastasha-check')) {
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
             $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }

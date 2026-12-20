@@ -53,6 +53,9 @@ def catalog(folder):
          "duty integration unavailable")
     probe = dict(type="duty-result", op="list", action="state", accepted=True, unlocked=[{"cfc": 4}])
     need(bf.dwr.content_rows(probe) == {4}, "isolated catalog cannot resolve the first duty")
+    for cfc in (2, 3):
+        need(bf.dwr.content_rows(dict(probe, unlocked=[{"cfc": cfc}])) == {cfc},
+             f"isolated catalog cannot resolve follow-up duty {cfc}")
     need(menu._ROOT == folder and menu._DATA == ROOT / "data/original-client", "wrong resolver root")
     defaults = {**menu.arr_profile._COMMON, "OF_STARTER_APPEARANCE": "1",
                 "OF_LOGIN_ATTUNE": "acs", "OF_ATTUNE_CAST": "acs"}
@@ -70,6 +73,16 @@ def catalog(folder):
                             "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
         else:
             need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS"} & result.keys()), name + " leaked probe")
+        if name.endswith(("-tamtara-check", "-copperbell-check")):
+            old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
+            cfc = 2 if name.endswith("-tamtara-check") else 3
+            wire = f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"
+            need(result == {**old, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}, name + " changed progression")
+            tk = bf.dwr.tokens({**defaults, **result})
+            need(bf.dwr.dfn._allowed_selection(tk, (cfc,)) and
+                 not bf.dwr.dfn._allowed_selection(tk, (cfc, 4)), name + " selection filter unavailable")
+        else:
+            need(not ({"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM"} & result.keys()), name + " leaked city desk")
         observed[name] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return observed
 

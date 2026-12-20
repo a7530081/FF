@@ -43,7 +43,9 @@ REJECTIONS = {
     "weather-op": "bad-message", "appearance-op": "appearance-unknown-operation",
 }
 OBSERVE_FIRST = tuple(city + "-sastasha-check" for city in continuation.CITIES)
-CITIES = (*arr_profile.PROFILES, *continuation.CORE, *OBSERVE_FIRST)
+OBSERVE_NEXT = {f"{city}-{duty}-check": cfc
+                for city in continuation.CITIES for duty, cfc in (("tamtara", 2), ("copperbell", 3))}
+CITIES = (*arr_profile.PROFILES, *continuation.CORE, *OBSERVE_FIRST, *OBSERVE_NEXT)
 STACKED = tuple("systems+" + name for name in CITIES if name.endswith(("-copperbell", "-coast")))
 DELIVERY = {"delivery-one": (65741,), "delivery-all": ARTISAN_HANDINS,
             "delivery-invalid": (1,), "delivery-multistage": (66149,)}
@@ -94,6 +96,16 @@ def csv(ids):
 
 
 def settings(name):
+    if name in OBSERVE_NEXT:
+        original = name.removesuffix("-check")
+        base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
+        overlay = content_profiles.resolve(base)
+        expected = content_profiles.resolve({**base, content_profiles.SELECTOR: original})
+        cfc = OBSERVE_NEXT[name]
+        wire = f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"
+        if overlay != {**expected, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}:
+            raise ValueError("Unexpected follow-up duty or city travel settings")
+        return {**base, **overlay}
     if name in OBSERVE_FIRST:
         base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
         actual = {**base, **content_profiles.resolve(base)}

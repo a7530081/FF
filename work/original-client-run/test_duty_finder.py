@@ -337,6 +337,33 @@ b = pending(); os.environ['OF_DUTY_WIRE'] = ''
 b.zone_change(dict(RETURN_ZONE))
 check('a registration opened with the token still ends cleanly when the token is cleared mid-session', b.link.msgs == [REGISTER, WITHDRAW] and df.state(b) == df.IDLE)
 
+# Restrict the two follow-up probes both at the guide and in the normal queue.
+for cfc in (2, 3):
+    other = 5 - cfc
+    tokens = {'finder', 'finder-929', 'finder-only-%d' % cfc}
+    for extra in (set(), {'finder-only-%d' % other}, {'finder-auto'}, {'finder-797'}, {'finder-only-unknown'}):
+        tk = tokens | extra
+        b = bridge()
+        check('guide rejects %s in %d-only mode %s' % (other, cfc, extra),
+              not df.register_guide(b, other, tk) and not b.link.msgs)
+        check('queue rejects another, mixed and repeated entries for %d with %s' % (cfc, extra),
+              not any(df.on_client(b, 330, q330(*q), tk) for q in
+                      ((other,), (4,), (cfc, other), (cfc, cfc), (other, cfc))) and not b.link.msgs)
+        if extra:
+            check('guide and queue reject contradictory scope %d %s' % (cfc, extra),
+                  not df.register_guide(b, cfc, tk) and not df.on_client(b, 330, q330(cfc), tk) and not b.link.msgs)
+    for resp, expected in ((1, WITHDRAW), (0, COMMENCE)):
+        kit.env(OF_DUTY='1', OF_DUTY_WIRE=','.join(sorted(tokens)))
+        b = bridge()
+        b.on_client_ipc(330, q330(cfc))
+        wanted = dict(REGISTER, cfc=cfc)
+        rules(b, result('register', **dict(READY, cfc=cfc, territory=1035+cfc)))
+        check('manual %d waits for player choice %d' % (cfc, resp), b.link.msgs == [wanted] and df.state(b) == df.READY)
+        b.on_client_ipc(929, bytes([resp])+bytes(7))
+        b.on_client_ipc(929, bytes([resp])+bytes(7))
+        check('manual %d sends choice %d once' % (cfc, resp), b.link.msgs == [wanted, expected])
+        b.close()
+
 kit.env()
 for k in ('OF_DUTY_INTRO', 'OF_DUTY_TERMINATE', 'OF_DUTY_DIRECTOR'):
     os.environ.pop(k, None)

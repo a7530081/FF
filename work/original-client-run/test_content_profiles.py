@@ -37,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 78)
-        self.assertEqual(len(set(profiles.PROFILES)), 78)
+        self.assertEqual(len(profiles.PROFILES), 84)
+        self.assertEqual(len(set(profiles.PROFILES)), 84)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -68,7 +68,7 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | profiles._VIGIL_FLAGS | {"OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", "OF_DUTY_ENTER_ARG", CONTEST, BRAY, profiles._TITAN,
+        self.assertEqual(keys | profiles._VIGIL_FLAGS | {"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", "OF_DUTY_ENTER_ARG", CONTEST, BRAY, profiles._TITAN,
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
@@ -186,13 +186,32 @@ class ContentProfiles(unittest.TestCase):
                 plain = profiles.resolve({SELECT: name, **defaults})
                 self.assertFalse(plain.keys() & profiles._PROBE_FLAGS.keys())
                 check = profiles.resolve({SELECT: name + "-check", **defaults})
-                self.assertEqual(check, {**plain, "OF_DUTY_SASTASHA_GATE": "1",
+                self.assertEqual(check, {**plain, "OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                     "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"})
                 self.assertIn("65781", check[IDS].split(","))
             for key, value in (("OF_DUTY_WIRE", "finder-auto"), ("OF_DUTY_COMBAT", "0"),
+                               ("OF_SASTASHA_PRESENCE", "1"), ("OF_E27_LOOT_COFFERS", "1"),
                                ("OF_DUTY_SASTASHA_GATE", "1"), ("OF_DUTY_EOBJ_HANDLER", "coral"), ("OF_DUTY_ENTER_ARG", "1")):
                 with self.assertRaises(ValueError):
                     profiles.resolve({SELECT: name + "-check", key: value})
+
+    def test_manual_finder_and_city_fares_after_the_first_duty(self):
+        for city in ("uldah", "limsa", "gridania"):
+            for route, cfc, quest in (("tamtara", 2, "66213"), ("copperbell", 3, "66196")):
+                original = city + "-" + route
+                checked = original + "-check"
+                for base in ({}, DEFAULTS, {**DEFAULTS, **SYSTEMS}):
+                    plain = profiles.resolve({SELECT: original, **base})
+                    trial = profiles.resolve({SELECT: checked, **base})
+                    self.assertFalse(plain.keys() & profiles._CITY_TRAVEL.keys())
+                    self.assertEqual(trial, {**plain, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1",
+                                             "OF_DUTY_WIRE": f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"})
+                    self.assertIn(quest, trial[IDS].split(","))
+                    self.assertFalse(trial.keys() & profiles._PROBE_FLAGS.keys())
+                for k, v in (("OF_DUTY_COMBAT", "0"), ("OF_DUTY_WIRE", "finder-auto"),
+                             ("OF_DUTY_WIRE", "finder,finder-929"), *profiles._CITY_TRAVEL.items(), *profiles._PROBE_FLAGS.items()):
+                    with self.assertRaises(ValueError):
+                        profiles.resolve({SELECT: checked, k: v})
 
     def test_return(self):
         for city in ("limsa", "uldah", "gridania"):

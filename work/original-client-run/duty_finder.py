@@ -3,8 +3,8 @@
 Isolated CFC 4 run 6: the client sent 330, displayed a ready prompt after 871 / 388,
 then replied with eight bytes on 929. First byte 0 was accept, 1 decline; the other
 seven bytes were zero. 797 continued periodically after decline and even inside
-the instance. Whether immediate state 0 restores the client UI is still unverified.
-See work/codex/takeover3/sastasha-live6.md and work/e26/ref/duty.md section 3.
+the instance. In isolated run 7 immediate state 0 did not unblock requeue.
+See work/codex/takeover3/sastasha-live7.md and work/e26/ref/duty.md section 3.
 Other layouts, queue flags and the use of opcode 120 remain unconfirmed.
 
   finder-log   diagnostics only, no state changes
@@ -12,6 +12,7 @@ Other layouts, queue flags and the use of opcode 120 remain unconfirmed.
   finder-auto  opt in to automatic departure without a decision
   finder-797   legacy withdrawal experiment for other queues only
   finder-929   opt in to the same strict decision format for other queues
+  finder-only-2 or finder-only-3   single-duty manual test, rejects mixed queues
 Unanswered registrations expire after OF_DUTY_FINDER_TIMEOUT_S (default 45).
 
 Local state (bridge attribute duty_finder): idle -> registering -> ready-pending -> commencing -> entering -> idle.
@@ -167,8 +168,21 @@ def on_client(b, op, p, tk):
         return _on_client(b, op, p, tk)
 
 
+def _allowed_selection(tk, choices):
+    """A follow-up probe accepts one matching choice only. Leave ordinary queues unchanged."""
+    limits = [t for t in tk if t.startswith('finder-only-')]
+    if not limits:
+        return True
+    selected = [c for c in choices if c]
+    return (len(limits) == 1 and len(selected) == 1 and selected[0] in (2, 3)
+            and limits[0] == 'finder-only-%d' % selected[0]
+            and 'finder-929' in tk and 'finder-auto' not in tk and 'finder-797' not in tk)
+
+
 def register_guide(b, cfc, tk):
     """Called under the event bridge lock. Require the regular manual ready check."""
+    if not _allowed_selection(tk, (cfc,)):
+        return False
     if cfc==56:
         flow=getattr(b,'evflow',None)
         if (not flow or flow.table.territory!=146 or not (flow.plans.get(65879) or {}).get('trial')
@@ -199,6 +213,9 @@ def _on_client(b, op, p, tk):
             return False
         if b.__dict__.get('duty_director') is not None or state(b) != IDLE:
             _log(b, '330 ignored: %s' % ('inside a duty' if b.__dict__.get('duty_director') is not None else 'a registration is %s' % state(b)))
+            return False
+        if not _allowed_selection(tk, q['cfcs']):
+            _log(b, '330 ignored: expected one matching follow-up duty')
             return False
         if not q['first']:
             _log(b, '330 ignored: no ContentFinderCondition at +0x1A (the layout is unmeasured: compare the raw bytes)')

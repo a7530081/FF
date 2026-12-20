@@ -96,13 +96,18 @@ _LATE_FLAGS = _STAGE_FLAGS["council"]
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
 _SASTASHA_CHECK = {f"{city}-sastasha-check": f"{city}-sastasha" for city in continuation.CITIES}
+_NEXT_DUTY_CHECK = {f"{city}-{suffix}-check": (f"{city}-{suffix}", cfc, required)
+                    for city in continuation.CITIES for suffix, cfc, required in (
+                        ("tamtara", 2, ("65781", "66213")),
+                        ("copperbell", 3, ("65781", "66213", "66196")))}
 _PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                 "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
-PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK)
+PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
-KEYS = frozenset(_PROBE_FLAGS) | _LATE_FLAGS | frozenset("OF_" + key for key in """
+_CITY_TRAVEL = {"OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}
+KEYS = frozenset(_CITY_TRAVEL) | frozenset(_PROBE_FLAGS) | _LATE_FLAGS | frozenset("OF_" + key for key in """
 AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_TITAN_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
 E27_GC FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
@@ -374,8 +379,9 @@ def _arr(env):
     if not options:
         return {}
     selected = options[SELECTOR]
-    name = _SASTASHA_CHECK.get(selected, _CONTEST_BASE.get(selected, selected))
-    if options.keys() & _PROBE_FLAGS.keys():
+    next_duty = _NEXT_DUTY_CHECK.get(selected)
+    name = next_duty[0] if next_duty else _SASTASHA_CHECK.get(selected, _CONTEST_BASE.get(selected, selected))
+    if options.keys() & (_PROBE_FLAGS.keys() | _CITY_TRAVEL.keys()):
         raise ValueError("Dedicated duty checks require the named selection")
     provider = continuation if name in continuation.PROFILES else arr_profile
     if _LATE_FLAGS.intersection(options):
@@ -406,6 +412,16 @@ def _arr(env):
             raise ValueError("First duty dependencies are incomplete")
         overlay.update(_PROBE_FLAGS)
         overlay["OF_DUTY_WIRE"] = "spawnid,acs-late,finder"
+    if next_duty:
+        # Keep eligibility checks intact. City desks require the envoy pass, a confirmation and payment.
+        _, cfc, required = next_duty
+        if (merged.get("OF_DUTY_WIRE") != "spawnid,acs-late" or merged.get("OF_DUTY_COMBAT") != "1"
+                or merged.get("OF_DUTY") != "1"
+                or not set(required).issubset(merged[continuation.IDS].split(","))
+                or (cfc == 3 and merged.get("OF_QB44") != "1")):
+            raise ValueError("Incomplete follow-up duty selection")
+        overlay.update(_CITY_TRAVEL)
+        overlay["OF_DUTY_WIRE"] = f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"
     if selected in _CONTEST_BASE:
         base = _validate_contest()
         overlay[_CONTEST] = "1"

@@ -10,14 +10,19 @@ function Get-ProjectContentOverlay {
     $overlay = @{}
     $observation = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-sastasha-check$'
     $specific = @{OF_DUTY_SASTASHA_GATE='1'; OF_SASTASHA_PRESENCE='1'; OF_E27_LOOT_COFFERS='1'; OF_DUTY_EOBJ_HANDLER='coral'; OF_DUTY_ENTER_ARG='1'; OF_DUTY_WIRE='spawnid,acs-late,finder'}
+    $followup = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(tamtara|copperbell)-check$'
+    if ($followup) {
+        $condition = if ($env:OF_ARR_PROFILE.EndsWith('-tamtara-check')) { 2 } else { 3 }
+        $specific = @{OF_CITY_FLIGHT='1'; OF_CITY_FLIGHT_CONFIRM='1'; OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929,finder-only-$condition"}
+    }
     foreach ($entry in $settings.PSObject.Properties) {
-        if ($observation -and $specific.ContainsKey($entry.Name)) {
+        if (($observation -or $followup) -and $specific.ContainsKey($entry.Name)) {
             if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
-                $entry.Value -cne $specific[$entry.Name]) { throw 'Unexpected first duty option.' }
+                $entry.Value -cne $specific[$entry.Name]) { throw 'Unexpected duty option.' }
             $overlay.Add($entry.Name,$entry.Value)
             continue
         }
-        if ($entry.Name -in 'OF_DUTY_SASTASHA_GATE','OF_SASTASHA_PRESENCE','OF_E27_LOOT_COFFERS','OF_DUTY_EOBJ_HANDLER','OF_DUTY_ENTER_ARG') { throw 'Unexpected duty probe.' }
+        if ($entry.Name -in 'OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_SASTASHA_GATE','OF_SASTASHA_PRESENCE','OF_E27_LOOT_COFFERS','OF_DUTY_EOBJ_HANDLER','OF_DUTY_ENTER_ARG') { throw 'Unexpected duty probe.' }
         if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
             $entry.Value -cnotmatch '^(?:[01]|instance|candidate|spawnid,acs-late|[0-9]{5}(?:,[0-9]{5})*)$') {
             throw 'Invalid value in content profile.'
@@ -26,11 +31,12 @@ function Get-ProjectContentOverlay {
     }
     if ($env:OF_CONTENT_PROFILE -and -not $overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Missing chapter selection.' }
     if ($env:OF_ARR_PROFILE -and -not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
-    if ($observation) {
+    if ($observation -or $followup) {
         foreach ($key in $specific.Keys) {
-            if ($overlay[$key] -cne $specific[$key]) { throw 'Incomplete first duty selection.' }
+            if ($overlay[$key] -cne $specific[$key]) { throw 'Incomplete duty selection.' }
         }
-        Write-Host "Selected first duty check $($env:OF_ARR_PROFILE)"
+        if ($followup) { Write-Host "Selected follow-up duty check $($env:OF_ARR_PROFILE)" }
+        else { Write-Host "Selected first duty check $($env:OF_ARR_PROFILE)" }
     }
     return $overlay
 }
