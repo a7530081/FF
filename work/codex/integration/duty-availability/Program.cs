@@ -769,7 +769,7 @@ internal static partial class Survey
     static bool Combat(int id,bool adjusted,SyncAudit? sync=null)
     {
         var (_,quest,step)=Results.Single(e=>e.Cfc==id);
-        var zone=id==830?1053:147;
+        var zone=id==57?139:id==830?1053:147;
         Flags(true);
         if (sync!=null) Environment.SetEnvironmentVariable("OF_DUTY_ITEM_SYNC","1");
         if (adjusted)
@@ -785,8 +785,10 @@ internal static partial class Survey
         Console.SetOut(log);
         try
         {
+            if (id==57 && adjusted)
+                foreach (var flag in new[]{"OF_DUTY_ITEM_SYNC","OF_MOB_SKILLS","OF_FIELD_ACTION_RANGE"}) Environment.SetEnvironmentVariable(flag,"1");
             var launch=new Reimagined.OriginalFront.Args(Root,scratch,0,zone,true,0,true,"BattleProbe",false,
-                TestCareerLevel:adjusted || sync!=null ? 50 : 52,ClientTimed:false,NativeMove:false);
+                TestCareerLevel:id==57 ? 34 : adjusted || sync!=null ? 50 : 52,ClientTimed:false,NativeMove:false);
             using var h=new Bridge(launch) { QuestTrialIds=QuestTrial.FromEnvironment(),StationSwitches=StationTrial.FromEnvironment() };
             h.Load();
             h.Handle(new JsonObject{["type"]="hello"});
@@ -795,18 +797,19 @@ internal static partial class Survey
             var q=Field<QuestCatalog>(h,"quests").Find(quest)!;
             var fields=Field<FieldWorlds>(h,"fields");
             var actor=h.CharacterId;
-            Equip(h,adjusted || sync!=null ? 115 : 42);
+            if (id!=57) Equip(h,adjusted || sync!=null ? 115 : 42);
             var initialGear=sync!=null ? UnmodifiedGear(h) : null;
             Stage(h,quest,step);
             Need(Ok(Send(h,id,"register")) && Ok(Send(h,id,"commence")) && h.InDutyWorld,$"combat start {id}");
             h.Handle(new JsonObject{["type"]="ready"});
             var session=d.Active!;
             var targets=session.Duty.Bosses.Select(b=>b.RequiredSpawn!.Value.Instance).ToArray();
+            if (id==57) Need(session.Duty.Territory==1046 && targets.Length==1 && session.Duty.Bosses.Single().BNpcNameId==1801, "Titan target");
             var hp=targets.Select(site=>fields.Territories[session.Duty.Territory].Spawns
                 .Single(s=>s.InstanceId==site).Template.MaxHealth).ToArray();
             if (adjusted)
             {
-                int[] expected=id switch {15=>[66977,77022,108500],16=>[62291,75000,94000],830=>[262421,244634],_=>[]};
+                int[] expected=id switch {57=>[26070],15=>[66977,77022,108500],16=>[62291,75000,94000],830=>[262421,244634],_=>[]};
                 Need(hp.SequenceEqual(expected),$"adjusted HP missing {id} got {string.Join(',',hp)}");
             }
             saved.WriteLine($"CFC {id} mode={adjusted} target HP {string.Join(',',hp)}");
@@ -817,7 +820,12 @@ internal static partial class Survey
             int tps=Reimagined.Combat.CombatWorld.TicksPerSecond;
             for(; ticks<720*tps && h.InDutyWorld && session.Wipes==0 && session.Phase!=DutyPhase.Cleared;ticks++)
             {
-                if (sync==null && ticks%(10*tps)==0 && !h.DutyInCombat)
+                // Simulate walking from the verified landing at z=24 toward the
+                // rank-two candidate at z=-16. Stop at z=-6 or on combat.
+                if (id==57 && !fought && !h.DutyInCombat && ticks%6==0 && ticks<6*tps)
+                    h.Handle(new JsonObject{["type"]="pos",["x"]=0.0,["y"]=0.0,
+                        ["z"]=24.0-(ticks+6)*5.0/tps,["rot"]=Math.PI});
+                if (id!=57 && sync==null && ticks%(10*tps)==0 && !h.DutyInCombat)
                 {
                     h.Handle(new JsonObject{["type"]="command",["name"]="duty next bosses"});
                     pulls++;
@@ -867,7 +875,7 @@ internal static partial class Survey
                 $"wipes={session.Wipes} awards={awards} updates={updates} stage={advanced} report={report}");
             Report.Add(new {cfc=id,quest,step,zone,adjusted,hp,awards,updates,warps,ticks,pulls,fought,
                 defeats=defeats.Order().ToArray(),targets,session.Wipes,cleared,advanced,report,ok});
-            return ok;
+            return ok && (id!=57 || (report && pulls==0 && (int)exit["returnTerritory"]! ==139));
         }
         finally { Console.SetOut(saved); }
     }
@@ -875,6 +883,15 @@ internal static partial class Survey
     public static int Run(string[] args)
     {
         Need(File.Exists(Path.Combine(Work,"bin/DutyAvailability.Checks/release/DutyAvailability.Checks.dll")),"run check.ps1 from this project");
+        if (args is ["--titan"] or ["--titan-systems"])
+        {
+            bool systems=args[0]=="--titan-systems";
+            var passed=Combat(57,systems);
+            File.WriteAllText(Path.Combine(Work,systems?"titan-systems.json":"titan.json"),JsonSerializer.Serialize(
+                new {checks,kind=systems?"offline-titan-thm34-starter-systems-combat":"offline-titan-thm34-starter",missions=Report,questReceipts=Receipts},
+                new JsonSerializerOptions{WriteIndented=true})+"\n");
+            return passed ? 0 : 1;
+        }
         if (args is ["--synced"]) return CheckItemSync();
         if (args is ["--equipment"])
         {

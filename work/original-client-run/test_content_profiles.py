@@ -37,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 48)
-        self.assertEqual(len(set(profiles.PROFILES)), 48)
+        self.assertEqual(len(profiles.PROFILES), 51)
+        self.assertEqual(len(set(profiles.PROFILES)), 51)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -68,7 +68,7 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | {CONTEST, BRAY}, profiles.KEYS)
+        self.assertEqual(keys | {CONTEST, BRAY, profiles._TITAN}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -140,6 +140,31 @@ class ContentProfiles(unittest.TestCase):
                        {"OF_QUEST_REPORT_TRADE": "0"}, {"OF_QUEST_VARS_SEED": "off"}):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "limsa-banquet", **manual})
+
+    def test_titan_is_an_explicit_extension(self):
+        for city in ("limsa", "uldah", "gridania"):
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                expected = profiles.resolve({SELECT: city + "-banquet", **flags})
+                expected[IDS] += ",66393"
+                expected[profiles._TITAN] = "1"
+                self.assertEqual(profiles.resolve({SELECT: city + "-titan", **flags}), expected)
+        with self.assertRaises(ValueError):
+            profiles.resolve({SELECT: "uldah-titan", profiles._TITAN: "1"})
+        original = profiles._dependency
+        for path, mutate in (
+            ("duties/cfc-57.json", lambda d: d["duty"].update(levelSync=35)),
+            ("quests/trial/66393.json", lambda d: d["requirements"].update(previous=[66391])),
+            ("spawns/encounters/1046.json", lambda d: d["ambient"].extend(d["ambient"][:]))):
+            def replace(name, limit):
+                raw = original(name, limit)
+                if name != path:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(path=path), patch.object(profiles, "_dependency", replace):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: "limsa-titan"})
 
     def test_banquet_refuses_changed_progression(self):
         read = profiles._dependency

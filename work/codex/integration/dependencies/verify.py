@@ -17,8 +17,9 @@ V3 = "integration-external-v3"
 V4 = "integration-external-v4"
 V5 = "integration-external-v5"
 V6 = "integration-external-v6"
-PROFILE = "integration-external-v7"
-PROFILES = (PROFILE, V6, V5, V4, V3, V2, LEGACY)
+V7 = "integration-external-v7"
+PROFILE = "integration-external-v8"
+PROFILES = (PROFILE, V7, V6, V5, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -329,7 +330,7 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
-    if profile in (V5, V6, PROFILE):
+    if profile in (V5, V6, V7, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
                                 ("field_model_lookup", "expansion_fields"))
         groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
@@ -342,12 +343,12 @@ def table(profile=PROFILE):
         ]
         # 129/135, warps, territories and zone-lines already occur above.
         groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
-    if profile in (V6, PROFILE):
+    if profile in (V6, V7, PROFILE):
         groups["bridge"].append(f"{FRONT}/expansion_scene_proof.py")
         # The trial plan, XDEF, dispatch, MSQ and NPC tables already occur
         # above. Do not infer more paths from the clip table or from a glob.
         groups["scene-proof"] = [SCENE_PROOF, *paths("data/story/scenes", SCENE_PROOF_IDS)]
-    if profile == PROFILE:
+    if profile in (V7, PROFILE):
         # Profile sources arr_profile, local_services and continuation, plus
         # station_flow, event_flow and scene_flow, already occur above.
         groups["startup"] = list(STARTUP_FILES)
@@ -378,6 +379,8 @@ def table(profile=PROFILE):
             *paths(f"{CLIENT}/quests/trial", BANQUET_TRIALS),
             *client("quests/trial/scenes/66391 spawns/encounters/1041"),
         ]
+    if profile == PROFILE:
+        groups["titan"] = list(client("quests/trial/66393 quests/scenes/66393 spawns/encounters/1046"))
     return groups
 
 
@@ -401,12 +404,16 @@ V4_ABSENT = (
 V5_ABSENT = (*V4_ABSENT, f"{CLIENT}/spawns/401.json")
 V6_ABSENT = V5_ABSENT
 # 66347 already belongs to playable.json. The dispatcher refuses either override.
-ABSENT = (
+V7_ABSENT = (
     *V6_ABSENT, f"{CLIENT}/quests/trial/66347.json", f"{CLIENT}/quests/trial/scenes/66347.json",
     *(f"{CLIENT}/quests/trial/{qid}.json" for qid in BANQUET_BASE),
     *(f"{CLIENT}/quests/trial/scenes/{qid}.json" for qid in (*BANQUET_BASE, *BANQUET_TRIALS) if qid != 66391),
     f"{CLIENT}/spawns/encounters/1041.hp.json",
 )
+
+
+ABSENT = (*V7_ABSENT, f"{CLIENT}/quests/trial/scenes/66393.json",
+          f"{CLIENT}/spawns/encounters/1046.hp.json")
 
 
 class CheckError(ValueError):
@@ -418,6 +425,8 @@ def absent(profile):
         raise CheckError("Unknown input profile")
     if profile == PROFILE:
         return ABSENT
+    if profile == V7:
+        return V7_ABSENT
     if profile == V6:
         return V6_ABSENT
     if profile == V5:
@@ -469,6 +478,7 @@ def inventory(profile=PROFILE):
 
 
 FILES = inventory()
+V7_FILES = inventory(V7)
 V6_FILES = inventory(V6)
 V5_FILES = inventory(V5)
 V4_FILES = inventory(V4)
@@ -480,7 +490,7 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
+    return {PROFILE: FILES, V7: V7_FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
             V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 

@@ -39,7 +39,7 @@ def trace(chain):
     return after, trial
 
 
-def build_front(city, systems):
+def build_front(city, systems, titan=False):
     # Same order as bridge_front._events_build. The systems profile also adds
     # the independently checked artisan routes, which must not count as MSQ.
     import artisan_routes
@@ -59,7 +59,12 @@ def build_front(city, systems):
     npcs = ev.NpcTable.load(ev.NpcTable.runtime_path(str(audit.DATA), audit.TOWNS[city]))
     flow = ev.EventFlow(npcs, plans, ev.QuestMirror(), scene_docs=docs)
     need(flow.plans is plans and plans.scene_docs is docs, "missing stage overlays")
-    need(plans.get(66393) is None, "unreviewed Titan activation")
+    if titan:
+        need(docs.get(66393) == audit.read(audit.SOURCE / "scenes/66393.json"), "Titan scene")
+        need([(s["seq"], s["dutyClearCfcId"]) for s in plans.get(66393)["steps"]
+              if s.get("dutyClearCfcId")] == [(2, 57)], "Titan duty stage")
+    else:
+        need(plans.get(66393) is None, "unreviewed Titan activation")
     for qid, source in menu.BANQUET:
         folder = "trial/scenes" if source == "trial-scene" else "scenes"
         need(docs.get(qid) == audit.read(audit.SOURCE / folder / f"{qid}.json"), (qid, "wrong scene"))

@@ -16,7 +16,10 @@ try
     Require(File.Exists(original) && !Directory.Exists(scratch), "catalogue or scratch");
     Require(Environment.GetEnvironmentVariable("OF_QUEST_LOCK_INTERIM") == "0", "no temporary skill grants");
     var requested = QuestTrial.FromEnvironment();
-    Require(requested.Count is >=17 and <=48, "trial quantity");
+    var profile = Environment.GetEnvironmentVariable("OF_ARR_PROFILE");
+    var titanCount = profile switch { "uldah-titan" => 54, "gridania-titan" => 57, "limsa-titan" => 58, _ => 0 };
+    Require(titanCount == 0 ? requested.Count is >=17 and <=48 :
+        requested.Count == titanCount && requested.Contains(66393) && requested.Contains(66392), "trial quantity");
     var merged = QuestTrial.Resolve(original, root, scratch, requested, _ => {});
     Require(merged != original, "unchanged source");
     var cat = QuestCatalog.LoadTrial(merged, original);

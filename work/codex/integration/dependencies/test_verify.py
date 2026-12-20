@@ -44,8 +44,10 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 1123)
-        self.assertEqual(len(v.ABSENT), 81)
+        self.assertEqual(len(v.V7_FILES), 1123)
+        self.assertEqual(len(v.FILES), 1126)
+        self.assertEqual(len(v.V7_ABSENT), 81)
+        self.assertEqual(len(v.ABSENT), 83)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -360,6 +362,14 @@ class BindingChecks(unittest.TestCase):
                               [tuple(r[k] for k in fields) for r in observed])
         self.assertCountEqual([(r["levelRow"], r["position"]) for r in binding["enemies"]],
                               [(r["levelRow"], r["position"]) for r in layout["enemies"]])
+
+    def test_titan_sources(self):
+        self.assertEqual(set(v.FILES) - set(v.V7_FILES), {
+            f"{v.CLIENT}/{path}.json" for path in
+            ("quests/trial/66393", "quests/scenes/66393", "spawns/encounters/1046")})
+        self.assertEqual(set(v.ABSENT) - set(v.V7_ABSENT), {
+            f"{v.CLIENT}/quests/trial/scenes/66393.json", f"{v.CLIENT}/spawns/encounters/1046.hp.json"})
+        self.assertIn(f"{v.CLIENT}/spawns/1046.json", v.ABSENT)
 
     def test_banquet_sources(self):
         self.assertEqual((len(v.BANQUET_BASE), len(v.BANQUET_TRIALS)), (7, 9))
@@ -1265,12 +1275,12 @@ class Index(unittest.TestCase):
         with self.assertRaises(v.CheckError):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
-                               (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES)):
+                               (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES), (v.V7, v.V7_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT}
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT}
             self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):

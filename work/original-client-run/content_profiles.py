@@ -28,9 +28,10 @@ finally:
 
 SELECTOR = arr_profile.SELECTOR
 _CONTEST = "OF_QB59_CONTEST"
+_TITAN = "OF_DUTY_TITAN_TRIAL"
 _BRAY = "OF_DUTY_BRAY_TRIAL"
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
-                 for stage in ("contest", "banquet") for city in continuation.CITIES}
+                 for stage in ("contest", "banquet", "titan") for city in continuation.CITIES}
 # chain.json rows 145..160. The old segment replay uses these trial IDs as a
 # continuation of the coast. Only 66391 overrides the ordinary scene file.
 BANQUET = (
@@ -44,7 +45,7 @@ _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
 KEYS = frozenset("OF_" + key for key in """
-AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
+AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_TITAN_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
 E27_GC FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
 QB57 QB57_NAMES QB58 QB58_NAMES QB59_CONTEST QB_PROMPT QUEST_ALLOW_HANDOVER QUEST_BATTLE
@@ -158,12 +159,42 @@ def _check_bray():
         raise ValueError("Mismatched Brayflox target")
 
 
-def _banquet_trials(base):
+def _check_titan():
+    # Match DutyCatalog.RankedCandidate without fixing an inferred BNpcBase ID.
+    if _exists("spawns/1046.json"):
+        raise ValueError("Ambiguous Titan encounter source")
+    doc = json.loads(_dependency("duties/cfc-57.json", 1024*1024))
+    d = doc["duty"]
+    if (d["cfc"], d["territoryType"], d["bg"], d["unlock"]["msqQuest"]["id"],
+            d["totalPlayers"], d["levelRequired"], d["levelSync"], doc["bosses"]) != (
+            57, 1046, "s1fa", 66393, 4, 34, 36, []):
+        raise ValueError("Mismatched Titan duty")
+    data = json.loads(_dependency("spawns/encounters/1046.json", 1024*1024))
+    zone = data["territory"]
+    if (zone["territoryType"], zone["bg"], data["x_arr"]["contentFinderCondition"]["contentFinderConditionId"]) != (1046, "s1fa", 57):
+        raise ValueError("Mismatched Titan arena")
+    rows = data["ambient"]
+    named = [g for g in rows if g["bnpcName"]["id"]["value"] == 1801]
+    ranked = [g for g in named if g["x_arr"]["bnpcBaseSheet"]["value"]["rank"] == 2]
+    if len(named) != 2 or len(ranked) != 1 or len(ranked[0]["points"]) != 1:
+        raise ValueError("Ambiguous Titan target")
+    group = ranked[0]
+    instance = group["points"][0]["instanceId"]
+    model = group["x_arr"]["bnpcBaseSheet"]["value"]["modelChara"]
+    seen = group["x_arr"]["observedInAku"]["clusters"]
+    if (min(instance, model, group["bnpcBase"]["value"]) <= 0 or not seen
+            or any(o["members"] <= 0 or o["x_arr"]["modelCharaIdSeen"] != [model] for o in seen)
+            or sum(p["instanceId"] == instance for g in rows for p in g["points"]) != 1):
+        raise ValueError("Unconfirmed Titan placement")
+
+
+def _banquet_trials(base, titan=False):
     """Check the entire next stage before adding any trial to the requested list."""
     previous = 66347
     additions = []
     try:
-        for qid, source in BANQUET:
+        segment = BANQUET + (((66393, "trial"),) if titan else ())
+        for qid, source in segment:
             trial = f"quests/trial/{qid}.json"
             scene = f"scenes/{qid}.json"
             override = "quests/trial/" + scene
@@ -181,7 +212,7 @@ def _banquet_trials(base):
             if (q["questId"] != qid or req["previous"] != [previous] or req["previousJoin"] != "all"):
                 raise ValueError(f"Broken prerequisite for {qid}")
             duties = [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId")]
-            if duties != ([(3, 8)] if qid == 66368 else []):
+            if duties != {66368: [(3, 8)], 66393: [(2, 57)]}.get(qid, []):
                 raise ValueError(f"Unexpected duty requirement for {qid}")
             expected = ("data/original-client/" + override) if source == "trial-scene" else scene
             if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
@@ -193,6 +224,8 @@ def _banquet_trials(base):
                     raise ValueError(f"Mismatched scene for {qid}")
             previous = qid
         _check_bray()
+        if titan:
+            _check_titan()
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
         raise ValueError("Malformed banquet source") from exc
     return additions
@@ -206,6 +239,8 @@ def _arr(env):
     selected = options[SELECTOR]
     name = _CONTEST_BASE.get(selected, selected)
     provider = continuation if name in continuation.PROFILES else arr_profile
+    if _TITAN in options:
+        raise ValueError("The Titan switch must come from a named profile")
     if _BRAY in options:
         raise ValueError("The Brayflox switch must come from a named profile")
     if options.get(_LOCK, "") not in ("", "0"):
@@ -222,14 +257,17 @@ def _arr(env):
         raise ValueError("Conflicting continuation switches")
     merged = {**request, **services, **overlay}
     provider.validate(merged, expected_profile=name, exists=_exists)
-    if overlay.pop(SELECTOR, None) != name or {_BRAY, _CONTEST}.intersection(overlay):
+    if overlay.pop(SELECTOR, None) != name or {_BRAY, _CONTEST, _TITAN}.intersection(overlay):
         raise ValueError("Unapproved ARR profile output")
     if selected in _CONTEST_BASE:
         base = _validate_contest()
         overlay[_CONTEST] = "1"
-        if selected.endswith("-banquet"):
-            overlay[continuation.IDS] += "," + ",".join(_banquet_trials(base))
+        titan = selected.endswith("-titan")
+        if titan or selected.endswith("-banquet"):
+            overlay[continuation.IDS] += "," + ",".join(_banquet_trials(base, titan))
             overlay[_BRAY] = "1"
+            if titan:
+                overlay[_TITAN] = "1"
     if not overlay.keys() <= KEYS:
         raise ValueError("Unapproved ARR setting")
     overlay[_LOCK] = "0"
