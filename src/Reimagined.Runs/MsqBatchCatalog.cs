@@ -12,10 +12,11 @@ public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Sca
     int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
-    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0);
+    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0, int[]? TradeItems = null);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
+    public IReadOnlyList<MsqWildTarget>? Objectives { get; init; }
     // A client can interact with a trigger. Only the field simulation may credit an enemy.
     public IReadOnlyList<MsqBatchSite>? ActionTargets(string action) =>
         Op switch
@@ -40,9 +41,9 @@ public sealed partial class ExpansionQuestTrials
 /// spawns an actor, grants a reward, authorizes a map or fabricates a completed objective.
 /// The host must check the actual site and current character at each operation.
 /// </summary>
-public sealed class MsqBatchCatalog
+public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "52a5e945b872da0640474015aa697cdfe0d19fd40cddf5042dcaaebcafac22a2";
+    public const string IndexHash = "f89e1b9e22a39e624de59a4b1b405e5bb08be3f6bdf1ef957f712e074d439a79";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -169,6 +170,7 @@ public sealed class MsqBatchCatalog
         Need(stages.Count(s => s.Sites.Any(site => site.EventItem > 0)) <= 1, "ambiguous event item lifecycle");
         var issuer = stages[0].Sites.SingleOrDefault();
         var receiver = stages[^1].Sites.SingleOrDefault();
+        ValidateWild(stages,receiver);
         if (receiver is { HeldFrom: > 0 })
             Need(stages.Any(s => s.Seq == receiver.HeldFrom) &&
                 stages.All(s => s.Op != "blocked" && (s.Seq < receiver.HeldFrom ||
@@ -193,6 +195,7 @@ public sealed class MsqBatchCatalog
 
     private static MsqBatchStage Stage(JsonElement value, int seq)
     {
+        if (Text(value,"op")=="wild") return Wild(value,seq);
         bool counted = value.TryGetProperty("counter", out _);
         bool passage = value.TryGetProperty("departure", out var departure);
         bool triggered = value.TryGetProperty("triggers",out var triggers);
@@ -369,8 +372,16 @@ public sealed class MsqBatchCatalog
         if (prelude) keys = [..keys, "rewardScene"];
         bool trade = op == "complete" && valueSite.TryGetProperty("eventItem", out _);
         if (trade) keys = [..keys, "eventItem", "heldFrom"];
+        int[]? tradeItems = null;
+        if (op=="complete" && valueSite.TryGetProperty("tradeItems",out _))
+        {
+            keys = [..keys,"tradeItems"];
+            tradeItems=Ints(valueSite,"tradeItems");
+            Need(!trade && prelude && !prompted && !passage && move==null && tradeItems.Length is 1 or 2 &&
+                tradeItems.All(t=>t is >=2_000_000 and <3_000_000),"invalid field trade");
+        }
         Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : op == "deliver" ? [..keys, "eventItem"] : keys);
-        var eventItem = op == "deliver" || trade ? Number(valueSite, "eventItem") : 0;
+        var eventItem = op == "deliver" || trade ? Number(valueSite, "eventItem") : tradeItems?[0] ?? 0;
         var heldFrom = trade ? Number(valueSite, "heldFrom") : 0;
         var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
         Need(op != "wait" || MsqWaitTicket.DurationSeconds(eventAction)>0, "invalid wait");
@@ -380,7 +391,7 @@ public sealed class MsqBatchCatalog
         var territory = Number(valueSite, "territory");
         Need((op == "arrival" ? kind == "arrival" && actor == 5_020_000 :
             kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" &&
-                (op != "wait" || eventAction==72) ||
+                (op != "wait" || eventAction is 53 or 72) ||
             kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk" && eventAction!=72) &&
             instance > 0 && territory > 0, "invalid actor");
         var point = valueSite.GetProperty("position");
@@ -392,7 +403,7 @@ public sealed class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
-            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene);
+            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
         bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
@@ -401,7 +412,7 @@ public sealed class MsqBatchCatalog
         bool reportTravel = prelude && three && site.Fade && move != null && prompted &&
             clips.Length == 1 && clips[0] == scenes[1];
         if (kind=="npc" && op=="wait")
-            Need(pair && move==null && !site.Fade && clips.Length==0 && !prompted && flag==null,
+            Need(pair && move==null && site.Fade==(eventAction==53) && clips.Length==0 && !prompted && flag==null,
                 "invalid timed NPC interaction");
         if (nativeAim)
             Need(op == "interact" && kind == "eobj" && three && scenes[1] == snipeScene &&
@@ -434,7 +445,8 @@ public sealed class MsqBatchCatalog
                     !site.Fade && lastFilm && move.Territory==territory)) &&
                 reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm ||
                     !trade && !prompted && !site.Fade && clips.Length==1 && clips[0]==scenes[0]) ||
-                reportReturn || three && clips.Length == 1 && clips[0] == scenes[1]), "invalid report prelude");
+                reportReturn || three && (clips.Length == 1 && clips[0] == scenes[1] ||
+                    tradeItems!=null && clips.Length==0)), "invalid report prelude");
         else if (op == "complete")
             Need(scenes is [> 0] || scenes is [> 0, _] && scenes[1] == scenes[0] + 1 &&
                 clips.Contains(scenes[1]), "invalid reward continuation");
@@ -456,6 +468,7 @@ public sealed class MsqBatchCatalog
 
     private static QuestStepDef Projection(MsqBatchStage stage)
     {
+        if (stage.Op == "wild") return new(stage.Seq,"batch-wild",[],[]){WildTargets=stage.Objectives};
         if (stage.Op == "kill") return new(stage.Seq, "batch-kill", [], [])
         {
             BatchHunt = stage,

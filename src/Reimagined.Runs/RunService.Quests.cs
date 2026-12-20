@@ -1160,6 +1160,9 @@ public sealed partial class RunService
                 return Refuse("complete",questId,"batch-site-required");
             if (BatchProgressBlock(career, q, 255) is { } reportBlock)
                 return Refuse("complete",questId,reportBlock);
+            if (batch.Steps[^2].Objectives is {} wanted &&
+                (!log.Active.TryGetValue(questId,out var proof) || !ValidWild(proof,wanted,true)))
+                return Refuse("complete",questId,"batch-field-receipt-required");
             if (BatchCurrentUnavailable(questId)) return Refuse("complete",questId,"batch-reward-table-missing");
             int options = q.Rewards.OptionalItems.Count;
             if (options == 0 ? choice != -1 : choice < 0 || choice >= options)

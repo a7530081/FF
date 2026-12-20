@@ -25,7 +25,7 @@ _XDEF = _DATA / 'original-client/quests/e28-xdef-hw-1'
 _AMBIENT = _DATA / 'original-client/e27-xter-hw/spawns/397.json'
 _APPEARANCE = _DATA / 'original-client/npcs/401.json'
 _DIGEST = {
-    _FIELDS: 'bb22c86b5043e8152e0e4a382faca09df138571157261b570008b50d453c7195',
+    _FIELDS: 'dc0420ebd6e711662a68442d9ab25ac7d9ed50db93bf078805ad6cabe25c0437',
     _TABLE: '8c21be16247bdfb32f9ecf6e29fe48213ac6ac055b17d6ff1197db53b882d423',
     _XDEF / '67120.json': 'c1e919dab5e5a80ab0da69feefb929a247aef014463e0e52447ac62e9e63f2f9',
     _XDEF / '67121.json': '32a8986cde0d43d1216aa1a5fc972bc3b7aac9760ad5f89b286c423dec1fd64c',

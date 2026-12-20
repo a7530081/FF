@@ -338,6 +338,7 @@ public sealed partial class Bridge : IDisposable
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=69421 || thunderTrial) && (id!=66897 || leviathanTrial) && (id!=70057 || archonTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         string? supplyDataset = null;
         bool expansionFields = false;
+        Func<int,int,int,int,bool>? watchesWild = null;
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -676,6 +677,7 @@ public sealed partial class Bridge : IDisposable
                 var point=target.Pop.Position;
                 return (target.Territory,point.X,point.Y,point.Z,target.Pop.Facing);
             };
+        if (questHost?.Batch is {} fieldBatch) watchesWild = fieldBatch.WatchesWild;
         Func<int, string?>? dataset = a.SpawnDataset
             ? id => id==397 && supplyDataset!=null ? supplyDataset :
                 File.Exists(Path.Combine(project, "data/original-client/spawns", $"{id}.json")) ? Path.Combine(project, "data/original-client/spawns", $"{id}.json")   // E8: every dataset territory (16 ARR field maps)
@@ -688,6 +690,7 @@ public sealed partial class Bridge : IDisposable
         fields = new FieldWorlds(territories, runs, catalog, travel, encounters.Equipment, encounters.FieldRoutes, dataset, expansionFields)
         {
             ClientLoadingHold = false,
+            WatchesWild = watchesWild,
             ExperienceBonusPercent = FoodExperienceBonus,
             NaturalRegen = Environment.GetEnvironmentVariable("OF_NATURAL_REGEN") != "0",
             OriginalCastMovement = Environment.GetEnvironmentVariable("OF_MOVING_HARDCAST") != "1",
@@ -3934,6 +3937,8 @@ public sealed partial class Bridge : IDisposable
             foreach (var death in confirmed)
             {
                 var (kill,spawn) = death;
+                if (dutyInstance==null && spawn.IsExpansionObservation &&
+                    questHost.OnWildDefeat(CharacterId,death) is {} observation) Emit(observation);
                 if (dutyInstance==null && spawn.Id.StartsWith("qq",StringComparison.Ordinal) &&
                     questHost.OnBatchDefeat(CharacterId,death) is {} journal) Emit(journal);
                 if (kill.TerritoryId is 397 or 401 &&

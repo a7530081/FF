@@ -12,6 +12,9 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
     private readonly HashSet<int> protectedIds = catalog.Routes.Values
         .SelectMany(r => r.Definition.Previous.Append(r.Definition.Id).Concat(r.Checks))
         .Concat([66726,66236,66237,66238,66031,68784,68808,68814,69164]).ToHashSet();
+    private readonly HashSet<(int,int,int,int)> wildTargets = catalog.Routes.Values.SelectMany(r=>r.Steps)
+        .SelectMany(s=>s.Objectives ?? []).SelectMany(t=>t.Levels.Select(l=>(t.Zone,t.BaseId,t.NameId,l))).ToHashSet();
+    public bool WatchesWild(int zone,int basis,int name,int level) => wildTargets.Contains((zone,basis,name,level));
     public bool Contains(int id) => catalog.Routes.ContainsKey(id);
     public bool Protects(int id) => protectedIds.Contains(id);
 
@@ -83,7 +86,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         CheckPending();
         var challenge = pending;
         Reset();
-        if (action == "kill") return No("batch-stage-blocked");
+        if (action is "kill" or "wild") return No("batch-stage-blocked");
         if (action == "abandon") return runs.QuestAbandon(op("quest-abandon"),id);
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route)) return No("batch-disabled");
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||

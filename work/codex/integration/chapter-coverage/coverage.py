@@ -16,6 +16,46 @@ TERRAIN = Path("work/codex/integration/terrain-runtime")
 ERAS = ("ffxiv", "ex1", "ex2", "ex3", "ex4", "ex5")
 
 
+def wild_stages(qid, st, progress):
+    """One receipt per life, with the counters projected for that exact phase."""
+    objectives = {a["baseId"]: a for a in st["objectives"]}
+    check(not st["sites"] and not st["block"] and len(objectives) == len(st["objectives"]) > 0,
+          f"{qid}: mixed wild target")
+    left = Counter({key: a["quantity"] for key, a in objectives.items()})
+    seen = set()
+    def stage(a):
+        site = dict(territory=a["zone"], instance=a["baseId"], actor=a["baseId"], kind="enemy", scenes=[])
+        return dict(st, sites=[site])
+    for hit in progress:
+        if not +left:
+            break
+        key, proof = hit["instance"], hit.get("kill")
+        check(left[key] > 0 and proof and proof.get("wild"), f"{qid}: unowned wild credit")
+        obj = objectives[key]
+        w = proof["wild"]
+        life = proof["monster"], proof["generation"]
+        left[key] -= 1
+        check(life not in seen and life[1] >= 0 and w["placement"] > 0
+              and life[0] == f'm{obj["zone"]}.{w["placement"]}' and w["playerDamage"] > 0
+              and proof["base"] == key and proof["nameId"] == obj["nameId"] and w["level"] in obj["levels"]
+              and 0 < proof["deathTick"] <= proof["updateTick"] <= proof["deathTick"] + 1
+              and w["count"] == obj["quantity"] - left[key] and w["item"] == obj["item"]
+              and proof["counter"] == obj["counter"] and w["reportCounter"] == obj["reportCounter"],
+              f"{qid}: incompatible wild receipt")
+        seen.add(life)
+        phase = "counter" if +left else "reportCounter"
+        expected = [0] * 6
+        for base, a in objectives.items():
+            flag = a[phase]
+            if flag:
+                check(re.fullmatch(r"UI8[A-F][LH]", flag), f"{qid}: wild counter")
+                expected[ord(flag[3])-65] |= (a["quantity"] - left[base]) << (4 if flag[4] == "H" else 0)
+        check(proof["vars"] == expected and not proof["batchSeen"], f"{qid}: incorrect wild counters")
+        yield stage(obj)
+    for key in left.elements():
+        yield stage(objectives[key])
+
+
 def indexed(rows):
     by_id = {r["id"]: r for r in rows}
     check(len(by_id) == len(rows), "duplicate quest id")
@@ -197,6 +237,9 @@ def report(name, folder):
                         (st["op"] == "complete" and "move" not in to or st["op"] == "talk" and
                          to.get("move", {}).get("territory") == gate["territory"]))), f"{qid}: invalid departure")
                 steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))
+            if st["op"] == "wild":
+                steps.extend(wild_stages(qid, st, progress[len(steps):]))
+                continue
             if st["op"] == "kill":
                 available = {s["instance"]: s for s in st["sites"]}
                 check(len(available) == len(st["sites"]) > 0 and not st["block"], f"{qid}: invalid encounter")
@@ -275,7 +318,7 @@ def report(name, folder):
             key = z, site["actor"], instance
             if i < done:
                 hit = progress[i]
-                check(("kill" in hit) == (st["op"] == "kill"), f"{qid}: misplaced field proof")
+                check(("kill" in hit) == (st["op"] in ("kill", "wild")), f"{qid}: misplaced field proof")
                 check((hit["seq"], hit["op"], hit["zone"], hit["instance"], hit["scenes"]) ==
                       (st["seq"], st["op"], z, instance, site["scenes"]) and
                       hit["next"] == (steps[i+1]["seq"] if i+1 < len(steps) else None),

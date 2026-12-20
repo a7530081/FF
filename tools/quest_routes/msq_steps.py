@@ -40,6 +40,7 @@ import msq_multi_evidence
 import msq_stage_landing
 import msq_arrival_followups
 import msq_followup_objects
+import msq_wild
 
 
 def recover_single(ctx, stages):

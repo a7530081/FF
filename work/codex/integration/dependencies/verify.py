@@ -1310,11 +1310,11 @@ def refresh_search_areas(old_release, expected_old_sha256, new_release, previous
     return _checked_career_catalog(current)
 
 
-MSQ_PREVIOUS_INDEX = "797aaf1219ddea6c5424486650e6e4d6303ca0e950301ab8f6ae228a9f78bc28"
-MSQ_CURRENT_INDEX = "52a5e945b872da0640474015aa697cdfe0d19fd40cddf5042dcaaebcafac22a2"
+MSQ_PREVIOUS_INDEX = "52a5e945b872da0640474015aa697cdfe0d19fd40cddf5042dcaaebcafac22a2"
+MSQ_CURRENT_INDEX = "f89e1b9e22a39e624de59a4b1b405e5bb08be3f6bdf1ef957f712e074d439a79"
 CHAPTER_INPUTS = {
     f"{INTEGRATION}/terrain-runtime/packs.json": "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed",
-    f"{FRONT}/msq_runtime.py": "d5f6e4f27ed43fdf34196656b9da6178b5655a4bf10b4d5455ea66165429bfad",
+    f"{FRONT}/msq_runtime.py": "fd3d50b72186b35c7838378cfd3a11c60fcce56249466ad5f24fcf7ec76c311c",
     f"{FRONT}/event_flow.py": "913bdc97cfdc7dce49249490572a9ad30dfb5ba688e808aca77fe9e57cc9e085",
     f"{FRONT}/bridge_front.py": "932b4eeb702f2bc52652569002c1365691a408031969552ac5f6d9146a957afe",
     f"{FRONT}/station_flow.py": "432555af29bab0f3e934008cb3db989cafa166046ead7be271c540a40f9fe1e0",
@@ -1354,10 +1354,11 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
 # every shared file we did not edit, including terrain and the other helpers.
 FIELD_LOOKUP = f"{FRONT}/field_model_lookup.py"
 V20_LOOKUP_DIGEST = "cec46305fc1ef410f5a91358328da4a6765e9327788e4432998626e548e8834e"
-MSQ_REFRESH = (FIELD_LOOKUP, f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json", *MSQ_AREA_CHANGES)
+MSQ_REFRESH = (FIELD_LOOKUP, f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json",
+               f"{CLIENT}/ambient-expansion.json", *MSQ_AREA_CHANGES)
 MSQ_FRONT_DIGEST = {name: CHAPTER_INPUTS[name] for name in MSQ_REFRESH if name in CHAPTER_INPUTS}
-MSQ_FRONT_DIGEST[FIELD_LOOKUP] = "f515b6d844664d7f952582a9acfa7d6b56faa9412df13470bad80101aaa57334"
-AMBIENT_DIGEST = "f94b1c51535a506ee19556b7fd89bb2c8ed5afb07adda578432cf0201b2762a0"
+MSQ_FRONT_DIGEST[FIELD_LOOKUP] = "45e26201c4f15cef89ac920049a57823ca3e657f7431ab320fca5b3c63c9ed7e"
+AMBIENT_DIGEST = "a8b2961eb23e6b63c2cd759887503ab92d29782bbddb975e7a2797a1e3fb6ae0"
 
 
 def upgrade_from_v20(old_release, expected_old_sha256, new_release, previous):

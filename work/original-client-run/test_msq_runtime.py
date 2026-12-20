@@ -145,7 +145,7 @@ class MsqBatchTests(unittest.TestCase):
         for i, scene in enumerate(site['scenes']):
             args = answers[i] if answers else reply_args(op, i)
             if not answers:
-                if i == 0 and ('eventItem' in site or site.get('prompt') == 'flag' or op == 'depart'):
+                if i == 0 and ('eventItem' in site or 'tradeItems' in site or site.get('prompt') == 'flag' or op == 'depart'):
                     args = [1, 0, 0]
                 elif 'rewardScene' in site and scene != site['rewardScene']:
                     args = [0, 0]
@@ -506,6 +506,53 @@ class MsqBatchTests(unittest.TestCase):
                 counts['UI8AH'] = len(groups - pending)
         return dict(quest=q, seq=seq, slot=1, batchSeen=sorted(seen), counters=dict(counts),
                     vars=list(ev.quest_vars(counts)))
+
+    def test_wild_death_mirror_and_delivery(self):
+        for q in (67144, 67148, 68490, 68850, 69150, 69184):
+            with self.subTest(q=q):
+                stage, report = self.batch.routes[q]['steps'][-2:]
+                objectives = stage['objectives']
+                order = [t for t in reversed(objectives) for _ in range(t['quantity'])]
+                seq = stage['seq']
+                flow = stage_flow(self.plans, placement(objectives[0]['zone']), q, seq)
+                counts = {}
+                for i, t in enumerate(order, 1):
+                    counts[t['counter']] = counts.get(t['counter'], 0)+1
+                    final = i == len(order)
+                    if final:
+                        counts = {u['reportCounter']: u['quantity'] for u in objectives if u['item']}
+                    entry = dict(slot=1, quest=q, seq=255 if final else seq, counters=dict(counts),
+                                 vars=list(ev.quest_vars(counts)))
+                    msg = dict(type='quest-update', hunt=3_981_800_240+i, entry=entry,
+                               wild=[t['baseId'], t['nameId'], t['levels'][0]])
+                    for wrong in (dict(msg, hunt=-1), dict(msg, wild=[t['baseId'], t['nameId'], 1]),
+                                  dict(msg, entry=dict(entry, counters={'UI8AL':15})),
+                                  dict(msg, entry=dict(entry, slot=2))):
+                        self.assertTrue(flow.on_rules(wrong).ignored_reply)
+                    self.assertFalse(flow.on_rules(msg).ignored_reply)
+                    self.assertTrue(flow.on_rules(msg).ignored_reply)
+                    self.assertIs(self.batch._current(flow, q), self.batch.stages[q, entry['seq']])
+                site, = report['sites']
+                flow = stage_flow(self.plans, placement(site['territory']), q, 255)
+                flow.mirror.apply_entry(entry)
+                if 'tradeItems' in site:
+                    cancelled = click(flow, q, site)
+                    self.assertFalse(cancelled.rules)
+                    self.assertFalse(flow.on_scene_return(q, site['scenes'][0], 0, [0,0]).rules)
+                    self.assertIn(q, flow.mirror.active)
+                    self.assertNotIn(q, flow.open)
+                sent = self.play(flow, q, site, 'complete')
+                self.assertEqual(sent.get('eventItem'), site['tradeItems'][0] if 'tradeItems' in site else None)
+                self.assertEqual(sent.get('tradeResult'), 1 if 'tradeItems' in site else None)
+                self.assertEqual(sent['scene'], site['scenes'][-1])
+
+    def test_wild_opening_contacts(self):
+        for q, op in ((67148,'talk'),(69150,'wait')):
+            flow, site = self.start(q, 1)
+            result = self.play(flow, q, site, op)
+            self.assertEqual(result['op'], op)
+            if op == 'wait':
+                self.assertEqual(result['eventAction'],53)
 
     def test_triggered_hunts(self):
         for q, seq, zone, size, meters in ((67195, 2, 399, 3, {'UI8AL'}),

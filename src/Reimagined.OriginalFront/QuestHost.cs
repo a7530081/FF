@@ -3270,6 +3270,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return null;
     }
 
+    internal object? OnWildDefeat(string characterId, Reimagined.Server.FieldWorlds.FieldDeath death)
+    {
+        var (kill,spawn)=death;
+        if (Batch?.WatchesWild(kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level)!=true ||
+            CurrentTerritory?.Invoke()!=kill.TerritoryId) return null;
+        try
+        {
+            var operation=op("batch-wild");
+            if (operation.CharacterId!=characterId) return null;
+            var observed=Reimagined.Server.FieldWorlds.TakeWildDefeat(runs,operation,death);
+            if (observed is not {Accepted:true,Entry:{} e})
+            {
+                if (observed!=null) say($"quests: field receipt {spawn.Id} refused ({observed.Reason})");
+                return null;
+            }
+            RefreshSpawns();
+            return new { type="quest-update", hunt=spawn.InstanceId,
+                wild=new[]{spawn.BNpcBaseId,kill.BNpcNameId,kill.Level},entry=Entry(e) };
+        }
+        catch (Exception ex) { say("quests: field receipt failed: "+Code(ex)); return null; }
+    }
+
     internal object? OnBatchDefeat(string characterId, Reimagined.Server.FieldWorlds.FieldDeath death)
     {
         if (Batch==null || CurrentTerritory?.Invoke()!=death.Kill.TerritoryId ||

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Reimagined.Combat;
 
 namespace Reimagined.Server;
 
@@ -8,8 +9,9 @@ namespace Reimagined.Server;
 /// dataset per visited field. These are not layout or quest-trigger identities.</summary>
 public sealed class ExpansionFieldIndex
 {
-    private const string Digest = "bb22c86b5043e8152e0e4a382faca09df138571157261b570008b50d453c7195";
+    private const string Digest = "dc0420ebd6e711662a68442d9ab25ac7d9ed50db93bf078805ad6cabe25c0437";
     private readonly Dictionary<int,(string Path,string Hash,HashSet<(int,int)> Pairs)> zones = new();
+    private readonly Dictionary<(int Zone,int BaseId,int NameId,int Level),MonsterSkillTable.AmbientKit> actions = new();
     private readonly HashSet<int> passive = [], hearing = [];
 
     private ExpansionFieldIndex() { }
@@ -57,6 +59,15 @@ public sealed class ExpansionFieldIndex
             var rules = root.GetProperty("senses");
             index.passive.UnionWith(rules.GetProperty("passive").EnumerateArray().Select(v=>v.GetInt32()));
             index.hearing.UnionWith(rules.GetProperty("hearing").EnumerateArray().Select(v=>v.GetInt32()));
+            foreach (var group in root.GetProperty("actions").EnumerateArray())
+            {
+                int zone = group.GetProperty("zone").GetInt32(), level = group.GetProperty("level").GetInt32();
+                int baseId = group.GetProperty("baseId").GetInt32(), nameId = group.GetProperty("nameId").GetInt32();
+                if (level is < 1 or > 100 || !index.zones.ContainsKey(zone) || !index.Allows(zone,baseId,nameId))
+                    return null;
+                var kit = MonsterSkillTable.ReadAmbient(nameId, group.GetProperty("actions"));
+                if (!index.actions.TryAdd((zone,baseId,nameId,level),kit)) return null;
+            }
             return index;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException)
@@ -81,6 +92,12 @@ public sealed class ExpansionFieldIndex
 
     internal bool Allows(int zone,int baseId,int nameId) =>
         (zone,baseId,nameId)!=(397,4803,3471) && zones[zone].Pairs.Contains((baseId,nameId));
+
+    internal IReadOnlyList<EnemyAttackDefinition>? Attacks(int zone,int baseId,int nameId,int level,bool fieldRange)
+    {
+        if (!actions.TryGetValue((zone,baseId,nameId,level),out var kit)) return null;
+        return fieldRange ? kit.Ranged : kit.Standard;
+    }
 
     // The observation tools recorded passive placeholders for every group.
     // Retain consistent nonvisual families, otherwise estimate a 14 m cone.

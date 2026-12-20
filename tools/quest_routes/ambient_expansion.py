@@ -1,4 +1,4 @@
-"""Build the local TC field model supplement and reviewed zone/base/name pairs.
+"""Build the local TC field model supplement, reviewed pairs and exact action kits.
 
 Run with Python -I -S -B, optionally adding --check for a read-only comparison.
 The groups are observed candidates. Terrain, spawn policy and quest credit stay
@@ -20,7 +20,9 @@ SCHEMAS = ROOT / "tools/territory/npcs/schemas_expanded"
 OUTPUT = DATA / "ambient-expansion.json"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools/story"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _msq_schema as tc
+from ambient_actions import build as observed_actions
 
 # These are field territories only. The SB plain JSONs contain no ambient
 # groups. DT observations have their own table, distinct from candidateClusters.
@@ -201,8 +203,11 @@ def build():
             "unexpected field model coverage")
     sources = {str(z): hashlib.sha256((DATA / pattern.format(z)).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                for pattern, ids, *_ in FIELDS for z in ids}
+    actions = observed_actions(zones, groups)
+    require((len(actions), sum(len(group["actions"]) for group in actions)) == (18, 27),
+            "review changed TC/R10 field action coverage")
     return {"version": 1, "models": {str(i): models[i] for i in sorted(added)}, "zones": zones,
-            "sources": sources, "senses": field_rules(zones, models)}
+            "sources": sources, "senses": field_rules(zones, models), "actions": actions}
 
 
 def main():
@@ -218,7 +223,8 @@ def main():
     elif not OUTPUT.exists() or OUTPUT.read_bytes() != data:
         OUTPUT.write_bytes(data)
     print(f"{len(result['zones'])} fields, {sum(map(len, result['zones'].values()))} groups, "
-          f"{len(result['models'])} new models, sha256={hashlib.sha256(data).hexdigest()}")
+          f"{len(result['models'])} new models, {len(result['actions'])} action kits, "
+          f"sha256={hashlib.sha256(data).hexdigest()}")
 
 
 if __name__ == "__main__":

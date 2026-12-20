@@ -170,13 +170,25 @@ public sealed partial class FieldTerritory
                         $"Placement {instance} ({groupKey}, {placementSource}); {hpSource}; damage " +
                         (hpV3 is not null ? FieldMonsterHpV3.DamageRule : $"{FieldMonsterRules.Rule} x {FieldMonsterRules.OriginalFrontDamageScale} ({FieldMonsterRules.OriginalFrontDamageRule})") + ".",
                         PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach, Level: hpV3 is not null ? level : 0);
-                // E25 original-front-monster-skills-v1: the placement's evidenced TC actions (BNpcName, per BNpcBase) replace the strike
-                if (known is null && skills?.Attacks(nameId, baseId, ranged && ordinary) is { } kit)
-                    template = template with { Attacks = kit, SourceReference = template.SourceReference + $" Actions {MonsterSkillTable.Rule}: " +
-                        string.Join(",", kit.Select(k => k.ActionId)) + "." };
+                // Reviewed definitions and E25 name/base kits take precedence.
+                // Only pinned expansion observations may supply a missing kit.
+                if (known is null && skills is not null)
+                {
+                    var kit = skills.Attacks(nameId, baseId, ranged && ordinary);
+                    var rule = MonsterSkillTable.Rule;
+                    if (kit is not { Count: > 0 } && expansion is not null && map.Kind == "field")
+                    {
+                        kit = expansion.Attacks(map.TerritoryId, baseId, nameId, level, ranged);
+                        rule = "expansion R10 observation + TC Action, E25 damage estimate";
+                    }
+                    if (kit is { Count: > 0 })
+                        template = template with { Attacks = kit, SourceReference = template.SourceReference + $" Actions {rule}: " +
+                            string.Join(",", kit.Select(k => k.ActionId)) + "." };
+                }
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
                     aggro, expansion is null ? SenseRange(1) : 14, expansion is null ? SenseRange(2) : 10, leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
-                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} {placementSource}; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : "")));
+                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} {placementSource}; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : ""))
+                    { IsExpansionObservation = expansion is not null });
             }
         }
         if (skills is not null && expansion is null) DutyCastTrial.Apply(map, path, spawns, issues);

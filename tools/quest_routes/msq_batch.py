@@ -204,6 +204,10 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                    verified_contact=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
+    if stage.get("op") == "wild":
+        require(source["type"] == "kill" and stage == verified_hunt and not stage["sites"]
+                and stage["seq"] == seq and not stage["block"] and stage["objectives"], "unverified field hunt")
+        return
     if stage.get("op") == "kill":
         sites = stage["sites"]
         if "triggers" in stage:
@@ -304,6 +308,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
     if source["type"] == "enter-area" and op == "talk" and stage == verified_search:
         expected["enter-area"] = "talk"
+    if source["type"] == "investigate" and op == "wait" and verified_contact == stage:
+        expected["investigate"] = "wait"
     if source["type"] == "talk" and op == "wait" and verified_contact == stage:
         expected["talk"] = "wait"
     if source["type"] == "interact-eobj" and op == "wait":
@@ -383,8 +389,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                  and site["move"]["territory"] == site["territory"]))
                 and integer(reward, 2, 65535) and (pair or
                     site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
-                    site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1])),
+                    site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
+                    or "tradeItems" in site and not site["clips"])),
                 "invalid report prelude")
+        if "tradeItems" in site:
+            fields.add("tradeItems")
+            items = site["tradeItems"]
+            require(verified_contact == stage and len(items) in (1,2) and len(items) == len(set(items))
+                    and all(integer(v, 2000000, 2999999) for v in items)
+                    and not set(site).intersection(("prompt","eventItem","move")), "unverified field turn-in")
         if "eventItem" in site:
             fields.update(("eventItem", "heldFrom"))
             require(pair and integer(site["eventItem"], 2000000, 2999999)
@@ -438,8 +451,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] == 72
-                 and not site["fade"] and not site["clips"] and "move" not in site and
+                 or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (53,72)
+                 and site["fade"] == (site["eventAction"] == 53) and not site["clips"] and "move" not in site and
                  len(site["scenes"]) == 2 and site["scenes"][1] == site["scenes"][0]+1),
                 f"unverified wait: {seq}")
     require(set(site) == fields
@@ -520,6 +533,17 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_stage_landing.bind(ctx, candidate) or candidate
         candidate = middle.msq_arrival_followups.bind(ctx, candidate) or candidate
         candidate = middle.msq_followup_objects.bind(ctx, candidate) or candidate
+        # Keep the hunt, its optional opening and its inventory-aware
+        # report atomic. A workspace without verified placements stays closed.
+        if candidate[-2]["block"] == "kill":
+            intro = middle.msq_wild.resolve_intro(ctx, candidate)
+            draft = [candidate[0], intro, *candidate[2:]] if intro else candidate
+            pair = middle.msq_wild.resolve(ctx, draft)
+            if pair:
+                candidate = [*draft[:-2], *pair]
+                for target in candidate[-1]["sites"]:
+                    if "tradeItems" in target:
+                        target["rewardScene"] = target["scenes"][-1]
         if q in (65963, 68817, 69911):
             candidate = middle.msq_choice_stages.finish(ctx, candidate) or stages
         if q == 67895:
@@ -579,6 +603,11 @@ def compile_row(ctx, adapters):
             before = [*stages[:-2], blocked(original["seq"], "enter-area"), sites.make_report(ctx)]
             require(middle.msq_area_evidence.bind_search(ctx,before) == stages, "unverified search or report")
             verified_search = stage
+        if stages[-2]["op"] == "wild":
+            if stage is stages[-2]:
+                verified = stage
+            if stage["seq"] in (1, 255):
+                contact = stage
         validate_stage(original, stage, script, verified_delivery=trade, verified_hunt=verified,
                        verified_search=verified_search, verified_contact=contact)
         for site in stage["sites"] + stage.get("triggers", []) + ([stage["departure"]] if "departure" in stage else []):

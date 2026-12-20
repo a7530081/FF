@@ -46,6 +46,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     /// EObj base ids from the class quest records, client-sheet ToDo Level rows).</summary>
     public IReadOnlyList<int> TargetEobjs { get; init; } = [];
     internal MsqBatchStage? BatchHunt { get; init; }
+    internal IReadOnlyList<MsqWildTarget>? WildTargets { get; init; }
     public IReadOnlySet<(int Base, int LevelRow)> TargetEobjPlacements { get; init; } = new HashSet<(int, int)>();
 
     /// <summary>E25-B: the step's ToDo quantity (largest Quest-sheet ToDo qty of the step; 0/1 = one objective) and the UI8 counter of that ToDo.
@@ -519,6 +520,10 @@ public sealed class QuestProgress
     // A saved stage from an older trial must not authorize a batch report or the reverse.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int BatchVersion { get; set; }
+    // Per-quest event items (positive IDs) or defeat counts (negative name IDs).
+    // Reporting and abandonment remove the quest and its entire ledger together.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int,int>? WildCredits { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public QuestContest.Progress? Contest { get; set; }
     // Populated only by the explicitly enabled, offline 70057 collector.

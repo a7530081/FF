@@ -5,7 +5,8 @@ namespace Reimagined.Server;
 public sealed partial class FieldWorlds
 {
     // A receipt is minted only for a successful one-shot claim on a real TakeDefeats result.
-    // Ordinary kills keep the two-argument FieldDeath constructor and allocate no claim object.
+    // Only selected original actors and currently watched field targets need claims.
+    internal Func<int,int,int,int,bool>? WatchesWild { get; init; }
     private sealed class ExpansionClaim(FieldWorlds source, Session visit, FieldDeath original)
     {
         private readonly WeakReference<FieldWorlds> host = new(source);
@@ -45,6 +46,11 @@ public sealed partial class FieldWorlds
                 session.QuestMonsters.TryGetValue(key, out var current) && ReferenceEquals(current, placed) &&
                 placed.Generation == kill.Generation && placed.State == MonsterState.Dead && placed.Health == 0;
 
+        if (spawn.IsExpansionObservation)
+            return session.Battle==null && session.Territory.Map.Kind=="field" &&
+                session.ById.TryGetValue(spawn.Id,out var wild) && ReferenceEquals(wild.Spawn,spawn) &&
+                wild.QuestKey==null && wild.Generation==kill.Generation &&
+                wild.State==MonsterState.Dead && wild.Health==0;
         bool supply = kill.TerritoryId == 397 && IsConfirmedSupplyDeath(death);
         bool patrol = kill.TerritoryId == 401 && spawn.BNpcBaseId is 4380 or 4381 or 4382 &&
             spawn.GroupId == "quest.67128" && spawn.Id.StartsWith("qq67128.2.",StringComparison.Ordinal);
@@ -62,9 +68,25 @@ public sealed partial class FieldWorlds
         for (int i=0; i<deaths.Length; i++)
         {
             var death = deaths[i];
+            if (death.Spawn.IsExpansionObservation && WatchesWild?.Invoke(death.Kill.TerritoryId,
+                death.Spawn.BNpcBaseId,death.Spawn.BNpcNameId,death.Spawn.Level)!=true) continue;
             if (ExpansionCandidate(visit,death))
                 deaths[i] = new FieldDeath(death,new ExpansionClaim(this,visit,death));
         }
+    }
+
+    internal static QuestOutcome? TakeWildDefeat(RunService runs, Operation op, FieldDeath death)
+    {
+        var (kill,spawn)=death;
+        if (!spawn.IsExpansionObservation || !TryTakeExpansionDeath(op.CharacterId,death,out var receipt))
+        {
+            Console.WriteLine($"WILD_REJECT {spawn.Id}: unavailable or spent death");
+            return null;
+        }
+        var active=runs.ActiveWild(op,kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level);
+        if (active==null) return null;
+        return runs.WildDefeat(op,active.Id,active.Seq,kill.TerritoryId,spawn.InstanceId,
+            spawn.BNpcBaseId,kill.BNpcNameId,kill.Level,kill.Generation,receipt);
     }
 
     internal static QuestOutcome? TakeBatchDefeat(RunService runs, Operation op, FieldDeath death, int id, int seq, int row)

@@ -34,9 +34,11 @@ internal static partial class Probe
             };
             if(site.Kind is "eobj" or "arrival") m[site.Kind]=site.Actor;
             if(s.Op=="wait") m["eventAction"]=site.EventAction;
-            if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
+            if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
             {
-                m["eventItem"]=site.EventItem;
+                // The original trade names the first item. The host checks the
+                // whole set of required quantities from its own field ledger.
+                m["eventItem"]=site.TradeItem;
                 m["tradeResult"]=1;
             }
             if(site.SnipeScene>0) m["snipeDone"]=site.SnipeScene;
@@ -155,6 +157,7 @@ internal static partial class Probe
 
         JsonObject SendReport(Row q,JsonObject request)
         {
+            if(q.Steps[^2].Op=="wild") VerifyWildTurnIn(q);
             var expected=ExpectedEmote(q);
             var before=runs.ReadCollection(Operation());
             Require(before.RewardEmotes.Count==0 && (expected==null || !before.UnlockLinks.Contains(expected.Value.Link)),
@@ -196,7 +199,7 @@ internal static partial class Probe
             }
             var projected=quests.Find(q.Id)?.Step(s.Seq);
             Require(projected!=null && (site.Kind=="npc"
-                ? site.EventAction==72 && projected.TargetNpcs.SequenceEqual([site.Actor]) &&
+                ? site.EventAction is 53 or 72 && projected.TargetNpcs.SequenceEqual([site.Actor]) &&
                     projected.TargetEobjPlacements.Count==0
                 : site.Kind=="eobj" && projected.TargetEobjPlacements.Contains((site.Actor,site.Instance))),
                 "bad wait fixture");
@@ -290,12 +293,13 @@ internal static partial class Probe
                     "repeat-trigger" or "repeat-trigger-after-login" => "already-credited",
                 "wrong-trigger" => "batch-wrong-target",
                 "missing-trigger-scene" => "batch-scene-incomplete",
-                "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
+                "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" or
+                    "forged-trade-list" => "batch-invalid-frame",
                 "failed-landing" => "batch-move-failed",
                 "replayed-move" => "batch-wrong-site",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
-                "repeat-stage" or "repeat-claim" or "inactive-gate" => "batch-stage-invalid",
+                "repeat-stage" or "repeat-claim" or "inactive-gate" or "unfinished-hunt" => "batch-stage-invalid",
                 _=>throw new InvalidDataException("unknown negative fixture")
             };
             ev.Refusals.Add(new(test,s.Seq,reason,
@@ -424,6 +428,10 @@ internal static partial class Probe
             Require((bool?)response["completeFlag"]==true && current.ClientQuests!.Completed.Contains(id)
                 && current.RewardedQuestIds.SetEquals([id]) && current.ClientQuests.Active.Count==0,
                 "missing completion");
+            if(q.Steps[^2].Objectives is {} goals)
+                Require(!runs.GetQuestSnapshot(Operation()).Active.Any(e=>e.Quest==id) &&
+                    current.ClientInventory?.All().Any(e=>goals.Any(t=>t.Item>0 && t.Item==e.Stack.ItemId))!=true,
+                    "wild credit survived completion");
             Require((long?)reward["exp"]==exp && Lifetime(current)-Lifetime(old)==exp,"incorrect experience");
             Require((long?)reward["gil"]==q.Rewards.Gil && current.Gil-old.Gil==q.Rewards.Gil,"incorrect currency");
             Require(reward["items"]!.AsArray().Select(x=>((int)x!["item"]!,(int)x["qty"]!))
@@ -626,7 +634,7 @@ internal static partial class Probe
                         ev.Blocker="manifest/"+s.Block;
                         return ev;
                     }
-                    if(s.Op=="kill")
+                    if(s.Op is "kill" or "wild")
                     {
                         Require(i>0 && ev.Accepted && i+1<q.Steps.Length,"field without acceptance or next step");
                         ev.Blocker=Fight(q,s,q.Steps[i+1].Seq,ev);
@@ -701,17 +709,17 @@ internal static partial class Probe
                         ev.Blocker=SwitchWait(q,s,otherWait,ev);
                         if(ev.Blocker!=null) return ev;
                     }
-                    if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
+                    if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
                     {
-                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
-                            (s.Op=="complete" ? s.Seq==255 && heldFrom>0 && !site.Fade :
+                        Require(site.TradeItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
+                            (s.Op=="complete" ? s.Seq==255 && (site.TradeItems!=null || heldFrom>0 && !site.Fade) :
                                 site.Scenes.Length is 2 or 3 && (site.Clips.SequenceEqual(site.Scenes.Skip(2)) ||
                                     !site.Fade && site.Scenes.Length==2 && site.Clips.SequenceEqual(site.Scenes[1..]))),
                             "bad trade fixture");
                         Deny(q,s,ev,"wrong-recipient",m=>m["npc"]=site.Actor+1);
                         Deny(q,s,ev,"short-handover",m=>m["scenes"]=new JsonArray(site.Scenes[1]));
                         Deny(q,s,ev,"missing-item",m=>m.Remove("eventItem"));
-                        Deny(q,s,ev,"wrong-item",m=>m["eventItem"]=site.EventItem+1);
+                        Deny(q,s,ev,"wrong-item",m=>m["eventItem"]=site.TradeItems is [_,var second] ? second : site.TradeItem+1);
                         Deny(q,s,ev,"missing-confirm",m=>m.Remove("tradeResult"));
                         Deny(q,s,ev,"trade-cancel",m=>m["tradeResult"]=0);
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=2);
@@ -720,9 +728,12 @@ internal static partial class Probe
                             Deny(q,s,ev,"forged-holding",m=>m["heldFrom"]=site.HeldFrom);
                             Deny(q,s,ev,"invalid-choice",m=>m.Remove("choice"));
                         }
-                        Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
-                            .Counters.GetValueOrDefault("UI8BH")==q.Steps.Skip(i).Count(t=>t.Seq==s.Seq),
-                            "trade refusal changed held items");
+                        if(site.TradeItems is {} trades)
+                            Deny(q,s,ev,"forged-trade-list",m=>m["tradeItems"]=JsonSerializer.SerializeToNode(trades));
+                        else
+                            Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
+                                .Counters.GetValueOrDefault("UI8BH")==q.Steps.Skip(i).Count(t=>t.Seq==s.Seq),
+                                "trade refusal changed held items");
                     }
                     var old=Read();
                     Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)

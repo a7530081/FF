@@ -113,6 +113,7 @@ internal static partial class Probe
                 return args[0] switch
                 {
                     "senses"=>Senses(stage,catalog),
+                    "fieldactions"=>FieldActions(stage),
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
                     "rubydive"=>RubyDive(stage,catalog),

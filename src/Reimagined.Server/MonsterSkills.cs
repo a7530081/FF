@@ -76,6 +76,11 @@ public sealed class MonsterSkillTable
         if (!mobs.TryGetValue(bnpcNameId, out var rows)) return null;
         var usable = rows.Where(r => r.Bases is null || r.Bases.Length == 0 || r.Bases.Contains(bnpcBaseId)).ToList();
         if (usable.Count == 0) return null;
+        return BuildKit(bnpcNameId, usable, fieldRange);
+    }
+
+    private static IReadOnlyList<EnemyAttackDefinition> BuildKit(int bnpcNameId, List<Row> usable, bool fieldRange)
+    {
         var list = new List<EnemyAttackDefinition>();
         var auto = usable.FirstOrDefault(r => r.IsAuto);
         list.Add(auto is not null ? Build(auto, bnpcNameId) : new EnemyAttackDefinition($"mob{bnpcNameId}-auto-7", "single", 0.01, 3, AngleDegrees: 70,
@@ -101,6 +106,43 @@ public sealed class MonsterSkillTable
             return range > 0 ? attack with { FieldStartRange = range } : attack;
         }));
         return list;
+    }
+
+    // The host validates the expansion index digest before deserializing these
+    // rows. Keep them out of the global name/base table, even for shared names.
+    internal sealed record AmbientKit(IReadOnlyList<EnemyAttackDefinition> Standard,
+        IReadOnlyList<EnemyAttackDefinition> Ranged);
+
+    internal static AmbientKit ReadAmbient(int nameId, JsonElement actions)
+    {
+        var rows = new List<Row>();
+        foreach (var a in actions.EnumerateArray())
+        {
+            int id = a.GetProperty("actionId").GetInt32();
+            bool auto = a.GetProperty("isAuto").GetBoolean();
+            double cast = a.GetProperty("cast").GetDouble(), recast = a.GetProperty("recast").GetDouble();
+            double radius = a.GetProperty("radius").GetDouble(), angle = a.GetProperty("angle").GetDouble();
+            double range = a.GetProperty("range").GetDouble();
+            string shape = a.GetProperty("shape").GetString() ?? "", origin = a.GetProperty("origin").GetString() ?? "";
+            bool supported = (shape, origin) switch
+            {
+                ("single", "target") => range is > 0 and <= 50,
+                ("circle", "self") => range == 0 && cast > 0,
+                ("cone", "self") => range == 0 && cast > 0 && angle is > 0 and <= 180,
+                _ => false
+            };
+            if (!supported || id <= 0 || a.GetProperty("observed").GetInt32() <= 0 ||
+                radius is <= 0 or > 60 || cast is < 0 or > 60 || recast is < 0 or > 600 ||
+                rows.Any(x => x.ActionId == id || (auto && x.IsAuto)) ||
+                (auto && (cast != 0 || recast != 0 || shape != "single")))
+                throw new InvalidOperationException("invalid expansion action");
+            // Same E25 fallback damage bands as build_mob_skills.py. Historical
+            // observations establish the action, never its potency or rotation.
+            rows.Add(new Row(id, "", auto, cast, recast, shape, radius, angle, 0, origin, shape == "cone",
+                null, cast > 0 ? 20.0 : AutoPercent, 0, 0, null, [], "", range, true));
+        }
+        if (rows.Count == 0) throw new InvalidOperationException("empty expansion action kit");
+        return new AmbientKit(BuildKit(nameId, rows, false), BuildKit(nameId, rows, true));
     }
 
     private static EnemyAttackDefinition Build(Row r, int nameId)

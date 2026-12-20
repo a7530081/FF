@@ -6,10 +6,14 @@ using Reimagined.Server;
 internal static partial class Probe
 {
     sealed record Defeat(int Range,int Wave,int Base,int NameId,string Monster,int Generation,long DeathTick,
-        long UpdateTick,string Counter,int[] BatchSeen,int[] Vars);
+        long UpdateTick,string Counter,int[] BatchSeen,int[] Vars,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        WildProof? Wild=null);
 
     static bool CombatStage(int id,Stage step)
     {
+        if(step.Op=="wild") return id>0 && WildStage(step);
+        if(step.Objectives!=null) return false;
         if(step is not {Op:"kill",Counter:null,Departure:null,Block:"",Sites.Length:>0}) return false;
         if (id<=0 || step.Seq is <=0 or >=255 || step.Sites.Length>8) return false;
         var sites=step.Sites;
@@ -45,6 +49,12 @@ internal static partial class Probe
 
     static IEnumerable<(int Seq,string Op)> EncounterActions(Stage step)
     {
+        if(step.Op=="wild")
+        {
+            foreach(var target in step.Objectives!)
+                for(int n=0;n<target.Quantity;n++) yield return (step.Seq,step.Op);
+            yield break;
+        }
         foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
         {
             if(step.Triggers is {Length:>0}) yield return (step.Seq,"interact");
@@ -54,6 +64,7 @@ internal static partial class Probe
 
     static bool ValidDefeats(Stage step,Evidence ev)
     {
+        if(step.Op=="wild") return ValidWildDefeats(step,ev);
         var actions=ev.Progress.Where(p=>p.Seq==step.Seq).ToArray();
         var planned=EncounterActions(step).ToArray();
         if(!actions.Select(p=>(p.Seq,p.Op)).SequenceEqual(planned.Take(actions.Length)) ||
@@ -73,7 +84,7 @@ internal static partial class Probe
                 current=p.Instance;
                 continue;
             }
-            if(p.Kill is not {} hit || !kills.Add(p.Instance) || triggers.Length>0 && current!=hit.Range ||
+            if(p.Kill is not {Wild:null} hit || !kills.Add(p.Instance) || triggers.Length>0 && current!=hit.Range ||
                 !step.Sites.Any(s=>s.Instance==p.Instance && s.Actor==hit.Base && s.Territory==p.Zone &&
                     s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Range==hit.Range && enemy.Wave==hit.Wave))
                 return false;
@@ -153,16 +164,28 @@ internal static partial class Probe
         }
 
         void DenyKill(Row row,Stage step,Evidence ev,Site site)
+            => DenyManualDefeat(row,step,ev,site.Instance,"kill","direct-kill");
+
+        void FieldParty(bool on)
+        {
+            Act(new JsonObject {["type"]="command",["name"]=on ? "recruit" : "auto off"});
+            Act(new JsonObject {["type"]="command",["name"]=on ? "auto on" : "disband"});
+            Require(host.Auto==on,"unexpected field auto state");
+        }
+
+        void DenyManualDefeat(Row row,Stage step,Evidence ev,long instance,string op,string test)
         {
             var before=Ledger(Read());
-            var reply=Send(new JsonObject {["type"]="quest-op",["op"]="kill",["questId"]=row.Id,
-                ["seq"]=step.Seq,["instance"]=site.Instance,["count"]=1,["result"]=1});
+            var message=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=row.Id,
+                ["seq"]=step.Seq,["instance"]=instance,["result"]=1};
+            if(op=="kill") message["count"]=1;
+            var reply=Send(message);
             var reason=Reason(reply);
             Require((bool?)reply["accepted"]==false && reason=="batch-stage-blocked" &&
                 reply["reward"]==null && reply["entry"]==null && (bool?)reply["completeFlag"]!=true &&
                 !lastFrames.Any(m=>(string?)m["type"]=="quest-update") && Ledger(Read())==before,
-                "direct kill accepted or wrong refusal "+reason);
-            ev.Refusals.Add(new("direct-kill",step.Seq,reason,null));
+                test+" accepted or wrong refusal "+reason);
+            ev.Refusals.Add(new(test,step.Seq,reason,null));
         }
 
         // Incoming death notifications and quest-update entries are issued in
@@ -171,6 +194,7 @@ internal static partial class Probe
         string? Fight(Row row,Stage step,int following,Evidence ev)
         {
             Require(CombatStage(row.Id,step) && following>step.Seq,"invalid combat step");
+            if(step.Op=="wild") return FightWild(row,step,following,ev);
             var actor=Id;
             var prefix=$"qq{row.Id}.";
             var triggers=step.Triggers??[];
@@ -332,13 +356,6 @@ internal static partial class Probe
                 Journal();
             }
 
-            void Party(bool on)
-            {
-                Act(new JsonObject {["type"]="command",["name"]=on ? "recruit" : "auto off"});
-                Act(new JsonObject {["type"]="command",["name"]=on ? "auto on" : "disband"});
-                Require(host.Auto==on,"unexpected field auto state");
-            }
-
             // Between groups let normal server ticks restore health outside
             // the next trigger radius. Never heal or revive a downed actor here.
             void RestBetweenGroups()
@@ -390,7 +407,7 @@ internal static partial class Probe
                     Math.Round(Vector3.Distance(site.Point,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3)));
                 lastWalk=0;
                 if(!Placements(wave)) return "field-trigger-mismatch";
-                Party(true);
+                FieldParty(true);
                 return null;
             }
 
@@ -435,7 +452,7 @@ internal static partial class Probe
                     alive.Values.Select(m=>m.Site.Instance).Order().SequenceEqual(survivors.Select(s=>s.Instance).Order()),
                     "no partial group to restore");
                 var old=alive.Keys.ToHashSet();
-                Party(false);
+                FieldParty(false);
                 var before=Ledger(Read());
                 RelogFixture();
                 var state=Act(new JsonObject {["type"]="quest-sync"}).Single(f=>(string?)f["type"]=="quest-state");
@@ -449,7 +466,7 @@ internal static partial class Probe
                 if(Place(trigger,true) is {} far) return far;
                 NoSpawn();
                 if(Place(trigger) is {} near) return near;
-                Party(true);
+                FieldParty(true);
                 if(LoadWave(survivors,issueCount) is {} error) return error;
                 Require(!old.Overlaps(alive.Keys),"relogin reused the old field actors");
                 Console.WriteLine($"MSQ HUNT relog quest={row.Id} trigger={trigger.Instance} remaining={survivors.Length}");
@@ -491,7 +508,7 @@ internal static partial class Probe
                 }
                 finally
                 {
-                    if(host.Auto) Party(false);
+                    if(host.Auto) FieldParty(false);
                 }
             }
             Require(next==following && credited.Count==step.Sites.Length && opened.Count==triggers.Length &&

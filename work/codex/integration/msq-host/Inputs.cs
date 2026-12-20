@@ -38,7 +38,10 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         Site[]? Triggers=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        string? HuntGroupCounter=null);
+        string? HuntGroupCounter=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        WildObjective[]? Objectives=null);
+    sealed record WildObjective(int BaseId,int NameId,int Zone,int[] Levels,int Quantity,string Counter,int Item,string ReportCounter);
     sealed record Landing(int Territory, int Pop, float[] Position, float Yaw);
 
     // Reverse multi-contact groups. A field stage stays intact because a single
@@ -74,9 +77,12 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? Flag=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-        int SnipeScene=0)
+        int SnipeScene=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        int[]? TradeItems=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
+        internal int TradeItem => TradeItems?[0] ?? EventItem;
     }
     sealed record Reward(long Gil, int ExpFactor, Item[] Items, Item[] Optional, string Block);
     sealed record Item(int Id, int Count, bool Hq);
@@ -174,8 +180,9 @@ internal static partial class Probe
         var sites=step.Sites;
         if(step.Op=="wait" && sites.Any(s=>s.Kind=="npc"))
             return step is {Counter:null,Departure:null,Sites:[{Kind:"npc",Actor:>0,Instance:>0,
-                EventAction:72,Scenes:[>0,>0],Clips:[],Move:null,Flag:null}]} &&
-                MsqWaitTicket.DurationSeconds(72)==5;
+                EventAction:53 or 72,Scenes:[>0,>0],Clips:[],Move:null,Flag:null} site]} &&
+                site.Fade==(site.EventAction==53) && site.Scenes[1]==site.Scenes[0]+1 &&
+                MsqWaitTicket.DurationSeconds(site.EventAction)==(site.EventAction==53 ? 2 : 5);
         if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction==72 ||
             MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
         if(step.Op=="mixed" && (step.Counter!="UI8AH" || sites.Length<3 ||
@@ -237,12 +244,16 @@ internal static partial class Probe
                 var seq=q.Steps.Select(s=>s.Seq).ToArray();
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
-                    Require(step.Departure?.Flag==null && (step.Op=="kill" || step.Triggers==null && step.HuntGroupCounter==null) &&
+                    Require(step.Departure?.Flag==null && step.Departure?.TradeItems==null &&
+                        (step.Op=="wild" || step.Objectives==null) &&
+                        (step.Op=="kill" || step.Triggers==null && step.HuntGroupCounter==null) &&
+                        (step.Op=="complete" && q.Steps[^2].Op=="wild" || step.Sites.All(t=>t.TradeItems==null)) &&
                         (step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 && step.Counter==null :
-                        step.Op=="kill" ? CombatStage(q.Id,step) && step.Sites.All(v=>v.Flag==null) :
+                        step.Op is "kill" or "wild" ? CombatStage(q.Id,step) && step.Sites.All(v=>v.Flag==null) :
                         step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3,Enemy:null}) &&
                         ContactStage(step)),
                         "invalid step "+q.Id+"/"+step.Seq);
+                if(q.Steps.Any(s=>s.Op=="wild")) CheckWildRoute(q);
                 all.Add(q);
             }
         }

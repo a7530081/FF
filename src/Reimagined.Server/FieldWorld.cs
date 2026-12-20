@@ -77,6 +77,7 @@ public sealed record FieldSpawn(string Id, long InstanceId, string GroupId, int 
     // Opt-in arena props stay visible at the exact point used by the combat
     // geometry. They must never roam, enter enemy combat or grant kill credit.
     internal bool IsStaticCover { get; init; }
+    internal bool IsExpansionObservation { get; init; }
 }
 
 public sealed record FieldMusicRange(string Id, Matrix4x4 Inverse, bool Cylinder, int Priority, int Situation, bool ZoneInOnly)
