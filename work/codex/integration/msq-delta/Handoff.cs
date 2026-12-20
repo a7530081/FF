@@ -128,7 +128,15 @@ internal static partial class Probe
                 // After a post-reward warp, approach the next issuer directly
                 // from the actual landing. Do not stage a replacement position.
                 bool landed=i==0 && q.Id==next.Id && first.Steps[^1].Sites.Single().Move!=null;
-                var feet=landed || s.Departure!=null ? Feet : At(s);
+                bool transferred=s.Op=="arrival" && i>0 && q.Steps[i-1].Sites is [{Move:{} transfer}] &&
+                    transfer.Territory==site.Territory && transfer.Pop==site.Instance;
+                if(transferred)
+                {
+                    Require(Id==actor && Zone==site.Territory && ev.Progress[^1].Next==s.Seq,
+                        "cannot stage a replacement arrival");
+                    lastWalk=0;
+                }
+                var feet=landed || transferred || s.Departure!=null ? Feet : At(s);
                 if(landed)
                 {
                     lastWalk=0;

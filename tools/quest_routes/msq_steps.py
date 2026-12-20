@@ -70,6 +70,8 @@ import msq_mine_contacts
 import msq_dt_hunt
 import msq_elpis_search
 import msq_doma_search
+import msq_hinterlands_entry
+import msq_hw_entry
 
 
 # Reviewed providers reconstruct a complete route from the original stops. A
@@ -79,6 +81,7 @@ ENCOUNTER_BINDERS = (msq_sin_hunt, msq_contact_hunt, msq_repeated_hunts,
                      msq_last_bastion, msq_spring_hunt)
 REVIEWED_BINDERS = (
     *(module.bind for module in ENCOUNTER_BINDERS),
+    msq_hinterlands_entry.bind, msq_hw_entry.bind, msq_reviewed_passages.bind_range,
     msq_verified_visits.say_route, msq_reviewed_contacts.say_route,
     msq_mine_contacts.bind, msq_dt_hunt.bind,
     msq_wave_search.bind, msq_winter_search.bind, msq_patrol_hunt.bind,

@@ -9,6 +9,36 @@ import locate as m
 
 
 class Locator(unittest.TestCase):
+    def test_deep_chain_is_checked_at_each_link(self):
+        import json
+        names = ["msq-host-%032x" % n for n in range(47)]
+        common = dict(profile="chapters-batch", stage="test", release="r", profileHash="p", modules=[], catalogHash="c")
+        summary = dict(id=99, stop=255, accepted=True, paid=True, blocker=None)
+        outcome = dict(summary, stoppedAt=255, fault=None)
+        docs, files = {}, {}
+        for n, name in enumerate(names):
+            event = dict(common, changes=[dict(id=99, now=outcome)] if not n else [])
+            if n:
+                event.update(baseline=names[n-1], baselineHash=str(n-1), priorEvidenceHash=docs[names[n-1]]["evidenceHash"])
+            files[name] = json.dumps(event).encode()
+            docs[name] = dict(common, rows=[summary.copy()], evidenceHash=m.sha(files[name]))
+
+        def get(name, expected):
+            self.assertEqual(expected, str(names.index(name)))
+            return docs[name]
+
+        with patch.object(m, "baseline", side_effect=get), patch.object(m, "read", side_effect=lambda p: files[p.parent.name]):
+            self.assertEqual(m.receipt(names[-1], 99, "46")[2], outcome)
+            with self.assertRaisesRegex(ValueError, "chain"):
+                m.receipt(names[-1], 99, "46", (names[7],))
+            docs[names[9]]["rows"][0]["paid"] = False
+            with self.assertRaisesRegex(ValueError, "unverified carried"):
+                m.receipt(names[-1], 99, "46")
+            docs[names[9]]["rows"][0]["paid"] = True
+            files[names[9]] += b" "
+            with self.assertRaisesRegex(ValueError, "digest"):
+                m.receipt(names[-1], 99, "46")
+
     def test_refuse_paths(self):
         for name in ("../state", "msq-host-../a", "msq-host-" + "a"*32 + "/file"):
             with self.assertRaises(ValueError):

@@ -367,6 +367,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
     if source["type"] == "enter-area" and op == "talk" and stage == verified_search:
         expected["enter-area"] = "talk"
+    if source["type"] == "enter-area" and op == "arrival" and stage == verified_contact:
+        expected["enter-area"] = "arrival"
     if source["type"] == "investigate" and op == "wait" and verified_contact == stage:
         expected["investigate"] = "wait"
     if source["type"] == "talk" and op == "wait" and verified_contact == stage:
@@ -375,7 +377,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         expected["interact-eobj"] = "wait"
     if seq == 255 and source["type"] == "interact-eobj" and verified_contact == stage:
         expected["interact-eobj"] = "complete"
-    if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage):
+    if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage
+                                           or stage == verified_contact and source.get("kinds") == ["talk", "zone-arrival"]):
         expected["unknown"] = "arrival"
     if source.get("contentKind") == "zone-arrival-or-event-end" and source.get("kinds") == ["content-result"]:
         expected["content-result"] = "arrival"
@@ -397,8 +400,14 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                      and site.get("move", {}).get("territory") == site["territory"]
                      or site["kind"] == "npc" and site["eventAction"] == 26 and "move" not in site),
                 "unverified timed reward")
+    cylinder = "halfHeight" in site
+    if cylinder:
+        fields.update(("radius", "halfHeight"))
+        require(op == "arrival" and stage == verified_contact and "departure" not in stage
+                and source["type"] == "enter-area" and site.get("move", {}).get("territory") == site["territory"]
+                and all(integer(site[k], 1, 100) for k in ("radius", "halfHeight")), "invalid event cylinder")
     if "move" in site:
-        require(timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
+        require(cylinder or timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
                 and (site["clips"] == site["scenes"][-1:] or op == "deliver" and site.get("tradeCount") and
                      verified_delivery == stage and site["fade"] and not site["clips"] or op == "accept" and site["scenes"] == [0, 1]
                      and site["fade"] and not site["clips"] and site["move"]["territory"] != site["territory"]))
@@ -603,7 +612,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             and (site["kind"] == "arrival" if op == "arrival" else site["kind"] in ("npc", "eobj")) and
             (op != "talk" or site["kind"] == "npc") and (op != "interact" or site["kind"] == "eobj")
             and all(integer(site[k]) for k in ("actor", "instance", "territory"))
-            and (site["actor"] == 5020000 if op == "arrival" else
+            and (site["actor"] == (5000000 if cylinder else 5020000) if op == "arrival" else
                  site["actor"] // 1_000_000 == (1 if site["kind"] == "npc" else 2))
             and type(site["fade"]) is bool, f"invalid site: {seq}")
     pos, scenes, clips = site["position"], site["scenes"], site["clips"]
@@ -614,7 +623,12 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
             (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
-        if "departure" not in stage and "move" in site:
+        if cylinder:
+            require(not site["fade"] and scenes == clips and len(clips) == 1, "invalid range scene")
+        elif "departure" not in stage and "move" not in site and len(scenes) == 2:
+            require(verified_contact == stage and site["fade"] and scenes[1] == scenes[0]+1
+                    and clips == scenes[:1], "unverified territory continuation")
+        elif "departure" not in stage and "move" in site:
             require(seq == 1 and verified_contact == stage and site["fade"] and not clips
                     and len(scenes) == 1 and site["territory"] != site["move"]["territory"],
                     "unverified return from entry")
@@ -769,6 +783,14 @@ def compile_row(ctx, adapters):
                     or middle.msq_dt_hunt.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
             verified = stage
         verified_search = None
+        if stage["op"] == "arrival" and original["type"] == "unknown" and "departure" not in stage and \
+                original.get("kinds") == ["talk", "zone-arrival"]:
+            require(stages is reviewed and middle.msq_hw_entry.matches(ctx, stage) and pos > 0 and
+                    stages[pos-1]["sites"][0]["move"]["pop"] == stage["sites"][0]["instance"],
+                    "unverified gateway arrival")
+        if stage["op"] == "arrival" and original["type"] == "enter-area":
+            require(stages is reviewed and (middle.msq_hinterlands_entry.matches(ctx, stage)
+                    or middle.msq_reviewed_passages.matches_range(ctx, stage)), "unverified area activation")
         if original["type"] == "enter-area" and stage["op"] == "talk":
             before = [*stages[:-2], blocked(original["seq"], "enter-area"), sites.make_report(ctx)]
             require(middle.msq_area_evidence.bind_search(ctx,before) == stages, "unverified search or report")

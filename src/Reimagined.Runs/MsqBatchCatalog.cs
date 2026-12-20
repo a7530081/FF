@@ -17,12 +17,26 @@ public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Sca
 public sealed record MsqBatchPicker(int Item, int Scene, int From, string Counter);
 public sealed record MsqBatchPickup(int Seq, int Start, int Total, int Instance, string Field);
 internal sealed record MsqDeliveryBalance(string Field, int AtStart, int PerRecipient, int OnlyInstance=0);
-public sealed record MsqSignal(float Radius, string? Phrase=null, int Bit=0, int Hint=0, int ProbeItem=0);
+public sealed record MsqSignal(float Radius, string? Phrase=null, int Bit=0, int Hint=0, int ProbeItem=0,
+    float HalfHeight=0);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
     MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0, int[]? TradeItems = null, int ConsumeItem = 0,
     MsqBatchPicker? Picker = null, int Units = 0, string? QuantityField = null, MsqBatchPickup? Pickup = null, MsqSignal? Signal = null, int SnipeAgain = 0,
-    string? SearchCounter = null);
+    string? SearchCounter = null)
+{
+    // EnterTerritory ignores marker distance. A WithinRange cylinder is
+    // relative to the unrotated event transform, never the map hint.
+    public bool Within(Vector3 here)
+    {
+        if (!float.IsFinite(here.LengthSquared())) return false;
+        var d=here-Position;
+        if (Signal is { HalfHeight:>0 } area)
+            return Math.Abs(d.Y)<=area.HalfHeight && d.X*d.X+d.Z*d.Z<=area.Radius*area.Radius;
+        var radius=Signal?.Radius??6f;
+        return Kind=="arrival" || d.LengthSquared()<=radius*radius;
+    }
+}
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
@@ -58,7 +72,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "a7b53195f2deb43211c3c07ab67a659a7bdbed400b14d966728526908dac184a";
+    public const string IndexHash = "8944bbcf7bb8a1481bbab39223089461696dd72e8e6f88d610fae8e3eefe00ec";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -182,7 +196,7 @@ public sealed partial class MsqBatchCatalog
         int n = entries.GetArrayLength();
         Need(n is >= 2 and <= 256, $"stage count {id}");
         var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i)).ToArray();
-        foreach (var step in stages.Where(s=>s.Op=="arrival" && s.Departure==null && s.Sites[0].Move!=null))
+        foreach (var step in stages.Where(s=>s.Op=="arrival" && s.Departure==null && s.Sites[0].Move!=null && s.Sites[0].Signal==null))
             Need(step.Seq==1 && stages[0].Sites.SingleOrDefault()?.Territory==step.Sites[0].Move!.Territory,
                 "entry must return to the origin");
         var deliveries=DeliveryBalances(stages);
@@ -428,9 +442,9 @@ public sealed partial class MsqBatchCatalog
                         (op == "complete" && to.Move == null || op == "talk" && to.Move?.Territory == from.Territory))),
                 "departure and arrival disagree");
         }
-        else if (op == "arrival")
-            Need(all[0].Scenes.Length == 1 && (all[0].Move == null ||
-                seq == 1 && all[0].Fade && all[0].Move!.Territory!=all[0].Territory), "passage without guide");
+        else if (op == "arrival" && all[0].Signal==null)
+            Need(all[0].Move==null || all[0].Scenes.Length==1 &&
+                seq==1 && all[0].Fade && all[0].Move!.Territory!=all[0].Territory, "passage without guide");
         return new(seq,op,all,block,counter,from);
     }
 
@@ -596,6 +610,14 @@ public sealed partial class MsqBatchCatalog
             signal=new(valueSite.GetProperty("radius").GetSingle(),ProbeItem:Number(valueSite,"probeItem"));
             Need(signal.Radius==15 && signal.ProbeItem is >=2_000_000 and <3_000_000, "invalid quest instrument");
         }
+        bool cylinder=op=="arrival" && valueSite.TryGetProperty("halfHeight",out _);
+        if (cylinder)
+        {
+            keys=[..keys,"radius","halfHeight"];
+            signal=new(Number(valueSite,"radius"),HalfHeight:Number(valueSite,"halfHeight"));
+            Need(!passage && signal.Radius is >=1 and <=100 && signal.HalfHeight is >=1 and <=100,
+                "invalid event cylinder");
+        }
         bool timedReward = op == "complete" && valueSite.TryGetProperty("eventAction", out _);
         bool timedTrigger = trigger && valueSite.TryGetProperty("eventAction", out _);
         string? searchCounter=null;
@@ -614,7 +636,7 @@ public sealed partial class MsqBatchCatalog
         var actor = Number(valueSite, "actor");
         var instance = Number(valueSite, "instance");
         var territory = Number(valueSite, "territory");
-        Need((op == "arrival" ? kind == "arrival" && actor == 5_020_000 :
+        Need((op == "arrival" ? kind == "arrival" && actor == (cylinder ? 5_000_000 : 5_020_000) :
               op == "probe" ? kind=="probe" && actor==5_010_000 :
             kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" &&
                 (op != "wait" || eventAction is 26 or 35 or 53 or 72) ||
@@ -630,7 +652,7 @@ public sealed partial class MsqBatchCatalog
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
             valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker, Units:units, QuantityField:field, Pickup:pickup, Signal:signal, SnipeAgain:again, SearchCounter:searchCounter);
-        if(signal!=null)
+        if(signal!=null && !cylinder)
             Need(move==null && !site.Fade && scenes is [>0] && (op=="probe" ?
                 clips.Length==0 : scenes[0]==signal.Hint+1 && (clips.Length==0 || clips.SequenceEqual(scenes))),
                 "invalid action scene");
@@ -715,7 +737,10 @@ public sealed partial class MsqBatchCatalog
                 scenes.Length is 2 or 3 && scenes[0] > 0 && scenes[1] == scenes[0] + 1 &&
                 (scenes.Length == 2 ? clips.Length == 0 || !site.Fade && lastFilm :
                     !site.Fade && scenes[2] == scenes[1] + 1 && lastFilm), "invalid handover");
-        if (op == "arrival")
+        if (cylinder)
+            Need(!site.Fade && scenes is [>0] && clips.SequenceEqual(scenes) &&
+                move?.Territory==territory, "invalid event range scene");
+        else if (op == "arrival")
             Need(scenes is [> 0] && (site.Fade ? clips.Length == 0 : move == null && clips.SequenceEqual(scenes)) ||
                 pair && site.Fade && move == null && clips.Length == 1 && clips[0] == scenes[0], "invalid arrival");
         return site;

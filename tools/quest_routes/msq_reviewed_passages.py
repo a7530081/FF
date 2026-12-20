@@ -1,4 +1,4 @@
-"""TC presentation-only movement and evidence for two still-closed Ruby Sea steps."""
+"""TC presentation moves, checked event cylinders and Ruby Sea mount evidence."""
 import json
 import math
 
@@ -102,6 +102,8 @@ def _range(ctx, calls):
              and key == 6829506 and event["layer"] == "QST_StmBda306"
              and event["trigger"]["shape"] == "TriggerBoxShapeCylinder" and event["trigger"]["enabled"] is False
              and event["position"] == [544.0235, -63.28524, -175.9673]
+             and event["transform"]["translation"] == event["position"]
+             and event["transform"]["rotation"] == [0, 0, 0]
              and event["transform"]["scale"] == [15, 13, 15])
     return dict(instance=key, position=event["position"], scale=event["transform"]["scale"],
                 shape=event["trigger"]["shape"], enabledByDefault=False, scene=12, dismount=True)
@@ -149,3 +151,30 @@ def review_ruby(ctx, route):
                     report=route[-1]["sites"][0]["instance"])
     except _INVALID:
         return None
+
+
+def bind_range(ctx, route):
+    """Bind the measured, quest-enabled cylinder. The map hint is not its centre."""
+    if ctx.get("id") != 68018:
+        return None
+    event = review_ruby(ctx, route)
+    if not event:
+        return None
+    territory, pop, _, position, yaw = event["landing"]
+    radius, half_height, _ = event["scale"]
+    result = list(route)
+    site = dict(kind="arrival", actor=5000000, instance=event["instance"], territory=territory,
+                position=event["position"], radius=radius, halfHeight=half_height,
+                scenes=[event["scene"]], clips=[event["scene"]], fade=False,
+                move=dict(territory=territory, pop=pop, position=list(position), yaw=yaw))
+    result[3] = dict(seq=3, op="arrival", block="", sites=[site])
+    return result
+
+
+def matches_range(ctx, stage):
+    if ctx.get("id") != 68018 or stage.get("seq") != 3:
+        return False
+    from msq_steps import make_steps
+    route = [sites.make_offer(ctx), *make_steps(ctx), sites.make_report(ctx)]
+    checked = bind_range(ctx, route)
+    return checked is not None and checked[3] == stage and landing._digest(checked[3]) == landing._digest(stage)

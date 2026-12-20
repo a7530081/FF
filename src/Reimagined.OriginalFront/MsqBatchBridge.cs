@@ -150,11 +150,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         }
         else if (m.ContainsKey("choice")) return No("batch-invalid-frame");
         var (zone,feet) = locate();
-        // EnterTerritory is scoped to the current map. The journal marker is not a proximity trigger.
-        float radius=site.Signal?.Radius??6f;
-        if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
-            !float.IsFinite(here.LengthSquared()) ||
-            (site.Kind != "arrival" && !(Vector3.DistanceSquared(site.Position,here) <= radius*radius)))
+        if (site.Territory != zone || !served(zone) || feet is not Vector3 here || !site.Within(here))
             return No("batch-wrong-site");
         MsqWaitTicket? ticket = null;
         if (site.EventAction == 0 && (m.ContainsKey("eventAction") || m.ContainsKey("waitNonce")))

@@ -743,12 +743,17 @@ internal static partial class Probe
                         Fresh(q);
                         foreach(int cfc in q.Clears) runs.AwardDutyClear(Operation(),cfc,0,0);
                     }
-                    if(s.Op=="arrival" && s.Departure==null)
+                    var directTransfer=s.Op=="arrival" && i>0 && q.Steps[i-1].Sites is [{Move:{} transfer}] &&
+                        transfer.Territory==site.Territory && transfer.Pop==site.Instance;
+                    if(directTransfer)
+                        Require(Zone==site.Territory && ev.Progress[^1].Next==s.Seq,
+                            "arrival must reuse the previous verified landing");
+                    else if(s.Op=="arrival" && s.Departure==null && site.HalfHeight==0)
                     {
                         Require(i>0 && site.Territory!=Zone,"arrival must follow a zone change");
                         Deny(q,s,ev,"wrong-territory");
                     }
-                    if(s.Op is "say" or "probe")
+                    if(s.Op is "say" or "probe" || site.HalfHeight>0)
                     {
                         if(Place(site,true) is {} distant)
                         {
@@ -757,11 +762,21 @@ internal static partial class Probe
                         }
                         Deny(q,s,ev,"outside-range");
                     }
-                    ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : Place(site);
+                    ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : directTransfer ? null : Place(site);
                     if(ev.Blocker!=null) return ev;
                     if(s.Op=="arrival")
                     {
-                        Deny(q,s,ev,"wrong-listener",m=>m["arrival"]=5_000_000);
+                        if (site.HalfHeight>0)
+                        {
+                            var bound = new MsqBatchSite(site.Kind,site.Actor,site.Instance,site.Territory,
+                                site.Point,site.Scenes,site.Clips,site.Fade,
+                                Signal:new MsqSignal(site.Radius,HalfHeight:site.HalfHeight));
+                            Require(bound.Within(Feet) && bound.Within(site.Point) &&
+                                !bound.Within(site.Point+Vector3.UnitY*(site.HalfHeight+.25f)) &&
+                                !bound.Within(site.Point-Vector3.UnitY*(site.HalfHeight+.25f)) &&
+                                !bound.Within(site.Point+Vector3.UnitZ*(site.Radius+.25f)), "event cylinder bounds");
+                        }
+                        Deny(q,s,ev,"wrong-listener",m=>m["arrival"]=site.HalfHeight>0 ? 5_020_000 : 5_000_000);
                         Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
                     }
                     if(i==0)
@@ -977,6 +992,14 @@ internal static partial class Probe
                     {
                         if(Zone!=site.Territory || Vector3.DistanceSquared(Feet,site.Point)>36)
                             Deny(q,s,ev,"replayed-move");
+                        // Keep the real landing until the next EnterTerritory has
+                        // completed. Test the old departure from its source afterwards.
+                        if(i+1<q.Steps.Length && q.Steps[i+1] is {Op:"arrival", Sites:[var nextSite]} &&
+                            nextSite.Territory==site.Move.Territory && nextSite.Instance==site.Move.Pop)
+                        {
+                            lastWalk=0;
+                            continue;
+                        }
                         // Retain the verified underwater landing. Revisit the dry source after surfacing.
                         if(site.Move.Pop==8952282 && fields.IsRubyDiving(Id)) continue;
                         Require(PlaceDry(site)==null,"unable to revisit original site");
@@ -990,6 +1013,13 @@ internal static partial class Probe
                     }
                     Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage",
                         waitNonce==null ? null : m=>m["waitNonce"]=waitNonce);
+                    if(directTransfer)
+                    {
+                        var from=q.Steps[i-1];
+                        Require(PlaceDry(from.Sites.Single())==null,"cannot revisit original departure");
+                        Deny(q,from,ev,"repeat-stage");
+                        Deny(q,s,ev,"wrong-territory");
+                    }
                     if(s.Op=="wait" && next==s.Seq) Deny(q,s,ev,"repeat-wait-begin",begin:true);
                     if(!UseWaterRoute(site) && next==s.Seq && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
                         RelogContact(q,s,result,ev);

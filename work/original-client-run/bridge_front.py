@@ -932,6 +932,15 @@ class BridgeConn(e3.E3):
             self._duty_exit_proximity(pos['pos'], now)
             if rgf is not None and rgf.fallback_on():     # E26-ranges: position fallback for range steps (no packets, rules op only)
                 rgf.on_pos(self, pos['pos'], now)
+            flow = getattr(self, 'evflow', None)
+            batch = getattr(getattr(flow, 'plans', None), 'msq_runtime', None)
+            if (batch is not None and flow.table.territory in batch.range_zones and self._events_on()
+                    and getattr(self, 'in_world', False) and not getattr(self, 'zoning', False)
+                    and getattr(self, 'evmirror', None) is flow.mirror):
+                flow.attune_position = self.pos
+                started = batch.arrival(flow, within=True)
+                if started is not None:
+                    self._events_apply(started)
 
     def on_client_ipc(self, op, p):
         super().on_client_ipc(op, p)       # load wait, ping reply, POS log (with --e3-move); action decode is overridden below

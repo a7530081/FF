@@ -75,7 +75,7 @@ class ReviewedPassages(unittest.TestCase):
         self.assertIsNone(bind(ctx, route))
         self.assertFalse(matches(ctx, original))
 
-    def test_ruby_is_evidence_only(self):
+    def test_ruby_requires_the_reviewed_binder(self):
         for q in (68018, 68020):
             with self.subTest(q=q):
                 ctx, route = source(q)
@@ -92,6 +92,13 @@ class ReviewedPassages(unittest.TestCase):
         event = review_ruby(ctx, route)
         self.assertFalse(event["scenePinned"])
         self.assertFalse(event["enabledByDefault"])
+        from msq_reviewed_passages import bind_range, matches_range
+        stage = bind_range(ctx, route)[3]
+        self.assertTrue(matches_range(ctx, stage))
+        point, = stage["sites"]
+        self.assertEqual((point["instance"], point["radius"], point["halfHeight"]), (6829506, 15, 13))
+        for change in (dict(radius=104), dict(halfHeight=0), dict(actor=5020000), dict(scenes=[13])):
+            self.assertFalse(matches_range(ctx, dict(stage, sites=[dict(point, **change)])))
         self.assertEqual((event["instance"], event["shape"], event["scale"]),
                          (6829506, "TriggerBoxShapeCylinder", [15, 13, 15]))
         self.assertNotEqual(event["instance"], ctx["definition"]["steps"][3]["areaRows"][0]["levelRow"])

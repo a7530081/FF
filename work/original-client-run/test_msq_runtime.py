@@ -146,7 +146,12 @@ class MsqBatchTests(unittest.TestCase):
     def play(self, flow, q, site, op, answers=None, ctx=1):
         if op == 'arrival':
             flow.player_id = 0x10000001
-            started = flow.plans.msq_runtime.arrival(flow)
+            if 'halfHeight' in site:
+                self.assertIsNone(self.batch.arrival(flow))
+                flow.attune_position = tuple(site['position'])
+                started = self.batch.arrival(flow, within=True)
+            else:
+                started = flow.plans.msq_runtime.arrival(flow)
             self.assertIsNotNone(started, (q, site['territory']))
         elif op in ('say', 'probe'):
             flow.player_id = 0x10000001
@@ -211,6 +216,33 @@ class MsqBatchTests(unittest.TestCase):
             self.assertNotIn(69312, quest_trial.ids())
             self.assertNotIn(67146, quest_trial.ids())
 
+    def test_territory_and_local_range_are_disjoint(self):
+        flow, site = self.start(68018, 3)
+        flow.player_id = 0x10000001
+        x, y, z = site['position']
+        self.assertIsNone(self.batch.arrival(flow))
+        for pos in ((x+15.01,y,z), (x,y+13.01,z), (x,y-13.01,z), (x+11,y,z-11)):
+            flow.attune_position = pos
+            self.assertIsNone(self.batch.arrival(flow, within=True))
+        flow.attune_position = (x+14, y+12, z)
+        self.assertIsNotNone(self.batch.arrival(flow, within=True))
+        self.assertEqual(flow.open[68018].arg, 6829506)
+        self.assertEqual(flow.open[68018].ev_type, ev.ep.EVENT_TYPE['WithinRange'])
+        self.assertIsNone(self.batch.arrival(flow, within=True))
+        flow.open.clear()
+        self.assertIsNone(self.batch.arrival(flow, within=True))
+        flow.attune_position = (x+17,y,z)
+        self.assertIsNone(self.batch.arrival(flow, within=True))
+        flow.attune_position = (x,y,z)
+        self.assertIsNotNone(self.batch.arrival(flow, within=True))
+        for q, seq in ((67191,1), (67191,2)):
+            flow, site = self.start(q,seq)
+            flow.player_id = 0x10000001
+            flow.attune_position = tuple(site['position'])
+            self.assertIsNone(self.batch.arrival(flow, within=True))
+            self.assertIsNotNone(self.batch.arrival(flow))
+            self.assertEqual(flow.open[q].arg, site['territory'])
+
     def test_map_144_served_for_batch_only(self):
         data = str(NPC_DIR.parent)
         table = ev.NpcTable.load_runtime(data, 144)
@@ -234,8 +266,21 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=63, complete=633, wait=82,
-                                                 arrival=34, deliver=23, say=6, probe=1))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1137, interact=63, complete=633, wait=82,
+                                                 arrival=39, deliver=23, say=6, probe=1))
+
+    def test_gateway_hinterlands_and_ruby_route(self):
+        self.assertEqual(self._replay(only={67116,67119,67191,68018}),
+                         Counter(accept=4, talk=7, arrival=5, complete=4))
+        for q, seq in ((67116, 3), (67119, 2)):
+            previous, = self.batch.stages[q, seq-1]['sites']
+            arrived, = self.batch.stages[q, seq]['sites']
+            self.assertEqual((previous['move']['territory'], previous['move']['pop']),
+                             (arrived['territory'], arrived['instance']))
+        site, = self.batch.stages[68018,3]['sites']
+        for edit in (dict(halfHeight=0), dict(radius=104), dict(actor=5020000), dict(move={})):
+            with self.assertRaises(ValueError):
+                rt._validate_site(68018, 'arrival', dict(site, **edit))
 
     def test_paired_signals_and_timed_search(self):
         self.assertEqual(self._replay(only={68561, 68607, 69216, 69971}),

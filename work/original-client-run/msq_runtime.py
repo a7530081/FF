@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'a7b53195f2deb43211c3c07ab67a659a7bdbed400b14d966728526908dac184a'
+INDEX_SHA256 = '8944bbcf7bb8a1481bbab39223089461696dd72e8e6f88d610fae8e3eefe00ec'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -314,9 +314,10 @@ def _validate_stage(qid, stage):
                          arrival.get('move', {}).get('territory') == departure['territory'])),
                      'invalid MSQ return trip')
     elif op == 'arrival':
-        _require(len(sites[0]['scenes']) == 1 and ('move' not in sites[0] or
-                 stage['seq'] == 1 and sites[0]['fade'] and sites[0]['move']['territory'] != sites[0]['territory']),
-                 'missing MSQ departure')
+        site, = sites
+        _require('move' not in site or 'halfHeight' in site or
+                 len(site['scenes']) == 1 and stage['seq'] == 1 and site['fade']
+                 and site['move']['territory'] != site['territory'], 'missing MSQ departure')
     if multi:
         _require(len({s['actor'] for s in sites}) == len({s['instance'] for s in sites}) == len(sites)
                  and len({s['territory'] for s in sites}) == 1, 'duplicate or mixed MSQ targets')
@@ -444,11 +445,18 @@ def _validate_site(qid, op, site, departure=None):
                  and type(move['yaw']) in (float, int) and abs(move['yaw']) <= math.tau,
                  'invalid MSQ movement')
         keys += ' move'
+    cylinder = op == 'arrival' and 'halfHeight' in site
+    if cylinder:
+        keys += ' radius halfHeight'
+        _require(departure is None and all(_ident(site.get(k)) and site[k] <= 100 for k in ('radius','halfHeight'))
+                 and site.get('move', {}).get('territory') == site['territory']
+                 and site.get('fade') is False and len(site.get('scenes', [])) == 1
+                 and site.get('scenes') == site.get('clips'), 'invalid MSQ cylinder')
     _require(_keys(site, keys + {'wait': ' eventAction', 'deliver': ' eventItem'}.get(op, ''))
              and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
              and site['kind'] in ('npc', 'eobj', 'arrival') and _point(site['position'])
              and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
-             and (site['kind'] == 'arrival') == (op == 'arrival') == (site['actor'] == ARRIVAL_LISTENER)
+             and (site['kind'] == 'arrival') == (op == 'arrival') == (site['actor'] == (5000000 if cylinder else ARRIVAL_LISTENER))
              and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
              (op == 'interact' or op == 'wait' and site['eventAction'] not in (26, 35, 53, 72)
               or op == 'wait' and site['eventAction'] == 53 and isinstance(site.get('scenes'), list)
@@ -465,7 +473,7 @@ def _validate_site(qid, op, site, departure=None):
              and all(type(s) is int for s in clips)
              and [s for s in scenes if s in clips] == clips
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
-    if op == 'arrival':
+    if op == 'arrival' and not cylinder:
         _require(len(scenes) == 1 and clips == ([] if site['fade'] else scenes)
                  and (site['fade'] or 'move' not in site)
                  or site['fade'] and 'move' not in site and scenes == [scenes[0], scenes[0]+1]
@@ -591,7 +599,7 @@ def _validate_row(row):
             and 'departure' not in st and not any(set(t).intersection(('eventItem','selectItem','consumeItem'))
                                                   for t in st['sites']) for st in steps), 'ambiguous probe inventory')
     for step in steps:
-        if step['op'] == 'arrival' and 'departure' not in step and 'move' in step['sites'][0]:
+        if step['op'] == 'arrival' and 'departure' not in step and 'move' in step['sites'][0] and 'halfHeight' not in step['sites'][0]:
             _require(step['seq'] == 1 and steps[0]['sites'] and
                      step['sites'][0]['move']['territory'] == steps[0]['sites'][0]['territory'],
                      'entry must return to the origin')
@@ -1051,6 +1059,8 @@ class MsqRuntime:
         _require(ESCORT not in routes, 'escort collision')
         self.routes = routes
         self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
+        self.range_zones = frozenset(s['territory'] for st in self.stages.values() if st['op'] == 'arrival'
+                                     for s in st['sites'] if 'halfHeight' in s)
         # Keep derived journal state out of the signed route and the player's regular inventory.
         for q, row in routes.items():
             if any('tradeCounter' in t for st in row['steps'] for t in st['sites']):
@@ -1202,28 +1212,45 @@ class MsqRuntime:
         nxt = self.stages.get((q, flow.plans.next_seq(q, current['seq'])))
         return bool(nxt and nxt['seq'] == entry['seq'] and _progress(nxt, entry, reply=True) == ())
 
-    def _arrival_candidate(self, flow):
-        """A level row marks the map. Only the territory selects an entry event."""
+    def _arrival_candidate(self, flow, *, within=False):
+        """A territory callback and a position trigger are different authorities."""
         match = None
         for q in flow.mirror.active:
             stage = self._current(flow, q)
-            if stage and stage['op'] == 'arrival' and stage['sites'][0]['territory'] == flow.table.territory:
-                if match is not None:
-                    return None
-                match = q, stage
+            if not stage or stage['op'] != 'arrival':
+                continue
+            site, = stage['sites']
+            if site['territory'] != flow.table.territory or ('halfHeight' in site) != within:
+                continue
+            if within:
+                point = getattr(flow, 'attune_position', None)
+                if not _point(point):
+                    continue
+                dx, dy, dz = (a-b for a,b in zip(point, site['position']))
+                if abs(dy) > site['halfHeight'] or dx*dx+dz*dz > site['radius']**2:
+                    continue
+            if match is not None:
+                return None
+            match = q, stage
         return match
 
-    def arrival(self, flow):
-        """Called only for a fresh, synchronized zone flow, after dedicated events."""
+    def arrival(self, flow, *, within=False):
+        """Territory events run on zone sync. A cylinder waits for forwarded movement."""
         from event_flow import Session, Step, ep
 
         if flow.open or not _ident(flow.player_id):
             return None
-        match = self._arrival_candidate(flow)
+        match = self._arrival_candidate(flow, within=within)
+        if within:
+            # No retry loop at rest after a cancelled movie. Re-enter to try again.
+            if getattr(flow, 'msq_in_range', None) == match:
+                return None
+            flow.msq_in_range = match
         if match is None:
             return None
         q, stage = match
-        s = Session('Quest', q, flow.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=flow.table.territory,
+        event, arg = ('WithinRange', stage['sites'][0]['instance']) if within else ('EnterTerritory', flow.table.territory)
+        s = Session('Quest', q, flow.player_id, ev_type=ep.EVENT_TYPE[event], arg=arg,
                     quest=q, seq=stage['seq'], slot=flow.mirror.active[q]['slot'], base=0,
                     returned=[], clips=[], msq_stage=stage)
         step = Step()
@@ -1297,9 +1324,11 @@ class MsqRuntime:
         if stage['op'] == 'arrival' or ('departure' in stage and table.territory == stage['departure']['territory']):
             from event_packets import EVENT_TYPE
             site, = stage['sites']
-            if (stage['op'] == 'arrival' and s.ctx.get('msq_stage') is stage and s.ev_type == EVENT_TYPE['EnterTerritory']
-                    and _ident(flow.player_id) and s.target == flow.player_id and s.arg == site['territory']
-                    and self._arrival_candidate(flow) == (q, stage)):
+            within = 'halfHeight' in site
+            event, arg = ('WithinRange', site['instance']) if within else ('EnterTerritory', site['territory'])
+            if (stage['op'] == 'arrival' and s.ctx.get('msq_stage') is stage and s.ev_type == EVENT_TYPE[event]
+                    and _ident(flow.player_id) and s.target == flow.player_id and s.arg == arg
+                    and self._arrival_candidate(flow, within=within) == (q, stage)):
                 return site
             site = stage.get('departure')
             if (not site or s.ev_type != EVENT_TYPE['Talk'] or s.arg != 0

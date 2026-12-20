@@ -465,11 +465,12 @@ internal static partial class Probe
                 return ApproachRuby(row,site,far);
             if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
             float limit=VisitRadius(site);
-            var walk=far || site.Kind=="arrival" ? null : Approach(site,map);
+            bool territoryOnly=site.Kind=="arrival" && site.HalfHeight==0;
+            var walk=far || territoryOnly ? null : Approach(site,map);
             // A journal marker can be above a gate or in mid-air. A territory
             // event needs a real landing in that map, not a made-up marker floor.
             var startAt=walk?.Start;
-            if(site.Kind=="arrival" && !far)
+            if(territoryOnly && !far)
             {
                 startAt=FieldTerritory.Stand(map.Collision,site.Point);
                 if(startAt==null)
@@ -496,7 +497,7 @@ internal static partial class Probe
                 lastWalk=Math.Round(Vector3.Distance(start,Feet),3);
             }
             var d=Vector3.DistanceSquared(Feet,site.Point);
-            return float.IsFinite(d) && (far?d>limit*limit:site.Kind=="arrival" || d<=limit*limit) ? null : "position-unverified";
+            return float.IsFinite(d) && (far?d>limit*limit:territoryOnly || d<=limit*limit) ? null : "position-unverified";
         }
     }
 }

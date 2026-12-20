@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-8da96aaf1c444108bfd529970b8a6823"
+DEFAULT = "msq-host-fcd8d12f0ac247f19e3d60ffe5149886"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 
@@ -93,29 +93,35 @@ def baseline(name, expected=None):
 
 
 def receipt(name, qid, expected=None, visited=()):
-    check(name not in visited and len(visited) < 32, "invalid evidence chain")
+    # Unchanged quests can legitimately be older than dozens of releases.
+    # Walk each distinct directory once and verify every hash and carried row.
+    seen = set(visited)
     doc = baseline(name, expected)
-    s = unique(doc["rows"], qid)
-    file = directory(BASE.get(name, name)) / ("summary.json" if name in BASE else "delta.json")
-    b = read(file)
-    check(sha(b) == doc["evidenceHash"], "receipt digest mismatch")
-    ev = json.loads(b)
-    check(ev["profile"] == "chapters-batch" and all(ev[k] == doc[k] for k in
-          ("stage", "release", "profileHash", "modules", "catalogHash")), "inconsistent evidence")
-    if name in BASE:
-        row = unique(ev["rows"], qid)
-    else:
-        matches = [r for r in ev["changes"] if r["id"] == qid]
-        if not matches:
-            prior = baseline(ev["baseline"], ev["baselineHash"])
-            check(unique(prior["rows"], qid) == s and prior["evidenceHash"] == ev["priorEvidenceHash"],
-                  "unverified carried result")
-            return receipt(ev["baseline"], qid, ev["baselineHash"], visited + (name,))
-        check(len(matches) == 1, "duplicate delta")
-        row = matches[0]["now"]
-    check(row["id"] == qid and row["fault"] is None and row["stoppedAt"] == s["stop"] and
-          all(row[k] == s[k] for k in ("blocker", "accepted", "paid")), "receipt row mismatch")
-    return file, ev["release"], row, {}
+    while True:
+        check(name not in seen, "invalid evidence chain")
+        seen.add(name)
+        s = unique(doc["rows"], qid)
+        file = directory(BASE.get(name, name)) / ("summary.json" if name in BASE else "delta.json")
+        b = read(file)
+        check(sha(b) == doc["evidenceHash"], "receipt digest mismatch")
+        ev = json.loads(b)
+        check(ev["profile"] == "chapters-batch" and all(ev[k] == doc[k] for k in
+              ("stage", "release", "profileHash", "modules", "catalogHash")), "inconsistent evidence")
+        if name in BASE:
+            row = unique(ev["rows"], qid)
+        else:
+            matches = [r for r in ev["changes"] if r["id"] == qid]
+            if not matches:
+                prior = baseline(ev["baseline"], ev["baselineHash"])
+                check(unique(prior["rows"], qid) == s and prior["evidenceHash"] == ev["priorEvidenceHash"],
+                      "unverified carried result")
+                name, doc = ev["baseline"], prior
+                continue
+            check(len(matches) == 1, "duplicate delta")
+            row = matches[0]["now"]
+        check(row["id"] == qid and row["fault"] is None and row["stoppedAt"] == s["stop"] and
+              all(row[k] == s[k] for k in ("blocker", "accepted", "paid")), "receipt row mismatch")
+        return file, ev["release"], row, {}
 
 
 def focus(name, qid):
