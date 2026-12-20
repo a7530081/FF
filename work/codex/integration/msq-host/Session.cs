@@ -91,6 +91,10 @@ internal static partial class Probe
             try
             {
                 host.Load();
+                // Catalog construction is atomic. Report the original refusal once before creating test roles.
+                var registration=host.Log.LastOrDefault(line=>line.StartsWith("MSQ BATCH ",StringComparison.Ordinal));
+                Require(registration?.StartsWith("MSQ BATCH registered=",StringComparison.Ordinal)==true,
+                    registration ?? "missing batch registration");
                 runs=Field<RunService>(host,"runs");
                 world=Field<TerritoryCatalog>(host,"territories");
                 fields=Field<FieldWorlds>(host,"fields");

@@ -100,15 +100,75 @@ def _mural(ctx, step):
 
 
 def resolve(ctx, step, following, reason):
-    """Only the reviewed mural has one verified, self-contained aiming result.
-
-    68821 also needs adjacent scene corrections. 68828 lacks the coin ledger.
-    69216 has two distinct Snipe calls without a verified branch selection.
-    """
+    """Single-aim mural only. bind_signal checks the paired interaction separately."""
     try:
         if (type(ctx["id"]) is int and ctx["id"] == 68866 and step["seq"] == 4
                 and type(following) is int and following == 255 and reason == "scene-role"):
             return _mural(ctx, step)
     except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError, OverflowError):
         return None
+    return None
+
+
+_SIGNAL_SOURCE = "f14b998af41c3c8f662b88db5ebff4537e753b16d2e6800c1c907a42ab71c405"
+
+
+def _signal_stage(ctx, route):
+    """One objective, two successes. The second lookout is not a new click."""
+    from msq_steps import _qualification
+    _check(land._digest([ctx[k] for k in ("raw", "story", "definition", "dispatch")]) == _SIGNAL_SOURCE)
+    _check([(s["seq"], s["op"]) for s in route] ==
+           [(0, "accept"), (1, "talk"), (2, "blocked"), (3, "talk"), (255, "complete")]
+           and route[2]["block"] == "scene-role")
+    for n in (1, 2, 3):
+        _qualification(ctx, n)
+    step = ctx["definition"]["steps"][2]
+    obj = _one(step["targetEobj"])
+    row = _one(obj["levelRows"])
+    _check((obj["eobjId"], row["eobjObject"], row["levelRow"], row["territoryId"], row["levelType"]) ==
+           (2010813, 2010813, 8134621, 814, 45))
+    events = sites._script(ctx)
+    aims = [(n, op) for n, body in events.items() for op in body if op["method"] == "Snipe"]
+    _check([n for n, _ in aims] == [11, 13])
+    for (n, aim), key, ident in zip(aims, ("SNP0", "SNP1"), (39, 45), strict=True):
+        _check(ctx["raw"]["defines"][key]["value"] == ident and
+               aim["args"] == [{"define": key}, {"define": "SNIPE_OPTION_DISABLE_FADE_IN"}] and
+               not aim.get("condition"))
+        cancel = _one(c for c in events[n] if c["method"] == "CancelEventScene")
+        _check(cancel["condition"] == f"not ret#{aim['id']} == SNIPE_RESULT_SUCCESS")
+    for n in (5, 10, 11, 12, 13, 14, 20, 21):
+        _check(events[n][-1]["method"] == "return" and events[n][-1]["args"] == [])
+    _check(any(c["method"] == "SystemTalk" for c in events[10]) and
+           all(any(c.get("speakerKey") == "CHAINUZZ" for c in events[n]) for n in (5, 12, 14, 20)) and
+           _one(c for c in events[21] if c["method"] == "PlayCutScene")["args"][0] == {"define": "CUTSCENE0"})
+    sight = sites.validate_site(ctx, "eobj", obj["eobjId"], row["levelRow"], 814,
+                                row["position"], [10, 11, 12, 13, 14])
+    _check(sight["fade"] and not sight["clips"])
+    # The first post-scene marker is at the lookout. The other faces the receiver.
+    # LOC_POS_LCUT3_START is a camera staging position inside the scene.
+    pops = land.review_pops(ctx)
+    _check(set(pops) == {8171175, 8136669})
+
+    def contact(seq, npc, scenes, pop, destination, clips):
+        source = _one(route[seq]["sites"])
+        _check(source["actor"] == npc and source["territory"] == 814)
+        verified = sites.validate_site(ctx, "npc", npc, source["instance"], 814, source["position"], scenes)
+        zone, instance, layer, point, yaw = pops[pop]["pin"]
+        _check((zone, instance, layer) == (814, pop, "QST_LucKmg108") and
+               math.dist(point, destination["position"]) < 7 and verified["fade"] and verified["clips"] == clips)
+        move = dict(territory=zone, pop=pop, position=list(point), yaw=yaw)
+        return dict(route[seq], sites=[dict(verified, move=move)])
+
+    first = contact(1, 1031761, [5], 8171175, sight, [])
+    pair = dict(seq=2, op="interact", block="", sites=[dict(sight, snipeScene=11, snipeAgain=13)])
+    after = contact(3, 1031765, [20, 21], 8136669, _one(route[-1]["sites"]), [21])
+    return [route[0], first, pair, after, route[-1]]
+
+
+def bind_signal(ctx, route):
+    if ctx["id"] == 69216:
+        try:
+            return _signal_stage(ctx, route)
+        except (KeyError, IndexError, TypeError, ValueError, OSError, AttributeError, OverflowError):
+            return None
     return None

@@ -54,7 +54,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route) ||
             Number(m["seq"]) is not int seq ||
             route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Block:"" } step ||
-            step.ActionTargets("wait") is not {Count:>0} targets)
+            step.WaitTargets() is not {Count:>0} targets)
             return No("batch-stage-blocked");
         if (Number(m["instance"]) is not int instance ||
             targets.SingleOrDefault(s => s.Instance==instance) is not {} site ||
@@ -92,7 +92,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
             m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
-                !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
+                !(action is "wait" or "complete" && p.Key is "eventAction" or "waitNonce") &&
                 !(action is "deliver" or "complete" && p.Key is "eventItem" or "tradeResult") &&
                 !(action is "interact" or "talk" && p.Key is "snipeDone" or "selectedItem") &&
                 !(action == "say" && p.Key is "sayText" or "sayBit" or "channel") &&
@@ -129,7 +129,9 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         // return from its declared scene can precede the closing movie.
         if (site.Picker is {} picker ? Number(m["selectedItem"])!=picker.Item : m.ContainsKey("selectedItem"))
             return No("batch-wrong-selection");
-        if (site.SnipeScene == 0 ? m.ContainsKey("snipeDone") : Number(m["snipeDone"]) != site.SnipeScene)
+        if (site.SnipeScene == 0 ? m.ContainsKey("snipeDone") :
+            site.SnipeAgain > 0 ? !Sequence(m["snipeDone"], [site.SnipeScene,site.SnipeAgain]) :
+            Number(m["snipeDone"]) != site.SnipeScene)
             return No("batch-snipe-unconfirmed");
         if (Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
             (site.Clips.Length == 0 ? m.ContainsKey("cutsceneDone") : !Sequence(m["cutsceneDone"],site.Clips)))
@@ -151,7 +153,9 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             (site.Kind != "arrival" && !(Vector3.DistanceSquared(site.Position,here) <= radius*radius)))
             return No("batch-wrong-site");
         MsqWaitTicket? ticket = null;
-        if (action == "wait")
+        if (site.EventAction == 0 && (m.ContainsKey("eventAction") || m.ContainsKey("waitNonce")))
+            return No("batch-invalid-frame");
+        if (site.EventAction > 0)
         {
             if (Number(m["eventAction"]) != site.EventAction) return No("batch-wrong-target");
             if (challenge != null && ReferenceEquals(site,challenge.Site) && m["waitNonce"] is JsonValue token &&
@@ -164,7 +168,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (site.Move is {} target)
         {
             if (step.Counter != null || step.Sites.Count != 1 || (complete
-                ? seq != 255 || site.Kind != "npc" || target.Territory != zone &&
+                ? seq != 255 || (site.Kind != "npc" && !(site.Kind=="eobj" && site.EventAction>0 && target.Territory==zone)) || target.Territory != zone &&
                     !(!site.Fade && site.Scenes.Length == 2 && site.Clips is [var tail] && tail == site.Scenes[1]) &&
                     !(site.Fade && site.Scenes.Length == 3 && site.Clips is [var clip] &&
                         (clip == site.Scenes[1] || clip == site.Scenes[0] && step.Departure?.Territory == target.Territory))

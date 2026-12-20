@@ -362,8 +362,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                      site.get("move", {}).get("territory") == stage["departure"]["territory"] and
                      "prompt" not in site and site["fade"] and len(site["scenes"]) == 3 and
                      site["clips"] == site["scenes"][:1])
+    timed_reward = op == "complete" and "eventAction" in site
+    if timed_reward:
+        fields.add("eventAction")
+        require(verified_contact == stage and site["kind"] == "eobj" and type(site["eventAction"]) is int
+                and site["eventAction"] == 1 and site["fade"] and "prompt" not in site and "eventItem" not in site
+                and site.get("move", {}).get("territory") == site["territory"] and "rewardScene" in site,
+                "unverified timed reward")
     if "move" in site:
-        require(op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
+        require(timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
                 and (site["clips"] == site["scenes"][-1:] or op == "deliver" and site.get("tradeCount") and
                      verified_delivery == stage and site["fade"] and not site["clips"] or op == "accept" and site["scenes"] == [0, 1]
                      and site["fade"] and not site["clips"] and site["move"]["territory"] != site["territory"]))
@@ -436,15 +443,19 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                         and site.get("move", {}).get("territory") == site["territory"]
                         and site["scenes"] == [reward-1, reward] and site["clips"] == [reward-1])
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
-        require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
-                or report_return or opening_film or pair and "eventItem" not in site and
-                (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
-                 and site["move"]["territory"] == site["territory"]))
-                and integer(reward, 2, 65535) and (pair or opening_film or final_movie or
-                    site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
-                    site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
-                    or "tradeItems" in site and not site["clips"])),
-                "invalid report prelude")
+        if timed_reward:
+            require(integer(reward, 4, 65535) and site["scenes"] == list(range(reward-3, reward+1))
+                    and site["clips"] == [reward], "invalid timed reward sequence")
+        else:
+            require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
+                    or report_return or opening_film or pair and "eventItem" not in site and
+                    (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
+                     and site["move"]["territory"] == site["territory"]))
+                    and integer(reward, 2, 65535) and (pair or opening_film or final_movie or
+                        site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
+                        site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
+                        or "tradeItems" in site and not site["clips"])),
+                    "invalid report prelude")
         if "tradeItems" in site:
             fields.add("tradeItems")
             items = site["tradeItems"]
@@ -532,17 +543,24 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             require(verified_contact == stage and op == "talk" and site["kind"] == "npc"
                     and integer(site["consumeItem"], 2_000_000, 2_999_999) and seq > 0 and not site["clips"],
                     "unverified item consumption")
-        require(integer(n, 2, 65534) and (purchase or op == "interact" and site["kind"] == "eobj") and
-                site["scenes"] == [n-1, n, n+1] and
-                (site["clips"] == [n+1] and not site["fade"] and
-                 site.get("move", {}).get("territory") == site["territory"] or
-                 verified_contact == stage and not site["clips"] and site["fade"] and "move" not in site),
-                "unverified snipe scene")
+        require(integer(n, 2, 65534) and (purchase or op == "interact" and site["kind"] == "eobj"),
+                "unverified snipe actor")
+        if "snipeAgain" in site:
+            fields.add("snipeAgain")
+            require(verified_contact == stage and not purchase and integer(site["snipeAgain"], 4, 65534)
+                    and site["snipeAgain"] == n+2 and site["scenes"] == list(range(n-1, n+4))
+                    and not site["clips"] and site["fade"] and "move" not in site, "unverified second aim")
+        else:
+            require(site["scenes"] == [n-1, n, n+1] and
+                    (site["clips"] == [n+1] and not site["fade"] and
+                     site.get("move", {}).get("territory") == site["territory"] or
+                     verified_contact == stage and not site["clips"] and site["fade"] and "move" not in site),
+                    "unverified snipe scene")
     if op == "wait":
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 30, 55) or site["eventAction"]==53 and len(site["scenes"])==3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 30, 55, 68, 100) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and

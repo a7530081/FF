@@ -12,14 +12,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'b3e76617be45a264a594f00f14749cbf074b73f977a1afb6a79e8945d5e8882f'
+INDEX_SHA256 = '8d4163050dc3dcda3e276969b2c67f7ea61a87431077698939ff84c554138518'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 72: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 68: 2, 72: 5, 100: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -313,6 +313,8 @@ def _validate_site(qid, op, site, departure=None):
                  and not {'move', 'snipeScene', 'prompt'}.intersection(site), 'invalid MSQ selection')
     if isinstance(site, dict) and 'snipeScene' in site:
         keys += ' snipeScene'
+        if 'snipeAgain' in site:
+            keys += ' snipeAgain'
         if 'consumeItem' in site:
             _require(op == 'talk' and site.get('kind') == 'npc' and _ident(site['consumeItem'])
                      and 2_000_000 <= site['consumeItem'] < 3_000_000, 'invalid MSQ consumable')
@@ -331,12 +333,18 @@ def _validate_site(qid, op, site, departure=None):
                  or (op in ('wait', 'complete') and site['prompt'] == 'normal'),
                  'invalid MSQ prompt')
         keys += ' prompt'
+    timed_reward = op == 'complete' and isinstance(site, dict) and 'eventAction' in site
+    if timed_reward:
+        _require(site.get('kind') == 'eobj' and _ident(site['eventAction']) and site['eventAction'] == 1
+                 and site.get('fade') is True and 'rewardScene' in site and 'move' in site
+                 and 'prompt' not in site and 'eventItem' not in site, 'invalid timed MSQ reward')
+        keys += ' eventAction'
     if isinstance(site, dict) and 'rewardScene' in site:
         opening_film = (site.get('fade') is True and len(site.get('scenes', [])) == 2
                         and site.get('clips') == site['scenes'][:1] and 'eventItem' not in site
                         and 'prompt' not in site and site.get('move', {}).get('territory') == site['territory'])
-        _require(op == 'complete' and site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or opening_film or
-                 site.get('fade') is True and not site.get('clips') and 'eventItem' not in site)
+        _require(op == 'complete' and (timed_reward or site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or opening_film or
+                 site.get('fade') is True and not site.get('clips') and 'eventItem' not in site))
                  and _ident(site['rewardScene']), 'invalid report prelude')
         keys += ' rewardScene'
         if 'tradeItems' in site:
@@ -363,7 +371,8 @@ def _validate_site(qid, op, site, departure=None):
         _require(_keys(move, 'territory pop position yaw')
                  and (op in ('talk', 'interact', 'wait', 'depart', 'arrival')
                       or op in ('accept', 'deliver') and site.get('kind') == 'npc'
-                      or op == 'complete' and site.get('kind') == 'npc' and (returning or move['territory'] == site.get('territory')
+                      or timed_reward and move['territory'] == site.get('territory')
+                  or op == 'complete' and site.get('kind') == 'npc' and (returning or move['territory'] == site.get('territory')
                           or report_film and 'rewardScene' not in site
                           or site.get('prompt') == 'normal' and 'rewardScene' in site and site.get('fade') is True
                           and isinstance(site.get('scenes'), list) and len(site['scenes']) == 3
@@ -410,9 +419,15 @@ def _validate_site(qid, op, site, departure=None):
                  'invalid picker continuation')
     if 'snipeScene' in site:
         aim = site['snipeScene']
-        _require((op == 'interact' or op == 'talk' and 'consumeItem' in site and not clips)
-                 and _ident(aim) and aim > 1 and scenes == [aim-1, aim, aim+1]
-                 and (clips == [aim+1] and not site['fade'] and site.get('move', {}).get('territory') == site['territory']
+        _require(_ident(aim) and aim > 1 and (op == 'interact' or
+                 op == 'talk' and 'consumeItem' in site and not clips), 'invalid MSQ aim target')
+        if 'snipeAgain' in site:
+            _require(op == 'interact' and _ident(site['snipeAgain']) and site['snipeAgain'] == aim+2
+                     and scenes == list(range(aim-1, aim+4)) and not clips and site['fade']
+                     and 'move' not in site, 'invalid MSQ second aim')
+        else:
+            _require(scenes == [aim-1, aim, aim+1] and
+                     (clips == [aim+1] and not site['fade'] and site.get('move', {}).get('territory') == site['territory']
                       or not clips and site['fade'] and 'move' not in site), 'invalid MSQ aim sequence')
     if op == 'wait' and site['kind'] == 'npc':
         _require(site['eventAction'] in (26, 35, 53, 72) and not clips
@@ -446,12 +461,13 @@ def _validate_site(qid, op, site, departure=None):
                  'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']
-        _require(scenes == [reward-1, reward] and (clips in ([], [reward]) or opening_film or
+        _require(timed_reward and scenes == list(range(reward-3, reward+1)) and clips == [reward]
+                 or not timed_reward and (scenes == [reward-1, reward] and (clips in ([], [reward]) or opening_film or
                  'eventItem' not in site and 'prompt' not in site and not site['fade'] and clips == [reward-1])
                  or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
                  and (returning or clips == [reward-1] or 'tradeItems' in site and not clips)
                  or 'eventItem' in site and scenes == [reward-2, reward-1, reward]
-                 and clips == [reward] and not site['fade'], 'invalid MSQ report prelude')
+                 and clips == [reward] and not site['fade']), 'invalid MSQ report prelude')
     elif op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
@@ -650,7 +666,7 @@ def _plan(row):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
             if st['op'] == 'mixed' and 'eventAction' in site:
                 target['eventActionId'] = site['eventAction']
-            elif st['op'] == 'wait':
+            elif 'eventAction' in site:
                 s['eventActionId'] = site['eventAction']
             if site['kind'] == 'enemy':
                 # Host-only. Never turn a monster into a clickable objective.
@@ -702,16 +718,25 @@ def _at(point, site, limit):
     return _point(point) and math.dist(point, site['position']) <= limit
 
 
+# The TC layout pins these two NPCs without a corresponding Level row.
+# A search circle's centre must never replace the actual interaction point.
+_LAYOUT_CONTACTS = {
+    (614, 1019297, 6844068): (68607, 'QST_ENPC_004_HANDLER', 'generic', 'standing'),
+    (1191, 1054612, 11860973): (70908, 'QST_KinGmi109_001', 'quest', 'quest-gated'),
+}
+
+
 def _layout_contact(n, site):
-    # One DT search-area NPC has a concrete quest layer but no Level row.
-    # Its area centre is not a valid substitute for this layout instance.
+    pin = _LAYOUT_CONTACTS.get((site['territory'], site['actor'], site['instance']))
+    if not pin:
+        return False
+    quest, layer, group, policy = pin
     gate = n.get('spawn') or {}
-    return ((site['territory'], site['actor'], site['instance']) == (1191, 1054612, 11860973)
-            and 'levelRow' in n and n['levelRow'] is None
-            and n.get('layer') == 'QST_KinGmi109_001' and n.get('layerClass') == 'quest'
+    return ('levelRow' in n and n['levelRow'] is None
+            and n.get('layer') == layer and n.get('layerClass') == group
             and (n.get('evidence') or {}).get('position') == 'client-layout'
-            and gate.get('policy') == 'quest-gated' and gate.get('questIds') == [70908]
-            and any(h.get('kind') == 'Quest' and h.get('handlerId') == h.get('questId') == 70908
+            and gate.get('policy') == policy and gate.get('questIds') == ([quest] if policy == 'quest-gated' else [])
+            and any(h.get('kind') == 'Quest' and h.get('handlerId') == h.get('questId') == quest
                     and h.get('role') == 'involved' and h.get('evidence') == 'client-sheet'
                     for h in n.get('handlers') or ()))
 
@@ -1217,7 +1242,7 @@ class MsqRuntime:
             hint = dict(site, scenes=[site['sayHint']], clips=[])
             flow._scene_begin(s, step, _interaction(stage, hint), 'msq-batch')
             return
-        if _action(stage, site) == 'wait':
+        if 'eventAction' in site:
             s.ctx['msq_origin'] = tuple(flow.attune_position)
             request = dict(type='quest-op', op='wait-begin', questId=q, seq=stage['seq'], npc=0,
                            instance=site['instance'], eventAction=site['eventAction'])
@@ -1233,7 +1258,7 @@ class MsqRuntime:
                 or math.dist(flow.attune_position, s.ctx['msq_origin']) > .99):
             return None
         site = self._site(flow, s, stage)
-        return site if site and _action(stage, site) == 'wait' else None
+        return site if site and 'eventAction' in site else None
 
     def begin_reply(self, flow, msg, step):
         """Consume the host challenge before the ordinary journal reply path."""
@@ -1359,6 +1384,10 @@ class MsqRuntime:
             # The native script sends CancelEventScene on failure. A normal
             # return carries no result fields beyond the ordinary quest tail.
             s.ctx['msq_aim'] = scene
+        elif scene == site.get('snipeAgain'):
+            if s.ctx.get('msq_aim') != site['snipeScene']:
+                return stop('missing first aim')
+            s.ctx['msq_second_aim'] = scene
         seen.append(scene)
         if scene in clips:
             returned.append(scene)
@@ -1394,6 +1423,10 @@ class MsqRuntime:
             if s.ctx.get('msq_aim') != site['snipeScene']:
                 return stop('unconfirmed aim')
             request['snipeDone'] = site['snipeScene']
+            if 'snipeAgain' in site:
+                if s.ctx.get('msq_second_aim') != site['snipeAgain']:
+                    return stop('missing second aim')
+                request['snipeDone'] = [site['snipeScene'], site['snipeAgain']]
         if returned:
             request['cutsceneDone'] = list(returned)
         if op == 'complete':
@@ -1402,7 +1435,7 @@ class MsqRuntime:
             request.update(eventItem=site['tradeItems'][0], tradeResult=1)
         elif 'eventItem' in site:
             request.update(eventItem=site['eventItem'], tradeResult=1)
-        if op == 'wait':
+        if 'eventAction' in site:
             if s.ctx.get('msq_cast_done') != site['eventAction'] or not s.ctx.get('msq_nonce'):
                 return stop('missing timed action')
             request.update(eventAction=site['eventAction'], waitNonce=s.ctx['msq_nonce'])

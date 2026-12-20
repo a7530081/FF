@@ -153,7 +153,7 @@ class MsqBatchTests(unittest.TestCase):
             self.assertIsNotNone(started, (q, site['instance']))
         else:
             started = click(flow, q, site)
-        if op == 'wait':
+        if 'eventAction' in site:
             self.assertEqual([p[0] for p in started.packets], ['EventStart'])
             begin, = started.rules
             expected = dict(type='quest-op', ctx=ctx, op='wait-begin', questId=q, npc=0,
@@ -232,8 +232,49 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1129, interact=65, complete=633, wait=72,
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=66, complete=633, wait=79,
                                                  arrival=34, deliver=23, say=6, probe=1))
+
+    def test_paired_signals_and_timed_search(self):
+        self.assertEqual(self._replay(only={68561, 68607, 69216, 69971}),
+                         Counter(accept=4, talk=10, interact=1, wait=7, complete=4))
+        table = placement(614)
+        for site in self.batch.stages[68607, 1]['sites']:
+            if site['instance'] == 6844068:
+                row = table.by_instance[site['instance']]
+                self.assertTrue(rt._layout_contact(row, site))
+                self.assertFalse(rt._layout_contact(row, dict(site, instance=6844069)))
+                self.assertFalse(rt._layout_contact(dict(row, handlers=[]), site))
+                self.assertFalse(rt._layout_contact(dict(row, layer='QST_ENPC_001_HANDLER'), site))
+        for cancel in (11, 13, 14):
+            f, site = self.start(69216, 2)
+            click(f, 69216, site)
+            for scene in range(10, cancel+1):
+                self.assertFalse(f.on_scene_return(69216, scene, 0x32 if scene == cancel else 0, [0, 0]).rules)
+            self.assertEqual(f.mirror.active[69216]['seq'], 2)
+            self.assertNotIn(69216, f.open)
+        for seq, decoys in enumerate(((8962184, 8962185), (8962199, 8962200),
+                                      (8962209, 8962210), (8962213, 8962214)), 1):
+            for other in decoys:
+                f, site = self.start(69971, seq)
+                self.assertFalse(click(f, 69971, dict(site, instance=other)).rules)
+                self.assertEqual(f.mirror.active[69971]['seq'], seq)
+        f, site = self.start(68607, 255)
+        first, = click(f, 68607, site).rules
+        self.assertEqual((first['op'], first['eventAction']), ('wait-begin', 1))
+        f.on_rules(dict(type='quest-result', ctx=first['ctx'], questId=68607, op='wait-begin',
+                        accepted=True, waitNonce='f'*32))
+        f.attune_position = tuple(v + 2 for v in site['position'])
+        cast = f.open[68607]
+        with mock.patch.object(rt.time, 'monotonic', return_value=cast.ctx['msq_due']):
+            self.assertFalse(station_flow.cast_finish(f, cast).rules)
+        self.assertNotIn(68607, f.open)
+        self.assertEqual(f.mirror.active[68607]['seq'], 255)
+        for q, seq, patch in ((68607, 255, {'eventAction': 41}), (69216, 2, {'snipeAgain': 12}),
+                              (69216, 2, {'scenes': [10, 11, 14]})):
+            st = self.batch.stages[q, seq]
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(st, sites=[dict(st['sites'][0], **patch)]))
 
     def test_local_speech_and_item_use(self):
         self.assertEqual(self._replay(only={68846, 68875, 70405, 70406, 70465}), Counter(
@@ -1108,7 +1149,7 @@ class MsqBatchTests(unittest.TestCase):
                         flow.attune_position = tuple(site['position'])
                         action = ('wait' if 'eventAction' in site else 'talk') if op == 'mixed' else op
                         self._replay_site(flow, q, seq, action, site, ctx)
-                        ctx += 2 if action == 'wait' else 1
+                        ctx += 2 if 'eventAction' in site else 1
                         if i < len(sites):
                             self.assertEqual(flow.mirror.active[q]['seq'], seq)
                             self.assertEqual(flow.mirror.active[q]['batchSeen'], sorted(s['instance'] for s in sites[:i]))
@@ -1133,7 +1174,7 @@ class MsqBatchTests(unittest.TestCase):
             expected.update(sayText=site['sayText'], sayBit=site['sayBit'], channel=10)
         if op == 'probe':
             expected['probeItem'] = site['probeItem']
-        if op == 'wait':
+        if 'eventAction' in site:
             expected.update(ctx=ctx+1, eventAction=site['eventAction'], waitNonce='a'*32)
         if 'eventItem' in site:
             expected.update(eventItem=site['eventItem'], tradeResult=1)
@@ -1145,6 +1186,8 @@ class MsqBatchTests(unittest.TestCase):
             expected['cutsceneDone'] = site['clips']
         if 'snipeScene' in site:
             expected['snipeDone'] = site['snipeScene']
+            if 'snipeAgain' in site:
+                expected['snipeDone'] = [site['snipeScene'], site['snipeAgain']]
         if 'selectItem' in site:
             expected['selectedItem'] = site['selectItem']
         self.assertEqual(request, expected)

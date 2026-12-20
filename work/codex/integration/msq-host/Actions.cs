@@ -35,7 +35,7 @@ internal static partial class Probe
             if(site.Kind is "eobj" or "arrival" or "probe") m[site.Kind]=site.Actor;
             if(s.Op=="say") { m["channel"]=10; m["sayBit"]=site.SayBit; m["sayText"]=site.SayText; }
             if(s.Op=="probe") m["probeItem"]=site.ProbeItem;
-            if(s.Op=="wait") m["eventAction"]=site.EventAction;
+            if(site.EventAction>0) m["eventAction"]=site.EventAction;
             if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
             {
                 // The original trade names the first item. The host checks the
@@ -44,6 +44,7 @@ internal static partial class Probe
                 m["tradeResult"]=1;
             }
             if(site.SnipeScene>0) m["snipeDone"]=site.SnipeScene;
+            if(site.SnipeAgain>0) m["snipeDone"]=new JsonArray(site.SnipeScene,site.SnipeAgain);
             if(site.SelectItem>0) m["selectedItem"]=site.SelectItem;
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
@@ -102,7 +103,7 @@ internal static partial class Probe
         static JsonObject WaitRequest(Row q,Stage s)
         {
             var site=s.Sites.Single();
-            Require(s.Op=="wait" && site.Kind is "eobj" or "npc","bad wait start");
+            Require(site.EventAction>0 && s.Op is "wait" or "complete" && site.Kind is "eobj" or "npc","bad wait start");
             var message=new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
                 ["seq"]=s.Seq,["npc"]=site.Kind=="npc" ? site.Actor : 0,
                 ["instance"]=site.Instance,["eventAction"]=site.EventAction};
@@ -184,14 +185,13 @@ internal static partial class Probe
         {
             waitNonce=null;
             var request=Request(q,s);
-            if(s.Op=="complete") return SendReport(q,request);
-            if(s.Op!="wait") return Send(request);
             var site=s.Sites.Single();
+            if(site.EventAction==0) return s.Op=="complete" ? SendReport(q,request) : Send(request);
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
             // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 7 or 21 or 23 or 30 or 54 or 55 or 60 or 72)
-                Require(seconds==(site.EventAction is 21 or 30 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
+            if(site.EventAction is 1 or 7 or 21 or 23 or 30 or 54 or 55 or 60 or 68 or 72 or 100)
+                Require(seconds==(site.EventAction is 1 or 21 or 30 or 68 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
             else
             {
                 using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));
@@ -223,7 +223,7 @@ internal static partial class Probe
                     Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
                     Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
                 }
-                if(site.Prompt!=null)
+                if(site.Prompt!=null || s.Op=="complete")
                 {
                     var cancelled=BeginWait(q,s);
                     Deny(q,s,ev,"cancelled",m=>{m["waitNonce"]=cancelled; m["result"]=0;});
@@ -249,7 +249,7 @@ internal static partial class Probe
             elapsed.Stop();
             Require(elapsed.Elapsed.TotalSeconds>=seconds,"wait ended before required duration");
             Console.WriteLine($"MSQ WAIT quest={q.Id} seq={s.Seq} instance={site.Instance} action={site.EventAction} ms={elapsed.ElapsedMilliseconds}");
-            return Send(request);
+            return s.Op=="complete" ? SendReport(q,request) : Send(request);
         }
 
         void Deny(Row q,Stage s,Evidence ev,string test,Action<JsonObject>? alter=null,bool begin=false)
@@ -286,7 +286,7 @@ internal static partial class Probe
                 "cancelled" => "batch-cancelled",
                 "missing-wait" or "spent-wait" or "replaced-wait" or "switched-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
-                "missing-aim" or "wrong-aim" => "batch-snipe-unconfirmed",
+                "missing-aim" or "wrong-aim" or "one-aim" or "reverse-aims" => "batch-snipe-unconfirmed",
                 "missing-selection" or "wrong-selection" => "batch-wrong-selection",
                 "forged-quantity" => "batch-invalid-frame",
                 "incomplete-picker" => "batch-scene-incomplete",
@@ -769,7 +769,18 @@ internal static partial class Probe
                     if(s.Op=="probe") Deny(q,s,ev,"wrong-tool",m=>m["probeItem"]=site.ProbeItem%1_000_000);
                     if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
                     if(s.Op=="complete" && q.Rewards.Optional.Length>0)
-                        Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
+                    {
+                        string? proof=null;
+                        if(site.EventAction>0)
+                        {
+                            proof=BeginWait(q,s);
+                            Thread.Sleep(checked(1000*MsqWaitTicket.DurationSeconds(site.EventAction)+30));
+                        }
+                        Deny(q,s,ev,"invalid-choice",m=>{
+                            m["choice"]=q.Rewards.Optional.Length;
+                            if(proof!=null) m["waitNonce"]=proof;
+                        });
+                    }
                     if(site.Move!=null)
                         Deny(q,s,ev,"client-landing",m=>m["move"]=site.Move.Pop);
                     if(s.Counter!=null)
@@ -788,11 +799,18 @@ internal static partial class Probe
                         Deny(q,s,ev,"wrong-aim",m=>m["snipeDone"]=site.SnipeScene+1);
                         if(site.Move==null)
                         {
-                        Require((s.Op=="interact" && site.Kind=="eobj" ||
-                            s.Op=="talk" && site.Kind=="npc" && site.ConsumeItem>0) &&
-                            site is {Fade:true,Clips:[],Scenes.Length:3} && site.Scenes[1]==site.SnipeScene,"bad aim sequence");
-                        if(site.ConsumeItem>0)
-                            Deny(q,s,ev,"forged-holding",m=>m["consumeItem"]=site.ConsumeItem);
+                            Require((s.Op=="interact" && site.Kind=="eobj" ||
+                                s.Op=="talk" && site.Kind=="npc" && site.ConsumeItem>0) &&
+                                site is {Fade:true,Clips:[]} && site.Scenes.Length==(site.SnipeAgain>0 ? 5 : 3)
+                                && site.Scenes[1]==site.SnipeScene,"bad aim sequence");
+                            if(site.SnipeAgain>0)
+                            {
+                                Require(site.Scenes[3]==site.SnipeAgain,"bad second aim");
+                                Deny(q,s,ev,"one-aim",m=>m["snipeDone"]=site.SnipeScene);
+                                Deny(q,s,ev,"reverse-aims",m=>m["snipeDone"]=new JsonArray(site.SnipeAgain,site.SnipeScene));
+                            }
+                            if(site.ConsumeItem>0)
+                                Deny(q,s,ev,"forged-holding",m=>m["consumeItem"]=site.ConsumeItem);
                             Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[0],site.Scenes[^1]));
                         }
                     }

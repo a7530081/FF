@@ -1138,7 +1138,8 @@ public sealed partial class RunService
 
     private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
         IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null,
-        MsqBatchRoute? batch=null,bool moogleReport=false,bool leviathanReport=false) => store.Mutate(operation,
+        MsqBatchRoute? batch=null,bool moogleReport=false,bool leviathanReport=false,
+        (MsqBatchCatalog Catalog, MsqWaitTicket? Ticket)? batchWait=null) => store.Mutate(operation,
         leviathanReport ? (object)new { kind = "leviathan-report", operation.CharacterId, questId, npc, choice } :
         moogleReport ? (object)new { kind = "moogle-report", operation.CharacterId, questId, npc, choice } :
         batch != null ? (object)new { kind = "batch-complete", operation.CharacterId, questId, npc, choice } :
@@ -1161,6 +1162,14 @@ public sealed partial class RunService
                 return Refuse("complete",questId,"batch-site-required");
             if (BatchProgressBlock(career, q, 255) is { } reportBlock)
                 return Refuse("complete",questId,reportBlock);
+            // Check the elapsed interaction against the same career that will receive the reward.
+            if (batch.Steps[^1].Sites[0] is { EventAction:>0 } timedSite)
+            {
+                if (batchWait is not {} wait || wait.Ticket is not {} ticket)
+                    return Refuse("complete",questId,"batch-wait-stale");
+                if (ticket.Consume(operation,career.SelectedJobId,wait.Catalog,questId,255,timedSite) is {} issue)
+                    return Refuse("complete",questId,issue);
+            }
             if (batch.Steps[^2].Objectives is {} wanted &&
                 (!log.Active.TryGetValue(questId,out var proof) || !ValidWild(proof,wanted,true)))
                 return Refuse("complete",questId,"batch-field-receipt-required");
