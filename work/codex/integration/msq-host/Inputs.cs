@@ -56,7 +56,9 @@ internal static partial class Probe
     sealed record EnemySpec(int NameId,string Name,int Model,float Scale,float Yaw,int Range,
         float[] Center,float Radius,string Counter,int Scene,int Wave,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-        bool Human=false)
+        bool Human=false,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        JsonElement? Appearance=null)
     {
         internal Vector3 Origin => new(Center[0],Center[1],Center[2]);
     }
@@ -127,6 +129,11 @@ internal static partial class Probe
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
         internal int TradeItem => TradeItems?[0] ?? EventItem;
+        internal string EncounterOp => Kind switch
+        {
+            "enemy"=>"kill", "npc"=>"talk", "eobj"=>"interact",
+            _=>throw new InvalidDataException("unknown encounter site")
+        };
     }
     sealed record Reward(long Gil, int ExpFactor, Item[] Items, Item[] Optional, string Block);
     sealed record Item(int Id, int Count, bool Hq);

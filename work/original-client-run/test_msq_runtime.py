@@ -232,7 +232,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=65, complete=633, wait=80,
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1134, interact=63, complete=633, wait=82,
                                                  arrival=34, deliver=23, say=6, probe=1))
 
     def test_paired_signals_and_timed_search(self):
@@ -795,6 +795,31 @@ class MsqBatchTests(unittest.TestCase):
     def test_search_sites_waves_and_human_appearance(self):
         ids = {67123, 67987, 69983, 70208}
         self.assertEqual(self._replay(only=ids), Counter(accept=4, talk=7, wait=1, complete=4))
+        self._check_search_fights(ids)
+        stage = self.batch.stages[70208, 2]
+        a, b, c, d = stage['triggers']
+        for invalid in ([a,b,c,dict(d, searchCounter='UI8AL')], [dict(a, eventAction=26),b,c,d],
+                        [dict(a, searchOnly=True, searchCounter='UI8AL'),b,c,d]):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(70208, dict(stage, triggers=invalid))
+
+    def test_contact_fights_and_looks(self):
+        ids = {67147, 68078, 68832, 69909}
+        self.assertEqual(self._replay(only=ids), Counter(accept=4, talk=6, wait=2, complete=4))
+        self._check_search_fights(ids)
+        stage = self.batch.stages[69909, 1]
+        npc, = stage['triggers']
+        self.assertEqual((npc['kind'], npc['scenes']), ('npc', [2]))
+        for change in (dict(eventAction=50), dict(scenes=[6,7]), dict(searchOnly=True, searchCounter='UI8AL')):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(69909, dict(stage, triggers=[dict(npc, **change)]))
+        first, *rest = stage['sites']
+        for change in (dict(gear=[]), dict(customize26=[0]*25), dict(modelType=3), dict(main=-1)):
+            patched = dict(first['enemy'], appearance=dict(first['enemy']['appearance'], **change))
+            with self.assertRaises(ValueError):
+                rt._validate_stage(69909, dict(stage, sites=[dict(first, enemy=patched)] + rest))
+
+    def _check_search_fights(self, ids):
         import field_model_lookup
         models = field_model_lookup.FieldModelLookup()
         for (q, seq), stage in self.batch.stages.items():
@@ -806,6 +831,8 @@ class MsqBatchTests(unittest.TestCase):
                 e = s['enemy']
                 row = models.lookup({}, zone, s['actor'], e['nameId'])
                 self.assertEqual(row['modelChara'], e['model'])
+                if 'appearance' in e:
+                    self.assertEqual(row, e['appearance'])
                 if e.get('human'):
                     self.assertEqual((row['modelType'], len(row['customize26'])), (1, 26))
                     row['gear'].clear()
@@ -817,11 +844,18 @@ class MsqBatchTests(unittest.TestCase):
                     group = [s for s in enemies if not t or s['enemy']['range'] == t['instance']]
                     if t:
                         flow.attune_position = tuple(t['position'])
-                        req = self.play(flow, q, t, 'interact', ctx=2*i+1)
-                        self.assertEqual((req['eventAction'], req['waitNonce'], req['op']), (50, 'a'*32, 'interact'))
+                        op = 'talk' if t['kind'] == 'npc' else 'interact'
+                        if op == 'talk':
+                            self.assertIn(flow.table.by_instance[t['instance']], flow.table.visible(flow.mirror, self.plans))
+                        req = self.play(flow, q, t, op, ctx=2*i+1)
+                        self.assertEqual(req['op'], op)
+                        if 'eventAction' in t:
+                            self.assertEqual((req['eventAction'], req['waitNonce']), (50, 'a'*32))
+                        else:
+                            self.assertNotIn('waitNonce', req)
                         seen.add(t['instance'])
                         entry = self._hunt_entry(q, seq, seen)
-                        msg = dict(type='quest-result', ctx=req['ctx'], questId=q, op='interact', slot=1,
+                        msg = dict(type='quest-result', ctx=req['ctx'], questId=q, op=op, slot=1,
                                    accepted=True, entry=entry)
                         self.assertEqual(flow.on_rules(msg).finished, [q])
                         self.assertTrue(flow.on_rules(msg).ignored_reply)
@@ -843,12 +877,6 @@ class MsqBatchTests(unittest.TestCase):
                         self.assertEqual(fresh.active[q], flow.mirror.active[q])
                         self.assertIs(self.batch._current(flow, q), self.batch.stages[q, entry['seq']])
                 self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
-        stage = self.batch.stages[70208, 2]
-        a, b, c, d = stage['triggers']
-        for invalid in ([a,b,c,dict(d, searchCounter='UI8AL')], [dict(a, eventAction=26),b,c,d],
-                        [dict(a, searchOnly=True, searchCounter='UI8AL'),b,c,d]):
-            with self.assertRaises(ValueError):
-                rt._validate_stage(70208, dict(stage, triggers=invalid))
 
     def test_triggered_hunts(self):
         self._check_triggers(((67195, 2, 399, 3, {'UI8AL'}),

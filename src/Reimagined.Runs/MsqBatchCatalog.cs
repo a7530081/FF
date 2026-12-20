@@ -31,7 +31,7 @@ public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSit
     public IReadOnlyList<MsqBatchSite>? ActionTargets(string action) =>
         Op switch
         {
-            "kill" => action == "interact" ? Triggers : null,
+            "kill" => action == (Triggers is [{Kind:"npc"}] ? "talk" : "interact") ? Triggers : null,
             "mixed" when action is "wait" or "talk" => Sites.Where(t=>(t.EventAction>0)==(action=="wait")).ToArray(),
             "mixed" => null,
             _ => action == Op ? Sites : null
@@ -53,7 +53,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "7c94ce6db9df8071530d1e64e2ead4c338a0da31425adc0a753c109af6522ba7";
+    public const string IndexHash = "ba9debb5b9eb43f0c91e52111a7e30eba17019e516024359287216cd7a2a14c7";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -320,7 +320,8 @@ public sealed partial class MsqBatchCatalog
                 return hunt;
             }
             Need(triggers.GetArrayLength() is >=1 and <=4,"invalid encounter trigger count");
-            var objects=triggers.EnumerateArray().Select(t=>Site(t,"interact",seq,trigger:true)).ToArray();
+            var objects=triggers.EnumerateArray().Select(t=>
+                Site(t,Text(t,"kind")=="npc" ? "talk" : "interact",seq,trigger:true)).ToArray();
             var meter=value.TryGetProperty("huntGroupCounter",out _) ? Text(value,"huntGroupCounter") : null;
             var groups=hunt.Sites.GroupBy(s=>s.Enemy!.Range).ToDictionary(g=>g.Key,g=>g.ToArray());
             var fields=groups.Values.Select(g=>g[0].Enemy!.Counter).Where(f=>f.Length>0)
@@ -329,19 +330,21 @@ public sealed partial class MsqBatchCatalog
                 objects.Count(t=>t.SearchCounter==null)==groups.Count &&
                 objects.Select(t=>t.Actor).Distinct().Count()==objects.Length &&
                 objects.Select(t=>t.Instance).Distinct().Count()==objects.Length &&
-                objects.SelectMany(t=>t.Scenes).Distinct().Count()==2*objects.Length &&
+                objects.SelectMany(t=>t.Scenes).Distinct().Count()==objects.Sum(t=>t.Scenes.Length) &&
                 fields.Distinct().Count()==fields.Length, "ambiguous encounter triggers");
             foreach (var t in objects)
             {
-                Need(t.Kind=="eobj" && t.Territory==hunt.Sites[0].Territory && t.Scenes is [>0,_] &&
-                    t.Scenes[1]==t.Scenes[0]+1 && t.Clips.Length==0 && !t.Fade && t.Move==null &&
-                    hunt.Sites.All(s=>s.Instance!=t.Instance), "invalid encounter object");
+                bool contact=t.Kind=="npc" && objects.Length==1 && t.Scenes is [>0] && t.EventAction==0;
+                Need((contact || t.Kind=="eobj" && t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1) &&
+                    t.Territory==hunt.Sites[0].Territory && t.Clips.Length==0 && !t.Fade && t.Move==null &&
+                    t.Picker==null && t.Signal==null && t.SnipeScene==0 && hunt.Sites.All(s=>s.Instance!=t.Instance),
+                    "invalid encounter contact");
                 if (t.SearchCounter!=null)
                     Need(!groups.ContainsKey(t.Instance),"search cannot also spawn enemies");
                 else
                     Need(groups.TryGetValue(t.Instance,out var group) && group.All(s=>
                         s.Enemy is { Radius:6 } e && e.Center==t.Position && e.Scene==t.Scenes[^1] &&
-                        (t.EventAction>0 || e.Wave==1 && (e.Counter.Length>0 || objects.Length==1 && group.Length==2))),
+                        (t.EventAction>0 || e.Wave==1 && (contact || e.Counter.Length>0 || objects.Length==1 && group.Length==2))),
                         "unbound encounter trigger");
             }
             return hunt with {Triggers=Array.AsReadOnly(objects),HuntGroupCounter=meter};
@@ -442,6 +445,21 @@ public sealed partial class MsqBatchCatalog
             var e=s.GetProperty("enemy");
             string[] fields=["nameId","name","model","scale","yaw","range","center","radius","counter","scene","wave"];
             bool human=e.TryGetProperty("human",out var type) && type.GetBoolean();
+            if (e.TryGetProperty("appearance",out var look))
+            {
+                fields=[..fields,"appearance"];
+                string[] keys=["modelChara","scale","modelType","npcEquip","main","off","gear"];
+                Shape(look,human ? [..keys,"bnpcCustomize","customize26"] : keys);
+                Need(Number(look,"modelChara")==Number(e,"model") &&
+                    look.GetProperty("scale").GetSingle()==e.GetProperty("scale").GetSingle() &&
+                    Number(look,"modelType")==(human ? 1 : 2) && Number(look,"npcEquip")>0 &&
+                    look.GetProperty("main").TryGetUInt64(out _) && look.GetProperty("off").TryGetUInt64(out _) &&
+                    look.GetProperty("gear").GetArrayLength()==10 &&
+                    look.GetProperty("gear").EnumerateArray().All(p=>p.TryGetUInt64(out _)) &&
+                    (!human || Number(look,"bnpcCustomize")>0 && look.GetProperty("customize26").GetArrayLength()==26 &&
+                        look.GetProperty("customize26").EnumerateArray().All(v=>v.TryGetByte(out _))),
+                    "invalid encounter appearance");
+            }
             Shape(e,human ? [..fields,"human"] : fields);
             var info=new MsqBatchEnemy(Number(e,"nameId"),Text(e,"name"),Number(e,"model"),
                 e.GetProperty("scale").GetSingle(),e.GetProperty("yaw").GetSingle(),Number(e,"range"),
@@ -657,6 +675,7 @@ public sealed partial class MsqBatchCatalog
                 "invalid timed reward");
         else if (prelude)
             Need(op == "complete" && kind == "npc" && (move == null || prompted || reportReturn || previewLanding ||
+                 !trade && !site.Fade && three && clips.Length==1 && clips[0]==scenes[1] && move.Territory==territory ||
                  !trade && pair && (site.Fade && clips.Length == 0 ||
                     !site.Fade && lastFilm && move.Territory==territory)) &&
                 reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm || previewLanding ||
@@ -688,12 +707,17 @@ public sealed partial class MsqBatchCatalog
     private static QuestStepDef Projection(MsqBatchStage stage)
     {
         if (stage.Op == "wild") return new(stage.Seq,"batch-wild",[],[]){WildTargets=stage.Objectives};
-        if (stage.Op == "kill") return new(stage.Seq, "batch-kill", [], [])
+        if (stage.Op == "kill")
         {
-            BatchHunt = stage,
-            TargetEobjs = stage.Triggers?.Select(t=>t.Actor).ToArray() ?? [],
-            TargetEobjPlacements = stage.Triggers?.Select(t=>(t.Actor,t.Instance)).ToHashSet() ?? []
-        };
+            var objects=stage.Triggers?.Where(t=>t.Kind=="eobj").ToArray() ?? [];
+            var npcs=stage.Triggers?.Where(t=>t.Kind=="npc").Select(t=>t.Actor).ToArray() ?? [];
+            return new(stage.Seq,"batch-kill",npcs,[])
+            {
+                BatchHunt=stage,
+                TargetEobjs=objects.Select(t=>t.Actor).ToArray(),
+                TargetEobjPlacements=objects.Select(t=>(t.Actor,t.Instance)).ToHashSet()
+            };
+        }
         if (stage.Op is "blocked" or "arrival" or "probe") return new(stage.Seq, stage.Op, [], []);
         if (stage.Op=="mixed")
         {

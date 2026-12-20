@@ -247,28 +247,32 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     "unverified trigger and encounter placement")
             for t in objects:
                 order = t["scenes"]
-                require(t["kind"] == "eobj" and not t["fade"] and not t["clips"] and
+                require((t["kind"] == "eobj" and len(order) == 2 and order[1] == order[0]+1
+                         or t["kind"] == "npc" and len(objects) == len(order) == 1 and "eventAction" not in t)
+                        and not t["fade"] and not t["clips"] and
                         ("eventAction" not in t or integer(t["eventAction"]) and t["eventAction"] == 50) and
                         ("searchOnly" not in t and "searchCounter" not in t or t.get("searchOnly") is True
                          and t.get("searchCounter") in ("UI8AL","UI8BH") and "eventAction" in t) and
-                        len(order) == 2 and order[1] == order[0]+1 and all(script[n] == 1 for n in order) and
+                        all(script[n] == 1 for n in order) and
                         all(s["enemy"]["center"] == t["position"] and s["enemy"]["scene"] == order[-1]
                             and s["territory"] == t["territory"] for s in sites if s["enemy"]["range"] == t["instance"]),
                         "invalid trigger identity")
             return
         require(set(stage) == fields and stage["block"] == "" and stage["seq"] == seq
                 and 1 <= seq < 255 and source["type"] == "kill"
-                and type(sites) is list and 0 < len(sites) == len(source["kills"]) <= 8,
+                and type(sites) is list and 0 < len(sites) <= 8 and 0 < len(source["kills"]) <= len(sites),
                 "invalid encounter stage")
         available = {}
         for k in source["kills"]:
-            if "levelRow" not in k:
-                require(verified_hunt == stage, "unreviewed nested encounter placement")
-                point, = k["placement"]["levelRows"]
-                require(point["levelType"] == 9 and point.get("levelObject", k["bnpcBaseId"]) == k["bnpcBaseId"],
-                        "mismatched encounter placement")
-                k = dict(point, bnpcBaseId=k["bnpcBaseId"])
-            available[k["levelRow"]] = k
+            if "levelRow" in k:
+                require(k["levelRow"] not in available, "duplicate encounter row")
+                available[k["levelRow"]] = k
+                continue
+            require(verified_hunt == stage and k["placement"]["levelRows"], "unreviewed nested encounter placement")
+            for point in k["placement"]["levelRows"]:
+                require(point["levelType"] == 9 and point.get("levelObject", k["bnpcBaseId"]) == k["bnpcBaseId"]
+                        and point["levelRow"] not in available, "mismatched encounter placement")
+                available[point["levelRow"]] = dict(point, bnpcBaseId=k["bnpcBaseId"])
         require(len(available) == len(sites), "ambiguous encounter placement")
         for site in sites:
             k = available.pop(site.get("instance"), None)
@@ -458,6 +462,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         opening_film = (verified_contact == stage and "eventItem" not in site and site["fade"]
                         and site.get("move", {}).get("territory") == site["territory"]
                         and site["scenes"] == [reward-1, reward] and site["clips"] == [reward-1])
+        middle_film = (verified_contact == stage and "eventItem" not in site and not site["fade"]
+                       and "prompt" not in site and site.get("move", {}).get("territory") == site["territory"]
+                       and site["scenes"] == [reward-2, reward-1, reward] and site["clips"] == [reward-1])
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         if timed_reward:
             require(site["eventAction"] == 1 and integer(reward, 4, 65535)
@@ -466,7 +473,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     "invalid timed reward sequence")
         else:
             require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
-                    or report_return or opening_film or pair and "eventItem" not in site and
+                    or report_return or opening_film or middle_film or pair and "eventItem" not in site and
                     (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
                      and site["move"]["territory"] == site["territory"]))
                     and integer(reward, 2, 65535) and (pair or opening_film or final_movie or
@@ -707,7 +714,7 @@ def compile_row(ctx, adapters):
                 stages = candidate
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
-    for original, stage in zip(source, stages, strict=True):
+    for pos, (original, stage) in enumerate(zip(source, stages, strict=True)):
         trade = None
         contact = stage if stages is reviewed else None
         following = seqs[seqs.index(stage["seq"]) + 1] if stage["seq"] != 255 else None
@@ -740,7 +747,12 @@ def compile_row(ctx, adapters):
                     ctx, original, seqs[seqs.index(stage["seq"]) + 1], "special-objective")
                 require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
         verified = None
-        if stage["op"] == "kill" and stages is reviewed and (
+        project_look = False
+        if (stage["op"] == "kill" and stages is reviewed and
+                any(provider.matches(ctx, stage) for provider in middle.ENCOUNTER_BINDERS)):
+            verified = stage
+            project_look = True
+        elif stage["op"] == "kill" and stages is reviewed and (
                 middle.msq_wave_search.matches(ctx,stage) or middle.msq_winter_search.matches(ctx,stage)
                 or middle.msq_patrol_hunt.matches(ctx,stage)):
             verified = stage
@@ -760,6 +772,8 @@ def compile_row(ctx, adapters):
                 contact = stage
         validate_stage(original, stage, script, verified_delivery=trade, verified_hunt=verified,
                        verified_search=verified_search, verified_contact=contact)
+        if project_look:
+            stages[pos] = middle.msq_actor_appearance.project(stage)
         for site in stage["sites"] + stage.get("triggers", []) + ([stage["departure"]] if "departure" in stage else []):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")

@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '7c94ce6db9df8071530d1e64e2ead4c338a0da31425adc0a753c109af6522ba7'
+INDEX_SHA256 = 'ba9debb5b9eb43f0c91e52111a7e30eba17019e516024359287216cd7a2a14c7'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -65,6 +65,19 @@ _HUMAN_ROWS = {(397, 4377, 3894): 4377, (397, 4378, 3894): 4378,
                (397, 4379, 3894): 4377, (612, 7553, 2234): 7221}
 
 
+def _validate_appearance(e, human):
+    look = e['appearance']
+    fields = 'modelChara scale modelType npcEquip main off gear' + (' bnpcCustomize customize26' if human else '')
+    _require(_keys(look, fields) and type(look['modelChara']) is int and look['modelChara'] == e['model']
+             and type(look['scale']) in (int, float) and look['scale'] == e['scale']
+             and type(look['modelType']) is int and look['modelType'] == (1 if human else 2)
+             and _ident(look['npcEquip']) and isinstance(look['gear'], list) and len(look['gear']) == 10
+             and all(type(n) is int and 0 <= n < 2**64 for n in (look['main'], look['off'], *look['gear']))
+             and (not human or _ident(look['bnpcCustomize']) and isinstance(look['customize26'], list)
+                  and len(look['customize26']) == 26 and all(type(n) is int and 0 <= n <= 255 for n in look['customize26'])),
+             'invalid MSQ enemy appearance')
+
+
 def _validate_hunt(sites, triggered=False):
     _require(1 <= len(sites) <= 8, 'invalid MSQ encounter size')
     groups = {}
@@ -75,10 +88,12 @@ def _validate_hunt(sites, triggered=False):
                  and _point(s['position']) and s['territory'] == sites[0]['territory'], 'invalid MSQ enemy')
         e = s['enemy']
         human = isinstance(e, dict) and e.get('human') is True
-        _require(_keys(e, 'nameId name model scale yaw range center radius counter scene wave' + (' human' if human else ''))
+        look = isinstance(e, dict) and 'appearance' in e
+        keys = 'nameId name model scale yaw range center radius counter scene wave'
+        _require(_keys(e, keys + (' human' if human else '') + (' appearance' if look else ''))
                  and all(_ident(e[k]) for k in ('nameId', 'range', 'scene', 'wave'))
                  and (type(e['model']) is int and e['model'] == 0 and e['scale'] == 1
-                      and (s['territory'], s['actor'], e['nameId']) in _HUMAN_ROWS if human else _ident(e['model']))
+                      and (look or (s['territory'], s['actor'], e['nameId']) in _HUMAN_ROWS) if human else _ident(e['model']))
                  and e['scene'] <= 65535 and e['wave'] <= 8 and _point(e['center'])
                  and isinstance(e['name'], str) and e['name'].strip() and len(e['name']) <= 128
                  and e['counter'] in (('', 'UI8AL', 'UI8BH', 'UI8BL') if triggered else ('', 'UI8AL', 'UI8BH'))
@@ -86,6 +101,8 @@ def _validate_hunt(sites, triggered=False):
                  and all(type(e[k]) in (int, float) for k in ('scale', 'yaw', 'radius'))
                  and abs(e['yaw']) <= math.tau and 0 < e['radius'] <= 100 and 0 < e['scale'] <= 10,
                  'invalid MSQ enemy metadata')
+        if look:
+            _validate_appearance(e, human)
         groups.setdefault(e['range'], []).append(e)
     _require(_ids([s['instance'] for s in sites]), 'ambiguous MSQ enemy layout')
     for group in groups.values():
@@ -113,13 +130,15 @@ def _validate_triggers(qid, stage, groups):
             _require(timed and target.pop('searchOnly') is True and target.get('searchCounter') in ('UI8AL', 'UI8BH'),
                      'invalid search flag')
             fields.append(target.pop('searchCounter'))
-        _validate_site(qid, 'interact', target)
+        contact = target.get('kind') == 'npc'
+        _validate_site(qid, 'talk' if contact else 'interact', target)
         scenes = trigger['scenes']
         group = groups.get(trigger['instance'], [])
         _require(bool(group) != search and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
-                 and scenes == [scenes[0], scenes[0]+1] and not trigger['clips'] and not trigger['fade']
+                 and (len(objects) == 1 and len(scenes) == 1 and not timed if contact else
+                      scenes == [scenes[0], scenes[0]+1]) and not trigger['clips'] and not trigger['fade']
                  and all(e['radius'] == 6 and e['center'] == trigger['position'] and e['scene'] == scenes[-1]
-                         and (timed or e['wave'] == 1 and (e['counter'] or len(objects) == 1 and len(sites) == 2))
+                         and (timed or e['wave'] == 1 and (contact or e['counter'] or len(objects) == 1 and len(sites) == 2))
                          for e in group), 'unbound MSQ hunt trigger')
     _require(len(fields) == len(set(fields)) and set(groups) == {
         t['instance'] for t in objects if 'searchOnly' not in t}, 'ambiguous MSQ hunt counters')
@@ -368,7 +387,10 @@ def _validate_site(qid, op, site, departure=None):
         opening_film = (site.get('fade') is True and len(site.get('scenes', [])) == 2
                         and site.get('clips') == site['scenes'][:1] and 'eventItem' not in site
                         and 'prompt' not in site and site.get('move', {}).get('territory') == site['territory'])
-        _require(op == 'complete' and (timed_reward or site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or opening_film or
+        middle_film = (site.get('fade') is False and len(site.get('scenes', [])) == 3
+                       and site.get('clips') == site['scenes'][1:2] and 'eventItem' not in site
+                       and 'prompt' not in site and site.get('move', {}).get('territory') == site['territory'])
+        _require(op == 'complete' and (timed_reward or site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or opening_film or middle_film or
                  site.get('fade') is True and not site.get('clips') and 'eventItem' not in site))
                  and _ident(site['rewardScene']), 'invalid report prelude')
         keys += ' rewardScene'
@@ -669,7 +691,7 @@ def _hunt_models(directory, digest):
             for site in stage['sites']:
                 e = site['enemy']
                 key = site['territory'], site['actor'], e['nameId']
-                model = e['model'], e['scale']
+                model = e['model'], e['scale'], e.get('appearance')
                 _require(result.setdefault(key, model) == model, 'ambiguous MSQ enemy model')
     return result
 
@@ -683,6 +705,8 @@ def _human_appearances(directory):
 
 def hunt_model(territory, base, name):
     item = _hunt_models(DIRECTORY, INDEX_SHA256).get((territory, base, name)) if enabled() else None
+    if item and item[2] is not None:
+        return deepcopy(item[2])
     if item and item[0] == 0:
         return deepcopy(_human_appearances(DIRECTORY)[territory, base, name])
     return dict(modelChara=item[0], modelType=3, scale=item[1]) if item else {}
@@ -818,7 +842,7 @@ def _target(table, s, site):
 
 def _action(stage, site):
     if 'triggers' in stage:
-        return 'interact'
+        return 'talk' if site['kind'] == 'npc' else 'interact'
     if stage['op'] == 'mixed':
         return 'wait' if 'eventAction' in site else 'talk'
     return 'depart' if site is stage.get('departure') else stage['op']

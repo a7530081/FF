@@ -262,15 +262,15 @@ def report(name, folder):
                 meters = Counter()
                 while len(steps) < len(progress) and (available or triggers):
                     hit = progress[len(steps)]
-                    if hit["op"] == "interact":
+                    if hit["op"] in ("interact", "talk"):
                         trigger = triggers.pop(hit["instance"], None)
-                        check(trigger and "kill" not in hit and trigger["kind"] == "eobj"
+                        check(trigger and "kill" not in hit and trigger["kind"] == ("eobj" if hit["op"]=="interact" else "npc")
                               and (hit["next"] == st["seq"]) == bool(available or triggers),
                               f"{qid}: repeated or unknown trigger")
                         if trigger.get("searchOnly"):
                             meters[trigger["searchCounter"]] = 1
                         seen.append(trigger["instance"])
-                        steps.append(dict(seq=st["seq"], op="interact", sites=[trigger], block=""))
+                        steps.append(dict(seq=st["seq"], op="talk" if trigger["kind"]=="npc" else "interact", sites=[trigger], block=""))
                         continue
                     proof = hit.get("kill")
                     site = available.pop(hit["instance"], None)
@@ -296,7 +296,7 @@ def report(name, folder):
                     check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if pending else []),
                           f"{qid}: inconsistent kill progress")
                     steps.append(dict(st, sites=[site]))
-                steps.extend(dict(seq=st["seq"], op="interact", sites=[trigger], block="") for trigger in triggers.values())
+                steps.extend(dict(seq=st["seq"], op="talk" if trigger["kind"]=="npc" else "interact", sites=[trigger], block="") for trigger in triggers.values())
                 steps.extend(dict(st, sites=[site]) for site in available.values())
                 continue
             if len(st["sites"]) <= 1:

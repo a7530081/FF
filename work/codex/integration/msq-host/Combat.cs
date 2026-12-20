@@ -1,6 +1,8 @@
 using System.Numerics;
+using System.Reflection;
 using System.Text.Json.Nodes;
 using Reimagined.Combat;
+using Reimagined.Runs;
 using Reimagined.Server;
 
 internal static partial class Probe
@@ -24,16 +26,19 @@ internal static partial class Probe
         {
             if(triggers.Length!=triggers.Select(t=>t.Instance).Distinct().Count() ||
                 triggers.Length!=triggers.Select(t=>t.Actor).Distinct().Count() ||
-                triggers.Any(t=>t is not {Kind:"eobj",Actor:>0,Instance:>0,Position.Length:3,
-                    Scenes:[>0,_],Clips:[],Fade:false,Enemy:null,Move:null,Flag:null,EventAction:0 or 50,EventItem:0,SnipeScene:0} ||
-                    t.Scenes[1]!=t.Scenes[0]+1 || t.Territory!=sites[0].Territory || !float.IsFinite(t.Point.LengthSquared()) ||
+                triggers.Any(t=>t is not {Actor:>0,Instance:>0,Position.Length:3,Clips:[],Fade:false,
+                    Enemy:null,Move:null,Flag:null,EventItem:0,SnipeScene:0} ||
+                    !(t is {Kind:"npc",Scenes:[>0],EventAction:0,SearchOnly:false} ||
+                      t is {Kind:"eobj",Scenes:[>0,_],EventAction:0 or 50} && t.Scenes[1]==t.Scenes[0]+1) ||
+                    t.Territory!=sites[0].Territory || !float.IsFinite(t.Point.LengthSquared()) ||
                     sites.Any(s=>s.Instance==t.Instance))) return false;
-            if(triggers.SelectMany(t=>t.Scenes).Distinct().Count()!=triggers.Length*2 ||
+            if(triggers.SelectMany(t=>t.Scenes).Distinct().Count()!=triggers.Sum(t=>t.Scenes.Length) ||
                 !triggers.Where(t=>!t.SearchOnly).Select(t=>t.Instance).ToHashSet()
                     .SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
                 sites.Any(s=>s.Enemy is not {Wave:>=1 and <=8,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH" or ""} e ||
                     !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin &&
-                        (t.EventAction==50 || e.Wave==1 && (e.Counter.Length>0 || triggers.Length==1 && sites.Length==2)))))
+                        (t.EventAction==50 || e.Wave==1 && (t.Kind=="npc" || e.Counter.Length>0 ||
+                            triggers.Length==1 && sites.Length==2)))))
                 return false;
             // Count an empty counter as unbound. Each bound nibble belongs to one group.
             var counters=new HashSet<string>();
@@ -117,7 +122,7 @@ internal static partial class Probe
             yield break;
         }
         foreach(var site in EncounterOrder(step))
-            yield return (step.Seq,site.Enemy==null ? "interact" : "kill");
+            yield return (step.Seq,site.EncounterOp);
     }
 
     static bool ValidDefeats(Stage step,Evidence ev)
@@ -137,7 +142,7 @@ internal static partial class Probe
                 (last ? next<=step.Seq : next!=step.Seq)) return false;
             if(target.Enemy==null)
             {
-                if(p.Op!="interact" || p.Kill!=null || !(p.Distance<=6) ||
+                if(p.Op!=target.EncounterOp || p.Kill!=null || !(p.Distance<=6) ||
                     p.Instance!=target.Instance || !target.Scenes.SequenceEqual(p.Scenes)) return false;
                 triggers++;
                 if(target.EventAction>0) timed++;
@@ -262,10 +267,26 @@ internal static partial class Probe
             var prefix=$"qq{row.Id}.";
             var triggers=step.Triggers??[];
             if(triggers.Length!=0)
-                Require(quests.Find(row.Id)?.Step(step.Seq) is {Type:"batch-kill"} projected &&
-                    projected.TargetEobjs.SequenceEqual(triggers.Select(t=>t.Actor)) &&
-                    projected.TargetEobjPlacements.SetEquals(triggers.Select(t=>(t.Actor,t.Instance))),
+            {
+                var objects=triggers.Where(t=>t.Kind=="eobj").ToArray();
+                var npcs=triggers.Where(t=>t.Kind=="npc").ToArray();
+                var projected=quests.Find(row.Id)?.Step(step.Seq);
+                Require(projected is {Type:"batch-kill"} &&
+                    projected.TargetNpcs.SequenceEqual(npcs.Select(t=>t.Actor)) &&
+                    projected.TargetEobjs.SequenceEqual(objects.Select(t=>t.Actor)) &&
+                    projected.TargetEobjPlacements.SetEquals(objects.Select(t=>(t.Actor,t.Instance))),
                     "wrong trigger projection");
+                // NPC positions are carried by the projected hunt rather than a separate placement set.
+                if(npcs.Length!=0)
+                {
+                    var hunt=typeof(QuestStepDef).GetProperty("BatchHunt",
+                        BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public)?.GetValue(projected);
+                    Require(hunt is MsqBatchStage {Triggers:{} bound} &&
+                        bound.Where(t=>t.Kind=="npc").Select(t=>(t.Actor,t.Instance,t.Territory,t.Position))
+                            .SequenceEqual(npcs.Select(t=>(t.Actor,t.Instance,t.Territory,t.Point))),
+                        "wrong NPC hunt placement");
+                }
+            }
             var opened=new HashSet<int>();
             var credited=new HashSet<int>();
             bool resumed=false;
@@ -435,7 +456,7 @@ internal static partial class Probe
             string? Trigger(Site site,Site[] wave)
             {
                 if(!fields.IsField(site.Territory)) return "field-unavailable";
-                var action=new Stage(step.Seq,"interact",[site],"");
+                var action=new Stage(step.Seq,site.EncounterOp,[site],"");
                 if(Place(site,true) is {} far) return far;
                 if(triggers.Length>=3 && credited.Count>0 && !site.SearchOnly) RestBetweenGroups();
                 Deny(row,action,ev,"outside-range");
@@ -444,16 +465,23 @@ internal static partial class Probe
                 var decoy=wave.FirstOrDefault()??step.Sites[0];
                 DenyKill(row,step,ev,decoy);
                 Deny(row,action,ev,"wrong-instance",m=>m["instance"]=decoy.Instance);
-                Deny(row,action,ev,"wrong-trigger",m=>m["eobj"]=site.Actor+1);
+                Deny(row,action,ev,"wrong-trigger",m=>m[site.Kind]=site.Actor+1);
+                if(site.Kind=="npc")
+                {
+                    Deny(row,action,ev,"fake-object",m=>m["eobj"]=site.Actor);
+                    if(triggers.All(t=>t.Kind=="npc"))
+                        Deny(row,action,ev,"wrong-trigger-op",m=>m["op"]="interact");
+                }
                 Deny(row,action,ev,"cancelled",m=>m["result"]=0);
-                Deny(row,action,ev,"missing-trigger-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
+                Deny(row,action,ev,"missing-trigger-scene",m=>m["scenes"]=
+                    site.Scenes.Length==1 ? new JsonArray() : new JsonArray(site.Scenes[^1]));
                 Deny(row,action,ev,"fabricated-count",m=>m["count"]=Math.Max(1,wave.Length));
                 Require(Placements([]),"unopened group queued");
                 var at=Feet;
                 var reply=SendStage(row,action,ev,out var nonce);
                 Require((bool?)reply["accepted"]==true && (bool?)reply["completeFlag"]!=true &&
                     reply["reward"]==null && Zone==site.Territory && Feet==at && opened.Add(site.Instance),
-                    "object trigger refused or changed location "+Reason(reply));
+                    "hunt trigger refused or changed location "+Reason(reply));
                 UpdateExpected();
                 CheckEntry(reply["entry"]!.AsObject());
                 Journal();
@@ -521,7 +549,7 @@ internal static partial class Probe
                 // Reject replay while out of combat. Leave the sphere, then
                 // return without issuing any interaction on the fresh approach.
                 if(Place(trigger) is {} first) return first;
-                var action=new Stage(step.Seq,"interact",[trigger],"");
+                var action=new Stage(step.Seq,trigger.EncounterOp,[trigger],"");
                 Deny(row,action,ev,"repeat-trigger-after-login");
                 if(trigger.EventAction!=0) Deny(row,action,ev,"repeat-begin-after-login",begin:true);
                 if(Place(trigger,true) is {} far) return far;

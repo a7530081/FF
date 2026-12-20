@@ -143,7 +143,7 @@ internal static partial class Probe
         }
 
         static bool NeedsFieldGear(Row row) => row.Steps.Any(s=>s.Op=="wild" ||
-            s.Op=="kill" && (s.Triggers?.Any(t=>t.EventAction>0)==true || s.Sites.Any(t=>t.Enemy?.Human==true)));
+            s.Op=="kill" && (s.Triggers?.Any(t=>t.EventAction>0)==true || s.Sites.Any(t=>t.Enemy is {Human:true} or {Appearance:not null})));
 
         // The recommendation track stops at 50. For later field objectives,
         // resolve the main hand and armour against this host's loaded TC rows.

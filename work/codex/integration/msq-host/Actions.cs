@@ -230,6 +230,8 @@ internal static partial class Probe
                     Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
                     Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
                 }
+                if(s.Op=="wait" && site is {EventAction:50,Move:null,Scenes:[_,_],Clips:[_]})
+                    Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
                 if(site.Prompt!=null || s.Op is "complete" or "interact")
                 {
                     var cancelled=BeginWait(q,s);
@@ -308,6 +310,7 @@ internal static partial class Probe
                 "repeat-contact" or "repeat-after-login" or "repeat-wait-begin" or "repeat-begin-after-login" or
                     "repeat-trigger" or "repeat-trigger-after-login" => "already-credited",
                 "wrong-trigger" => "batch-wrong-target",
+                "wrong-trigger-op" => "batch-stage-blocked",
                 "missing-trigger-scene" => "batch-scene-incomplete",
                 "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" or
                     "forged-trade-list" => "batch-invalid-frame",
