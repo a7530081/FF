@@ -1,4 +1,4 @@
-"""Offline bridge regression for the active memo and coral prompts."""
+"""Offline bridge regression for memo, coral and key interactions."""
 import os
 import struct
 import sys
@@ -14,10 +14,25 @@ import e3_exp as e3
 import event_packets as ep
 
 
-def replay(colour, mode):
+def check_key_spawn(b, out, base, not_targetable, drop=None):
+    # The bridge can handle synthetic Talk even if ObjectSpawn makes the key unselectable.
+    aid, row = b._sas_entity(base)
+    packets = [pl for name, pl, _ in out if name == 'ObjectSpawn' and struct.unpack_from('<I', pl, 4)[0] == base]
+    assert len(packets) == 1 and row and row['shown'], (base, len(packets), row)
+    packet = packets[0]
+    assert packet[2] == not_targetable, (base, packet[2], not_targetable)
+    assert struct.unpack_from('<II', packet, 8) == (aid, row['layout'])
+    if drop is not None:
+        assert tuple(row['pos']) == drop and packet[0x34:0x40] == struct.pack('<3f', *drop)
+
+
+def replay(colour, mode, *, byte2=None):
     out = []
     with patch.dict(os.environ, dict(OF_DUTY='1', OF_DUTY_INTRO='1', OF_DUTY_EOBJ_HANDLER=mode,
                                     OF_DUTY_SASTASHA_GATE='1', OF_DUTY_CORAL_COLOUR=colour), clear=True):
+        if byte2 is not None:
+            os.environ['OF_DUTY_EOBJ_BYTE2'] = str(byte2)
+        not_targetable = int(mode != 'coral') if byte2 is None else byte2
         b = object.__new__(bf.BridgeConn)
         b.lock = threading.RLock()
         b.player = 0x10000005
@@ -36,6 +51,8 @@ def replay(colour, mode):
 
         b._duty_client_trigger(struct.pack('<H', e3.TRIGGER_FINISH_ZONING) + bytes(30))
         sas = b.duty_sas
+        check_key_spawn(b, out, 2000256, not_targetable)
+        assert all(b._sas_entity(key)[0] is None for key in (2000250, 2000255))
         memo = sas.d['memo'][colour]
         coral = sas.d['coral'][colour]
         def click(base, wrong=False):
@@ -133,8 +150,28 @@ def replay(colour, mode):
             assert sas.var0 == 1
 
 
+            # Replay the two existing drop callbacks with distinct synthetic positions.
+            for holder, key, drop in (('keyholder', 2000250, (-108.5, 14.625, 155.25)),
+                                      ('cqReaver', 2000255, (-95.5, 19.75, 177.0))):
+                out.clear()
+                b.r_duty_mob(dict(ev='dead', layout=sas.d[holder], x=drop[0], y=drop[1], z=drop[2]))
+                check_key_spawn(b, out, key, not_targetable, drop)
+                if key == 2000250 and not not_targetable:
+                    b.pos = drop
+                    key_row = b._sas_entity(key)[1]
+                    assert click(key, True) == ['EventFinish', 'Conditions']
+                    assert click(key) == ['EventStart', 'EventPlay']
+                    assert 'ActorControlTarget' in answer(0) and 'cq_key' not in sas.flags
+                    _, collect = timer.call_args.args
+                    collect()
+                    assert 'cq_key' in sas.flags and not key_row['shown'] and not b.duty_gimmick_talk
+                    count = timer.call_count
+                    assert click(key) == ['EventFinish', 'Conditions'] and timer.call_count == count
+
+
 if __name__ == '__main__':
     for mode in ('0', 'coral'):
         for colour in ('blue', 'red', 'green'):
             replay(colour, mode)
-    print('PASS 6 Sastasha memo and coral bridge cases including rejected and stale interactions')
+    replay('green', 'coral', byte2=1)
+    print('PASS 7 Sastasha bridge cases covering memo, coral, key target flags, drop positions and stale interactions')

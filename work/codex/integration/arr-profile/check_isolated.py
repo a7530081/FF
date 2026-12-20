@@ -67,9 +67,9 @@ def catalog(folder):
         if name.endswith("-sastasha-check"):
             old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
             need(result == {**old, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1",
-                            "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
+                            "OF_SASTASHA_PRESENCE": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
         else:
-            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG"} & result.keys()), name + " leaked probe")
+            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG", "OF_SASTASHA_PRESENCE"} & result.keys()), name + " leaked probe")
         observed[name] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return observed
 

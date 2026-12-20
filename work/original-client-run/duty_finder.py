@@ -1,29 +1,21 @@
 """E26-duty: the minimal Duty Finder path (OF_DUTY=1 and OF_DUTY_WIRE tokens finder-log / finder / finder-auto / finder-797 / finder-929).
 
-ENGINEERING ONLY. No packet of the Duty Finder has ever been captured from or accepted by the client. Pure parsers and builders plus the
-entry points duty_wire.py calls. With no finder token nothing here sends, logs or keeps state.
+Isolated CFC 4 run 6: the client sent 330, displayed a ready prompt after 871 / 388,
+then replied with eight bytes on 929. First byte 0 was accept, 1 decline; the other
+seven bytes were zero. 797 continued periodically after decline and even inside
+the instance. Whether immediate state 0 restores the client UI is still unverified.
+See work/codex/takeover3/sastasha-live6.md and work/e26/ref/duty.md section 3.
+Other layouts, queue flags and the use of opcode 120 remain unconfirmed.
 
-Evidence (work/e26/ref/duty.md section 3, work/e26/ref/protocol-map.md section 3.1):
-  C2S 330 QueueDuties, 40 B: +0 u8, +8 u64 settings, +0x1A 5 x u16 ContentFinderCondition, +0x24 u8   offsets MEASURED-static, never seen live
-  C2S 635 roulette 24 B; C2S 797 8 B (one u8; the client's own UpdateQueueState is among its callers); C2S 929 8 B (four unnamed callers)
-                                                                                                 opcodes MEASURED-static, MEANING INFERRED
-  S2C 871, >= 40 B: +0 u8, +1 u8, +2 u8, +8 u64, +0x10 u8, +0x13 bit 0, +0x14 5 x u32 CFC         offsets MEASURED-static, NAMES INFERRED
-  S2C 388, >= 40 B: +0 u8, +2 u8, +8 u64, +0x10 u64, +0x1C u32 CFC                                offsets MEASURED-static, NAMES INFERRED
-  Sequence register -> 871 {state 1} -> 388 {type 3, cfc}: REFERENCE (Kawari, international build), values INFERRED for TC.
-  Whether 388 opens the "duty ready" window, what the client sends when the owner answers it, the meaning of +0x13 bit 0 (it prints
-  LogMessage 7480), the length and use of S2C 120 (queue clear) and where "duty unlocked" lives in the client: all OPEN.
-
-Tokens (independent; see duty_wire.TOKENS):
-  finder-log   log 330 / 635 / 797 / 929 with their fields, send nothing
-  finder       330 -> rules `duty-op register` (ctx FINDER_CTX) -> on `ready`: 871 then 388 -> wait
-  finder-auto  with finder: commence at once on `ready` (no wait for a client answer)
-  finder-797   with finder: a client 797 while waiting = withdraw   (off by default: the client may send 797 on its own after our 871)
-  finder-929   with finder: a client 929 while waiting = commence   (off by default: meaning and payload byte unmeasured)
-Without finder-auto / finder-929 the registration ends by timeout (OF_DUTY_FINDER_TIMEOUT_S, default 45): the `duty start` aid still works
-while it waits (it commences the open registration).
+  finder-log   diagnostics only, no state changes
+  finder       register on 330; wait for the client's ready decision for CFC 4
+  finder-auto  opt in to automatic departure without a decision
+  finder-797   legacy withdrawal experiment for other queues only
+  finder-929   opt in to the same strict decision format for other queues
+Unanswered registrations expire after OF_DUTY_FINDER_TIMEOUT_S (default 45).
 
 Local state (bridge attribute duty_finder): idle -> registering -> ready-pending -> commencing -> idle. A withdraw is sent to the rules only
-from registering / ready-pending (DutyHost's withdraw has no phase check and would drop an entered duty), on timeout, on a zone change that
+from registering / ready-pending, on decline, on timeout, on a zone change that
 is not the duty enter, and on disconnect. The state is reset when the withdraw is SENT: bridge_front.on_rules drops results while zoning.
 """
 import os, struct, threading
@@ -183,11 +175,18 @@ def register_guide(b, cfc, tk):
             return False
     if (cfc not in (2,3,4,15,16,56,830) or 'finder' not in tk or 'finder-auto' in tk
             or b.__dict__.get('duty_director') is not None or state(b)!=IDLE
-            or getattr(b,'link',None) is None or getattr(b,'zoning',False)):
+            or not _can_receive(b)):
         return False
     b.duty_finder = dict(state=REGISTERING, cfc=cfc, settings=0, timer=None)
     b.link.send(type='duty-op', ctx=FINDER_CTX, op='register', cfc=cfc)
     return True
+
+
+def _can_receive(b):
+    """The bridge discards rules replies while out of world or changing zones."""
+    link = getattr(b, 'link', None)
+    return (link is not None and getattr(link, 'conn', b) is b
+            and getattr(b, 'in_world', True) and not getattr(b, 'zoning', False))
 
 
 def _on_client(b, op, p, tk):
@@ -203,7 +202,8 @@ def _on_client(b, op, p, tk):
         if not q['first']:
             _log(b, '330 ignored: no ContentFinderCondition at +0x1A (the layout is unmeasured: compare the raw bytes)')
             return False
-        if getattr(b, 'link', None) is None:
+        if not _can_receive(b):
+            _log(b, '330 ignored: inactive connection or zoning')
             return False
         b.duty_finder = dict(state=REGISTERING, cfc=q['first'], settings=q['settings'], timer=None)
         b.link.send(type='duty-op', ctx=FINDER_CTX, op='register', cfc=q['first'])
@@ -211,14 +211,21 @@ def _on_client(b, op, p, tk):
         return True
     if op == C_CANCEL:
         _log(b, 'client 797 (cancel candidate) len %d %s state %s' % (len(p), parse_cancel(p), state(b)))
-        if act and 'finder-797' in tk:
+        if act and 'finder-797' in tk and _st(b).get('cfc') != 4:
             return _withdraw(b, 'client 797 (finder-797, INFERRED meaning)')
         return False
     if op == C_929:
         _log(b, 'client 929 (commence/withdraw candidate) len %d %s state %s' % (len(p), parse_929(p), state(b)))
-        if act and 'finder-929' in tk:
-            return _commence(b, 'client 929 (finder-929, INFERRED meaning)')
-        return False
+        if not act or state(b) != READY or not _can_receive(b):
+            return False
+        if _st(b).get('cfc') != 4 and 'finder-929' not in tk:
+            return False
+        if len(p) != 8 or any(p[1:]) or p[0] not in (0, 1):
+            _log(b, '929 ignored: unrecognized ready answer')
+            return False
+        if p[0] == 1:
+            return _withdraw(b, 'client 929 decline')
+        return _commence(b, 'client 929 accept')
     if op == C_QUEUE_ROULETTE:
         _log(b, 'client 635 QueueRoulette len %d %s (not modelled: no rules op)' % (len(p), parse_roulette(p)))
     return False
@@ -243,7 +250,10 @@ def on_result(b, m, tk):
     if op == 'register':
         s = _st(b)
         if s.get('state') != REGISTERING:
-            if ok:      # a result for a registration this front no longer waits for: free the host
+            # Only a genuinely orphaned ready can be released. A repeated result
+            # must never withdraw the active prompt or a party already departing.
+            if (ok and m.get('action') == 'ready' and state(b) == IDLE
+                    and b.__dict__.get('duty_director') is None and _can_receive(b)):
                 b.link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='withdraw')
                 _log(b, 'stale register result: withdraw -> rules')
             return True
@@ -264,10 +274,10 @@ def on_result(b, m, tk):
             if t > 0:
                 token = object(); s['token'] = token
                 tm = threading.Timer(t, _timeout, args=(b, token)); tm.daemon = True; s['timer'] = tm; tm.start()
-            _log(b, 'waiting for the client answer (929 with finder-929, `duty start` aid, or withdraw after %.0f s)' % t)
+            _log(b, 'waiting for the client answer (timeout %.0f s)' % t)
         return True
     if op == 'commence':
-        if not ok:
+        if not ok and state(b) == COMMENCING:
             _reset(b, 'commence refused: %s' % m.get('reason'))
             _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(0), 'commence refused (%s): queue state 0 (INFERRED)' % m.get('reason'))
         return True      # a withdraw answer (action none) or a refusal; `enter` returned above
@@ -288,5 +298,7 @@ def on_zone(b, m):
 def on_close(b):
     if b.__dict__.get('duty_finder') is None:
         return
-    if not _withdraw(b, 'disconnect', tell_client=False):
-        _reset(b, 'disconnect')
+    # bridge.close calls this outside the lock. Serialize with the reply timer.
+    with b.lock:
+        if not _withdraw(b, 'disconnect', tell_client=False):
+            _reset(b, 'disconnect')

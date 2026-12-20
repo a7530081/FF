@@ -49,9 +49,9 @@ def enter(b):
     with patch.object(df,'timeout_s',return_value=0):
         assert df.on_result(b,dict(ctx=df.FINDER_CTX,op='register',action='ready',accepted=True,cfc=56),TOKENS)
     assert df.state(b)==df.READY and len(b.requests)==1
-    assert df.on_client(b,929,bytes(32),TOKENS)
+    assert df.on_client(b,929,bytes(8),TOKENS)
     assert b.requests[-1]==dict(type='duty-op',ctx=df.FINDER_CTX,op='commence',answer='commence')
-    assert df.state(b)==df.COMMENCING and not df.on_client(b,929,bytes(32),TOKENS)
+    assert df.state(b)==df.COMMENCING and not df.on_client(b,929,bytes(8),TOKENS)
     msg=dict(ctx=df.FINDER_CTX,op='commence',action='enter',accepted=True,cfc=56,
              territory=1045,x=-16,y=0,z=0,rot=0)
     assert not df.on_result(b,msg,TOKENS) and df.state(b)==df.IDLE

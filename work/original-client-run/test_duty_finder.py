@@ -1,5 +1,5 @@
 """E26-duty engineering checks of duty_finder.py (the minimal Duty Finder path behind OF_DUTY_WIRE finder tokens) through the real
-bridge_front hooks. No sockets, no client: no Duty Finder packet has ever been captured, every layout here is static or inferred.
+bridge_front hooks. No sockets or client. Ready replies reproduce the two observed choices from isolated run 6.
 Run: python -B test_duty_finder.py"""
 import os, struct, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -112,10 +112,10 @@ rules(b, result('register', **READY))
 pk = finder(b)
 check('finder: `ready` -> 871 {state 1, ClassJob 7, settings, bit 0, CFC 4} then 388 {type 3, CFC 4}, in that order, nothing else',
       pk == [(871, df.p_queue_update(1, 7, 0, 0x2000, 0, 1, [4])), (388, df.p_notify(3, 4, 0x2000))] and len(b.c.sent) == 2 and df.state(b) == df.READY, pk)
-check('finder: no commence is sent on its own (the wait is ended by an opt-in token, the `duty start` aid or the timeout)', b.link.msgs == [REGISTER])
+check('finder: no commence is sent on its own (await client reply, explicit aid or timeout)', b.link.msgs == [REGISTER])
 n0 = len(b.c.sent)
-b.on_client_ipc(929, b'\x01' + bytes(7)); b.on_client_ipc(797, bytes(8)); b.on_client_ipc(635, bytes(24))
-check('finder without finder-929 / finder-797: client 929 and 797 are only logged (their meaning is unmeasured)',
+b.on_client_ipc(929, b'\x02' + bytes(7)); b.on_client_ipc(797, bytes(8)); b.on_client_ipc(635, bytes(24))
+check('finder: unknown 929 value and periodic 797 are only logged',
       b.link.msgs == [REGISTER] and len(b.c.sent) == n0 and df.state(b) == df.READY and any('client 929' in l for l in b.logs) and any('client 797' in l for l in b.logs))
 # the `duty start` aid while waiting: the rules commence the open registration with ctx 0; the existing path zones in
 zones = []; real_zone_in = bf.BridgeConn._duty_zone_in
@@ -152,10 +152,81 @@ rules(b, result('register', **READY))
 check('finder: a `ready` this front is not waiting for (stale) frees the host with a withdraw and sends nothing to the client',
       b.link.msgs == [WITHDRAW] and b.c.sent == [] and df.state(b) == df.IDLE)
 
+# Isolated run 6. A real selection produced 330, then an eight-byte 929 reply.
+# Keep input replay separate from the unverified client response to queue reset.
+ACCEPT, DECLINE = bytes(8), bytes([1]) + bytes(7)
+b = pending()
+old = df._st(b)
+n0 = len(b.c.sent)
+for p in (b'', bytes(7), bytes(9), bytes(32), bytes([2])+bytes(7), bytes(7)+b'\x01', DECLINE[:-1]+b'\x01'):
+    b.on_client_ipc(929, p)
+check('finder: malformed and unknown replies do not answer the prompt',
+      df.state(b) == df.READY and b.link.msgs == [REGISTER] and len(b.c.sent) == n0)
+b.on_client_ipc(929, DECLINE)
+b.on_client_ipc(929, DECLINE)
+b.on_client_ipc(929, ACCEPT)
+check('finder: decline is immediate, cancels the timer and clears the queue exactly once',
+      old['timer'].finished.is_set() and df.state(b) == df.IDLE and b.link.msgs == [REGISTER, WITHDRAW]
+      and finder(b, n0) == [(871, bytes(40))])
+b.on_client_ipc(330, q330(4))
+b.on_client_ipc(929, ACCEPT)
+rules(b, result('commence', False, reason='not-registered'))
+check('finder: no early accept, a late refusal cannot discard the new registration',
+      df.state(b) == df.REGISTERING and b.link.msgs == [REGISTER, WITHDRAW, REGISTER])
+rules(b, result('register', **READY))
+current = df._st(b)
+df._timeout(b, old['token'])
+rules(b, result('register', **READY))
+rules(b, result('commence', False, reason='not-registered'))
+for p in (bytes(8), b'\0period!'):
+    b.on_client_ipc(797, p)
+check('finder: re-registration prompts once despite stale timer, stale results and periodic 797',
+      df.state(b) == df.READY and df._st(b) is current and b.link.msgs == [REGISTER, WITHDRAW, REGISTER]
+      and [op for op, _ in finder(b,n0)] == [871, 871, 388])
+b.on_client_ipc(929, ACCEPT)
+b.on_client_ipc(929, ACCEPT)
+b.on_client_ipc(929, DECLINE)
+rules(b, result('register', **READY))
+df._timeout(b, current['token'])
+check('finder: one accepted reply and one commence, no withdraw after departure',
+      df.state(b) == df.COMMENCING and current['timer'].finished.is_set()
+      and b.link.msgs == [REGISTER, WITHDRAW, REGISTER, COMMENCE])
+ok = enter(b, enter_msg(ctx=FINDER_CTX))
+rules(b, result('register', **READY))
+b.on_client_ipc(929, DECLINE)
+check('finder: normal enter survives duplicate ready and late decline',
+      ok and df.state(b) == df.IDLE and b.duty_director is not None
+      and b.link.msgs == [REGISTER, WITHDRAW, REGISTER, COMMENCE])
+
+b = bridge()
+b.zoning = True
+b.on_client_ipc(330, q330(4))
+b.zoning, b.in_world = False, False
+b.on_client_ipc(330, q330(4))
+b.in_world = True
+b.link.conn = object()
+b.on_client_ipc(330, q330(4))
+check('finder: no new registration while incoming rules replies would be dropped',
+      df.state(b) == df.IDLE and b.link.msgs == [])
+b.link.conn = b
+b.on_client_ipc(330, q330(4))
+check('finder: the first registration after zoning works', df.state(b) == df.REGISTERING and b.link.msgs == [REGISTER])
+df._reset(b, 'test end')
+
+b = bridge()
+b.on_client_ipc(330, q330(56))
+rules(b, result('register', action='ready', cfc=56))
+b.on_client_ipc(929, ACCEPT)
+check('finder: other queues require explicit opt-in', df.state(b) == df.READY and len(b.link.msgs) == 1)
+df._reset(b, 'test end')
+b = pending('finder,finder-929')
+b.on_client_ipc(929, DECLINE)
+check('finder-929: decline never becomes commence', b.link.msgs == [REGISTER, WITHDRAW] and df.state(b) == df.IDLE)
+
 # ================================================================== 5. opt-in tokens
 b = pending('finder,finder-929')
-b.on_client_ipc(929, b'\x01' + bytes(7))
-check('finder-929: a client 929 while waiting -> rules commence (INFERRED meaning); a second 929 sends nothing more',
+b.on_client_ipc(929, bytes(8))
+check('finder-929: accept while waiting commences once',
       b.link.msgs == [REGISTER, COMMENCE] and df.state(b) == df.COMMENCING and (b.on_client_ipc(929, bytes(8)), b.link.msgs)[1] == [REGISTER, COMMENCE])
 b.on_client_ipc(797, bytes(8))
 check('finder-929 only: 797 still does nothing', b.link.msgs == [REGISTER, COMMENCE])
@@ -164,12 +235,21 @@ check('finder: a refused commence -> 871 state 0, state idle', finder(b)[-1] == 
 
 b = pending('finder,finder-797'); n0 = len(b.c.sent)
 b.on_client_ipc(797, bytes(8))
-check('finder-797: a client 797 while waiting -> rules withdraw + 871 state 0, state idle at once (not on the result)',
+check('finder-797: periodic update does not cancel an active CFC 4 prompt',
+      b.link.msgs == [REGISTER] and finder(b, n0) == [] and df.state(b) == df.READY)
+b.on_client_ipc(929, DECLINE)
+check('finder-797: only the explicit decline clears CFC 4',
       b.link.msgs == [REGISTER, WITHDRAW] and finder(b, n0) == [(871, bytes(40))] and df.state(b) == df.IDLE)
 rules(b, result('commence'))
 check('finder: the withdraw answer (accepted, action none) is consumed and sends nothing', len(b.c.sent) == n0 + 1 and b.link.msgs == [REGISTER, WITHDRAW])
 b.on_client_ipc(797, bytes(8)); b.on_client_ipc(929, bytes(8))
 check('finder-797: a 797 with no open registration sends nothing (a withdraw would drop an entered duty on the rules side)', b.link.msgs == [REGISTER, WITHDRAW])
+b = bridge()
+b.on_client_ipc(330, q330(56))
+rules(b, result('register', action='ready', cfc=56))
+b.on_client_ipc(797, bytes(8))
+check('finder-797: explicit legacy opt-in still works on other queues',
+      b.link.msgs == [dict(REGISTER, cfc=56), WITHDRAW] and df.state(b) == df.IDLE)
 b = pending('finder,finder-797'); enter(b, enter_msg(ctx=0)); m0 = list(b.link.msgs)
 b.on_client_ipc(797, bytes(8))
 check('finder-797: a 797 inside the duty never withdraws', b.link.msgs == m0 and WITHDRAW not in m0)

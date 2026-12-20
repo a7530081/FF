@@ -6,6 +6,18 @@ using Reimagined.Combat;
 using Reimagined.Runs;
 using Reimagined.Server;
 
+try
+{
+    RunChecks(args);
+}
+catch (Exception error)
+{
+    Console.Error.WriteLine($"FAIL {error.GetType().Name}: {error.Message}");
+    Environment.ExitCode=1;
+}
+
+static void RunChecks(string[] args)
+{
 string root=args[0], scratch=args[1];
 const string flag="OF_SASTASHA_PRESENCE";
 var ids=new long[]{3982023,3982024,4125433,4125434,4106638,4106641};
@@ -127,6 +139,44 @@ foreach(var spawn in chosen)
 }
 Console.WriteLine($"behind={behind} blocked={wall} terrainHeight={vertical} inside10.45={inside} outside10.55={outside}");
 Need(behind>0 && wall>0 && vertical>0 && inside>0 && outside>0,"missing coverage");
+// Use the last positions sent to the client. Static spawn points differ
+// after wandering. This probes visibility at those positions, not a replay
+// of unobserved server movement or current target selection.
+void CheckObservation(long id, Vector3 lastMove, double facing, Vector3 player,
+    bool expectedBefore, bool expectedAfter)
+{
+    var candidate=on.Single(x=>x.InstanceId==id);
+    var monster=((IDictionary)Get(s,"ById"))[candidate.Id]!;
+    var original=(FieldSpawn)Get(monster,"Spawn");
+    var originalPosition=Get(monster,"Position");
+    var originalFacing=Get(monster,"Facing");
+    bool Test(FieldSpawn row)
+    {
+        Put(monster,"Spawn",row);
+        Put(monster,"Position",lastMove);
+        Put(monster,"Facing",facing);
+        Put(s,"Feet",player);
+        Put(s,"Level",18);
+        Put(s,"LevelReadAt",Get(s,"Ticks"));
+        world.LevelSync[1036]=18;
+        return (bool)notices.Invoke(world,[s,monster,1200L])!;
+    }
+    try
+    {
+        bool before=Test(off.Single(x=>x.InstanceId==id)), after=Test(original);
+        Console.WriteLine($"isolation {id} distance={Vector3.Distance(lastMove,player):F2} default={before} probe={after}");
+        Need(before==expectedBefore && after==expectedAfter,"unexpected sample "+id);
+    }
+    finally
+    {
+        Put(monster,"Spawn",original);
+        Put(monster,"Position",originalPosition);
+        Put(monster,"Facing",originalFacing);
+    }
+}
+CheckObservation(3982023,new(2.350f,24.537f,.305f),-2.6451,new(3.978f,23.907f,4.582f),false,true);
+CheckObservation(4056170,new(-158.757f,19.562f,133.976f),-1.6390,new(-159.130f,19.580f,127.811f),false,false);
+CheckObservation(4191895,new(103.488f,27.345f,-64.852f),.9119,new(102.683f,26.111f,-60.278f),false,false);
 Put(s,"Feet",chosen[0].Home);
 Put(s,"Level",21);
 Put(s,"LevelReadAt",Get(s,"Ticks"));
@@ -135,3 +185,4 @@ world.Tick(2);
 var first=((IDictionary)Get(s,"ById"))[chosen[0].Id]!;
 Need(Get(first,"State").ToString()=="Engaged","idle monster did not initiate combat");
 Console.WriteLine("PASS offline-only Sastasha presence and unprompted engagement");
+}

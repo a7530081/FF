@@ -3262,6 +3262,19 @@ class BridgeConn(e3.E3):
             self._duty_gimmick_doc = g
         return g
 
+    def _duty_not_targetable(self, st, sas, base, meta):
+        # ObjectSpawn byte 2 is inverted. In the live isolation run, the
+        # dropped key inherited Target=false even though its accessor is Talk.
+        override = os.environ.get('OF_DUTY_EOBJ_BYTE2')
+        if override is not None:
+            return int(override)
+        if (st.cfc == 4 and st.territory == 1036 and sas is not None
+                and os.environ.get('OF_DUTY_EOBJ_HANDLER') == 'coral'
+                and base in sas.d['keys'].values()
+                and meta.get('eventHandler') and (meta.get('gimmickAccessor') or {}).get('type') == 1):
+            return 0
+        return 0 if meta.get('target', True) else 1
+
     def _duty_spawn_eobjs(self, st):
         import event_packets as ep
         if getattr(st, 'eobjs_spawned', False):
@@ -3308,8 +3321,7 @@ class BridgeConn(e3.E3):
             # E25 Kawari fidelity (each a switch): handler 0 (the client takes the EObj's own Data; OF_DUTY_EOBJ_HANDLER=1 = E24 handler id),
             # bind_layout_id = LGB boundInstanceId, not_targetable = !Target (TC EObj Column16; OF_DUTY_EOBJ_BYTE2 overrides), exit and
             # shortcut spawned hidden (event_state 7) and shown with ActorControl 106 state 0 by the director (exit on clear).
-            nt = os.environ.get('OF_DUTY_EOBJ_BYTE2')
-            not_targetable = int(nt) if nt is not None else (0 if g.get('target', True) else 1)
+            not_targetable = self._duty_not_targetable(st, sas, o['eobjBase'], g)
             if sas is not None and sas.gate_enabled and o['eobjBase'] == 2000182:
                 not_targetable = 1
             hide = hidden_exit and ga.get('type') in (5, 6)
@@ -3399,13 +3411,15 @@ class BridgeConn(e3.E3):
         g = self._duty_gimmicks().get(str(base)) or {}
         ga = g.get('gimmickAccessor') or {}
         where = tuple(pos) if pos else tuple(o['position'])
+        nt = self._duty_not_targetable(st, self.__dict__.get('duty_sas'), base, g)
         op, pl = ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], base, aid, where, rotation=e3.quant_rot(float(o.get('rotationRad') or 0.0)),
-                                 layout_id=o['instanceId'], event_id=0, targetable=0 if g.get('target', True) else 1,
+                                 layout_id=o['instanceId'], event_id=0, targetable=nt,
                                  gimmick=int(o.get('boundInstanceId') or 0), event_state=0)
         self.c.ipc('ObjectSpawn', pl, opcode=op)
         self.duty_eobjs[aid] = dict(base=base, name=o.get('tcName'), layout=o['instanceId'], handler=int(g.get('eventHandler') or 0),
                                     gtype=ga.get('type'), params=ga.get('params'), pos=list(where), shown=True, index=idx)
-        self.L('DIRECTOR spawn EObj %d %s at %s index %d entity %#x (%s)' % (base, o.get('tcName'), [round(x, 2) for x in where], idx, aid, why))
+        self.L('DIRECTOR spawn EObj %d %s at %s index %d entity %#x not_targetable=%d (%s)' %
+               (base, o.get('tcName'), [round(x, 2) for x in where], idx, aid, nt, why))
         return aid
 
     def _sas_do(self, actions, why, talk=None):
@@ -3725,7 +3739,7 @@ class BridgeConn(e3.E3):
             return False
         base = entry.get('base')
         memo = sas.d['memo']
-        if base not in memo.values() and base not in sas.d['coral'].values():
+        if base not in memo.values() and base not in sas.d['coral'].values() and base not in sas.d['keys'].values():
             return False
         return (not entry.get('shown') or not handler or handler != entry.get('handler')
                 or (base in memo.values() and base != memo[sas.color]))
@@ -4072,7 +4086,8 @@ class BridgeConn(e3.E3):
         if not a:
             return
         self.send('DeleteActor', e3.p_delete_actor(a['index'], a['id']), src=a['id'])
-        self.free.append(a['index']); self.hate.discard(a['id'])
+        self.free.append(a['index'])
+        self._change_hate(a, False)
         if not hasattr(self, 'freed_at'): self.freed_at = {}
         self.freed_at[a['index']] = time.time()
         self.status_lists.pop(m['id'], None); self.status_sent.pop(m['id'], None)
@@ -4601,10 +4616,10 @@ class BridgeConn(e3.E3):
         a = self.actors.get(src)
         if not a:
             return
-        if a['kind'] == 'enemy':
-            self.hate.add(a['id'])
         self.global_seq += 1
         self.send('Effect', e3.p_effect(tgt, act, self.global_seq, eff, a['rot']), src=a['id'])
+        if a['kind'] == 'enemy' and a.get('hp', 1) > 0:
+            self._change_hate(a, True)
         self._note_hit(m)
         if a['kind'] == 'ally':
             self._shot('ally-hit-%s-%s' % (a.get('job'), act))
@@ -4797,7 +4812,7 @@ class BridgeConn(e3.E3):
             self.send('ActorControl', e3.p_actor_control(6, killer), src=a['id'])
             self.send('ActorControl', e3.p_actor_control(14, 0, 0), src=a['id'])
             self.send('ActorControl', e3.p_actor_control(2, 2), src=a['id'])
-            self.hate.discard(a['id'])
+            self._change_hate(a, False)
             self.L('DEATH %s %r killer %#x' % (m['id'], a['name'], killer))
         elif m['id'] == self.rules_player:
             if getattr(self.a, 'bridge_native_player_death', 0) or os.environ.get('OF_NATIVE_DEATH', '1') != '0':
@@ -4973,8 +4988,7 @@ class BridgeConn(e3.E3):
             if on and self.__dict__.get('combat_end_pending'):
                 self.combat_end_pending = False
                 self.L('COMBAT start inside the end grace: stays in combat (no 792 flap)')
-                ents = [(h, 100) for h in sorted(self.hate)]
-                self.send('UpdateHater', e3.p_hate_list(ents, 264, 32)); self.send('UpdateHate', e3.p_hate_list(ents, 72, 8))
+                self._send_hate(True)
                 return
             if not on and grace > 0 and not self.zoning:
                 self.combat_end_pending = True
@@ -4989,11 +5003,30 @@ class BridgeConn(e3.E3):
             self.combat_end_pending = False
             self._combat_apply(on)
 
+    def _send_hate(self, on):
+        ents = [(h, 100) for h in sorted(self.hate)] if on else []
+        self.send('UpdateHater', e3.p_hate_list(ents, 264, 32))
+        self.send('UpdateHate', e3.p_hate_list(ents, 72, 8))
+
+    def _change_hate(self, actor, present):
+        # The first effect often arrives after combat start. Publish a change
+        # once per membership change, without toggling combat or its grace timer.
+        aid = actor['id']
+        if (aid in self.hate) == present:
+            return
+        if present:
+            self.hate.add(aid)
+        else:
+            self.hate.discard(aid)
+        if (self.__dict__.get('duty_director') is not None and self.__dict__.get('duty_in_combat')
+                and not self.__dict__.get('combat_closed') and self.in_world and not self.zoning):
+            self._send_hate(True)
+            self.L('DUTY enemy list %s %#x count=%d' % ('add' if present else 'remove', aid, len(self.hate)))
+
     def _combat_apply(self, on):
         self.duty_in_combat = bool(on)
         self.send('ActorControl', e3.p_actor_control(4, 1 if on else 0), src=self.player)
-        ents = [(h, 100) for h in sorted(self.hate)] if on else []
-        self.send('UpdateHater', e3.p_hate_list(ents, 264, 32)); self.send('UpdateHate', e3.p_hate_list(ents, 72, 8))
+        self._send_hate(on)
         if not on:
             self.hate.clear()
         # E20 owner item 7: the server-held InCombat condition (792 byte 0 bit 1, mirrored from the hate list) follows the rules' combat
@@ -5416,6 +5449,8 @@ class BridgeConn(e3.E3):
             owner = self.__dict__.pop('_duty_party_owner', None)
             self._selected_gimmick = self._gimmick_cast = None
             self.duty_in_combat = False
+            if 'hate' in self.__dict__:
+                self.hate.clear()
             self._party_return_owner = owner if self.__dict__.get('in_duty_zone') and not m.get('_initZone') else None
             self.clear_party_rows()
             self.actors.clear(); self.free = list(range(1, 200)); self.pending.clear(); self.party_ids = []; self.duty_eobjs = {}; self.duty_gimmick_talk = None; self.duty_intro = False; self.duty_sas = None
