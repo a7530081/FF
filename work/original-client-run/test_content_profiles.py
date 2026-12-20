@@ -37,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 51)
-        self.assertEqual(len(set(profiles.PROFILES)), 51)
+        self.assertEqual(len(profiles.PROFILES), 60)
+        self.assertEqual(len(set(profiles.PROFILES)), 60)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -68,7 +68,7 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | {CONTEST, BRAY, profiles._TITAN}, profiles.KEYS)
+        self.assertEqual(keys | profiles._VIGIL_FLAGS | {CONTEST, BRAY, profiles._TITAN}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -140,6 +140,57 @@ class ContentProfiles(unittest.TestCase):
                        {"OF_QUEST_REPORT_TRADE": "0"}, {"OF_QUEST_VARS_SEED": "off"}):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "limsa-banquet", **manual})
+
+    def test_vigil(self):
+        for city in ("limsa", "uldah", "gridania"):
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                expected = profiles.resolve({SELECT: city + "-highlands", **flags})
+                expected[IDS] += ",66448,66463,66475,66476,66477,66488"
+                expected.update(OF_QB60="1", OF_QB61="1", OF_DUTY_VIGIL_TRIAL="1")
+                self.assertEqual(profiles.resolve({SELECT: city + "-vigil", **flags}), expected)
+        for key in profiles._VIGIL_FLAGS:
+            with self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-highlands", key: "1"})
+        original = profiles._dependency
+        def changed(name, limit):
+            raw = original(name, limit)
+            if name != "spawns/encounters/1042.json":
+                return raw
+            return raw.replace(b"4001014", b"4270034")
+        with patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+            profiles.resolve({SELECT: "limsa-vigil"})
+
+    def test_highlands(self):
+        for city in ("limsa", "uldah", "gridania"):
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                expected = profiles.resolve({SELECT: city + "-aftermath", **flags})
+                expected[IDS] += ",66054,66422,66425,66426,66446,66447"
+                self.assertEqual(profiles.resolve({SELECT: city + "-highlands", **flags}), expected)
+
+    def test_aftermath(self):
+        for city in ("limsa", "uldah", "gridania"):
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                expected = profiles.resolve({SELECT: city + "-titan", **flags})
+                expected[IDS] += ",66053,66412"
+                self.assertEqual(profiles.resolve({SELECT: city + "-aftermath", **flags}), expected)
+        original = profiles._dependency
+        for path, mutate in (
+            ("quests/trial/66053.json", lambda d: d["requirements"].update(previous=[66392])),
+            ("quests/trial/66412.json", lambda d: d["steps"][2]["targetEnpc"].pop()),
+            ("quests/trial/scenes/66412.json", lambda d: d["interactions"][2]["actor"].update(id=1006347)),
+            ("quests/trial/scenes/66412.json", lambda d: d["interactions"][6]["actor"].update(id=1006349)),
+            ("quests/trial/scenes/66412.json", lambda d: d["interactions"][11].update(scenes=[])),
+            ("quests/scenes/66414.json", lambda d: d.update(interactions=[]))):
+            def changed(name, limit):
+                raw = original(name, limit)
+                if name != path:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(path=path), patch.object(profiles, "_dependency", changed):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: "limsa-aftermath"})
 
     def test_titan_is_an_explicit_extension(self):
         for city in ("limsa", "uldah", "gridania"):

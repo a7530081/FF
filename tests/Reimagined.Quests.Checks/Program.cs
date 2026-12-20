@@ -55,6 +55,43 @@ Check("gil_shop_weapons_match_inventory_and_keep_existing_rules", () =>
     Console.WriteLine($"Verified {count} additional shop weapons");
 });
 
+Check("field_weapon_unmapped_requires_a_usable_equipped_main_hand_without_mutation", () =>
+{
+    var skills = Catalog();
+    shops.RegisterWeapons(cat, skills);
+    True(!skills.NativeItems.Any(n => n.SourceItemId == 2128), "non-shop staff must exercise fallback");
+    using var rules = new RunService(skills, FreshSave("field-weapon"));
+    rules.AttachItems(cat, starters);
+    var inventory = new ClientInventory();
+    var career = new Career { SelectedJobId = "THM", ClientInventory = inventory };
+    var staff = new ItemStack { ItemId = 2128 };
+    void Verify(int power, string label, string job = "THM", int level = 43)
+    {
+        var before = Js(new { career.Equipment, career.OwnedEquipment, career.PreferredWeapons, career.ClientInventory });
+        Eq(power, rules.EquippedFieldWeaponPower(career, job, level), label);
+        Eq(before, Js(new { career.Equipment, career.OwnedEquipment, career.PreferredWeapons, career.ClientInventory }), "unchanged " + label);
+    }
+    Verify(0, "empty main hand");
+    inventory.Set(0, 0, staff);
+    Verify(0, "backpack only");
+    inventory.Set(0, 0, null);
+    inventory.Set(InvContainers.Equipped, 0, staff);
+    Verify(47, "equipped level 43 THM");
+    Verify(0, "mismatched active job", job: "GLA");
+    career.SelectedJobId = "GLA";
+    Verify(0, "wrong class", job: "GLA");
+    career.SelectedJobId = "THM";
+    Verify(0, "below equip level", level: 40);
+    staff.Condition = 0;
+    Verify(0, "broken");
+    staff.Condition = 30000;
+    inventory.Set(InvContainers.Equipped, 1, new ItemStack { ItemId = 1 });
+    Verify(0, "two-handed conflict");
+    inventory.Set(InvContainers.Equipped, 1, null);
+    career.Equipment["weapon"] = "starter.thm.staff";
+    Verify(0, "legacy mapping takes precedence");
+});
+
 Check("doh_class_ids_and_category_filters_are_opt_in_and_match_the_local_sheet", () =>
 {
     var saved = Environment.GetEnvironmentVariable("OF_DOH");

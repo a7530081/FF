@@ -1,6 +1,12 @@
 # 候選版本的外部檔案核對
 
-`integration-external-v8` 比對 Codex 專案中 1,126 份靜態輸入，另查 83 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+`integration-external-v11` 比對 Codex 專案中 1,182 份靜態輸入，另查 107 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+
+v11 加入 `*-vigil` 十站的 21 份任務與場景檔、155 區 NPC 與怪物表、1042 場地、QB60 與 QB61 波次表。另將兩份 e27-3 歷史記錄歸為 `vigil-evidence`，狀態為 closed，僅供核對。沿用 CFC 11 及兩份 instance-qb 綁定，拒絕 1042 同名一般生成檔、1042.hp.json 及九份未指定的同名任務與場景。核對舊版可用 `--profile integration-external-v10`（1,154 檔，97 筆不得存在）。
+
+v10 加入 `*-highlands` 的十份原場景、六份試驗任務及五份試驗場景。66446 只用原場景，66419、66420、66423、66433 只用原任務表及原場景。這五站共九個同名替代檔必須不存在。核對舊版可用 `--profile integration-external-v9`（1,133 檔，88 筆不得存在）。
+
+v9 加入泰坦後四份原場景、66053 與 66412 的試驗任務，以及 66412 的試驗場景。69403 和 66414 由原任務表提供，禁止額外的同名試驗任務。除 66412 外，其餘三個任務都禁止同名試驗場景。核對舊版可用 `--profile integration-external-v8`（1,126 檔，83 筆不得存在）。
 
 v8 在 v7 基礎上加入 66393 任務、場景和 1046 擺位，並拒絕額外的試驗場景及 1046 血量覆蓋檔。核對舊版可用 `--profile integration-external-v7`（1,123 檔，81 筆不得存在）。
 
@@ -15,7 +21,7 @@ v7 納入共用啟動設定、66347 競賽、後續宴會任務、金碟機台�
 ```powershell
 $py = 'work/original-client-study/venv/Scripts/python.exe'
 $check = 'work/codex/integration/dependencies/verify.py'
-$profile = 'integration-external-v7'
+$profile = 'integration-external-v11'
 $release = 'v2-0123456789abcdef'  # 範例，請替換為受測版本
 & $py -I -S -B work/codex/integration/dependencies/test_verify.py
 if ($LASTEXITCODE) { throw '靜態測試未通過' }

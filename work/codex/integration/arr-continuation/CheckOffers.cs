@@ -17,7 +17,22 @@ try
     Require(Environment.GetEnvironmentVariable("OF_QUEST_LOCK_INTERIM") == "0", "no temporary skill grants");
     var requested = QuestTrial.FromEnvironment();
     var profile = Environment.GetEnvironmentVariable("OF_ARR_PROFILE");
-    var titanCount = profile switch { "uldah-titan" => 54, "gridania-titan" => 57, "limsa-titan" => 58, _ => 0 };
+    var vigil = profile?.EndsWith("-vigil", StringComparison.Ordinal) == true;
+    var highlands = vigil || profile?.EndsWith("-highlands", StringComparison.Ordinal) == true;
+    var aftermath = highlands || profile?.EndsWith("-aftermath", StringComparison.Ordinal) == true;
+    var titanCount = profile switch
+    {
+        "uldah-titan" => 54, "gridania-titan" => 57, "limsa-titan" => 58,
+        "uldah-aftermath" => 56, "gridania-aftermath" => 59, "limsa-aftermath" => 60,
+        "uldah-highlands" => 62, "gridania-highlands" => 65, "limsa-highlands" => 66,
+        "uldah-vigil" => 68, "gridania-vigil" => 71, "limsa-vigil" => 72,
+        _ => 0
+    };
+    if (vigil) Require(new[] {66448,66463,66475,66476,66477,66488}.All(requested.Contains), "vigil trial selection");
+    if (highlands) Require(new[] {66054,66422,66425,66426,66446,66447}.All(requested.Contains) &&
+        requested.Contains(66448) == vigil, "highlands trial selection");
+    if (aftermath) Require(requested.Contains(66053) && requested.Contains(66412) &&
+        !requested.Contains(69403) && !requested.Contains(66414), "aftermath trial selection");
     Require(titanCount == 0 ? requested.Count is >=17 and <=48 :
         requested.Count == titanCount && requested.Contains(66393) && requested.Contains(66392), "trial quantity");
     var merged = QuestTrial.Resolve(original, root, scratch, requested, _ => {});

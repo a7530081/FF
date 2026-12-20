@@ -355,7 +355,7 @@ internal static partial class Survey
     static bool Finish(Bridge h,QuestDef q,int step,int destination)
     {
         var id=q.Id;
-        var (zone,npc,actor,scene)=TurnIns.GetValueOrDefault(id);
+        var (zone,npc,actor,scene)=id==66488 ? (132,1006491,4265777,8) : TurnIns.GetValueOrDefault(id);
         var choice=q.Rewards.OptionalItems.Count>0?0:-1;
         var service=Field<RunService>(h,"runs");
         Career Current()=>service.GetCharacter(Bridge.Owner,h.CharacterId).Career;
@@ -563,21 +563,23 @@ internal static partial class Survey
     }
     // Test inventory only. All items are supplied catalogue rows, including a one-point
     // body swap taking a two-handed THM build from 503/12 to 504/12.
-    static void Equip(Bridge h,int target)
+    static void Equip(Bridge h,int target,bool rewardWeapon=false)
     {
         var runs=Field<RunService>(h,"runs");
         Operation Op()=>new($"gear-{++serial}",Bridge.Owner,h.CharacterId);
         int[] slots=[0,2,3,4,6,7,8,9,10,11,12];
         int[] items=target switch
         {
+            // Vigil level 43 THM. Two-handed weapon counts twice, 488/12 yields item level 40.
+            43=>[rewardWeapon ? 2128 : 2125,2814,3160,3691,3413,3860,4248,4353,4148,4486,4486],
             41 or 42=>[2130,2702,target==42 ? 3108 : 27675,3691,3413,3860,4248,4360,4148,4486,4486],
             115=>[10640,10922,10929,10936,10950,10957,11072,11060,11066,11078,11078],
             _=>throw new ArgumentOutOfRangeException(nameof(target))
         };
         var before=runs.GetInventorySnapshot(Op());
-        Need(before.Job=="THM" && before.Level>=50,"combat profile");
+        Need(before.Job=="THM" && before.Level>=(target==43?43:50),"combat profile");
         Need(items.Sum(item=>runs.FindItem(item)!.ItemLevel)+runs.FindItem(items[0])!.ItemLevel==
-            (target==41?503:target*12) && runs.FindItem(items[0])!.TwoHanded,"item boundary changed");
+            (target==43?(rewardWeapon ? 496 : 488):target==41?503:target*12) && runs.FindItem(items[0])!.TwoHanded,"item boundary changed");
         foreach (var (slot,id) in slots.Zip(items))
         {
             var bag=runs.GetInventorySnapshot(Op()).Slots;
@@ -596,7 +598,7 @@ internal static partial class Survey
             Need(runs.InventoryOperate(Op(),request).Result.Accepted,$"equip {id} slot {slot}");
         }
         var after=runs.GetInventorySnapshot(Op());
-        Need(after.Job=="THM" && after.ItemLevel==target && after.Gil==before.Gil,"equipped profile");
+        Need(after.Job=="THM" && after.ItemLevel==(target==43 ? (rewardWeapon ? 41 : 40) : target) && after.Gil==before.Gil,"equipped profile");
     }
 
     static string FundsAndQuests(Bridge h)
@@ -766,10 +768,10 @@ internal static partial class Survey
     // Optional slow pass. It uses the host's test-only party relocation command between
     // pulls, not a route, map traversal or an award command. All damage, deaths and
     // receipts must come from normal world ticks.
-    static bool Combat(int id,bool adjusted,SyncAudit? sync=null)
+    static bool Combat(int id,bool adjusted,SyncAudit? sync=null,bool rewardWeapon=false)
     {
         var (_,quest,step)=Results.Single(e=>e.Cfc==id);
-        var zone=id==57?139:id==830?1053:147;
+        var zone=id==11?155:id==57?139:id==830?1053:147;
         Flags(true);
         if (sync!=null) Environment.SetEnvironmentVariable("OF_DUTY_ITEM_SYNC","1");
         if (adjusted)
@@ -781,14 +783,14 @@ internal static partial class Survey
         Need(!Directory.Exists(scratch),"scratch exists");
         Directory.CreateDirectory(scratch);
         var saved=Console.Out;
-        using var log=new StreamWriter(Path.Combine(Work,sync!=null?$"combat-synced-{id}.log":$"combat-{id}-{adjusted}.log")) {AutoFlush=true};
+        using var log=new StreamWriter(Path.Combine(Work,id==11?(rewardWeapon?"vigil-reward.log":"vigil-probe.log"):sync!=null?$"combat-synced-{id}.log":$"combat-{id}-{adjusted}.log")) {AutoFlush=true};
         Console.SetOut(log);
         try
         {
-            if (id==57 && adjusted)
+            if (id is 57 or 11 && adjusted)
                 foreach (var flag in new[]{"OF_DUTY_ITEM_SYNC","OF_MOB_SKILLS","OF_FIELD_ACTION_RANGE"}) Environment.SetEnvironmentVariable(flag,"1");
             var launch=new Reimagined.OriginalFront.Args(Root,scratch,0,zone,true,0,true,"BattleProbe",false,
-                TestCareerLevel:id==57 ? 34 : adjusted || sync!=null ? 50 : 52,ClientTimed:false,NativeMove:false);
+                TestCareerLevel:id==11 ? 43 : id==57 ? 34 : adjusted || sync!=null ? 50 : 52,ClientTimed:false,NativeMove:false);
             using var h=new Bridge(launch) { QuestTrialIds=QuestTrial.FromEnvironment(),StationSwitches=StationTrial.FromEnvironment() };
             h.Load();
             h.Handle(new JsonObject{["type"]="hello"});
@@ -797,25 +799,27 @@ internal static partial class Survey
             var q=Field<QuestCatalog>(h,"quests").Find(quest)!;
             var fields=Field<FieldWorlds>(h,"fields");
             var actor=h.CharacterId;
-            if (id!=57) Equip(h,adjusted || sync!=null ? 115 : 42);
+            if (id!=57) Equip(h,id==11 ? 43 : adjusted || sync!=null ? 115 : 42,rewardWeapon);
             var initialGear=sync!=null ? UnmodifiedGear(h) : null;
             Stage(h,quest,step);
             Need(Ok(Send(h,id,"register")) && Ok(Send(h,id,"commence")) && h.InDutyWorld,$"combat start {id}");
             h.Handle(new JsonObject{["type"]="ready"});
             var session=d.Active!;
             var targets=session.Duty.Bosses.Select(b=>b.RequiredSpawn!.Value.Instance).ToArray();
+            if (id==11) Need(session.Duty.Territory==1042 && targets.SequenceEqual(new long[]{4001014}), "Vigil target");
             if (id==57) Need(session.Duty.Territory==1046 && targets.Length==1 && session.Duty.Bosses.Single().BNpcNameId==1801, "Titan target");
             var hp=targets.Select(site=>fields.Territories[session.Duty.Territory].Spawns
                 .Single(s=>s.InstanceId==site).Template.MaxHealth).ToArray();
             if (adjusted)
             {
-                int[] expected=id switch {57=>[26070],15=>[66977,77022,108500],16=>[62291,75000,94000],830=>[262421,244634],_=>[]};
+                int[] expected=id switch {11=>[47684],57=>[26070],15=>[66977,77022,108500],16=>[62291,75000,94000],830=>[262421,244634],_=>[]};
                 Need(hp.SequenceEqual(expected),$"adjusted HP missing {id} got {string.Join(',',hp)}");
             }
             saved.WriteLine($"CFC {id} mode={adjusted} target HP {string.Join(',',hp)}");
             var seen=new HashSet<long>();
             var defeats=new HashSet<long>();
             int awards=0,updates=0,warps=0,ticks=0,pulls=0;
+            double lowestVigilHp=100;
             bool fought=false,observedSync=false;
             int tps=Reimagined.Combat.CombatWorld.TicksPerSecond;
             for(; ticks<720*tps && h.InDutyWorld && session.Wipes==0 && session.Phase!=DutyPhase.Cleared;ticks++)
@@ -831,6 +835,7 @@ internal static partial class Survey
                     pulls++;
                 }
                 h.Tick();
+                if (id==11 && ticks+1 is 30 or 240) DiagnoseVigil(h,ticks+1);
                 if (sync!=null && ticks==tps-1)
                 {
                     sync.Observe(h,true);
@@ -854,6 +859,16 @@ internal static partial class Survey
                 {
                     fought|=h.DutyInCombat;
                     var targetsNow=fields.DirectorMobs(actor).Where(m=>targets.Contains(m.InstanceId)).ToArray();
+                    if (id==11)
+                    {
+                        Need(targetsNow.Length==1,"Vigil missing target");
+                        lowestVigilHp=Math.Min(lowestVigilHp,targetsNow[0].Percent);
+                        if (ticks>=120*tps && fought && lowestVigilHp==100)
+                        {
+                            saved.WriteLine("OPEN Vigil stayed at 100% after 120s in combat");
+                            break;
+                        }
+                    }
                     foreach(var m in targetsNow.Where(m=>!m.Held && !m.Dead && m.Percent>0)) seen.Add(m.InstanceId);
                     foreach(var m in targetsNow.Where(m=>!m.Held && m.Dead && seen.Contains(m.InstanceId))) defeats.Add(m.InstanceId);
                     if (ticks%(60*tps)==0) saved.WriteLine($"CFC {id} seconds={ticks/tps} inCombat={h.DutyInCombat} target HP " +
@@ -870,10 +885,28 @@ internal static partial class Survey
             Need(Ok(exit) && !h.InDuty && !h.InDutyWorld,"battle exit");
             if (sync!=null) Need(SyncAudit.Limit(h)==null && UnmodifiedGear(h)==initialGear,
                 "combat return retained sync or altered gear");
+            if (ok && id==11)
+            {
+                // Simulate the scene 7 completion separately from the actual world defeat.
+                Need((int)exit["returnTerritory"]! ==132 && advanced==4 && pulls==1,"Vigil flight");
+                Need(!Finish(h,q,advanced,132),"Vigil early report");
+                JsonObject Arrival()
+                {
+                    var ctx=++serial;
+                    h.Handle(new JsonObject { ["type"]="quest-op", ["ctx"]=ctx, ["op"]="room-arrival",
+                        ["questId"]=quest, ["seq"]=4, ["scene"]=7 });
+                    return h.Drain().Select(line=>JsonNode.Parse(line)!.AsObject())
+                        .Single(m=>(long?)m["ctx"]==ctx && (string?)m["type"]=="quest-result");
+                }
+                Need(Ok(Arrival()) && Step(h,quest)==255 && !Ok(Arrival()),"Vigil arrival credit once");
+            }
             var report=ok && Finish(h,q,Step(h,quest),(int)exit["returnTerritory"]!);
+            if (ok && id==11) Need(report,"Vigil report");
             saved.WriteLine($"CFC {id} cleared={cleared} OK={ok} deaths={defeats.Count}/{targets.Length} ticks={ticks} " +
                 $"wipes={session.Wipes} awards={awards} updates={updates} stage={advanced} report={report}");
-            Report.Add(new {cfc=id,quest,step,zone,adjusted,hp,awards,updates,warps,ticks,pulls,fought,
+            if (id==11) Report.Add(new {cfc=id,quest,step,zone,adjusted,hp,awards,updates,warps,ticks,pulls,fought,lowestVigilHp,weaponId=rewardWeapon ? 2128 : 2125,returnTerritory=(int?)exit["returnTerritory"],
+                defeats=defeats.Order().ToArray(),targets,session.Wipes,cleared,advanced,report,ok});
+            else Report.Add(new {cfc=id,quest,step,zone,adjusted,hp,awards,updates,warps,ticks,pulls,fought,
                 defeats=defeats.Order().ToArray(),targets,session.Wipes,cleared,advanced,report,ok});
             return ok && (id!=57 || (report && pulls==0 && (int)exit["returnTerritory"]! ==139));
         }
@@ -889,6 +922,15 @@ internal static partial class Survey
             var passed=Combat(57,systems);
             File.WriteAllText(Path.Combine(Work,systems?"titan-systems.json":"titan.json"),JsonSerializer.Serialize(
                 new {checks,kind=systems?"offline-titan-thm34-starter-systems-combat":"offline-titan-thm34-starter",missions=Report,questReceipts=Receipts},
+                new JsonSerializerOptions{WriteIndented=true})+"\n");
+            return passed ? 0 : 1;
+        }
+        if (args is ["--vigil-systems"] or ["--vigil-reward"])
+        {
+            bool reward=args[0]=="--vigil-reward";
+            var passed=Combat(11,true,rewardWeapon:reward);
+            File.WriteAllText(Path.Combine(Work,reward?"vigil-reward.json":"vigil-probe.json"),JsonSerializer.Serialize(
+                new {checks,kind="offline-vigil-thm43-systems-boss-positioning-aid",missions=Report,questReceipts=Receipts},
                 new JsonSerializerOptions{WriteIndented=true})+"\n");
             return passed ? 0 : 1;
         }

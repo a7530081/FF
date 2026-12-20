@@ -778,8 +778,10 @@ public sealed partial class FieldWorlds
     {
         var mainHand = profile.Career.Equipment.TryGetValue("weapon", out var itemId) && equipment.TryGetValue(itemId, out var item) &&
             item.Slot == "weapon" && item.RequiredLevel <= GearLevel(profile, run) && profile.Career.OwnedEquipment.Contains(item.Id) ? item : null;
-        var ready = mainHand?.SupportsJob(run.JobId) == true;
-        return (ready ? mainHand!.WeaponPower : 0, ready);
+        if (mainHand is not null)
+            return mainHand.SupportsJob(run.JobId) ? (mainHand.WeaponPower, true) : (0, false);
+        var power = runs.EquippedFieldWeaponPower(profile.Career, run.JobId, GearLevel(profile, run));
+        return (power, power > 0);
     }
 
     private void AddActor(CombatWorld world, CharacterView profile, CombatPoint position, bool ai, (int Power, bool Ready)? mirrorWeapon = null)
@@ -788,11 +790,8 @@ public sealed partial class FieldWorlds
         var worn = profile.Career.Equipment.Where(slot => equipment.TryGetValue(slot.Value, out var item) &&
             item.Slot == slot.Key && item.RequiredLevel <= GearLevel(profile, run) && profile.Career.OwnedEquipment.Contains(item.Id) &&
             (item.Slot == "weapon" || item.AllowedJobs == null || item.AllowedJobs.Contains(run.JobId))).Select(slot => equipment[slot.Value]).ToArray();
-        var mainHand = worn.FirstOrDefault(item => item.Slot == "weapon");
-        var ready = mainHand?.SupportsJob(run.JobId) == true;
-        var power = ready ? mainHand!.WeaponPower : 0;
-        // "mirror-leader" (AI companions): the leader's weapon multiplier, no companion gear to manage.
-        if (mirrorWeapon is { } mirror) (power, ready) = mirror;
+        // Players and mirrored companions use the same validated weapon source.
+        var (power, ready) = mirrorWeapon ?? WeaponOf(profile, run);
         var bonus = worn.Sum(item => item.BonusHealth);
         world.AddActor(profile.Career.CharacterId, run, position, ai, Math.Clamp(bonus, 0, 10000), power,
             worn.Sum(item => item.PhysicalDefense), worn.Sum(item => item.MagicalDefense), ready);

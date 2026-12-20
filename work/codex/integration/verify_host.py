@@ -81,7 +81,7 @@ COMPILED = (67984,67985,67988,67990,67992,67998,68007,68053,68057,68063,
 # All 19 compiled trials need a projected sequence or an unconfirmed screen exit.
 PROOF = frozenset((*COMPILED,69546,69550))
 MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
-            for city in continuation.CITIES for phase in ("contest", "banquet", "titan")}
+            for city in continuation.CITIES for phase in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil")}
 MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
 MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
                  for city in continuation.CITIES})
@@ -167,7 +167,8 @@ def validate(name, result):
     require(result["terrain398"] == (bool(chapters) or name in ("combined", "field-authorized")), "unrequested or missing field 398")
     require(result["contest"] is bool(city), "contest gate did not match profile")
     coast = bool(city) or name.split("+")[-1] in continuation.CORE
-    titan = bool(city and city.endswith("-titan"))
+    vigil = bool(city and city.endswith("-vigil"))
+    titan = vigil or bool(city and city.endswith(("-titan", "-aftermath", "-highlands")))
     banquet = titan or bool(city and city.endswith("-banquet"))
     fields = {b["cfc"]: b for b in result["battlefields"]}
     require(len(fields) == len(result["battlefields"]), "duplicate field")
@@ -175,6 +176,11 @@ def validate(name, result):
         require(not fields, "unexpected duty maps")
     else:
         required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set()) | ({8} if banquet else set())
+        if vigil:
+            required_fields.add(11)
+            stone = fields.get(11, {})
+            require(stone.get("territory") == 1042 and [f["site"] for f in stone.get("finals", ())] == [4001014],
+                    "Stone Vigil final mismatch")
         if titan:
             required_fields.add(57)
         require(set(fields) == required_fields, "real field membership")
@@ -184,6 +190,8 @@ def validate(name, result):
                      4: (100,3,0,5869), 56: (3,1,0,12800)} if system_mode else
                     {1: (72,0,0,570), 2: (78,0,0,340), 3: (65,0,0,370),
                      4: (100,0,0,5869), 56: (3,0,0,420)})
+        if vigil:
+            expected[11] = (55, 51, 2, 47684)
         if titan:
             arena = fields.get(57, {})
             expected[57] = (3, 1, 0, 26070)
@@ -206,7 +214,7 @@ def validate(name, result):
                 site = 4126276 if cfc == 56 else 3632938
                 require([site] == [f["site"] for f in field.get("finals", ())], "alternate credited as final")
     if name != "disabled":
-        require(state["dutyDefinitions"] == (9 if titan else 8 if banquet else 7 if coast else 6), "unexpected duty registrations")
+        require(state["dutyDefinitions"] == (10 if vigil else 9 if titan else 8 if banquet else 7 if coast else 6), "unexpected duty registrations")
     if name == "combined" or system_mode:
         require(all(checks[key]["accepted"] is True for key in ("flight", "flight-quest-only", "flight-field"))
                 and checks["flight-unknown"]["reason"] == "flight-unknown"

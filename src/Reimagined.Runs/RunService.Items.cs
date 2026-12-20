@@ -120,6 +120,24 @@ public sealed partial class RunService
     /// <summary>The TC item row (items.json) or null.</summary>
     public ItemRow? FindItem(int itemId) => items?.Find(itemId);
 
+    // Loot and reward weapons can have a valid equipped stack but no legacy equipment key.
+    // Only use the actual main hand. Do not grant a catalogue item, ownership or a job.
+    public int EquippedFieldWeaponPower(Career career, string job, int level)
+    {
+        if (!mirrorRules || items is null || career.Equipment.ContainsKey("weapon") ||
+            career.SelectedJobId != job || career.ClientInventory is not { } bag ||
+            bag.Get(InvContainers.Equipped, 0) is not { Quantity: 1, Condition: > 0 } stack ||
+            items.Find(stack.ItemId) is not { } row || row.LevelEquip < 1 || row.LevelEquip > level ||
+            row.MainModel == 0 || row.Slots is not [0] || row.Blocked.Any(slot => slot != 1) ||
+            !items.UsableBy(row, job) || !items.CanWear(row, career.Appearance.RaceId, career.Appearance.Gender) ||
+            row.GrandCompany != 0 && row.GrandCompany != QuestRules.InitialCompany(career.ClientQuests?.Completed))
+            return 0;
+        if (bag.Get(InvContainers.Equipped, 1) is { } offhand &&
+            (row.TwoHanded || items.Find(offhand.ItemId) is not { } other || other.Blocked.Contains(0)))
+            return 0;
+        return Math.Max(0, Math.Max(row.Phys, row.Mag));
+    }
+
     public EquippedGearView EquippedGear(string ownerId, string characterId) => store.Read(state =>
     {
         var career = Own(state, ownerId, characterId);
