@@ -23,6 +23,7 @@ internal static partial class Probe
                     def.Level==q.Level && def.Steps.Select(s=>s.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
                     "handoff not registered");
             }
+            first=Visits(first);
             a.Registered=b.Registered=true;
             a.OfferMapServed=world.Map(first.Steps[0].Sites.Single().Territory)!=null;
             b.OfferMapServed=world.Map(next.Steps[0].Sites.Single().Territory)!=null;

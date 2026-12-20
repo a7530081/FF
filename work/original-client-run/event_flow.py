@@ -323,6 +323,10 @@ class QuestMirror:
                               reportEmoteConfirmed=e.get('reportEmoteConfirmed') is True, flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
+        if 'batchSeen' in e and os.environ.get('OF_MSQ_BATCH') == '1':
+            # Keep this private to the mirror. Only the six packed vars are sent to the client.
+            seen = e['batchSeen']
+            self.active[q]['batchSeen'] = list(seen) if isinstance(seen, list) and isinstance(e.get('vars'), list) else None
         arr_events.snapshot(q, e, self.active[q])
         if q in (67232, 67548) and os.environ.get('OF_HW_QUESTS') == '1':
             counters = e.get('counters') or {}
@@ -881,6 +885,7 @@ def spawn_batch(table, mirror, alloc, *, plans=None, budget=60, origin=None, inc
     Aetherytes and EObjs are OFF by default: the live round showed the client already shows the aetheryte (client-placed, U1);
     `suppress_*` lists ids the client is known to place itself. Entries the same instance already spawned are skipped (no duplicates)."""
     res = SpawnResult()
+    batch = getattr(plans, 'msq_runtime', None)
     if include_npcs:
         cand = [n for n in table.visible(mirror, plans, decor) if n['enpcBaseId'] not in suppress_base
                 and ('npc', n['instanceId']) not in table.entity_of]
@@ -898,8 +903,11 @@ def spawn_batch(table, mirror, alloc, *, plans=None, budget=60, origin=None, inc
                 continue
             idx, aid = got
             budget -= 1
+            handler = primary_handler(n) if enpc_event_id else 0
+            if handler and batch is not None and batch.credited(mirror, handler, n['instanceId']):
+                handler = 0
             res.packets.append(('NpcSpawn', e3.E3_OPS['NpcSpawn'][0],
-                                npc_spawn_payload(n, idx, aid, event_id=primary_handler(n) if enpc_event_id else 0)))
+                                npc_spawn_payload(n, idx, aid, event_id=handler)))
             table.spawned[aid] = ('npc', n)
             table.entity_of[('npc', n['instanceId'])] = aid
             res.spawned.append(('npc', aid, n))
@@ -921,14 +929,16 @@ def spawn_batch(table, mirror, alloc, *, plans=None, budget=60, origin=None, inc
         for o in table.doc['eobjs']:
             if o['layerClass'] != 'base' or o['eobjBaseId'] in suppress_eobj or ('eobj', o['instanceId']) in table.entity_of or not o['questUses']:
                 continue
-            if not any(u['questId'] in mirror.active for u in o['questUses']):
+            # Multi-target objects belong to the stage spawner, which also retires credited instances.
+            q = next((u['questId'] for u in o['questUses'] if u['questId'] in mirror.active
+                      and (batch is None or (u['questId'], o['instanceId']) not in batch.multi_objects)), None)
+            if q is None:
                 continue
             got = alloc.take()
             if got is None:
                 res.skipped.append(('eobj', 'no spawn index', o))
                 continue
             idx, aid = got
-            q = next(u['questId'] for u in o['questUses'] if u['questId'] in mirror.active)
             res.packets.append(pk('ObjectSpawn', ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], o['eobjBaseId'], aid, o['position'],
                                                                  rotation=_rot16(o['yaw']), layout_id=o['instanceId'], event_id=q)))
             table.spawned[aid] = ('eobj', o)

@@ -2691,7 +2691,7 @@ class QualificationUpgrade(unittest.TestCase):
         self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
                          "2604c0294d021a0c2562d7a1fda562ad64f2dd269e9304a31c28923705d6dd50")
         self.assertEqual(set(v.FILES) - set(v.V19_FILES), set(v.CHAPTER_TRAVEL))
-        self.assertEqual(len(v.V19_INPUT_CHANGES), 11)
+        self.assertEqual(len(v.V19_INPUT_CHANGES), 12)
         names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.V19_INPUT_CHANGES)
         names.update(v.CHAPTER_TRAVEL)
         names.add(f"{v.MSQ_BATCH}/2x.json")

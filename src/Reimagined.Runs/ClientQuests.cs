@@ -727,6 +727,9 @@ public sealed class ClientQuestLog
 /// <summary>JSON-safe views (the save store round-trips operation results through JSON).</summary>
 public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters)
 {
+    // Rebuilt from step credits. Preserve non-empty lists across SaveStore's JSON result copy.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int[]? BatchSeen { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int PatrolMask { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -1354,6 +1357,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         }
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
+            BatchSeen = p.BatchVersion==1 && p.Credited is { Count: >0 } seen
+                ? seen.Select(k => (int)(k & int.MaxValue)).Order().ToArray() : null,
             PatrolMask = questId==67128 ? p.FieldProof?.Sites ?? 0 : 0,
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = questId==65962 && BanquetEnabled(questId) && p.Seq==255 &&

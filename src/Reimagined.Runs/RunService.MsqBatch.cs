@@ -34,6 +34,23 @@ public sealed class MsqWaitTicket
     }
 }
 
+public sealed partial class QuestRules
+{
+    // Use the same actor + placement key, persisted credits and nibble counter as other objectives.
+    internal static (bool Ok, string? Reason, QuestEntry? Entry) CreditBatch(QuestDef q, QuestProgress p,
+        MsqBatchStage stage, MsqBatchSite target)
+    {
+        static long Key(MsqBatchSite s) => ((long)s.Actor << 32) | (uint)s.Instance;
+        var count=p.Credited?.Count ?? 0;
+        if (!q.BatchRoute || p.BatchVersion!=1 || p.Seq!=stage.Seq || stage.Counter==null ||
+            q.Step(p.Seq) is not {} st || st.Qty!=stage.Sites.Count || st.Qty<2 ||
+            st.TodoCounter!=stage.Counter || p.Counters.GetValueOrDefault(stage.Counter)!=count ||
+            count>=st.Qty || (p.Credited!=null && !p.Credited.IsSubsetOf(stage.Sites.Select(Key))) ||
+            !stage.Sites.Contains(target)) return (false,"batch-invalid-credits",null);
+        return Credit(q,p,st,Key(target),st.Qty,countInstances:true);
+    }
+}
+
 public sealed partial class RunService
 {
     public MsqWaitTicket? BeginMsqWait(Operation operation, MsqBatchCatalog catalog, int id, int seq)
@@ -57,21 +74,23 @@ public sealed partial class RunService
     // The bridge has already validated the interaction and the server's current position.
     // Resolve the step from the attached catalogue again, never from a client-supplied target.
     public QuestOutcome ApplyMsqBatch(Operation operation, MsqBatchCatalog catalog, int id, int seq, string action, int choice,
-                                      MsqWaitTicket? ticket = null)
+                                      int instance, MsqWaitTicket? ticket = null)
     {
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
             !ReferenceEquals(catalog.Catalog.Find(id), route.Definition) || !route.Definition.BatchRoute)
             return Refuse(action,id,"batch-unavailable");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
-        if (step is not { Block:"", Sites.Count:1 } || step.Op != action)
+        if (step is not { Block:"", Sites.Count:>0 } || step.Op != action)
             return Refuse(action,id,"batch-stage-blocked");
+        if (step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site)
+            return Refuse(action,id,"batch-wrong-target");
         var def = route.Definition;
         if (action == "complete" && seq == 255)
             return QuestCompleteCore(operation,id,def.ReceiverNpc,choice,false,batch:route);
         if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival")))
             return Refuse(action,id,"batch-stage-invalid");
-        return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action }, state =>
+        return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action, instance }, state =>
         {
             var career = Own(state, operation);
             RequireOutsideRunOrField(state, career);
@@ -92,6 +111,13 @@ public sealed partial class RunService
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];
+            if (step.Counter != null)
+            {
+                var result = QuestRules.CreditBatch(def,current,step,site);
+                return result.Ok
+                    ? new QuestOutcome(action,id,true,null,result.Entry,false,false,null,[],current.Slot)
+                    : Refuse(action,id,result.Reason!);
+            }
             QuestRules.Advance(def,current);
             return new QuestOutcome(action,id,true,null,QuestRules.View(id,current),false,false,null,[],current.Slot);
         });

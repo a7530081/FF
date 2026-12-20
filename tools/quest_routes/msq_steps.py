@@ -10,6 +10,7 @@ import json
 from msq_sites import _zone_file, validate_site
 import msq_area_evidence
 import msq_arrival
+import msq_multi
 import msq_dialogue_evidence
 import msq_wait_evidence
 import msq_scene_actions
@@ -669,7 +670,9 @@ def make_steps(ctx):
         try:
             result.append(_compile(ctx, step, following))
         except _Stop as exc:
-            result.append(_blocked(step["seq"], str(exc)))
+            # Counted targets are independently witnessed. A later unresolved
+            # objective still blocks the route at its own sequence.
+            result.append(msq_multi.resolve(ctx, step, following, str(exc)) or _blocked(step["seq"], str(exc)))
         except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError) as exc:
             # Propagate a stable, non-sensitive validator code, never path data.
             code = str(exc) if re.fullmatch("site-[a-z-]+", str(exc)) else "objective-data"

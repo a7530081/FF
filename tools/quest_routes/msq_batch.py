@@ -193,7 +193,20 @@ def validate_rewards(ctx, rewards):
 
 def validate_stage(source, stage, script):
     seq = source["seq"]
-    require(set(stage) == {"seq", "op", "sites", "block"} and integer(stage["seq"], 0, 255) and
+    fields = {"seq", "op", "sites", "block"}
+    if "counter" in stage:
+        sites = stage["sites"]
+        require(set(stage) == fields | {"counter"} and type(sites) is list and
+                1 <= seq < 255 and stage["op"] in ("talk", "interact") and
+                stage["counter"] in ("UI8AL", "UI8AH") and 2 <= len(sites) <= 5 and
+                len(source["todos"]) == 1 and source["todos"][0]["qty"] == len(sites) and
+                len({s["actor"] for s in sites}) == len({s["instance"] for s in sites}) == len(sites) and
+                len({s["territory"] for s in sites}) == 1, f"invalid counted objective: {seq}")
+        shared = {k: stage[k] for k in fields}
+        for site in sites:
+            validate_stage(source, dict(shared, sites=[site]), script)
+        return
+    require(set(stage) == fields and integer(stage["seq"], 0, 255) and
             stage["seq"] == seq and type(stage["sites"]) is list and code(stage["block"]),
             f"invalid step contract: {seq}")
     op = stage["op"]

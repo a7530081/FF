@@ -122,7 +122,7 @@ internal static partial class Probe
             Require(all.Select(r=>r.Id).SequenceEqual(rows.Select(q=>q.Id)),"combined coverage");
             mode="combined";
         }
-        foreach(var (ev,q) in all.Zip(rows))
+        foreach(var (ev,q) in all.Zip(rows.Select(Visits)))
         {
             if(ev.Fault!=null) continue;
             Require(ev.Registered && (ev.Paid==(ev.Blocker==null)) && ev.ClaimReplayRejected==ev.Paid &&

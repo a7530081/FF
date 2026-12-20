@@ -2525,7 +2525,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => CosmeticFields.Slot(c);
-    private static object Entry(QuestEntry e) => e.Quest==67128
+    private static object Entry(QuestEntry e) => e.BatchSeen is { Length: >0 }
+        ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
+            counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, batchSeen=e.BatchSeen }
+        : e.Quest==67128
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, patrolMask=e.PatrolMask }
         : e.Quest==69412 && QuestRules.DawnEnabled ||

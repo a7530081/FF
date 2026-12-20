@@ -61,6 +61,7 @@ internal static partial class Probe
                 status.Stop("open","registration","missing-or-mismatched-route"); return;
             }
             ev.Registered=true;
+            row=Visits(row);
             ev.OfferMapServed=row.Steps[0].Sites.SingleOrDefault() is {} start && world.Map(start.Territory)!=null;
             Fresh(row);
             var actor=Id;

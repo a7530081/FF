@@ -32,7 +32,13 @@ internal static partial class Probe
     sealed record Page(int Schema, string Version, Row[] Quests);
     sealed record Row(int Id, int Order, int Level, int Category, int[] Previous,
         int[] Checks, int[] Clears, Stage[] Steps, Reward Rewards);
-    sealed record Stage(int Seq, string Op, Site[] Sites, string Block);
+    sealed record Stage(int Seq, string Op, Site[] Sites, string Block, string? Counter=null);
+
+    // Reverse multi-target groups to verify that the manifest is a set, not a required order.
+    // A repeated sequence records a real accepted intermediate operation.
+    static Row Visits(Row q) => q.Steps.All(s=>s.Sites.Length<=1) ? q :
+        q with { Steps=q.Steps.SelectMany(s=>s.Sites.Length<=1 ? new[]{s} :
+            s.Sites.Reverse().Select(site=>s with {Sites=[site]})).ToArray() };
     sealed record Site(string Kind, int Actor, int Instance, int Territory, float[] Position,
         int[] Scenes, int[] Clips, bool Fade,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -150,7 +156,11 @@ internal static partial class Probe
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
                     Require(step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 :
-                        step.Block=="" && step.Sites is [{Scenes.Length:>0, Position.Length:3}], "invalid step "+q.Id+"/"+step.Seq);
+                        step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3}) &&
+                        (step.Counter==null ? step.Sites.Length==1 : step.Counter is "UI8AL" or "UI8AH" &&
+                         step.Op is "talk" or "interact" && step.Sites.Length is >=2 and <=5 &&
+                         step.Sites.Select(v=>v.Instance).Distinct().Count()==step.Sites.Length),
+                        "invalid step "+q.Id+"/"+step.Seq);
                 all.Add(q);
             }
         }

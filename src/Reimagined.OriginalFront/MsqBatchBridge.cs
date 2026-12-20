@@ -78,9 +78,8 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
-        if (step is not { Block:"", Sites.Count:1 } || step.Op != action) return No("batch-stage-blocked");
-        var site = step.Sites[0];
-        if (Number(m["instance"]) != site.Instance ||
+        if (step is not { Block:"", Sites.Count:>0 } || step.Op != action) return No("batch-stage-blocked");
+        if (Number(m["instance"]) is not int instance || step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site ||
             (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
              : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
              : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
@@ -108,7 +107,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             if (challenge != null && ReferenceEquals(site,challenge.Site) && m["waitNonce"] is JsonValue token &&
                 token.TryGetValue<string>(out var value) && value == challenge.Ticket.Nonce) ticket = challenge.Ticket;
         }
-        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,ticket);
+        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,instance,ticket);
     }
 
     private static int? Number(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out int i) ? i : null;

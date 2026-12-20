@@ -146,8 +146,23 @@ def report(name, folder):
     counts, distinct = defaultdict(Counter), defaultdict(set)
     positions = placements(zones, counts)
     for qid, q in quests.items():
-        steps, row = q["steps"], rows[qid]
+        row = rows[qid]
         progress = row["progress"]
+        # Count every distinct target once, in the recorded order. Each partial
+        # answer must keep the same sequence until the last target is visited.
+        steps = []
+        for st in q["steps"]:
+            if len(st["sites"]) <= 1:
+                steps.append(st)
+                continue
+            sites = {s["instance"]: s for s in st["sites"]}
+            check(len(sites) == len(st["sites"]) and st.get("counter") in ("UI8AL", "UI8AH")
+                  and st["op"] in ("talk", "interact") and not st["block"], f"{qid}: ambiguous counter")
+            while len(steps) < len(progress) and sites:
+                hit = progress[len(steps)]
+                check(hit["instance"] in sites and hit["seq"] == st["seq"], f"{qid}: repeated contact")
+                steps.append(dict(st, sites=[sites.pop(hit["instance"])]))
+            steps.extend(dict(st, sites=[site]) for site in sites.values())
         done = len(progress)
         check(done <= len(steps) and row["accepted"] == bool(done) and row["paid"] == (done == len(steps))
               and (row["paid"] or row["stoppedAt"] == steps[done]["seq"]), f"{qid}: non-linear result")

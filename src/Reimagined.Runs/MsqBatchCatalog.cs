@@ -9,7 +9,7 @@ namespace Reimagined.Runs;
 
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0);
-public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block);
+public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null);
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
 
 public sealed partial class ExpansionQuestTrials
@@ -26,7 +26,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "52ee6c45abd7208dafa5869318ece1fa1f07e4dafc0b80f65a822a238acc521e";
+    public const string IndexHash = "c1bbe7a14a0b8f88479a6cf2525a8ec265d6f7371a4b47ff10b61cd0a52d38c8";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -166,20 +166,33 @@ public sealed class MsqBatchCatalog
 
     private static MsqBatchStage Stage(JsonElement value, int seq)
     {
-        Shape(value, "seq", "op", "sites", "block");
+        bool counted = value.TryGetProperty("counter", out _);
+        if (counted) Shape(value, "seq", "op", "sites", "block", "counter");
+        else Shape(value, "seq", "op", "sites", "block");
         var op = Text(value, "op");
         var sites = value.GetProperty("sites");
         var block = Text(value, "block");
         Need(Number(value, "seq") == seq, "missing or duplicate stage");
         if (op == "blocked")
         {
-            Need(!string.IsNullOrWhiteSpace(block) && sites.GetArrayLength() == 0, "invalid closed stage");
+            Need(!counted && !string.IsNullOrWhiteSpace(block) && sites.GetArrayLength() == 0, "invalid closed stage");
             return new(seq, op, [], block);
         }
-        Need(block.Length == 0 && sites.GetArrayLength() == 1 &&
+        var counter = counted ? Text(value,"counter") : null;
+        Need(block.Length == 0 && (counted ? sites.GetArrayLength() is >= 2 and <= 5 &&
+            counter is "UI8AL" or "UI8AH" && op is "talk" or "interact" : sites.GetArrayLength() == 1) &&
             (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" }),
             "unsupported stage");
-        var valueSite = sites[0];
+        var all = sites.EnumerateArray().Select(site => Site(site,op,seq)).ToArray();
+        if (counted)
+            Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
+                all.Select(s => s.Instance).Distinct().Count() == all.Length &&
+                all.All(s => s.Territory == all[0].Territory), "ambiguous objective targets");
+        return new(seq,op,all,block,counter);
+    }
+
+    private static MsqBatchSite Site(JsonElement valueSite, string op, int seq)
+    {
         string[] keys = ["kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"];
         Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : keys);
         var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
@@ -203,7 +216,7 @@ public sealed class MsqBatchCatalog
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean(), eventAction);
         if (op == "arrival")
             Need(scenes is [> 0] && clips.SequenceEqual(scenes) && !site.Fade, "invalid arrival");
-        return new(seq, op, [site], block);
+        return site;
     }
 
     private static QuestStepDef Projection(MsqBatchStage stage)
@@ -211,11 +224,14 @@ public sealed class MsqBatchCatalog
         if (stage.Op is "blocked" or "arrival") return new(stage.Seq, stage.Op, [], []);
         var site = stage.Sites[0];
         var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", "wait" => "wait-at-location", _ => stage.Op };
-        return site.Kind == "npc" ? new(stage.Seq, type, [site.Actor], []) :
+        var actors = stage.Sites.Select(s => s.Actor).ToArray();
+        var qty = stage.Counter == null ? 0 : actors.Length;
+        return site.Kind == "npc" ? new(stage.Seq, type, actors, []) {Qty=qty,TodoCounter=stage.Counter} :
             new QuestStepDef(stage.Seq, type, [], [])
             {
-                TargetEobjs = [site.Actor],
-                TargetEobjPlacements = new HashSet<(int, int)> { (site.Actor, site.Instance) }
+                Qty=qty, TodoCounter=stage.Counter,
+                TargetEobjs = actors,
+                TargetEobjPlacements = stage.Sites.Select(s => (s.Actor,s.Instance)).ToHashSet()
             };
     }
 

@@ -104,6 +104,8 @@ internal static partial class Probe
                 "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
                 "missing-clip" => "batch-scene-incomplete",
+                "repeat-contact" => "already-credited",
+                "fabricated-count" => "batch-invalid-frame",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
                 "repeat-stage" or "repeat-claim" => "batch-stage-invalid",
@@ -158,6 +160,28 @@ internal static partial class Probe
             ev.Choice=q.Rewards.Optional.Length>0?0:null;
         }
 
+        void VerifyContacts(Row row, Stage step, int index, JsonObject result, Career current, bool partial)
+        {
+            var entry=result["entry"]!.AsObject();
+            var progress=current.ClientQuests!.Active[row.Id];
+            var sync=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==row.Id);
+            var seen=row.Steps.Take(index+1).Where(s=>s.Seq==step.Seq)
+                .Select(s=>s.Sites.Single().Instance).Order().ToArray();
+            var expected=new int[6];
+            if(partial)
+            {
+                expected[0]=seen.Length*(step.Counter=="UI8AH"?16:1);
+                Require(entry["batchSeen"] is JsonArray ids && ids.Select(v=>(int)v!).SequenceEqual(seen) &&
+                    sync.BatchSeen?.SequenceEqual(seen)==true &&
+                    QuestRules.View(row.Id,progress).BatchSeen?.SequenceEqual(seen)==true &&
+                    progress.Credited?.Count==seen.Length && progress.Counters[step.Counter!]==seen.Length,
+                    "missing or stale per-target credit");
+            }
+            else Require(!entry.ContainsKey("batchSeen") && sync.BatchSeen==null && progress.Credited==null,"credits survived advance");
+            Require(entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
+                    progress.VarBytes().SequenceEqual(expected) && sync.Vars.SequenceEqual(expected),"counter drift");
+        }
+
         public Evidence Run(Row q)
         {
             var ev=new Evidence(q);
@@ -169,6 +193,7 @@ internal static partial class Probe
                     def.Previous.SequenceEqual(q.Previous) && def.Steps.Select(a=>a.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
                     "unregistered or inconsistent definition");
                 ev.Registered=true;
+                q=Visits(q);
                 ev.OfferMapServed=q.Steps[0].Sites.SingleOrDefault() is {} offer && world.Map(offer.Territory)!=null;
 
                 for(int i=0;i<q.Steps.Length;i++)
@@ -225,6 +250,8 @@ internal static partial class Probe
                     if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
                     if(s.Op=="complete" && q.Rewards.Optional.Length>0)
                         Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
+                    if(s.Counter!=null)
+                        Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     var old=Read();
                     Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)
                         && !old.ClientQuests.Completed.Contains(q.Id) && !old.RewardedQuestIds.Contains(q.Id),
@@ -257,7 +284,8 @@ internal static partial class Probe
                     }
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
-                    Deny(q,s,ev,next==null?"repeat-claim":"repeat-stage");
+                    if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
+                    Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage");
                     if(next==null) ev.ClaimReplayRejected=true;
                 }
                 ev.StoppedAt=null;

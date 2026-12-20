@@ -67,6 +67,13 @@ def answered(flow, req):
                   entry=None, slot=1, cleared=False, completeFlag=False, updated=[], reward=None)
     if req['op'] != 'complete':
         result['entry'] = dict(quest=q, slot=1, seq=flow.plans.next_seq(q, req['seq']), vars=[0]*6)
+        stage = flow.plans.msq_runtime.stages[q, req['seq']]
+        if 'counter' in stage:
+            seen = sorted([*flow.mirror.active[q].get('batchSeen', []), req['instance']])
+            if len(seen) < len(stage['sites']):
+                counts = {stage['counter']: len(seen)}
+                result['entry'].update(seq=req['seq'], vars=list(ev.quest_vars(counts)), batchSeen=seen,
+                                       counters=counts)
         return result
     pay = flow.plans.msq_runtime.routes[q]['rewards']
     grants = list(pay['items'])
@@ -175,7 +182,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=942, interact=49, complete=592, wait=5, arrival=10))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=970, interact=52, complete=591, wait=5, arrival=10))
 
     def _replay(self, only=None):
         # Group by zone to load each table once. Each stage uses its own new mirror.
@@ -187,38 +194,46 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertTrue(st['block'])
                 self.assertFalse(st['sites'])
                 continue
-            site, = st['sites']
-            zones[site['territory']].append((q, seq, st['op'], site))
+            zones[st['sites'][0]['territory']].append((q, seq, st['op'], st['sites']))
         for zone, cases in zones.items():
             table = placement(zone)
-            for q, seq, op, site in cases:
+            for q, seq, op, sites in cases:
                 with self.subTest(q=q, seq=seq, zone=zone):
                     flow = stage_flow(self.plans, table, q, seq)
-                    if site['kind'] == 'npc':
-                        npc = table.by_instance[site['instance']]
-                        self.assertIn(npc, table.visible(flow.mirror, self.plans))
-                    request = self.play(flow, q, site, op)
-                    expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=1,
-                                    npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
-                    expected[site['kind']] = site['actor']
-                    if op == 'wait':
-                        expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
-                    if op == 'complete':
-                        expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
-                    if site['clips']:
-                        expected['cutsceneDone'] = site['clips']
-                    self.assertEqual(request, expected)
-                    answer = flow.on_rules(answered(flow, request))
-                    self.assertEqual(answer.finished, [q], answer.notes)
-                    self.assertFalse(answer.ignored_reply)
-                    self.assertFalse(flow.open)
-                    if op == 'complete':
-                        self.assertIn(q, flow.mirror.completed)
-                        self.assertNotIn(q, flow.mirror.active)
-                    else:
-                        self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
-                    stats[op] += 1
+                    for i, site in enumerate(sites, 1):
+                        flow.attune_position = tuple(site['position'])
+                        self._replay_site(flow, q, seq, op, site, i)
+                        if i < len(sites):
+                            self.assertEqual(flow.mirror.active[q]['seq'], seq)
+                            self.assertEqual(flow.mirror.active[q]['batchSeen'], sorted(s['instance'] for s in sites[:i]))
+                        elif op == 'complete':
+                            self.assertIn(q, flow.mirror.completed)
+                            self.assertNotIn(q, flow.mirror.active)
+                        else:
+                            self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
+                            self.assertNotIn('batchSeen', flow.mirror.active[q])
+                        stats[op] += 1
         return stats
+
+    def _replay_site(self, flow, q, seq, op, site, ctx):
+        if site['kind'] == 'npc':
+            npc = flow.table.by_instance[site['instance']]
+            self.assertIn(npc, flow.table.visible(flow.mirror, self.plans))
+        request = self.play(flow, q, site, op)
+        expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=ctx,
+                        npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
+        expected[site['kind']] = site['actor']
+        if op == 'wait':
+            expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
+        if op == 'complete':
+            expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
+        if site['clips']:
+            expected['cutsceneDone'] = site['clips']
+        self.assertEqual(request, expected)
+        answer = flow.on_rules(answered(flow, request))
+        self.assertEqual(answer.finished, [q], answer.notes)
+        self.assertFalse(answer.ignored_reply)
+        self.assertFalse(flow.open)
 
     def test_offer_requirements_and_locked_report(self):
         gate = self.batch.eligible
