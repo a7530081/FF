@@ -169,7 +169,10 @@ function Get-ProjectContentOverlay {
     }
     if ($env:OF_CONTENT_PROFILE -and -not $overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Missing chapter selection.' }
     if ($env:OF_ARR_PROFILE -and -not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
-    if ($env:OF_ARR_PROFILE -ceq 'arr-handoff') { Assert-ProjectArrHandoff -Overlay $overlay }
+    if ($env:OF_ARR_PROFILE -ceq 'arr-handoff') {
+        Assert-ProjectArrHandoff -Overlay $overlay
+        Write-Host "Selected ARR route $($env:OF_ARR_PROFILE)"
+    }
     if ($observation -or $followup -or $thunder -or $tidal -or $story) {
         foreach ($key in $specific.Keys) {
             if ($overlay[$key] -cne $specific[$key]) { throw 'Incomplete duty selection.' }

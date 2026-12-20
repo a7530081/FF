@@ -229,7 +229,7 @@ foreach ($name in $profiles) {
     $report = @(Get-ProjectContentOverlay $py 6>&1)
     $settings = $report[-1]
     $messages = @($report | Where-Object { $_ -is [Management.Automation.InformationRecord] })
-    if ($name -in $routes -or $name -cmatch '-(sastasha|tamtara|copperbell)-check$') {
+    if ($name -ceq 'arr-handoff' -or $name -in $routes -or $name -cmatch '-(sastasha|tamtara|copperbell)-check$') {
         if ($messages.Count -ne 1 -or -not (& $checkResult $name "$($messages[0])$nl$done" 0)) {
             throw "Missing or incorrect selection line for $name"
         }
