@@ -39,6 +39,73 @@ class Locator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "digest"):
                 m.receipt(names[-1], 99, "46")
 
+    def test_batch_does_not_accept_bad_ids(self):
+        for ids in ([], [None], [66726], [0], [123456], [67142] * 724):
+            with self.assertRaises(ValueError):
+                m.precheck(ids)
+
+    def test_batch_distinguishes_unavailable_sources_from_results(self):
+        with patch.object(m, "baseline", side_effect=FileNotFoundError()):
+            result = m.precheck([67142, 67142, 67775])
+        self.assertEqual((result["requests"], result["unique"], result["hostsStarted"]), (3, 2, 0))
+        self.assertEqual(result["groups"], {"source-only": 2})
+        self.assertEqual(result["newlyVerified"], 0)
+        self.assertEqual(result["blockers"], {})
+        self.assertTrue(all(not row["receipt"] for row in result["rows"]))
+        first, second = [r["sourceHints"]["battleLocations"][0] for r in result["rows"]]
+        self.assertEqual((first["battle"], first["territory"], first["family"]), (108, 457, "resident"))
+        self.assertEqual((second["battle"], second["territory"], second["family"]), (5001, 533, "instance"))
+        ctx = m.adapter()[0].context(m.ROOT, 67775)
+        self.assertFalse(m.hints(ctx, 1)["battleLocations"][0]["atStop"])
+
+    def test_cache_is_keyed_by_both_file_and_digest(self):
+        reader = m.lru_cache(None)(m.verified)
+        original = b'{"schema":1}'
+        with patch.object(m, "read", return_value=original) as read:
+            for _ in range(2):
+                self.assertEqual(reader("a", m.sha(original)), {"schema": 1})
+            with self.assertRaisesRegex(ValueError, "digest"):
+                reader("a", "0" * 64)
+            reader("b", m.sha(original))
+            self.assertEqual(read.call_count, 3)
+
+    @unittest.skipUnless((m.ROOT / m.directory(m.DEFAULT) / "baseline.json").is_file(), "archived host evidence absent")
+    def test_batch_reuses_receipts_without_replaying_roles(self):
+        with patch.object(m, "projection", side_effect=AssertionError("unneeded trace")):
+            summary = m.precheck([67142, 69174, 68009, 67530, 68023, 67142])
+        self.assertEqual(summary["groups"], {"manifest-blocked": 3, "previously-paid": 1, "review-host": 1})
+        self.assertGreater(summary["reused"], 0)
+        self.assertEqual(summary["unique"], 5)
+        self.assertFalse(summary["observedInClient"])
+        self.assertEqual(summary["newlyVerified"], 0)
+        self.assertEqual(summary["blockers"]["manifest/objective-unknown"], [68009])
+        self.assertEqual(summary["rows"][1]["sourceHints"]["battleLocations"][0]["battle"], 192)
+        item = summary["rows"][2]["sourceHints"].get("item")
+        if item:
+            self.assertEqual((item["handoffs"], len(item["unresolved"])), (5, 4))
+
+    def test_supplemental_is_separate_and_validated(self):
+        self.assertIsNone(m.supplemental(67142, m.DEFAULT))
+        with patch.object(m, "verified", side_effect=FileNotFoundError()):
+            self.assertEqual(m.supplemental(68020, m.DEFAULT), {"status": "unavailable"})
+        with patch.object(m, "verified", side_effect=ValueError("receipt digest mismatch")):
+            with self.assertRaisesRegex(ValueError, "digest"):
+                m.supplemental(68020, m.DEFAULT)
+
+    @unittest.skipUnless((m.ROOT / m.directory(m.DEFAULT) / "baseline.json").is_file(), "archived evidence absent")
+    def test_dive_never_changes_default_outcome(self):
+        report = m.precheck([68020, 68022, 68023, 69304, 69951])
+        self.assertEqual(report["groups"], {"review-host": 5})
+        self.assertEqual(report["newlyVerified"], 0)
+        for row in report["rows"]:
+            alt = row["supplemental"]
+            if alt["status"] != "unavailable":
+                self.assertEqual(alt["status"], "advanced" if row["quest"] == 68022 else "paid")
+                self.assertEqual(alt["optIn"], "OF_DIVE")
+                self.assertEqual(alt["sameBuild"], row["quest"] == 68020)
+                self.assertEqual(alt["sameCatalog"], row["quest"] == 68020)
+                self.assertIsNotNone(row["code"])
+
     def test_refuse_paths(self):
         for name in ("../state", "msq-host-../a", "msq-host-" + "a"*32 + "/file"):
             with self.assertRaises(ValueError):

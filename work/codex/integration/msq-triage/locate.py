@@ -92,7 +92,53 @@ def baseline(name, expected=None):
     return doc
 
 
-def receipt(name, qid, expected=None, visited=()):
+@lru_cache(maxsize=1)
+def source_tools():
+    """Optional diagnostic readers. Never install these as route providers."""
+    path = ROOT / TOOLS
+    names = ("msq_battle_location", "msq_battle_resident", "msq_trail_items")
+    check(path.resolve() == path and all((path / (n + ".py")).resolve() == path / (n + ".py") for n in names),
+          "unexpected source tool path")
+    sys.path.insert(0, str(path))
+    try:
+        import msq_battle_location
+        import msq_battle_resident
+        import msq_trail_items
+        tools = msq_battle_location, msq_battle_resident, msq_trail_items
+        check(all(Path(m.__file__).resolve() == path / (n + ".py") for m, n in zip(tools, names)),
+              "unexpected source tool")
+        return tools
+    finally:
+        sys.path.pop(0)
+
+
+def hints(ctx, seq):
+    """Keep a location and the first stopped sequence distinct, even for the same quest."""
+    sources = {}
+    if ctx["story"].get("content", {}).get("questBattles"):
+        instance, resident, _ = source_tools()
+        arenas = [dict(family=family, atStop=(r["seq"] == seq if r["seq"] is not None else None),
+                       **{k: r[k] for k in ("battle", "cfc", "territory", "seq", "scene")})
+                  for family, loc in (("instance", instance), ("resident", resident)) for r in loc.locations(ctx)]
+        if arenas:
+            sources["battleLocations"] = arenas
+    if ctx["id"] == 68009:
+        _, _, trail = source_tools()
+        item = trail.project(ctx)
+        if item:
+            sources["item"] = dict(id=item["item"], territory=item["territory"],
+                                   rangeId=item["use"]["rangeId"], handoffs=len(item["trades"]),
+                                   unresolved=item["unresolved"])
+    return sources
+
+
+def verified(file, digest):
+    b = read(file)
+    check(sha(b) == digest, "receipt digest mismatch")
+    return json.loads(b)
+
+
+def receipt(name, qid, expected=None, visited=(), *, reader=verified):
     # Unchanged quests can legitimately be older than dozens of releases.
     # Walk each distinct directory once and verify every hash and carried row.
     seen = set(visited)
@@ -102,9 +148,7 @@ def receipt(name, qid, expected=None, visited=()):
         seen.add(name)
         s = unique(doc["rows"], qid)
         file = directory(BASE.get(name, name)) / ("summary.json" if name in BASE else "delta.json")
-        b = read(file)
-        check(sha(b) == doc["evidenceHash"], "receipt digest mismatch")
-        ev = json.loads(b)
+        ev = reader(file, doc["evidenceHash"])
         check(ev["profile"] == "chapters-batch" and all(ev[k] == doc[k] for k in
               ("stage", "release", "profileHash", "modules", "catalogHash")), "inconsistent evidence")
         if name in BASE:
@@ -191,7 +235,7 @@ def source_info(stage, original):
     return {"objective": original["type"], "sites": sites, "sourceScenes": scenes, "eventItems": items}
 
 
-def locate(qid, name=DEFAULT, focus_id=None, requested=None):
+def locate(qid, name=DEFAULT, focus_id=None, requested=None, *, reader=verified, compact=False):
     check(type(qid) is int and 65536 <= qid <= 99999, "invalid quest id")
     check(qid != 66726, "66726 uses the dedicated crown-host probe")
     batch, providers = adapter()
@@ -205,7 +249,7 @@ def locate(qid, name=DEFAULT, focus_id=None, requested=None):
             file, release, row, details = focus(focus_id, qid)
         else:
             check(baseline(name)["catalogHash"] == catalog()[0], "stale catalog; request fresh evidence")
-            file, release, row, details = receipt(name, qid)
+            file, release, row, details = receipt(name, qid, reader=reader)
         origin = file.as_posix()
     except FileNotFoundError:
         if focus_id or name != DEFAULT:
@@ -223,13 +267,20 @@ def locate(qid, name=DEFAULT, focus_id=None, requested=None):
     kind = details.get("source") or ("manifest" if stage["block"] else "placement" if code in
         {"territory-unavailable", "no-reachable-floor", "no-distant-floor"} else "host" if code else None)
     ctx = batch.context(ROOT, qid)
-    compiled, branch = projection(ctx, (batch, providers), seq, stage["block"])
+    if compact:
+        compiled, branch = batch.compile_row(ctx, providers), None
+    else:
+        compiled, branch = projection(ctx, (batch, providers), seq, stage["block"])
     check(compiled == quest, "source differs from compiled catalog; regenerate before attributing a cause")
     original = next(s for s in ctx["definition"]["steps"] if s["seq"] == seq)
-    if kind == "placement" and code:
+    if not compact and kind == "placement" and code:
         branch = line(HOST / "Session.cs", '"' + code.split("/")[-1] + '"')
     if row and not focus_id and kind == "manifest":
         check(code == "manifest/" + stage["block"], "observed stop differs from current manifest")
+    if compact:
+        return dict(quest=qid, sequence=seq, release=release, receipt=origin, source=kind,
+                    paid=row["paid"] if row else None, code=code or stage["block"] or None,
+                    sourceHints=hints(ctx, seq) if stage["block"] else {})
     progress = row["progress"] if row else []
     state = details.get("status") or ("catalog-only" if not row else "paid" if row["paid"] else "open")
     return dict(quest=qid, version=version, status=state, requested=requested, release=release, receipt=origin,
@@ -238,7 +289,77 @@ def locate(qid, name=DEFAULT, focus_id=None, requested=None):
         lastSuccess=progress[-1] if progress else None, sequence=seq, source=kind,
         code=details.get("code") or code or stage["block"] or None, hostCode=details.get("hostCode"),
         refusalSite=branch, stopCheck=line(HOST / "Actions.cs", 'ev.Blocker="manifest/') if stage["block"] else None,
-        observedInClient=False, **source_info(stage, original))
+        observedInClient=False, sourceHints=hints(ctx, seq) if stage["block"] else {}, **source_info(stage, original))
+
+
+@lru_cache(maxsize=1)
+def supplemental_index():
+    # Only explicitly catalogued local receipts. No scanning player or run folders.
+    items = json.loads(read(Path("work/codex/integration/msq-triage/supplemental.json")))
+    check(len(items) == len({r["quest"] for r in items}), "duplicate supplemental quest")
+    return {r["quest"]: r for r in items}
+
+
+def supplemental(qid, name):
+    ref = supplemental_index().get(qid)
+    if not ref:
+        return None
+    mode, run = ref["kind"], ref["run"]
+    check(mode in ("water", "deep-water", "ruby-dive"), "unsupported supplemental kind")
+    file = directory(run) / (mode + ".json")
+    try:
+        ev = verified(file, ref["sha256"])
+        view = ev["result"] if mode == "water" else ev
+        check(view["schema"] == 1 and view["mode"] == mode and ev["liveClient"] is False and
+              ev["syntheticScenes"] is True and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
+              "unexpected supplemental test")
+        manifest = json.loads(read(RESULTS.parent / view["stage"] / "package/manifest.json"))
+    except FileNotFoundError:
+        return {"status": "unavailable"}
+    check(view["release"] == manifest["release"] and len(ev["modules"]) == 5 and
+          all(manifest["sha256"][k] == v for k, v in ev["modules"].items()), "wrong supplemental build")
+    if mode == "water":
+        check(ev["profile"] == "chapters-batch" and view["quest"] == qid and view["result"] == run and
+              view["dive"] is True and view["stepAccepted"] is True and view["paid"] is False and
+              view["status"] == "advanced" and view["journalSeq"] == view["lastSuccess"] + 1,
+              "expected a partial underwater check")
+        outcome = dict(status="advanced", sequence=view["journalSeq"], blocker=view["nextBlock"])
+    else:
+        proof = ev["proof"]
+        check(ev["baseProfile"] == "chapters-batch" and ev["optIn"] == "OF_DIVE" and proof["id"] == qid
+              and proof["fault"] is None and proof["paid"] is True and proof["accepted"] is True
+              and proof["claimReplayRejected"] is True and proof["progress"][-1]["seq"] == 255,
+              "expected an underwater claim and replay denial")
+        outcome = dict(status="paid")
+    current = baseline(name)
+    return dict(receipt=file.as_posix(), release=view["release"], optIn="OF_DIVE",
+                sameBuild=current["release"] == view["release"] and current["modules"] == ev["modules"],
+                sameCatalog=current["catalogHash"] == ev["catalogHash"], **outcome)
+
+
+def precheck(ids, name=DEFAULT, *, allow_empty=False):
+    """Read each immutable receipt once per batch. No host, role, or promotion."""
+    check((allow_empty or len(ids) > 0) and len(ids) <= 723 and all(type(v) is int and 65536 <= v <= 99999 and v != 66726 for v in ids),
+          "expected 1..723 generic MSQ ids")
+    cached = lru_cache(None)(verified)
+    results = []
+    reasons = {}
+    for qid in dict.fromkeys(ids):
+        info = locate(qid, name, reader=cached, compact=True)
+        source = info["source"]
+        route = ("source-only" if not info["receipt"] else
+                 "previously-paid" if info["paid"] else
+                 "manifest-blocked" if source == "manifest" else "review-host")
+        results.append(dict(quest=qid, route=route, sequence=info["sequence"], code=info["code"],
+                            release=info["release"], receipt=info["receipt"], sourceHints=info["sourceHints"]))
+        if route == "review-host":
+            results[-1]["supplemental"] = supplemental(qid, name)
+        if route == "manifest-blocked":
+            reasons.setdefault(info["code"], []).append(qid)
+    stats = cached.cache_info()
+    return dict(requests=len(ids), unique=len(results), receiptFiles=stats.misses, reused=stats.hits,
+                hostsStarted=0, newlyVerified=0, observedInClient=False,
+                groups=dict(Counter(r["route"] for r in results)), blockers=reasons, rows=results)
 
 
 def groups(name, limit):
@@ -296,6 +417,7 @@ def main():
     src.add_argument("--result", default=DEFAULT, help="relative msq-host run id with a baseline")
     src.add_argument("--focus", help="relative single-test msq-host run id")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--batch", type=str, help="comma-separated quest ids or open for outstanding work")
     mode.add_argument("--top", type=int)
     mode.add_argument("--priority", type=int, help="rank by single remaining blocker, show candidate ids")
     parser.add_argument("--single-step", action="store_true", help="only list quests with one blocked step")
@@ -304,7 +426,21 @@ def main():
     try:
         check(not args.version or args.priority is not None, "--version needs --priority")
         check(not args.single_step or args.priority is not None, "--single-step needs --priority")
-        if args.priority is not None:
+        if args.batch is not None:
+            check(args.quest is None and args.seq is None and not args.focus and
+                  (args.batch == "open" or re.fullmatch(r"[1-9][0-9]{4}(?:,[1-9][0-9]{4}){0,722}", args.batch)),
+                  "use --batch open or --batch id,id without a positional quest, --seq or --focus")
+            if args.batch == "open":
+                doc = baseline(args.result)
+                check(doc["catalogHash"] == catalog()[0], "stale catalog")
+                ids = [r["id"] for r in doc["rows"] if not r["paid"]]
+                result = precheck(ids, args.result, allow_empty=True)
+                rows = result.pop("rows")
+                result["counts"] = {k: len(v) for k, v in result.pop("blockers").items()}
+                result["review"] = [r for r in rows if r["route"] != "manifest-blocked"]
+            else:
+                result = precheck([int(v) for v in args.batch.split(",")], args.result)
+        elif args.priority is not None:
             check(0 < args.priority < 101 and args.quest is None and args.seq is None and not args.focus,
                   "use --priority 1..100 without an id, --seq or --focus")
             result = priorities(args.result, args.priority, expansion=args.version, single_step=args.single_step)
