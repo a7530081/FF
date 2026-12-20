@@ -13,26 +13,77 @@ internal static partial class Probe
         if(step is not {Op:"kill",Counter:null,Departure:null,Block:"",Sites.Length:>0}) return false;
         if (id<=0 || step.Seq is <=0 or >=255 || step.Sites.Length>8) return false;
         var sites=step.Sites;
+        var triggers=step.Triggers??[];
+        if(step.Triggers is {Length:0 or >3} ||
+            step.HuntGroupCounter!=(triggers.Length>1 ? "UI8AH" : null)) return false;
+        if(triggers.Length>0)
+        {
+            if(triggers.Length!=triggers.Select(t=>t.Instance).Distinct().Count() ||
+                triggers.Length!=triggers.Select(t=>t.Actor).Distinct().Count() ||
+                triggers.Any(t=>t is not {Kind:"eobj",Actor:>0,Instance:>0,Position.Length:3,
+                    Scenes:[>0,_],Clips:[],Fade:false,Enemy:null,Move:null,Flag:null,EventAction:0,EventItem:0,SnipeScene:0} ||
+                    t.Scenes[1]!=t.Scenes[0]+1 || t.Territory!=sites[0].Territory || !float.IsFinite(t.Point.LengthSquared()) ||
+                    sites.Any(s=>s.Instance==t.Instance))) return false;
+            if(triggers.SelectMany(t=>t.Scenes).Distinct().Count()!=triggers.Length*2 ||
+                !triggers.Select(t=>t.Instance).ToHashSet().SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
+                sites.Select(s=>s.Enemy?.Counter).Distinct().Count()!=triggers.Length ||
+                sites.Any(s=>s.Enemy is not {Wave:1,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH"} e ||
+                    !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin))) return false;
+        }
         return sites.Select(s=>s.Instance).Distinct().Count()==sites.Length &&
             sites.All(s=>s is {Kind:"enemy",Actor:>0,Instance:>0,Territory:>0,Position.Length:3,
                 Scenes:[],Clips:[],Fade:false,Move:null,EventItem:0,EventAction:0,
                 Enemy:{NameId:>0,Range:>0,Center.Length:3,Radius:>0,Wave:>=1 and <=8} e} &&
                 s.Territory==sites[0].Territory && float.IsFinite(s.Point.LengthSquared()) && float.IsFinite(e.Origin.LengthSquared()) &&
-                float.IsFinite(e.Radius) && e.Counter is "" or "UI8AL" or "UI8BH") &&
+                float.IsFinite(e.Radius) && (e.Counter is "" or "UI8AL" or "UI8BH" ||
+                    triggers.Length>0 && e.Counter=="UI8BL")) &&
             sites.Select(s=>s.Enemy!).GroupBy(e=>e.Range).All(g=>
                 g.Select(e=>e.Wave).Distinct().Order().SequenceEqual(Enumerable.Range(1,g.Max(e=>e.Wave))) &&
                 g.All(e=>e.Origin==g.First().Origin &&
                     e.Radius==g.First().Radius && e.Counter==g.First().Counter && e.Scene==g.First().Scene));
     }
 
+    static IEnumerable<(int Seq,string Op)> EncounterActions(Stage step)
+    {
+        foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
+        {
+            if(step.Triggers is {Length:>0}) yield return (step.Seq,"interact");
+            foreach(var _ in area) yield return (step.Seq,"kill");
+        }
+    }
+
     static bool ValidDefeats(Stage step,Evidence ev)
     {
-        var kills=ev.Progress.Where(p=>p.Seq==step.Seq && p.Op=="kill").ToArray();
-        return kills.Select(k=>k.Instance).Distinct().Count()==kills.Length &&
-            kills.All(k=>k.Kill is {} hit && step.Sites.Any(s=>s.Instance==k.Instance && s.Actor==hit.Base &&
-                s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Range==hit.Range && enemy.Wave==hit.Wave)) &&
-            (!ev.Paid || kills.Length==step.Sites.Length) &&
-            (kills.Length==0 || ev.Refusals.Any(r=>r.Seq==step.Seq && r.Test=="direct-kill"));
+        var actions=ev.Progress.Where(p=>p.Seq==step.Seq).ToArray();
+        var planned=EncounterActions(step).ToArray();
+        if(!actions.Select(p=>(p.Seq,p.Op)).SequenceEqual(planned.Take(actions.Length)) ||
+            ev.Paid && actions.Length!=planned.Length) return false;
+        var triggers=step.Triggers??[];
+        var seen=new HashSet<int>();
+        var kills=new HashSet<int>();
+        int current=0;
+        foreach(var p in actions)
+        {
+            if(!seen.Add(p.Instance)) return false;
+            if(p.Op=="interact")
+            {
+                if(p.Kill!=null || p.Next!=step.Seq || !(p.Distance<=6) ||
+                    !triggers.Any(t=>t.Instance==p.Instance && t.Territory==p.Zone && t.Scenes.SequenceEqual(p.Scenes)))
+                    return false;
+                current=p.Instance;
+                continue;
+            }
+            if(p.Kill is not {} hit || !kills.Add(p.Instance) || triggers.Length>0 && current!=hit.Range ||
+                !step.Sites.Any(s=>s.Instance==p.Instance && s.Actor==hit.Base && s.Territory==p.Zone &&
+                    s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Range==hit.Range && enemy.Wave==hit.Wave))
+                return false;
+            if(kills.Count<step.Sites.Length ? p.Next!=step.Seq || !hit.BatchSeen.SequenceEqual(seen.Order()) :
+                p.Next==step.Seq || hit.BatchSeen.Length!=0) return false;
+        }
+        bool Refused(string name)=>ev.Refusals.Any(r=>r.Seq==step.Seq && r.Test==name);
+        return (kills.Count==0 || Refused("direct-kill")) && (triggers.Length==0 || actions.Length==0 ||
+            Refused("repeat-trigger") && Refused("wrong-trigger") && Refused("missing-trigger-scene") &&
+            (!ev.Paid || Refused("repeat-trigger-after-login")));
     }
 
     sealed partial class Session
@@ -122,11 +173,45 @@ internal static partial class Probe
             Require(CombatStage(row.Id,step) && following>step.Seq,"invalid combat step");
             var actor=Id;
             var prefix=$"qq{row.Id}.";
+            var triggers=step.Triggers??[];
+            if(triggers.Length!=0)
+                Require(quests.Find(row.Id)?.Step(step.Seq) is {Type:"batch-kill"} projected &&
+                    projected.TargetEobjs.SequenceEqual(triggers.Select(t=>t.Actor)) &&
+                    projected.TargetEobjPlacements.SetEquals(triggers.Select(t=>(t.Actor,t.Instance))),
+                    "wrong trigger projection");
+            var opened=new HashSet<int>();
             var credited=new HashSet<int>();
+            bool resumed=false;
             var alive=new Dictionary<string,(Site Site,int Generation)>(StringComparer.Ordinal);
             var expected=new int[6];
             var pending=Array.Empty<int>();
             int next=step.Seq;
+            void UpdateExpected()
+            {
+                expected=new int[6];
+                pending=next==step.Seq ? opened.Concat(credited).Order().ToArray() : [];
+                if(next!=step.Seq) return;
+                foreach(var hit in step.Sites.Where(s=>credited.Contains(s.Instance)))
+                {
+                    if(hit.Enemy!.Counter=="UI8AL") expected[0]++;
+                    if(hit.Enemy!.Counter=="UI8BL") expected[1]++;
+                    if(hit.Enemy!.Counter=="UI8BH") expected[1]+=16;
+                }
+                if(step.HuntGroupCounter=="UI8AH")
+                    expected[0]+=16*step.Sites.GroupBy(s=>s.Enemy!.Range).Count(g=>g.All(s=>credited.Contains(s.Instance)));
+            }
+
+            void CheckEntry(JsonObject entry)
+            {
+                Require((int?)entry["quest"]==row.Id && (int?)entry["seq"]==next &&
+                    (entry["batchSeen"]?.AsArray().Select(v=>(int)v!).ToArray()??[]).SequenceEqual(pending) &&
+                    entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
+                    ((int?)entry["counters"]?["UI8AL"]??0)==(expected[0]&15) &&
+                    ((int?)entry["counters"]?["UI8AH"]??0)==expected[0]/16 &&
+                    ((int?)entry["counters"]?["UI8BL"]??0)==(expected[1]&15) &&
+                    ((int?)entry["counters"]?["UI8BH"]??0)==expected[1]/16,"incorrect field quest update");
+            }
+
             void Journal()
             {
                 var career=Read();
@@ -136,7 +221,9 @@ internal static partial class Probe
                 Require(actor==Id && raw.Seq==next && sync.Seq==next && !career.RewardedQuestIds.Contains(row.Id) &&
                     !journal.Completed.Contains(row.Id) && raw.VarBytes().SequenceEqual(expected) &&
                     sync.Vars.SequenceEqual(expected) && (sync.BatchSeen??[]).SequenceEqual(pending) &&
-                    (raw.Credited?.Select(k=>(int)(k & int.MaxValue)).Order().ToArray()??[]).SequenceEqual(pending),
+                    (raw.Credited?.Select(k=>(int)(k & int.MaxValue)).Order().ToArray()??[]).SequenceEqual(pending) &&
+                    (pending.Length==0 || raw.Credited?.SetEquals(step.Sites.Concat(triggers)
+                        .Where(s=>pending.Contains(s.Instance)).Select(s=>((long)s.Actor<<32)|(uint)s.Instance))==true),
                     "field credit differs from journal");
             }
 
@@ -169,7 +256,8 @@ internal static partial class Probe
                     if(type=="spawn")
                     {
                         var parts=id.Split('.');
-                        Require(parts.Length==4 && int.TryParse(parts[1],out _) && long.TryParse(parts[3],out _),
+                        Require(parts.Length==4 && int.TryParse(parts[1],out int sequence) && sequence==step.Seq &&
+                            long.TryParse(parts[3],out _),
                             "unexpected quest spawn key");
                         var site=wave.Single(s=>s.Instance.ToString()==parts[2]);
                         Require(!credited.Contains(site.Instance) && (int?)message["bnpcName"]==site.Enemy!.NameId &&
@@ -194,18 +282,8 @@ internal static partial class Probe
                     Require(layout==site.Instance && receipt.TerritoryId==site.Territory && receipt.BNpcNameId==enemy.NameId &&
                         tick-receipt.Tick is 0 or 1 && credited.Add(site.Instance),"unconfirmed or repeated field kill");
                     next=credited.Count==step.Sites.Length ? following : step.Seq;
-                    pending=next==step.Seq ? credited.Order().ToArray() : [];
-                    expected=new int[6];
-                    foreach(var hit in step.Sites.Where(s=>pending.Contains(s.Instance)))
-                    {
-                        if(hit.Enemy!.Counter=="UI8AL") expected[0]++;
-                        if(hit.Enemy!.Counter=="UI8BH") expected[1]+=16;
-                    }
-                    Require((int?)entry["seq"]==next &&
-                        (entry["batchSeen"]?.AsArray().Select(v=>(int)v!).ToArray()??[]).SequenceEqual(pending) &&
-                        entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
-                        ((int?)entry["counters"]?["UI8AL"]??0)==expected[0] &&
-                        ((int?)entry["counters"]?["UI8BH"]??0)==expected[1]/16,"incorrect field quest update");
+                    UpdateExpected();
+                    CheckEntry(entry);
                     var at=Feet;
                     var kill=new Defeat(enemy.Range,enemy.Wave,site.Actor,enemy.NameId,id,victim.Generation,
                         receipt.Tick,tick,enemy.Counter,pending,expected);
@@ -216,48 +294,185 @@ internal static partial class Probe
                 Journal();
             }
 
-            Journal();
-            var requested=runs.QuestFieldSpawns(Operation()).Where(s=>s.QuestId==row.Id).ToArray();
-            foreach(var site in step.Sites.Where(s=>s.Enemy!.Wave==1))
+            // Before and after relog, compare the host's complete set of requested
+            // placements. A hidden, unvisited group must not even be queued.
+            bool Placements(Site[] wanted)
             {
-                var spec=site.Enemy!;
-                var placed=requested.Single(s=>s.LayoutInstanceId==site.Instance);
-                if(placed.TriggerPosition is not {} p || new Vector3(p.X,p.Y,p.Z)!=spec.Origin ||
-                    placed.TriggerRadius!=spec.Radius)
+                var requested=runs.QuestFieldSpawns(Operation()).Where(s=>s.QuestId==row.Id &&
+                    s.TodoIndex==step.Seq).ToArray();
+                Require(requested.Select(s=>s.LayoutInstanceId).Order().SequenceEqual(
+                    wanted.Select(s=>(long)s.Instance).Order()),"unexpected field spawn request");
+                foreach(var site in wanted)
                 {
-                    Console.WriteLine($"FIELD {row.Id}/{step.Seq} detached={placed.TriggerPosition} expected={spec.Origin}");
-                    return "field-trigger-mismatch";
+                    var spec=site.Enemy!;
+                    var placed=requested.Single(s=>s.LayoutInstanceId==site.Instance);
+                    if(placed.TriggerPosition is not {} p || new Vector3(p.X,p.Y,p.Z)!=spec.Origin ||
+                        placed.TriggerRadius!=spec.Radius || placed.TerritoryId!=site.Territory ||
+                        placed.BNpcBaseId!=site.Actor || placed.BNpcNameId!=spec.NameId)
+                    {
+                        Console.WriteLine($"FIELD {row.Id}/{step.Seq} detached={placed.TriggerPosition} expected={spec.Origin}");
+                        return false;
+                    }
                 }
+                return true;
             }
+
+            void NoSpawn()
+            {
+                for(int frame=0;frame<2;frame++)
+                {
+                    host.Tick();
+                    Require(!host.Drain().Any(line=>line.Contains("\"quest-update\"",StringComparison.Ordinal) ||
+                        line.Contains("\"spawn\"",StringComparison.Ordinal) && line.Contains(prefix,StringComparison.Ordinal)),
+                        "quest activity without a trigger");
+                }
+                Require(fields.Present(actor) && fields.View(Read(),Field<long>(host,"tick"))?.Self.Loading==false &&
+                    !fields.QuestMonsters(actor).Any(m=>m.State!="Dead" && m.Id.StartsWith(prefix,StringComparison.Ordinal)),
+                    "field not ready or premature enemy");
+                Journal();
+            }
+
+            void Party(bool on)
+            {
+                Act(new JsonObject {["type"]="command",["name"]=on ? "recruit" : "auto off"});
+                Act(new JsonObject {["type"]="command",["name"]=on ? "auto on" : "disband"});
+                Require(host.Auto==on,"unexpected field auto state");
+            }
+
+            // Between groups let normal server ticks restore health outside
+            // the next trigger radius. Never heal or revive a downed actor here.
+            void RestBetweenGroups()
+            {
+                Require(!host.Auto && alive.Count==0 && Placements([]),"rest with outstanding enemies");
+                for(int seconds=0;seconds<=33;seconds++)
+                {
+                    var view=fields.View(Read(),Field<long>(host,"tick"))
+                        ?? throw new InvalidDataException("left field during rest");
+                    Require(view.Self.Id==actor && !view.Self.Down && view.Self.Health>0,"down during hunt rest");
+                    if(!view.InCombat && view.Self.Health==view.Self.MaxHealth)
+                    {
+                        Console.WriteLine($"MSQ HUNT rest quest={row.Id} groups={opened.Count} seconds={seconds} hp={view.Self.Health}");
+                        Journal();
+                        return;
+                    }
+                    if(seconds<33)
+                        for(int n=0;n<CombatWorld.TicksPerSecond;n++) Pulse([]);
+                }
+                throw new InvalidDataException("field recovery timed out");
+            }
+
+            string? Trigger(Site site,Site[] wave)
+            {
+                if(!fields.IsField(site.Territory)) return "field-unavailable";
+                var action=new Stage(step.Seq,"interact",[site],"");
+                if(Place(site,true) is {} far) return far;
+                if(triggers.Length==3 && opened.Count>0) RestBetweenGroups();
+                Deny(row,action,ev,"outside-range");
+                if(Place(site) is {} near) return near;
+                NoSpawn();
+                DenyKill(row,step,ev,wave[0]);
+                Deny(row,action,ev,"wrong-instance",m=>m["instance"]=wave[0].Instance);
+                Deny(row,action,ev,"wrong-trigger",m=>m["eobj"]=site.Actor+1);
+                Deny(row,action,ev,"cancelled",m=>m["result"]=0);
+                Deny(row,action,ev,"missing-trigger-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
+                Deny(row,action,ev,"fabricated-count",m=>m["count"]=wave.Length);
+                Require(Placements([]),"unopened group queued");
+                var at=Feet;
+                var reply=SendStage(row,action);
+                Require((bool?)reply["accepted"]==true && (bool?)reply["completeFlag"]!=true &&
+                    reply["reward"]==null && Zone==site.Territory && Feet==at && opened.Add(site.Instance),
+                    "object trigger refused or changed location "+Reason(reply));
+                UpdateExpected();
+                CheckEntry(reply["entry"]!.AsObject());
+                Journal();
+                Deny(row,action,ev,"repeat-trigger");
+                ev.Progress.Add(new(step.Seq,action.Op,Zone,site.Instance,step.Seq,
+                    Math.Round(Vector3.Distance(site.Point,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3)));
+                lastWalk=0;
+                if(!Placements(wave)) return "field-trigger-mismatch";
+                Party(true);
+                return null;
+            }
+
+            string? LoadWave(Site[] wave,int issueCount)
+            {
+                for(int n=0;n<12 && alive.Count<wave.Length;n++) Pulse(wave);
+                var monsters=fields.QuestMonsters(actor).Where(m=>m.State!="Dead" &&
+                    m.Id.StartsWith(prefix,StringComparison.Ordinal)).ToArray();
+                if(fields.QuestSpawnIssues.Count!=issueCount) return "field-spawn-failed";
+                if(alive.Count==0)
+                {
+                    var desired=runs.QuestFieldSpawns(Operation()).Where(s=>s.QuestId==row.Id).ToArray();
+                    var tick=Field<long>(host,"tick");
+                    var view=fields.View(Read(),tick);
+                    Console.WriteLine($"FIELD {row.Id}/{step.Seq} missing actors={monsters.Length} pending={desired.Length} " +
+                        $"positions={string.Join(',',desired.Select(s=>s.LayoutInstanceId))} feet={Feet} center={wave[0].Enemy!.Origin} " +
+                        $"tick={tick} mounted={view?.Self.MountId} loading={view?.Self.Loading}");
+                    return "field-wave-missing";
+                }
+                Require(alive.Values.Select(v=>v.Site.Instance).Order().SequenceEqual(
+                    wave.Select(s=>s.Instance).Order()) && monsters.Length==wave.Length &&
+                    monsters.All(m=>alive.TryGetValue(m.Id,out var live) && m.BNpcNameId==live.Site.Enemy!.NameId),
+                    "field wave membership");
+                if(triggers.Length==3)
+                {
+                    var view=fields.View(Read(),Field<long>(host,"tick"))
+                        ?? throw new InvalidDataException("missing hunt party");
+                    Require(view.Self.Id==actor && view.Self.Companions &&
+                        view.Companions.Any(c=>c.JobId=="WAR" && c.Health>0) &&
+                        view.Companions.Any(c=>c.JobId=="WHM" && c.Health>0),"missing hunt tank or healer");
+                    Console.WriteLine($"MSQ HUNT ready quest={row.Id} group={opened.Count} hp={view.Self.Health}/{view.Self.MaxHealth} allies={string.Join(',',view.Companions.Select(c=>c.JobId))}");
+                }
+                Journal();
+                DenyKill(row,step,ev,wave[0]);
+                return null;
+            }
+
+            string? Rejoin(Site trigger,Site[] wave,int issueCount)
+            {
+                var survivors=wave.Where(s=>!credited.Contains(s.Instance)).ToArray();
+                Require(survivors.Length>0 && survivors.Length<wave.Length &&
+                    alive.Values.Select(m=>m.Site.Instance).Order().SequenceEqual(survivors.Select(s=>s.Instance).Order()),
+                    "no partial group to restore");
+                var old=alive.Keys.ToHashSet();
+                Party(false);
+                var before=Ledger(Read());
+                RelogFixture();
+                var state=Act(new JsonObject {["type"]="quest-sync"}).Single(f=>(string?)f["type"]=="quest-state");
+                CheckEntry(state["active"]!.AsArray().Single(e=>(int?)e!["quest"]==row.Id)!.AsObject());
+                Require(Id==actor && Ledger(Read())==before && Placements(survivors),"relogin changed field credit");
+                alive.Clear();
+                // Reject replay while out of combat. Leave the sphere, then
+                // return without issuing any interaction on the fresh approach.
+                if(Place(trigger) is {} first) return first;
+                Deny(row,new Stage(step.Seq,"interact",[trigger],""),ev,"repeat-trigger-after-login");
+                if(Place(trigger,true) is {} far) return far;
+                NoSpawn();
+                if(Place(trigger) is {} near) return near;
+                Party(true);
+                if(LoadWave(survivors,issueCount) is {} error) return error;
+                Require(!old.Overlaps(alive.Keys),"relogin reused the old field actors");
+                Console.WriteLine($"MSQ HUNT relog quest={row.Id} trigger={trigger.Instance} remaining={survivors.Length}");
+                resumed=true;
+                return null;
+            }
+
+            Journal();
+            if(!Placements(triggers.Length==0 ? step.Sites.Where(s=>s.Enemy!.Wave==1).ToArray() : []))
+                return "field-trigger-mismatch";
             foreach(var area in step.Sites.GroupBy(s=>s.Enemy!.Range))
             {
                 var issueCount=fields.QuestSpawnIssues.Count;
                 try
                 {
-                    if(EnterRange(row,area.First().Territory,area.First().Enemy!) is {} error) return error;
+                    var trigger=triggers.SingleOrDefault(t=>t.Instance==area.Key);
+                    var issue=trigger==null ? EnterRange(row,area.First().Territory,area.First().Enemy!) :
+                        Trigger(trigger,area.ToArray());
+                    if(issue!=null) return issue;
                     foreach(var group in area.GroupBy(s=>s.Enemy!.Wave).OrderBy(g=>g.Key))
                     {
                         var wave=group.ToArray();
-                        for(int n=0;n<12 && alive.Count<wave.Length;n++) Pulse(wave);
-                        var monsters=fields.QuestMonsters(actor).Where(m=>m.State!="Dead" &&
-                            m.Id.StartsWith(prefix,StringComparison.Ordinal)).ToArray();
-                        if(fields.QuestSpawnIssues.Count!=issueCount) return "field-spawn-failed";
-                        if(alive.Count==0)
-                        {
-                            var desired=runs.QuestFieldSpawns(Operation()).Where(s=>s.QuestId==row.Id).ToArray();
-                            var tick=Field<long>(host,"tick");
-                            var view=fields.View(Read(),tick);
-                            Console.WriteLine($"FIELD {row.Id}/{step.Seq} missing actors={monsters.Length} pending={desired.Length} " +
-                                $"positions={string.Join(',',desired.Select(s=>s.LayoutInstanceId))} feet={Feet} center={wave[0].Enemy!.Origin} " +
-                                $"tick={tick} mounted={view?.Self.MountId} loading={view?.Self.Loading}");
-                            return "field-wave-missing";
-                        }
-                        Require(alive.Values.Select(v=>v.Site.Instance).Order().SequenceEqual(
-                            wave.Select(s=>s.Instance).Order()) && monsters.Length==wave.Length &&
-                            monsters.All(m=>alive.TryGetValue(m.Id,out var live) && m.BNpcNameId==live.Site.Enemy!.NameId),
-                            "field wave membership");
-                        Journal();
-                        DenyKill(row,step,ev,wave[0]);
+                        if(LoadWave(wave,issueCount) is {} missing) return missing;
                         while(alive.Count>0)
                         {
                             var target=alive.Keys.First();
@@ -267,20 +482,20 @@ internal static partial class Probe
                             var count=alive.Count;
                             for(int n=0;n<150*CombatWorld.TicksPerSecond && alive.Count==count;n++) Pulse(wave);
                             if(alive.Count==count) return "field-combat-timeout";
+                            if(trigger!=null && !resumed && alive.Count>0 &&
+                                Rejoin(trigger,wave,issueCount) is {} error) return error;
                         }
                     }
                     Journal();
+                    if(trigger!=null) Require(Placements([]),"pending actors after group clear");
                 }
                 finally
                 {
-                    if(host.Auto)
-                    {
-                        Act(new JsonObject {["type"]="command",["name"]="auto off"});
-                        Act(new JsonObject {["type"]="command",["name"]="disband"});
-                    }
+                    if(host.Auto) Party(false);
                 }
             }
-            Require(next==following && credited.Count==step.Sites.Length && ValidDefeats(step,ev),
+            Require(next==following && credited.Count==step.Sites.Length && opened.Count==triggers.Length &&
+                (triggers.Length==0 || resumed) && ValidDefeats(step,ev),
                 "missing field completion");
             return null;
         }

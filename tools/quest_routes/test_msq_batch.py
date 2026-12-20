@@ -199,8 +199,10 @@ class ManifestTests(unittest.TestCase):
                 self.assertFalse(any(s["block"] for s in r["steps"]), q)
                 self.assertEqual([site["move"]["pop"] for s in r["steps"]
                                   for site in s["sites"] if "move" in site], [landings[q]])
-            if q in (69600, 70134):
+            if q == 69600:
                 self.assertTrue(any(s["block"] for s in r["steps"]), q)
+            if q == 70134:
+                self.assertEqual([s["sites"][0]["move"]["pop"] for s in r["steps"][-2:]], [9441908, 9332328])
             if q in (69158, 70446) and not any(s["block"] for s in r["steps"]):
                 # A single reward scene would omit a known follow-up cutscene.
                 site, = r["steps"][-1]["sites"]

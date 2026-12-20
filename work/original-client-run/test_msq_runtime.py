@@ -200,7 +200,23 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1053, interact=62, complete=611, wait=23, arrival=22, deliver=12))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1065, interact=63, complete=611, wait=24, arrival=22, deliver=12))
+
+    def test_shared_search_and_hunt_chains(self):
+        ids = {67120, 67165, 67195, 67532, 67771, 69215, 69922, 69935, 69936, 69953, 70285}
+        self.assertEqual(self._replay(only=ids),
+                         Counter(accept=11, talk=29, interact=5, wait=2, complete=11))
+        self.assertEqual(rt.WAIT_SECONDS[self.batch.stages[69936, 3]['sites'][0]['eventAction']], 5)
+        self.assertNotIn('move', self.batch.stages[69922, 6]['sites'][0])
+
+    def test_area_contact_and_cancelled_reply(self):
+        for status in (0x32, 0x33):
+            flow, site = self.start(67532, 1)
+            click(flow, 67532, site)
+            reply = flow.on_scene_return(67532, 2, status, [0, 0])
+            self.assertFalse(reply.rules)
+            self.assertEqual(flow.mirror.active[67532]['seq'], 1)
+            self.assertNotIn(67532, flow.open)
 
     def test_multi_stage_routes(self):
         ids = {67139, 67187, 67188, 67692, 67889, 68866, 69312, 69993, 70494}
@@ -375,6 +391,126 @@ class MsqBatchTests(unittest.TestCase):
                     self.assertEqual(flow.mirror.active[q], fresh.mirror.active[q])
                     self.assertIs(self.batch._current(fresh, q), self.batch.stages[q, after])
         self.assertEqual(total, 34)
+
+    def _hunt_entry(self, q, seq, seen):
+        stage = self.batch.stages[q, seq]
+        enemies = stage['sites']
+        if all(s['instance'] in seen for s in enemies):
+            return stage_entry(self.plans, q, self.plans.next_seq(q, seq))
+        counts = Counter(s['enemy']['counter'] for s in enemies if s['instance'] in seen)
+        if 'huntGroupCounter' in stage:
+            groups = {s['enemy']['range'] for s in enemies}
+            pending = {s['enemy']['range'] for s in enemies if s['instance'] not in seen}
+            if groups - pending:
+                counts['UI8AH'] = len(groups - pending)
+        return dict(quest=q, seq=seq, slot=1, batchSeen=sorted(seen), counters=dict(counts),
+                    vars=list(ev.quest_vars(counts)))
+
+    def test_triggered_hunts(self):
+        for q, seq, zone, size, meters in ((67195, 2, 399, 3, {'UI8AL'}),
+                                            (67771, 1, 397, 5, {'UI8AL', 'UI8BH'}),
+                                            (67120, 2, 397, 7, {'UI8AL', 'UI8BH', 'UI8BL'})):
+            with self.subTest(q=q):
+                stage = self.batch.stages[q, seq]
+                triggers, enemies = stage['triggers'], stage['sites']
+                self.assertEqual((len(enemies), {s['enemy']['counter'] for s in enemies}), (size, meters))
+                self.assertEqual({t['instance'] for t in triggers},
+                                 {v['levelRow'] for v in self.plans.step(q, seq)['targetEobj']})
+                flow = stage_flow(self.plans, placement(zone), q, seq)
+                front = SimpleNamespace(evflow=flow, a=SimpleNamespace(territory=zone), in_world=True,
+                                        zoning=False, next_id=0x40000030, free=[11,12,13],
+                                        c=mock.Mock(), L=mock.Mock(), send=mock.Mock())
+                self.assertEqual(station_flow.spawn_objects(front), len(triggers), front.L.call_args_list)
+                seen = set()
+                for i, trigger in enumerate(reversed(triggers), 1):
+                    inst = trigger['instance']
+                    group = [s['instance'] for s in enemies if s['enemy']['range'] == inst]
+                    flow.attune_position = trigger['position']
+                    # No object activation via a forged death, including a combined trigger/death update.
+                    forbidden = self._hunt_entry(q, seq, seen | {inst, group[0]})
+                    self.assertTrue(flow.on_rules(dict(type='quest-update', hunt=group[0], entry=forbidden)).ignored_reply)
+                    aid = flow.table.entity_of['eobj', inst]
+                    self.assertEqual([p[0] for p in flow.on_talk(aid, q).packets], ['EventStart', 'EventPlay'])
+                    first, last = trigger['scenes']
+                    follow = flow.on_scene_return(q, first, 0, [0, 0])
+                    self.assertFalse(follow.rules)
+                    self.assertEqual([p[0] for p in follow.packets], ['EventPlay'])
+                    req, = flow.on_scene_return(q, last, 0, [0, 0]).rules
+                    self.assertEqual(req, dict(type='quest-op', ctx=i, questId=q, op='interact', seq=seq, npc=0,
+                                               eobj=trigger['actor'], instance=inst, scene=last, scenes=[first,last], result=1))
+                    entry = self._hunt_entry(q, seq, seen | {inst})
+                    msg = dict(type='quest-result', ctx=i, questId=q, op='interact', slot=1, accepted=True, entry=entry)
+                    self.assertTrue(flow.on_rules(dict(msg, entry=forbidden)).ignored_reply)
+                    self.assertTrue(flow.on_rules(dict(msg, op='kill')).ignored_reply)
+                    self.assertEqual(flow.on_rules(msg).finished, [q])
+                    self.assertTrue(flow.on_rules(msg).ignored_reply)
+                    seen.add(inst)
+                    self.assertEqual(flow.mirror.active[q]['batchSeen'], sorted(seen))
+                    self.assertEqual(station_flow.spawn_objects(front), 0)
+                    self.assertNotIn(('eobj', inst), flow.table.entity_of)
+                    self.assertEqual(click(flow, q, trigger).finished, [q])
+                    for row in reversed(group):
+                        seen.add(row)
+                        entry = self._hunt_entry(q, seq, seen)
+                        message = dict(type='quest-update', hunt=row, entry=entry)
+                        if entry['seq'] == seq:
+                            next_entry = stage_entry(self.plans, q, self.plans.next_seq(q, seq))
+                            self.assertTrue(flow.on_rules(dict(message, entry=next_entry)).ignored_reply)
+                            fake = {**entry['counters'], 'UI8AH': entry['counters'].get('UI8AH', 0)+1}
+                            bad = dict(entry, counters=fake, vars=list(ev.quest_vars(fake)))
+                            self.assertTrue(flow.on_rules(dict(message, entry=bad)).ignored_reply)
+                        self.assertFalse(flow.on_rules(message).ignored_reply)
+                        self.assertTrue(flow.on_rules(message).ignored_reply)
+                        fresh = ev.QuestMirror()
+                        fresh.apply_entry(entry)
+                        self.assertEqual(fresh.active[q], flow.mirror.active[q])
+                        self.assertIs(self.batch._current(flow, q), self.batch.stages[q, entry['seq']])
+                self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
+                self.assertNotIn('batchSeen', flow.mirror.active[q])
+
+    def test_hunt_trigger_rejections(self):
+        q, seq = 67771, 1
+        stage = self.batch.stages[q, seq]
+        a, b = stage['triggers']
+        self.assertEqual([(s['actor'], s['instance'], s['scenes']) for s in (a,b)],
+                         [(2006869, 6200208, [8,9]), (2006870, 6200209, [21,22])])
+        for bad in (dict(triggers=[]), dict(triggers=[a,a]), dict(huntGroupCounter='UI8BL'),
+                    dict(triggers=[a,dict(b, scenes=[8,9])]), dict(triggers=[a,dict(b, territory=399)]),
+                    dict(triggers=[a,dict(b, position=a['position'])]), dict(triggers=[a,dict(b, fade=True)])):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(stage, **bad))
+        first, *others = stage['sites']
+        for change in (dict(radius=7), dict(wave=2), dict(scene=8), dict(range=1), dict(counter='')):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(stage, sites=[dict(first, enemy=dict(first['enemy'], **change)), *others]))
+        flow = stage_flow(self.plans, placement(397), q, seq)
+        flow.attune_position = a['position']
+        self.assertEqual(click(flow, q, b).finished, [q])
+        self.assertEqual(click(flow, q, first).finished, [q])
+        self.assertFalse(click(flow, q, a).finished)
+        self.assertEqual(flow.on_scene_return(q, 9, 0, [0, 0]).finished, [q])
+        req = self.play(flow, q, a, 'interact')
+        denial = dict(type='quest-result', op='interact', ctx=req['ctx'], questId=q, accepted=False)
+        self.assertEqual(flow.on_rules(denial).finished, [q])
+        unauthorized = self._hunt_entry(q, seq, {first['instance']})
+        self.assertIsNone(rt._progress(stage, unauthorized, reply=True))
+        flow.mirror.apply_entry(unauthorized)
+        self.assertIsNone(self.batch._current(flow, q))
+
+    def test_two_scene_report_landings(self):
+        for q, zone, pop, order, prelude in ((67195,463,5860263,[15,16],False), (69935,959,8949267,[30,31],True)):
+            flow, site = self.start(q, 255)
+            stage = self.batch.stages[q,255]
+            self.assertEqual((site['move']['territory'], site['move']['pop']), (zone, pop))
+            self.assertEqual((site['scenes'], site['clips'], site['fade']), (order, order[-1:], False))
+            self.assertEqual(site.get('rewardScene'), order[-1] if prelude else None)
+            for bad in (dict(fade=True), dict(clips=order[:1]), dict(scenes=[order[0]-1, order[1]]),
+                        dict(move=dict(site['move'], territory=463)) if prelude else dict(rewardScene=order[-1])):
+                with self.assertRaises(ValueError):
+                    rt._validate_stage(q, dict(stage, sites=[dict(site, **bad)]))
+            request = self.play(flow, q, site, 'complete')
+            self.assertEqual(request['cutsceneDone'], order[-1:])
+            self.assertEqual(flow.on_rules(answered(flow, request)).finished, [q])
 
     def test_hunt_rejects_skip_and_bad_range(self):
         stage = self.batch.stages[67157, 1]

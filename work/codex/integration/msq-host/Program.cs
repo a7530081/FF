@@ -53,6 +53,23 @@ internal static partial class Probe
         finally { Console.SetOut(Progress); }
     }
 
+    static void CheckOutcome(Evidence ev,Row q)
+    {
+        if(ev.Fault!=null) return;
+        var actions=q.Steps.SelectMany(s=>s.Op=="kill" ? EncounterActions(s) : s.Departure==null
+            ? new[]{(s.Seq,s.Op)} : new[]{(s.Seq,Op:"depart"),(s.Seq,s.Op)}).ToArray();
+        var done=ev.Progress.Count;
+        Require(ev.Registered && (ev.Paid==(ev.Blocker==null)) && ev.ClaimReplayRejected==ev.Paid &&
+            ev.Accepted==ev.Progress.Any() && (!ev.Accepted || (ev.CharacterReady &&
+            ev.Refusals.Any(t=>t.Test=="outside-range") && ev.Refusals.Any(t=>t.Test=="missing-prerequisite"))) &&
+            !ev.Seeded.Contains(ev.Id) && ev.Progress.Select(p=>(p.Seq,p.Op)).SequenceEqual(actions.Take(done)) &&
+            ev.Progress.All(p=>p.Op!="depart" || p.Next==p.Seq) &&
+            ev.Progress.All(p=>(p.Op=="kill")==(p.Kill!=null)) &&
+            q.Steps.Where(s=>s.Op=="kill").All(s=>ValidDefeats(s,ev)) &&
+            (ev.Paid ? done==actions.Length : done<actions.Length && ev.StoppedAt==actions[done].Seq),
+            "inconsistent outcome "+ev.Id);
+    }
+
     static object Totals(Evidence[] rows)=>new
     {
         tested=rows.Length,
@@ -122,22 +139,7 @@ internal static partial class Probe
             Require(all.Select(r=>r.Id).SequenceEqual(rows.Select(q=>q.Id)),"combined coverage");
             mode="combined";
         }
-        foreach(var (ev,q) in all.Zip(rows.Select(Visits)))
-        {
-            if(ev.Fault!=null) continue;
-            var actions=q.Steps.SelectMany(s=>s.Op=="kill" ? Enumerable.Repeat((s.Seq,s.Op),s.Sites.Length) : s.Departure==null
-                ? new[]{(s.Seq,s.Op)} : new[]{(s.Seq,Op:"depart"),(s.Seq,s.Op)}).ToArray();
-            var done=ev.Progress.Count;
-            Require(ev.Registered && (ev.Paid==(ev.Blocker==null)) && ev.ClaimReplayRejected==ev.Paid &&
-                ev.Accepted==ev.Progress.Any() && (!ev.Accepted || (ev.CharacterReady &&
-                ev.Refusals.Any(t=>t.Test=="outside-range") && ev.Refusals.Any(t=>t.Test=="missing-prerequisite"))) &&
-                !ev.Seeded.Contains(ev.Id) && ev.Progress.Select(p=>(p.Seq,p.Op)).SequenceEqual(actions.Take(done)) &&
-                ev.Progress.All(p=>p.Op!="depart" || p.Next==p.Seq) &&
-                ev.Progress.All(p=>(p.Op=="kill")==(p.Kill!=null)) &&
-                q.Steps.Where(s=>s.Op=="kill").All(s=>ValidDefeats(s,ev)) &&
-                (ev.Paid ? done==actions.Length : done<actions.Length && ev.StoppedAt==actions[done].Seq),
-                "inconsistent outcome "+ev.Id);
-        }
+        foreach(var (ev,q) in all.Zip(rows.Select(Visits))) CheckOutcome(ev,q);
         CheckModules(stage);
         var totals=Totals(all);
         var blockers=all.Where(r=>r.Blocker!=null).GroupBy(r=>r.Blocker!).OrderByDescending(g=>g.Count())

@@ -101,7 +101,7 @@ internal static partial class Probe
         try
         {
             CheckRoot();
-            Require(args.Length==5,"invalid arguments");
+            Require(args.Length==5 || args.Length==6 && args[0]=="delta","invalid arguments");
             var stage=args[1];
             CheckModules(stage);
             Configure();
@@ -116,7 +116,7 @@ internal static partial class Probe
                     "rubydive"=>RubyDive(stage,catalog),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
-                    "delta"=>Changed(stage,args[2],args[3],catalog),
+                    "delta"=>Changed(stage,args[2],args[3],catalog,args.Length==6 ? args[5] : "-"),
                     _=>throw new InvalidDataException("unknown command")
                 };
             }

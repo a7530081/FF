@@ -34,7 +34,11 @@ internal static partial class Probe
         int[] Checks, int[] Clears, Stage[] Steps, Reward Rewards);
     sealed record Stage(int Seq, string Op, Site[] Sites, string Block, string? Counter=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        Site? Departure=null);
+        Site? Departure=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Site[]? Triggers=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? HuntGroupCounter=null);
     sealed record Landing(int Territory, int Pop, float[] Position, float Yaw);
 
     // Reverse multi-contact groups. A field stage stays intact because a single
@@ -218,7 +222,8 @@ internal static partial class Probe
                 var seq=q.Steps.Select(s=>s.Seq).ToArray();
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
-                    Require(step.Departure?.Flag==null && (step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 && step.Counter==null :
+                    Require(step.Departure?.Flag==null && (step.Op=="kill" || step.Triggers==null && step.HuntGroupCounter==null) &&
+                        (step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 && step.Counter==null :
                         step.Op=="kill" ? CombatStage(q.Id,step) && step.Sites.All(v=>v.Flag==null) :
                         step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3,Enemy:null}) &&
                         ContactStage(step)),

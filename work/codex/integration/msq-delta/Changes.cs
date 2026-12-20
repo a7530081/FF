@@ -38,7 +38,48 @@ internal static partial class Probe
     }
 
     // Entry points are fixture names, never paths to save data.
-    static int Changed(string stage,string prior,string ids,Row[] catalog)
+    // Resume only a failed run of this exact build, profile, baseline and data.
+    // Successful rows retain their original receipts. Missing, changed or stale
+    // evidence rejects the resume before any character is created.
+    static List<Evidence> ResumePaid(string resume,string stage,string prior,string baselineHash,
+        Dictionary<int,SceneStatus> old,Row[] rows)
+    {
+        var result=new List<Evidence>();
+        if(resume=="-") return result;
+        var key=resume.Split(':');
+        Require(key.Length==2 && Regex.IsMatch(key[1],@"\A[a-f0-9]{64}\z"),"invalid retry key");
+        var data=File.ReadAllBytes(Prior(key[0],"delta.json"));
+        Require(Hash(data)==key[1],"retry digest mismatch");
+        using var doc=JsonDocument.Parse(data);
+        var root=doc.RootElement;
+        string? Value(string name) => root.GetProperty(name).GetString();
+        var hashes=root.GetProperty("modules").Deserialize<Dictionary<string,string>>(Wire)!;
+        Require(root.GetProperty("schema").GetInt32()==1 && Value("mode")=="delta" &&
+            Value("stage")==stage && Value("release")==release && Value("profile")==Profile &&
+            Value("profileHash")==profileHash && Value("catalogHash")==catalogHash &&
+            Value("baseline")==prior && Value("baselineHash")==baselineHash &&
+            hashes.Count==modules.Count && hashes.All(k=>modules.GetValueOrDefault(k.Key)==k.Value) &&
+            !root.GetProperty("liveClient").GetBoolean() && root.GetProperty("syntheticScenes").GetBoolean() &&
+            root.GetProperty("assistedPlacement").GetBoolean(),"retry inputs changed");
+        var changes=root.GetProperty("changes").Deserialize<DeltaOutcome[]>(Wire)!;
+        Require(changes.Any(c=>c.Now.Fault!=null) &&
+            changes.Select(c=>c.Id).Order().SequenceEqual(rows.Select(q=>q.Id).Order()), "retry scope changed");
+        foreach(var c in changes)
+        {
+            var ev=c.Now;
+            Require(c.Id==ev.Id && old.GetValueOrDefault(c.Id)==c.Before,"retry baseline row mismatch");
+            if(ev.Fault!=null || !ev.Paid) continue;
+            var row=rows.Single(q=>q.Id==c.Id);
+            CheckOutcome(ev,Visits(row));
+            Require(ev.Level==row.Level && ev.Accepted && ev.Version==versionOf[row.Id] &&
+                ev.Required.SequenceEqual(row.Previous) && ev.Historical.SequenceEqual(row.Clears),
+                "retry role mismatch");
+            result.Add(ev);
+        }
+        return result;
+    }
+
+    static int Changed(string stage,string prior,string ids,Row[] catalog,string resume)
     {
         var bytes=File.ReadAllBytes(Prior(prior,"baseline.json"));
         var previous=JsonSerializer.Deserialize<Saved>(bytes,Wire)!;
@@ -54,9 +95,11 @@ internal static partial class Probe
         var selected=scope.Select(x=>x.Id).ToHashSet();
         var rows=catalog.Where(q=>selected.Contains(q.Id)).OrderBy(q=>q.Steps[0].Sites.Single().Territory)
             .ThenBy(q=>q.Order).ToArray();
-        var results=new List<Evidence>();
+        var results=ResumePaid(resume,stage,prior,Hash(bytes),old,rows);
+        var carried=results.Select(e=>e.Id).Order().ToArray();
+        var run=rows.Where(q=>!carried.Contains(q.Id)).ToArray();
         int loads=0;
-        foreach(var group in rows.Chunk(36))
+        foreach(var group in run.Chunk(36))
         {
             using var session=new Session();
             loads++;
@@ -72,6 +115,7 @@ internal static partial class Probe
         Require(results.Select(r=>r.Id).Order().SequenceEqual(selected.Order()),"delta coverage");
         Require(catalogHash==Hash(CanonicalBytes(Path.Combine(Inputs,"index.json"))),"index changed during delta");
         var fresh=results.ToDictionary(e=>e.Id);
+        foreach(var q in rows) CheckOutcome(fresh[q.Id],Visits(q));
         var changes=results.Select(e=>new DeltaOutcome(e.Id,old.GetValueOrDefault(e.Id),e)).ToArray();
         var totals=Totals(results.ToArray());
         var report=new
@@ -83,10 +127,11 @@ internal static partial class Probe
             modulesChanged=modules.Keys.Where(k=>previous.Modules.GetValueOrDefault(k)!=modules[k]).Order().ToArray(),
             profileChanged=profileHash!=previous.ProfileHash,includesUnchangedEvidence=false,
             assistedPlacement=true,syntheticScenes=true,liveClient=false,
+            retrySource=resume=="-" ? null : resume,carried,executed=run.Select(q=>q.Id).Order().ToArray(),
             loads,skipped=catalog.Length-selected.Count,scope,totals,changes
         };
         WriteNew("delta.json",report);
-        Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="delta",loads,report.skipped,totals,report.addedMaps,
+        Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="delta",loads,report.skipped,report.executed,carried,totals,report.addedMaps,
             report.lostMaps,ids=selected.Order().Take(40).ToArray()},Wire));
         if(results.Any(e=>e.Fault!=null)) return 1;
         // The next baseline carries forward comparison facts only. The current

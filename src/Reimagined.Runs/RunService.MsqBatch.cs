@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        11 or 21 => 2, 12 or 50 => 5, 13 or 41 => 10, _ => 0
+        11 or 21 => 2, 12 or 50 or 60 => 5, 13 or 41 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
@@ -179,9 +179,9 @@ public sealed partial class RunService
                 return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
             });
         }
-        if (action == "kill" || step is not { Block:"", Sites.Count:>0 } || step.Op != action)
+        if (step is not { Block:"" } || step.ActionTargets(action) is not {Count:>0} targets)
             return Refuse(action,id,"batch-stage-blocked");
-        if (step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site)
+        if (targets.SingleOrDefault(s => s.Instance==instance) is not {} site)
             return Refuse(action,id,"batch-wrong-target");
         if (site.Move != null && action != "complete" && checkpoint is not { Captured:false })
             return Refuse(action,id,"batch-movement-unavailable");
@@ -220,6 +220,12 @@ public sealed partial class RunService
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];
+            if (step.Op == "kill")
+            {
+                if (!ValidHunt(step,current)) return Refuse(action,id,"batch-stage-invalid");
+                if (!(current.Credited??=[]).Add(QuestRules.BatchKey(site))) return Refuse(action,id,"already-credited");
+                return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
+            }
             if (step.Counter != null)
             {
                 var result = QuestRules.CreditBatch(def,current,step,site);

@@ -17,6 +17,34 @@ def source(quest, seq=1):
 
 
 class SearchAreaEvidence(unittest.TestCase):
+    def test_hw_search_requires_the_named_npc(self):
+        import msq_batch as batch
+        from msq_area_evidence import bind_search
+        for quest, seq, row in ((67165, 3, 5859565), (67532, 1, 5871986)):
+            ctx, step, _ = source(quest, seq)
+            providers = batch.providers()
+            stages = batch.compile_row(ctx, providers)["steps"]
+            self.assertFalse(any(s["block"] for s in stages))
+            self.assertEqual(stages[-2]["op"], "talk")
+            contact, = stages[-2]["sites"]
+            self.assertEqual(contact["instance"], row)
+            self.assertNotEqual(row, step["areaRows"][0]["levelId"])
+            if quest == 67165:
+                self.assertEqual(contact["move"]["pop"], 5907906)
+                report, = stages[-1]["sites"]
+                self.assertEqual((report["scenes"], report["rewardScene"], report["clips"]), ([13, 14, 15], 15, [14]))
+            else:
+                self.assertNotIn("move", contact)
+                self.assertEqual(contact["scenes"], [2])
+            initial = [*stages[:-2], batch.blocked(seq, "enter-area"), providers[0].make_report(ctx)]
+            self.assertEqual(bind_search(ctx, initial), stages)
+            with self.assertRaises(ValueError):
+                validate_stage(step, stages[-2], Counter())
+            from copy import deepcopy
+            invalid = deepcopy(ctx)
+            invalid["definition"]["steps"][-2]["targetEnpc"][0]["levelRow"] = step["areaRows"][0]["levelId"]
+            self.assertIsNone(bind_search(invalid, initial))
+
     def test_layout_and_scene(self):
         # Quest, sequence, actor, actual layout instance, territory, handler.
         for quest, seq, actor, instance, zone, scene in (

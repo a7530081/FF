@@ -10,12 +10,13 @@ param(
     [ValidatePattern('\A[1-9][0-9]{4}(,[1-9][0-9]{4})*\z')][string]$Ids,
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,
+    [ValidatePattern('\Amsq-host-[a-f0-9]{32}:[a-f0-9]{64}\z')][string]$Resume,
     [switch]$CompileOnly
 )
 $ErrorActionPreference='Stop'
 if (($Mode -in 'Baseline','Delta') -ne [bool]$Prior) {throw 'Use -Prior for Baseline or Delta only'}
 if ($Mode -ne 'Handoff' -and $Pairs) {throw 'Use -Pairs only for Handoff'}
-if ($Mode -ne 'Delta' -and $Ids) {throw 'Use -Ids only for Delta'}
+if ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids and -Resume only for Delta'}
 if ($Mode -eq 'Handoff' -and !$Pairs) {$Pairs='65899>65900,70839>70840'}
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 function Get-MsqInput([string]$Relative) {
@@ -92,7 +93,9 @@ try {
 
     if ($CompileOnly) { Write-Output 'PASS compilation only. No host executed.'; return }
 
-    & $net $dll @($Mode.ToLowerInvariant(), ($Stage ? $Stage : 'source'), ($Prior ? $Prior : '-'), ($Ids ? $Ids : '-'), ($Pairs ? $Pairs : '-'))
+    $callArgs = @($Mode.ToLowerInvariant(), ($Stage ? $Stage : 'source'), ($Prior ? $Prior : '-'), ($Ids ? $Ids : '-'), ($Pairs ? $Pairs : '-'))
+    if ($Resume) { $callArgs += $Resume }
+    & $net $dll @callArgs
     if($LASTEXITCODE){throw 'MSQ focused checks failed. See the isolated test result.'}
 } finally {
     Pop-Location

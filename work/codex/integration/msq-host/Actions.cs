@@ -158,9 +158,10 @@ internal static partial class Probe
             if(s.Op!="wait") return Send(request);
             var site=s.Sites.Single();
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
-            // The parameter lookup omits action 21. Its two-second TC EXD
-            // evidence is recorded separately in msq_object_evidence.py.
-            if(site.EventAction==21) Require(seconds==2,"clue duration differs from EventAction");
+            // The older parameter subset omits 21 and 60. Cross-checked
+            // against the TC EventAction sheet (CastTime, column 2).
+            if(site.EventAction is 21 or 60)
+                Require(seconds==(site.EventAction==21 ? 2 : 5),"duration differs from EventAction");
             else
             {
                 using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));
@@ -249,7 +250,10 @@ internal static partial class Probe
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
-                "repeat-contact" or "repeat-after-login" or "repeat-wait-begin" or "repeat-begin-after-login" => "already-credited",
+                "repeat-contact" or "repeat-after-login" or "repeat-wait-begin" or "repeat-begin-after-login" or
+                    "repeat-trigger" or "repeat-trigger-after-login" => "already-credited",
+                "wrong-trigger" => "batch-wrong-target",
+                "missing-trigger-scene" => "batch-scene-incomplete",
                 "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
                 "failed-landing" => "batch-move-failed",
                 "replayed-move" => "batch-wrong-site",

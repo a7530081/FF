@@ -200,11 +200,29 @@ def _validate_move(move, seq):
             f"invalid travel destination: {seq}")
 
 
-def validate_stage(source, stage, script, *, verified_delivery=None):
+def validate_stage(source, stage, script, *, verified_delivery=None, verified_hunt=None, verified_search=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
     if stage.get("op") == "kill":
         sites = stage["sites"]
+        if "triggers" in stage:
+            # Some XDEF rows only list the first instance per base. A full
+            # listener/placement check by the provider is mandatory instead.
+            objects = stage["triggers"]
+            require(stage == verified_hunt and type(objects) is list and 1 <= len(objects) <= 3
+                    and stage["seq"] == seq and 1 <= seq < 255 and not stage["block"]
+                    and 0 < len(sites) <= 8 and len({s["instance"] for s in sites + objects}) == len(sites + objects)
+                    and {s["enemy"]["range"] for s in sites} == {t["instance"] for t in objects}
+                    and stage.get("huntGroupCounter") == ("UI8AH" if len(objects) > 1 else None),
+                    "unverified trigger and encounter placement")
+            for t in objects:
+                order = t["scenes"]
+                require(t["kind"] == "eobj" and not t["fade"] and not t["clips"] and
+                        len(order) == 2 and order[1] == order[0]+1 and all(script[n] == 1 for n in order) and
+                        all(s["enemy"]["center"] == t["position"] and s["enemy"]["scene"] == order[-1]
+                            and s["territory"] == t["territory"] for s in sites if s["enemy"]["range"] == t["instance"]),
+                        "invalid trigger identity")
+            return
         require(set(stage) == fields and stage["block"] == "" and stage["seq"] == seq
                 and 1 <= seq < 255 and source["type"] == "kill"
                 and type(sites) is list and 0 < len(sites) == len(source["kills"]) <= 8,
@@ -269,6 +287,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
         return
     expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact",
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
+    if source["type"] == "enter-area" and op == "talk" and stage == verified_search:
+        expected["enter-area"] = "talk"
     if source["type"] == "interact-eobj" and op == "wait":
         expected["interact-eobj"] = "wait"
     if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage):
@@ -291,6 +311,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                 or (op == "arrival" and "departure" in stage
                 and site["move"]["territory"] == stage["departure"]["territory"]) or (op == "complete" and site["kind"] == "npc"
                 and (report_return or site["move"]["territory"] == site["territory"] or
+                 "rewardScene" not in site and not site["fade"] and len(site["scenes"]) == 2 and
+                 site["scenes"][1] == site["scenes"][0]+1 and site["clips"] == site["scenes"][1:] or
                  site.get("prompt") == "normal" and "rewardScene" in site and site["fade"] and
                  len(site["scenes"]) == 3 and site["clips"] == site["scenes"][1:2])), "unexpected movement objective")
         fields.add("move")
@@ -339,7 +361,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
         reward = site["rewardScene"]
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
-                or report_return or pair and site["fade"] and not site["clips"] and "eventItem" not in site)
+                or report_return or pair and "eventItem" not in site and
+                (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
+                 and site["move"]["territory"] == site["territory"]))
                 and integer(reward, 2, 65535) and (pair or
                     site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
                     site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1])),
@@ -393,7 +417,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
     if op == "wait":
         fields.add("eventAction")
         require(site.get("kind") == "eobj" and integer(site.get("eventAction"))
-                and site["eventAction"] in (11, 12, 13, 21, 41, 50),
+                and site["eventAction"] in (11, 12, 13, 21, 41, 50, 60),
                 f"unverified wait: {seq}")
     require(set(site) == fields
             and (site["kind"] == "arrival" if op == "arrival" else site["kind"] in ("npc", "eobj")) and
@@ -467,6 +491,10 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_chain_objects.bind(ctx, candidate) or candidate
         candidate = middle.msq_sequence_contacts.bind_sequence(ctx, candidate) or candidate
         candidate = middle.recover_single(ctx, candidate) or candidate
+        candidate = middle.msq_area_evidence.bind_search(ctx, candidate) or candidate
+        candidate = middle.msq_object_hunt.bind(ctx, candidate) or candidate
+        candidate = middle.msq_multi_evidence.bind(ctx, candidate) or candidate
+        candidate = middle.msq_stage_landing.bind(ctx, candidate) or candidate
         if q in (65963, 68817, 69911):
             candidate = middle.msq_choice_stages.finish(ctx, candidate) or stages
         if q == 67895:
@@ -501,11 +529,24 @@ def compile_row(ctx, adapters):
             native = middle.msq_local_minigame.resolve(ctx, original, seqs[seqs.index(stage["seq"]) + 1], "scene-role")
             require(stage == native, "uncertified snipe completion")
         if stage["op"] == "wait" and original["type"] == "interact-eobj":
-            timed = middle.msq_object_evidence.resolve(
-                ctx, original, seqs[seqs.index(stage["seq"]) + 1], "special-objective")
-            require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
-        validate_stage(original, stage, script, verified_delivery=trade)
-        for site in stage["sites"] + ([stage["departure"]] if "departure" in stage else []):
+            if any(site["eventAction"] == 60 for site in stage["sites"]):
+                require(middle.msq_stage_landing.matches_wait(ctx, stage), "unverified attunement")
+            else:
+                timed = middle.msq_object_evidence.resolve(
+                    ctx, original, seqs[seqs.index(stage["seq"]) + 1], "special-objective")
+                require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
+        verified = None
+        if "triggers" in stage:
+            require(middle.msq_object_hunt.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
+            verified = stage
+        verified_search = None
+        if original["type"] == "enter-area" and stage["op"] == "talk":
+            before = [*stages[:-2], blocked(original["seq"], "enter-area"), sites.make_report(ctx)]
+            require(middle.msq_area_evidence.bind_search(ctx,before) == stages, "unverified search or report")
+            verified_search = stage
+        validate_stage(original, stage, script, verified_delivery=trade, verified_hunt=verified,
+                       verified_search=verified_search)
+        for site in stage["sites"] + stage.get("triggers", []) + ([stage["departure"]] if "departure" in stage else []):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")
     if stages[-1]["sites"] and "heldFrom" in stages[-1]["sites"][0]:

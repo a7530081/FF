@@ -153,6 +153,72 @@ def _resolve(ctx, step, following):
     return dict(seq=seq, op="talk" if npc else "interact", sites=[site], block="")
 
 
+# The older HW projection calls a search for a named NPC "enter-area".
+# The circle locates the search only. A real talk with the correct placement
+# and the normal scene return are required. Pin all four inputs together.
+_SEARCHES = {
+    67532: (1, 2, "THEPOORA01996", "c8ed0ce50150103ca2406c30297320d848f1f795c49bd1e40dc2fa4dc0424b3f"),
+    67165: (3, 8, "CID", "3ffee351b3a2f664fbc511bb4e4ab72f539b295bc213395747e3bebe4d37ba4e"),
+}
+
+
+def _search(ctx, stages):
+    from msq_landing import _digest, review_pops
+    from msq_steps import _qualification
+    q = ctx["id"]
+    seq, scene, speaker, fingerprint = _SEARCHES[q]
+    _check(_digest([ctx[k] for k in ("raw", "story", "definition", "dispatch")]) == fingerprint
+           and stages[-2]["seq"] == seq and stages[-2]["block"] == "enter-area" and
+           stages[-1]["op"] == "complete" and not any(s["block"] for s in stages[:-2]))
+    _qualification(ctx, seq)
+    step = ctx["definition"]["steps"][-2]
+    todo = _one(t for t in ctx["story"]["objectives"]["todos"] if t["completesSeq"] == seq)
+    area, target = _one(step["areaRows"]), _one(step["targetEnpc"])
+    actor, zone, placement = target["enpcBaseId"], target["territoryId"], target["levelRow"]
+    _check(todo["targets"] == [dict(id=actor, kind="ENpcResident", role="area-target", name=target["name"])]
+           and todo["qty"] == 1 and step["type"] == "enter-area" and area["levelType"] == 51
+           and not area["object"] and area["territoryId"] == zone and placement != area["levelId"])
+    npc = _one(r for r in json.loads(_zone_file(ctx, zone)[0].read_bytes())["npcs"]
+               if r["enpcBaseId"] == actor and r["instanceId"] == placement)
+    _check(npc["spawn"]["policy"] == "quest-gated" and q in npc["spawn"]["questIds"]
+           and npc["name"] == target["name"] and math.dist(npc["position"], target["position"]) < .01
+           and math.dist(npc["position"], area["position"]) <= area["radius"]
+           and any(h["kind"] == "Quest" and h["handlerId"] == q for h in npc["handlers"]))
+    calls = _one(v["steps"] for v in ctx["raw"]["scenes"] if v["scene"] == scene)
+    _check({c.get("speakerKey") for c in calls if c["method"] == "Talk" and c["actor"] == "target"} == {speaker}
+           and _one(c for c in calls if c["method"] == "return") is calls[-1] and not calls[-1]["args"])
+    site = validate_site(ctx, "npc", actor, placement, zone, target["position"], [scene])
+    report = _one(stages[-1]["sites"])
+    if q == 67532:
+        # All menu responses except answer 1 cancel this same scene.
+        _check(ctx["dispatch"]["unusedScenes"] == [scene] and not site["fade"]
+               and [c["condition"] for c in calls if c["method"] == "CancelEventScene"] ==
+               ["not (ret#4 == 1) and ret#4 == 2", "not (ret#4 == 1) and not (ret#4 == 2)"])
+    else:
+        # Fade out in 419, then the only quest pop in 418 faces the receiver.
+        # The order of his dialogue, movie and reward is inferred, not a capture.
+        dest, pop, layer, point, yaw = _one(review_pops(ctx).values())["pin"]
+        _check(ctx["dispatch"]["unusedScenes"] == [13, 14] and site["fade"] and
+               (dest, pop, layer) == (418, 5907906, "QST_HeaVna328") and
+               (report["actor"], report["instance"], report["territory"]) == (1012714, 5859587, dest)
+               and report["scenes"] == [15] and math.dist(report["position"], point) <= 2)
+        site["move"] = dict(territory=dest, pop=pop, position=list(point), yaw=yaw)
+        report = validate_site(ctx, "npc", report["actor"], report["instance"], dest,
+                               report["position"], [13, 14, 15])
+        _check(report["clips"] == [14] and not report["fade"])
+        report["rewardScene"] = 15
+    return [*stages[:-2], dict(seq=seq, op="talk", sites=[site], block=""), dict(stages[-1], sites=[report])]
+
+
+def bind_search(ctx, stages):
+    if ctx["id"] in _SEARCHES:
+        try:
+            return _search(ctx, stages)
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError, OverflowError):
+            pass
+    return None
+
+
 def resolve(ctx, step, following, reason):
     """An ambiguous area retains the original refusal. Never grant credit for entering it."""
     if reason == "special-objective" and step.get("areaRows"):

@@ -133,8 +133,45 @@ internal static partial class Probe
             var required=Enumerable.Range(1,row.Level-1).Sum(RunService.CareerExperienceToNext);
             runs.GrantCareerExperience(Operation(),"THM",required);
             Require(Read().Progress["THM"].Level==row.Level,"level fixture");
+            if(row.Steps.Any(s=>s is {Op:"kill",Triggers.Length:3})) EquipHuntFixture(row);
             Act(new JsonObject{["type"]="command",["name"]="auto off"});
             Require(!host.Auto,"autobattle");
+        }
+
+        // The three-group hunt starts a level-50 THM in level-one starter
+        // equipment. Prepare only the main hand and two defensive pieces,
+        // before prerequisites or the offer, through the real TC inventory.
+        void EquipHuntFixture(Row row)
+        {
+            var set=RecommendedGear.Load(Root)?.For("THM",row.Level)
+                ?? throw new InvalidDataException("missing THM hunt gear");
+            var initial=runs.GetInventorySnapshot(Operation());
+            var starter=initial.Equipped.Single(e=>e.Slot==0);
+            var weapon=runs.FindItem(starter.ItemId) ?? throw new InvalidDataException("unknown starter weapon");
+            var rewardIds=row.Rewards.Items.Concat(row.Rewards.Optional).Select(i=>i.Id).ToHashSet();
+            int[] slots=[0,3,6];
+            foreach(int slot in slots)
+            {
+                var id=set.Slots[InvContainers.SlotNames[slot]];
+                var item=runs.FindItem(id) ?? throw new InvalidDataException("unknown hunt equipment "+id);
+                Require(!rewardIds.Contains(id) && item.Slots.Contains(slot) && item.LevelEquip<=row.Level &&
+                    (slot==0 ? item.Mag>weapon.Mag : item.DefPhys>0 && item.DefMag>0),"invalid hunt equipment "+id);
+                var grant=runs.GrantItem(Operation(),id,1);
+                Require(grant.Result.Accepted,"hunt gear grant "+id+" "+grant.Result.Reason);
+                var src=grant.Result.Changed.Single(c=>c.ItemId==id && c.Quantity==1);
+                var current=initial.Equipped.SingleOrDefault(e=>e.Slot==slot);
+                var equip=runs.InventoryOperate(Operation(),new InventoryRequest(current==null ? "move" : "exchange",
+                    src.Container,src.Slot,1,id,InvContainers.Equipped,slot,current==null ? 0 : 1,current?.ItemId??0));
+                Require(equip.Result.Accepted && equip.Result.EquippedChanged && equip.Job=="THM" && equip.Level==row.Level,
+                    "THM cannot equip "+id+" "+equip.Result.Reason);
+            }
+            var worn=runs.EquippedGear(Bridge.Owner,Id).Gear;
+            var role=Read();
+            Require(slots.All(k=>worn.Any(p=>p.Slot==k && p.ItemId==set.Slots[InvContainers.SlotNames[k]] && p.Condition>0)) &&
+                role.Gil==initial.Gil && role.SelectedJobId=="THM" && role.Progress["THM"].Level==row.Level &&
+                (role.ClientQuests?.Completed.Count??0)==0 && (role.ClientQuests?.Active.Count??0)==0 &&
+                role.RewardedQuestIds.Count==0,"hunt preparation changed eligibility or payment");
+            Console.WriteLine($"MSQ HUNT gear quest={row.Id} THM/{row.Level} slots={string.Join(',',slots.Select(k=>set.Slots[InvContainers.SlotNames[k]]))}");
         }
 
         void Seed(Row row, params int[] ids)

@@ -95,14 +95,15 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
         bool depart = action == "depart";
-        if (step is not { Block:"", Sites.Count:>0 } || (!depart && step.Op != action))
+        var targets=step?.ActionTargets(action);
+        if (step is not { Block:"", Sites.Count:>0 } || (!depart && targets==null))
             return No("batch-stage-blocked");
         if (depart && (step.Sites is not [var arrival] ||
             step.Departure is not { Kind:"npc", Scenes.Length:1, Clips.Length:0, Move:{} destination } departure ||
             destination.Territory != arrival.Territory || destination.Territory == departure.Territory))
             return No("batch-stage-blocked");
         if (Number(m["instance"]) is not int instance ||
-            (depart ? step.Departure : step.Sites.SingleOrDefault(s => s.Instance==instance)) is not {} site ||
+            (depart ? step.Departure : targets!.SingleOrDefault(s => s.Instance==instance)) is not {} site ||
             site.Instance != instance ||
             (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
              : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
@@ -145,6 +146,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         {
             if (step.Counter != null || step.Sites.Count != 1 || (complete
                 ? seq != 255 || site.Kind != "npc" || target.Territory != zone &&
+                    !(!site.Fade && site.Scenes.Length == 2 && site.Clips is [var tail] && tail == site.Scenes[1]) &&
                     !(site.Fade && site.Scenes.Length == 3 && site.Clips is [var clip] &&
                         (clip == site.Scenes[1] || clip == site.Scenes[0] && step.Departure?.Territory == target.Territory))
                 : offer ? seq != 0 || site.Kind != "npc"

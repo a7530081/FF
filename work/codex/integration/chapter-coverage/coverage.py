@@ -22,6 +22,31 @@ def indexed(rows):
     return by_id
 
 
+def check_retry(receipt, changes):
+    """A failed run cannot be a baseline. Only its verified paid outcomes may be reused."""
+    key = receipt.get("retrySource")
+    carried, ran = receipt.get("carried", []), receipt.get("executed", sorted(changes))
+    check(carried + ran and sorted(carried + ran) == sorted(changes), "inconsistent retry coverage")
+    if key is None:
+        check(not carried, "missing retry source")
+        return
+    check(re.fullmatch(r"msq-host-[0-9a-f]{32}:[0-9a-f]{64}", key), "invalid retry source")
+    source, digest = key.split(":")
+    data = read(directory(source) / "delta.json")
+    check(sha(data) == digest, "prior attempt digest mismatch")
+    attempt = json.loads(data)
+    check(all(receipt[k] == attempt[k] for k in ("schema", "mode", "stage", "release", "modules",
+              "profileHash", "catalogHash", "baseline", "baselineHash", "syntheticScenes",
+              "assistedPlacement", "liveClient")), "retry from different inputs")
+    original = indexed(attempt["changes"])
+    check(original.keys() == changes.keys() and any(c["now"]["fault"] for c in original.values()),
+          "unexpected retry scope")
+    for qid in carried:
+        row = changes[qid]["now"]
+        check(row["paid"] and row["claimReplayRejected"] and not row["fault"]
+              and changes[qid] == original[qid], f"{qid}: invalid reused receipt")
+
+
 def evidence(name, expected=None, seen=()):
     """Read each delta once and verify every inherited row before using its progress."""
     check(name not in seen and len(seen) < 64, "invalid receipt chain")
@@ -57,6 +82,7 @@ def evidence(name, expected=None, seen=()):
         check(ev["addedMaps"] == sorted(current - previous) and ev["lostMaps"] == sorted(previous - current)
               and ev["removedRows"] == sorted(old.keys() - facts.keys()), "inconsistent delta inventory")
         changes = indexed(ev["changes"])
+        check_retry(ev, changes)
         check(changes.keys() == indexed(ev["scope"]).keys() and changes.keys() <= facts.keys()
               and len(changes) + ev["skipped"] == len(facts), "delta scope mismatch")
         for qid in facts.keys() - changes.keys():
@@ -174,15 +200,28 @@ def report(name, folder):
             if st["op"] == "kill":
                 available = {s["instance"]: s for s in st["sites"]}
                 check(len(available) == len(st["sites"]) > 0 and not st["block"], f"{qid}: invalid encounter")
+                triggers = {s["instance"]: s for s in st.get("triggers", [])}
+                groups = {s["enemy"]["range"] for s in st["sites"]}
+                check(not triggers or (set(triggers) == groups and not triggers.keys() & available.keys()
+                      and len(triggers) == len(st["triggers"]) and
+                      st.get("huntGroupCounter") == ("UI8AH" if len(groups) > 1 else None)), f"{qid}: invalid trigger groups")
                 seen = []
                 meters = Counter()
                 while len(steps) < len(progress) and available:
                     hit = progress[len(steps)]
+                    if hit["op"] == "interact":
+                        trigger = triggers.pop(hit["instance"], None)
+                        check(trigger and "kill" not in hit and trigger["kind"] == "eobj"
+                              and hit["next"] == st["seq"], f"{qid}: repeated or unknown trigger")
+                        seen.append(trigger["instance"])
+                        steps.append(dict(seq=st["seq"], op="interact", sites=[trigger], block=""))
+                        continue
                     proof = hit.get("kill")
                     site = available.pop(hit["instance"], None)
                     check(site and site["kind"] == "enemy" and proof, f"{qid}: missing field proof")
                     enemy = site["enemy"]
-                    check(all(proof[k] == enemy[k] for k in ("nameId", "range", "wave", "counter"))
+                    check(enemy["range"] not in triggers and
+                          all(proof[k] == enemy[k] for k in ("nameId", "range", "wave", "counter"))
                           and proof["base"] == site["actor"] and proof["generation"] >= 0
                           and 0 < proof["deathTick"] <= proof["updateTick"] <= proof["deathTick"] + 1
                           and proof["monster"].startswith(f'qq{qid}.{st["seq"]}.{site["instance"]}.')
@@ -192,10 +231,14 @@ def report(name, folder):
                     seen.append(site["instance"])
                     if enemy["counter"]:
                         meters[enemy["counter"]] += 1
-                    expected = [meters["UI8AL"], meters["UI8BH"] << 4, 0, 0, 0, 0] if available else [0]*6
+                    if st.get("huntGroupCounter"):
+                        meters["UI8AH"] = len(groups - {s["enemy"]["range"] for s in available.values()})
+                    expected = [meters["UI8AL"] | meters["UI8AH"] << 4,
+                                meters["UI8BL"] | meters["UI8BH"] << 4, 0, 0, 0, 0] if available else [0]*6
                     check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if available else []),
                           f"{qid}: inconsistent kill progress")
                     steps.append(dict(st, sites=[site]))
+                steps.extend(dict(seq=st["seq"], op="interact", sites=[trigger], block="") for trigger in triggers.values())
                 steps.extend(dict(st, sites=[site]) for site in available.values())
                 continue
             if len(st["sites"]) <= 1:

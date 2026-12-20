@@ -35,6 +35,9 @@ import msq_sequence_contacts
 import msq_chain_contacts
 import msq_chain_objects
 import msq_local_minigame
+import msq_object_hunt
+import msq_multi_evidence
+import msq_stage_landing
 
 
 def recover_single(ctx, stages):
