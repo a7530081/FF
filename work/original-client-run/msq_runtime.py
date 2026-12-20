@@ -13,14 +13,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '8944bbcf7bb8a1481bbab39223089461696dd72e8e6f88d610fae8e3eefe00ec'
+INDEX_SHA256 = 'e99b3933fe5d215f17e014e9ed39b3eddd86339947fa49f7715b421f3b03f1de'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 68: 2, 72: 5, 100: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 20: 1, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 56: 5, 60: 5, 68: 2, 72: 5, 100: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -101,7 +101,8 @@ def _validate_hunt(sites, triggered=False):
                      and type(e['subdueItem']) is int and 2_000_000 <= e['subdueItem'] < 3_000_000
                      and e.get('subdueCounter') in ('UI8BL', 'UI8CH'), 'invalid subdue objective')
         _require(_keys(e, keys + (' human' if human else '') + (' appearance' if look else ''))
-                 and all(_ident(e[k]) for k in ('nameId', 'range', 'scene', 'wave'))
+                 and all(_ident(e[k]) for k in ('nameId', 'range', 'wave'))
+                 and (_ident(e['scene']) or triggered and type(e['scene']) is int and e['scene'] == -1)
                  and (type(e['model']) is int and e['model'] == 0 and e['scale'] == 1
                       and (look or (s['territory'], s['actor'], e['nameId']) in _HUMAN_ROWS) if human else _ident(e['model']))
                  and e['scene'] <= 65535 and e['wave'] <= 8 and _point(e['center'])
@@ -136,22 +137,31 @@ def _validate_triggers(qid, stage, groups):
         timed = 'eventAction' in target
         if timed:
             action = target.pop('eventAction')
-            _require(_ident(action) and action == 50, 'invalid search action')
+            _require(_ident(action) and action in (50, 56), 'invalid search action')
         search = 'searchOnly' in target
         if search:
             _require(timed and target.pop('searchOnly') is True and target.get('searchCounter') in ('UI8AL', 'UI8BH'),
                      'invalid search flag')
             fields.append(target.pop('searchCounter'))
         contact = target.get('kind') == 'npc'
-        _validate_site(qid, 'talk' if contact else 'interact', target)
+        watch = timed and action == 56
+        if watch:
+            _require(not search and len(objects) == 1 and _keys(target, 'kind actor instance territory position scenes clips fade')
+                     and target['kind'] == 'eobj' and _point(target['position'])
+                     and all(_ident(target[k]) for k in ('actor', 'instance', 'territory'))
+                     and target['actor'] // 1000000 == 2 and target['scenes'] == target['clips'] == []
+                     and target['fade'] is False, 'invalid watch')
+        else:
+            _validate_site(qid, 'talk' if contact else 'interact', target)
         scenes = trigger['scenes']
         group = groups.get(trigger['instance'], [])
         if any('subdueItem' in e for e in group):
             _require(len(group) == 1 and timed and not contact, 'unbound subdue action')
         _require(bool(group) != search and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
                  and (len(objects) == 1 and len(scenes) == 1 and not timed if contact else
-                      scenes == [scenes[0], scenes[0]+1]) and not trigger['clips'] and not trigger['fade']
-                 and all(e['radius'] == 6 and e['center'] == trigger['position'] and e['scene'] == scenes[-1]
+                      watch or scenes == [scenes[0], scenes[0]+1]) and not trigger['clips'] and not trigger['fade']
+                 and all(e['radius'] == 6 and e['center'] == trigger['position'] and e['scene'] == (-1 if watch else scenes[-1])
+                         and (not watch or e['wave'] == 1 and not e['counter'] and 'subdueItem' not in e)
                          and (timed or e['wave'] == 1 and (contact or e['counter'] or len(objects) == 1 and len(sites) == 2))
                          for e in group), 'unbound MSQ hunt trigger')
     _require(len(fields) == len(set(fields)) and set(groups) == {
@@ -473,6 +483,11 @@ def _validate_site(qid, op, site, departure=None):
              and all(type(s) is int for s in clips)
              and [s for s in scenes if s in clips] == clips
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
+    if op == 'wait' and site['eventAction'] in (20, 56):
+        _require('move' not in site and 'prompt' not in site and
+                 (len(scenes) == 1 and scenes == clips and not site['fade'] if site['eventAction'] == 20
+                  else len(scenes) == 2 and scenes[1] == scenes[0]+1 and not clips and site['fade']),
+                 'invalid concluding inspection')
     if op == 'arrival' and not cylinder:
         _require(len(scenes) == 1 and clips == ([] if site['fade'] else scenes)
                  and (site['fade'] or 'move' not in site)
@@ -894,7 +909,7 @@ def _interaction(stage, site=None):
                            cutscenes=[], handsOverItems=trade,
                            fadeOutWithoutFadeIn=site['fade'] and n == order[-1]))
     interaction = dict(sequence=stage['seq'], stepType=op, actor=dict(id=site['actor'], kind=site['kind']),
-                       headScene=order[0], playPlan=plan, scenes=scenes, completesStep=False)
+                       headScene=order[0] if order else None, playPlan=plan, scenes=scenes, completesStep=False)
     if 'tradeItems' in site:
         interaction.update(handsOverItems=True, tradeItems=[dict(eventItemId=k) for k in site['tradeItems']])
     elif 'eventItem' in site:
@@ -1439,6 +1454,14 @@ class MsqRuntime:
             flow._finish(s, step, result=0)
             return step
         s.ctx['msq_cast_done'] = cast['row']
+        if site['eventAction'] == 56 and not site['scenes']:
+            # Watch completion directly arms the encounter. No fabricated scene return.
+            request = dict(type='quest-op', op='interact', questId=s.handler, npc=0, eobj=site['actor'],
+                           seq=s.ctx['msq_stage']['seq'], instance=site['instance'], result=1,
+                           eventAction=cast['row'], waitNonce=s.ctx['msq_nonce'])
+            s.ctx['msq_request'] = request
+            flow._rules(s, step, request)
+            return step
         flow._scene_begin(s, step, cast['it'], cast['mode'])
         return step
 

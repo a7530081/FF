@@ -201,7 +201,7 @@ def _validate_move(move, seq):
 
 
 def validate_stage(source, stage, script, *, verified_delivery=None, verified_hunt=None, verified_search=None,
-                   verified_contact=None):
+                   verified_contact=None, trial_trade=False):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
     if stage["op"] in ("say", "probe"):
@@ -247,22 +247,30 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     "unverified trigger and encounter placement")
             for t in objects:
                 order = t["scenes"]
-                require((t["kind"] == "eobj" and len(order) == 2 and order[1] == order[0]+1
+                watch = t.get("eventAction") == 56
+                require((watch and t["kind"] == "eobj" and order == [] and len(objects) == 1
+                         and source["type"] == "station-proof" and not source["kills"] and "searchOnly" not in t
+                         or not watch and t["kind"] == "eobj" and len(order) == 2 and order[1] == order[0]+1
                          or t["kind"] == "npc" and len(objects) == len(order) == 1 and "eventAction" not in t)
                         and not t["fade"] and not t["clips"] and
-                        ("eventAction" not in t or integer(t["eventAction"]) and t["eventAction"] == 50) and
+                        ("eventAction" not in t or integer(t["eventAction"]) and t["eventAction"] in (50, 56)) and
                         ("searchOnly" not in t and "searchCounter" not in t or t.get("searchOnly") is True
                          and t.get("searchCounter") in ("UI8AL","UI8BH") and "eventAction" in t) and
                         all(script[n] == 1 for n in order) and
-                        all(s["enemy"]["center"] == t["position"] and s["enemy"]["scene"] == order[-1]
+                        all(s["enemy"]["center"] == t["position"] and s["enemy"]["scene"] == (-1 if watch else order[-1])
+                            and (not watch or s["enemy"]["wave"] == 1 and s["enemy"]["counter"] == "")
                             and s["territory"] == t["territory"] for s in sites if s["enemy"]["range"] == t["instance"]),
                         "invalid trigger identity")
             return
+        station = source["type"] == "station-proof" and not source["kills"] and verified_hunt == stage
         require(set(stage) == fields and stage["block"] == "" and stage["seq"] == seq
-                and 1 <= seq < 255 and source["type"] == "kill"
-                and type(sites) is list and 0 < len(sites) <= 8 and 0 < len(source["kills"]) <= len(sites),
+                and 1 <= seq < 255 and (station or source["type"] == "kill")
+                and type(sites) is list and 0 < len(sites) <= 8 and (station or 0 < len(source["kills"]) <= len(sites)),
                 "invalid encounter stage")
-        available = {}
+        # Station exports omit their kills. Only the independently replayed
+        # binding may project the full, unique Type 9 placements.
+        available = ({s["instance"]: dict(bnpcBaseId=s["actor"], territoryId=s["territory"], position=s["position"])
+                      for s in sites} if station else {})
         for k in source["kills"]:
             if "levelRow" in k:
                 require(k["levelRow"] not in available, "duplicate encounter row")
@@ -562,7 +570,10 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                      or verified_delivery is not None and len(scenes) == 2 and site["clips"] == scenes[1:]
                      and trades[0].get("confidence") == "order-dp")
                 and trades[0].get("trigger") == "talk" and not trades[0].get("startsQuestBattle")
-                and trades[0].get("hasCutscene") is trades[0].get("needsFadeOrZoneMove") is False
+                and trades[0].get("hasCutscene") is False
+                and (trades[0].get("needsFadeOrZoneMove") is False or
+                     trial_trade and "needsFadeOrZoneMove" not in trades[0] and verified_delivery == stage
+                     and site["fade"] and not site["clips"] and len(scenes) == 2)
                 and trades[0].get("handsOverItems") is True and trades[0].get("headScene") == scenes[0]
                 and len(trades[0].get("tradeItems", ())) == 1
                 and trades[0]["tradeItems"][0].get("eventItemId") == site["eventItem"],
@@ -602,7 +613,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 30, 55, 68, 100) or site["eventAction"]==53 and len(site["scenes"])==3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 20, 23, 30, 55, 56, 68, 100) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and
@@ -738,6 +749,7 @@ def compile_row(ctx, adapters):
     movies = movie_scenes(ctx)
     for pos, (original, stage) in enumerate(zip(source, stages, strict=True)):
         trade = None
+        trial_trade = stage["op"] == "deliver" and stages is reviewed and middle.msq_arr_investigations.matches(ctx, stage)
         contact = stage if stages is reviewed else None
         following = seqs[seqs.index(stage["seq"]) + 1] if stage["seq"] != 255 else None
         if stage["op"] == "mixed":
@@ -746,7 +758,7 @@ def compile_row(ctx, adapters):
             contact = stage
         if stage["op"] == "deliver" and ("counter" in stage or any(
                 a["fade"] or len(a["scenes"]) == 2 and a["clips"] for a in stage["sites"])):
-            trade = (stage if stages is reviewed and middle.msq_split_delivery.matches(ctx,stage)
+            trade = (stage if trial_trade or stages is reviewed and middle.msq_split_delivery.matches(ctx,stage)
                      else middle.msq_delivery.resolve(ctx, original, following))
             if trade is None:
                 trade = middle.msq_arrival_followups.delivery(ctx,original,following)
@@ -801,7 +813,7 @@ def compile_row(ctx, adapters):
             if stage["seq"] in (1, 255):
                 contact = stage
         validate_stage(original, stage, script, verified_delivery=trade, verified_hunt=verified,
-                       verified_search=verified_search, verified_contact=contact)
+                       verified_search=verified_search, verified_contact=contact, trial_trade=trial_trade)
         if project_look:
             stages[pos] = middle.msq_actor_appearance.project(stage)
         for site in stage["sites"] + stage.get("triggers", []) + ([stage["departure"]] if "departure" in stage else []):

@@ -30,8 +30,13 @@ internal static partial class Probe
             {
                 ["type"]="quest-op", ["op"]=s.Op, ["questId"]=q.Id, ["seq"]=s.Seq,
                 ["npc"]=site.Kind=="npc"?site.Actor:0, ["instance"]=site.Instance,
-                ["scene"]=site.Scenes[^1], ["scenes"]=JsonSerializer.SerializeToNode(site.Scenes), ["result"]=1
+                ["result"]=1
             };
+            if(site.Scenes.Length>0)
+            {
+                m["scene"]=site.Scenes[^1];
+                m["scenes"]=JsonSerializer.SerializeToNode(site.Scenes);
+            }
             if(site.Kind is "eobj" or "arrival" or "probe") m[site.Kind]=site.Actor;
             if(s.Op=="say") { m["channel"]=10; m["sayBit"]=site.SayBit; m["sayText"]=site.SayText; }
             if(s.Op=="probe") m["probeItem"]=site.ProbeItem;
@@ -104,7 +109,7 @@ internal static partial class Probe
         {
             var site=s.Sites.Single();
             Require(site.EventAction>0 && site.Kind is "eobj" or "npc" &&
-                (s.Op is "wait" or "complete" || s.Op=="interact" && site is {Kind:"eobj",EventAction:50}),
+                (s.Op is "wait" or "complete" || s.Op=="interact" && site is {Kind:"eobj",EventAction:50 or 56}),
                 "bad wait start");
             var message=new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
                 ["seq"]=s.Seq,["npc"]=site.Kind=="npc" ? site.Actor : 0,
@@ -203,7 +208,7 @@ internal static partial class Probe
                     "wait duration differs from EventAction");
             }
             if(s.Op=="interact")
-                Require(site.EventAction==50 && seconds==5,"invalid investigation duration");
+                Require(site.EventAction is 50 or 56 && seconds==5,"invalid investigation duration");
             var projected=quests.Find(q.Id)?.Step(s.Seq);
             Require(projected!=null && (site.Kind=="npc"
                 ? site.EventAction is 26 or 35 or 53 or 72 && projected.TargetNpcs.Contains(site.Actor) &&
@@ -240,7 +245,8 @@ internal static partial class Probe
                     var incomplete=BeginWait(q,s);
                     Deny(q,s,ev,"short-prompt",m=>{
                         m["waitNonce"]=incomplete;
-                        m["scenes"]=JsonSerializer.SerializeToNode(site.Scenes[1..]);
+                        if(site.Scenes.Length==0) m["scene"]=1;
+                        else m["scenes"]=JsonSerializer.SerializeToNode(site.Scenes[1..]);
                     });
                 }
                 var early=BeginWait(q,s);

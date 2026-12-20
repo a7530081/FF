@@ -173,6 +173,12 @@ class MsqBatchTests(unittest.TestCase):
             session = flow.open[q]
             with mock.patch.object(rt.time, 'monotonic', return_value=session.ctx['msq_due']):
                 played = station_flow.cast_finish(flow, session)
+            if not site['scenes']:
+                self.assertEqual((site['eventAction'], op), (56, 'interact'))
+                self.assertEqual([p[0] for p in played.packets], ['ActorControl'])
+                req, = played.rules
+                self.assertFalse({'scene', 'scenes', 'cutsceneDone'} & set(req))
+                return req
             self.assertEqual([p[0] for p in played.packets], ['ActorControl', 'EventPlay'])
             self.assertFalse(played.rules)
         else:
@@ -266,8 +272,8 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1137, interact=63, complete=633, wait=82,
-                                                 arrival=39, deliver=23, say=6, probe=1))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1142, interact=63, complete=634, wait=89,
+                                                 arrival=39, deliver=24, say=6, probe=1))
 
     def test_gateway_hinterlands_and_ruby_route(self):
         self.assertEqual(self._replay(only={67116,67119,67191,68018}),
@@ -843,6 +849,45 @@ class MsqBatchTests(unittest.TestCase):
             if op == 'wait':
                 self.assertEqual(result['eventAction'],53)
 
+    def test_arr_investigation_and_station_handoff(self):
+        ids = {65900, 65901, 65904, 65956, 65958, 65960, 65962}
+        self.assertEqual(self._replay(only=ids), Counter(accept=7, talk=12, wait=7, complete=7, deliver=1))
+        self._check_search_fights(ids)
+        for q, seq, bad in ((65960, 2, dict(scenes=[], fade=False)),
+                            (65962, 4, dict(clips=[])), (65962, 4, dict(eventAction=56))):
+            st = self.batch.stages[q, seq]
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(st, sites=[dict(st['sites'][0], **bad)]))
+        self.assertEqual(self.batch.stages[65962, 255]['sites'][0]['heldFrom'], 255)
+
+    def test_station_hunts_and_direct_watches(self):
+        ids = {65954, 65959}
+        self.assertEqual(self._replay(only=ids), Counter(accept=2, talk=11, complete=2))
+        self._check_search_fights(ids)
+        for seq, count in ((4, 3), (7, 3), (10, 5)):
+            stage = self.batch.stages[65959, seq]
+            t, = stage['triggers']
+            self.assertEqual((t['eventAction'], t['scenes'], len(stage['sites'])), (56, [], count))
+            for bad in (dict(t, scenes=[1, 2]), dict(t, eventAction=50), dict(t, fade=True)):
+                with self.assertRaises(ValueError):
+                    rt._validate_stage(65959, dict(stage, triggers=[bad]))
+            for bad in (dict(scene=1), dict(wave=2), dict(counter='UI8AL')):
+                enemies = [dict(e, enemy=dict(e['enemy'], **bad)) for e in stage['sites']]
+                with self.assertRaises(ValueError):
+                    rt._validate_stage(65959, dict(stage, sites=enemies))
+            f = stage_flow(self.plans, placement(t['territory']), 65959, seq)
+            f.attune_position = tuple(t['position'])
+            begin, = click(f, 65959, t).rules
+            f.on_rules(dict(type='quest-result', ctx=begin['ctx'], questId=65959, op='wait-begin',
+                            accepted=True, waitNonce='a'*32))
+            session = f.open[65959]
+            f.attune_position = tuple(v + 2 for v in t['position'])
+            with mock.patch.object(rt.time, 'monotonic', return_value=session.ctx['msq_due']):
+                end = station_flow.cast_finish(f, session)
+            self.assertEqual([p[0] for p in end.packets], ['ActorControl', 'EventFinish'])
+            self.assertFalse(end.rules or f.open)
+            self.assertEqual(f.mirror.active[65959]['seq'], seq)
+
     def test_search_sites_waves_and_human_appearance(self):
         ids = {67123, 67987, 69983, 70208}
         self.assertEqual(self._replay(only=ids), Counter(accept=4, talk=7, wait=1, complete=4))
@@ -920,7 +965,7 @@ class MsqBatchTests(unittest.TestCase):
                         req = self.play(flow, q, t, op, ctx=2*i+1)
                         self.assertEqual(req['op'], op)
                         if 'eventAction' in t:
-                            self.assertEqual((req['eventAction'], req['waitNonce']), (50, 'a'*32))
+                            self.assertEqual((req['eventAction'], req['waitNonce']), (t['eventAction'], 'a'*32))
                         else:
                             self.assertNotIn('waitNonce', req)
                         seen.add(t['instance'])

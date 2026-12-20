@@ -49,6 +49,7 @@ internal static partial class Probe
                 triggers.Any(t=>t is not {Actor:>0,Instance:>0,Position.Length:3,Clips:[],Fade:false,
                     Enemy:null,Move:null,Flag:null,EventItem:0,SnipeScene:0} ||
                     !(t is {Kind:"npc",Scenes:[>0],EventAction:0,SearchOnly:false} ||
+                      triggers.Length==1 && t is {Kind:"eobj",Scenes:[],EventAction:56,SearchOnly:false} ||
                       t is {Kind:"eobj",Scenes:[>0,_],EventAction:0 or 50} && t.Scenes[1]==t.Scenes[0]+1) ||
                     t.Territory!=sites[0].Territory || !float.IsFinite(t.Point.LengthSquared()) ||
                     sites.Any(s=>s.Instance==t.Instance))) return false;
@@ -56,9 +57,10 @@ internal static partial class Probe
                 !triggers.Where(t=>!t.SearchOnly).Select(t=>t.Instance).ToHashSet()
                     .SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
                 sites.Any(s=>s.Enemy is not {Wave:>=1 and <=8,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH" or ""} e ||
-                    !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin &&
-                        (t.EventAction==50 || e.Wave==1 && (t.Kind=="npc" || e.Counter.Length>0 ||
-                            triggers.Length==1 && sites.Length==2)))))
+                    !triggers.Any(t=>t.Instance==e.Range && t.Point==e.Origin &&
+                        (t.EventAction==56 ? e is {Scene:-1, Counter:"", Wave:1} : t.Scenes[^1]==e.Scene &&
+                            (t.EventAction==50 || e.Wave==1 && (t.Kind=="npc" || e.Counter.Length>0 ||
+                            triggers.Length==1 && sites.Length==2))))))
                 return false;
             // Count an empty counter as unbound. Each bound nibble belongs to one group.
             var counters=new HashSet<string>();
@@ -599,7 +601,7 @@ internal static partial class Probe
                 }
                 Deny(row,action,ev,"cancelled",m=>m["result"]=0);
                 Deny(row,action,ev,"missing-trigger-scene",m=>m["scenes"]=
-                    site.Scenes.Length==1 ? new JsonArray() : new JsonArray(site.Scenes[^1]));
+                    site.Scenes.Length<=1 ? new JsonArray() : new JsonArray(site.Scenes[^1]));
                 Deny(row,action,ev,"fabricated-count",m=>m["count"]=Math.Max(1,wave.Length));
                 Require(Placements([]),"unopened group queued");
                 var at=Feet;

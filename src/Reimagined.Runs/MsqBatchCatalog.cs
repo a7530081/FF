@@ -72,7 +72,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "8944bbcf7bb8a1481bbab39223089461696dd72e8e6f88d610fae8e3eefe00ec";
+    public const string IndexHash = "e99b3933fe5d215f17e014e9ed39b3eddd86339947fa49f7715b421f3b03f1de";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -335,7 +335,7 @@ public sealed partial class MsqBatchCatalog
             var hunt=Hunt(seq,sites);
             if (!triggered)
             {
-                Need(!hunt.NeedsSubdueItem && hunt.Sites.All(s=>s.Enemy!.Counter!="UI8BL"),"unexpected range hunt counter");
+                Need(!hunt.NeedsSubdueItem && hunt.Sites.All(s=>s.Enemy is {Scene:>0} e && e.Counter!="UI8BL"),"unexpected range hunt counter");
                 return hunt;
             }
             Need(triggers.GetArrayLength() is >=1 and <=4,"invalid encounter trigger count");
@@ -359,7 +359,8 @@ public sealed partial class MsqBatchCatalog
             foreach (var t in objects)
             {
                 bool contact=t.Kind=="npc" && objects.Length==1 && t.Scenes is [>0] && t.EventAction==0;
-                Need((contact || t.Kind=="eobj" && t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1) &&
+                bool watch=objects.Length==1 && t is {Kind:"eobj",EventAction:56,Scenes:[],SearchCounter:null};
+                Need((contact || watch || t.Kind=="eobj" && t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1) &&
                     t.Territory==hunt.Sites[0].Territory && t.Clips.Length==0 && !t.Fade && t.Move==null &&
                     t.Picker==null && t.Signal==null && t.SnipeScene==0 && hunt.Sites.All(s=>s.Instance!=t.Instance),
                     "invalid encounter contact");
@@ -367,7 +368,9 @@ public sealed partial class MsqBatchCatalog
                     Need(!groups.ContainsKey(t.Instance),"search cannot also spawn enemies");
                 else
                     Need(groups.TryGetValue(t.Instance,out var group) && group.All(s=>
-                        s.Enemy is { Radius:6 } e && e.Center==t.Position && e.Scene==t.Scenes[^1] &&
+                        s.Enemy is { Radius:6 } e && e.Center==t.Position && (watch
+                        ? e is {Scene:-1, Counter:"", Wave:1, SubdueItem:0}
+                        : e.Scene==t.Scenes[^1]) &&
                         (t.EventAction>0 || e.Wave==1 && (contact || e.Counter.Length>0 || objects.Length==1 && group.Length==2))),
                         "unbound encounter trigger");
             }
@@ -499,7 +502,7 @@ public sealed partial class MsqBatchCatalog
             Need(info.NameId>0 && !string.IsNullOrWhiteSpace(info.Name) && info.Name.Length<=128 &&
                 (human ? info.Model==0 : info.Model>0) && info.Scale is >0 and <=10 && Math.Abs(info.Yaw)<=Math.Tau &&
                 info.Range>0 && info.Radius is >0 and <=100 && info.Counter is "" or "UI8AL" or "UI8BH" or "UI8BL" &&
-                info.Scene is >0 and <=65535 && info.Wave is >=1 and <=8, "invalid encounter identity");
+                info.Scene is (-1 or >0 and <=65535) && info.Wave is >=1 and <=8, "invalid encounter identity");
             group.Add(new("enemy",actor,row,zone,Point(s.GetProperty("position")),[],[],false,Enemy:info));
         }
         foreach (var range in group.Select(s=>s.Enemy!).GroupBy(e=>e.Range))
@@ -632,7 +635,7 @@ public sealed partial class MsqBatchCatalog
         var eventItem = op == "deliver" || trade ? Number(valueSite, "eventItem") : tradeItems?[0] ?? 0;
         var heldFrom = trade || split ? Number(valueSite, "heldFrom") : 0;
         var eventAction = timed ? Number(valueSite, "eventAction") : 0;
-        Need(!timed || MsqWaitTicket.DurationSeconds(eventAction)>0 && (!timedTrigger || eventAction==50), "invalid wait");
+        Need(!timed || MsqWaitTicket.DurationSeconds(eventAction)>0 && (!timedTrigger || eventAction is 50 or 56), "invalid wait");
         var actor = Number(valueSite, "actor");
         var instance = Number(valueSite, "instance");
         var territory = Number(valueSite, "territory");
@@ -648,7 +651,9 @@ public sealed partial class MsqBatchCatalog
         Need(float.IsFinite(pos.X) && float.IsFinite(pos.Y) && float.IsFinite(pos.Z), "invalid coordinate");
         var scenes = Ints(valueSite, "scenes");
         var clips = Ints(valueSite, "clips");
-        Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
+        bool watch=timedTrigger && eventAction==56;
+        Need((watch ? kind=="eobj" && seq>0 && scenes.Length==0 && clips.Length==0 : scenes.Length > 0) &&
+            scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
             valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker, Units:units, QuantityField:field, Pickup:pickup, Signal:signal, SnipeAgain:again, SearchCounter:searchCounter);
@@ -658,6 +663,10 @@ public sealed partial class MsqBatchCatalog
                 "invalid action scene");
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
+        if (!trigger && eventAction is 20 or 56)
+            Need(op=="wait" && kind=="eobj" && move==null && !prompted && (eventAction==20
+                ? scenes is [>0] && lastFilm && !site.Fade : pair && clips.Length==0 && site.Fade),
+                "invalid concluding inspection");
         bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
         if (picker!=null)
             Need(clips.Length==0 && (site.Fade ? three : pair) && scenes[0]==picker.Scene,

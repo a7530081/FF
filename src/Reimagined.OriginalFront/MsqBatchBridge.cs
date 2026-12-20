@@ -137,7 +137,10 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             site.SnipeAgain > 0 ? !Sequence(m["snipeDone"], [site.SnipeScene,site.SnipeAgain]) :
             Number(m["snipeDone"]) != site.SnipeScene)
             return No("batch-snipe-unconfirmed");
-        if (Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
+        // A completed watch has a real cast ticket but no client scene.
+        if (site.Scenes.Length==0
+            ? site.EventAction!=56 || m.ContainsKey("scene") || m.ContainsKey("scenes") || m.ContainsKey("cutsceneDone")
+            : Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
             (site.Clips.Length == 0 ? m.ContainsKey("cutsceneDone") : !Sequence(m["cutsceneDone"],site.Clips)))
             return No("batch-scene-incomplete");
         if (site.EventItem == 0 && (m.ContainsKey("eventItem") || m.ContainsKey("tradeResult")))
