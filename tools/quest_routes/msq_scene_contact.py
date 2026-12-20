@@ -5,10 +5,12 @@ from msq_single_contact import _announce
 from msq_sites import make_offer, make_report, validate_site
 
 
-# Native handler, target, Level instance, territory, ordered scenes and movie row.
+# Native handler, target, Level instance, territory, ordered scenes, movie row
+# and, for a displaced contact, reviewed lead-in speaker and text numbers.
 _CONTACTS = {
     (67194, 1): ("HeaVna609_01658", 1012419, 5864038, 478, (4,), 1021),
     (67197, 2): ("HeaVna612_01661", 1012380, 5853388, 418, (7,), None),
+    (69217, 1): ("LucKmg109_03681", 1027549, 7796144, 820, (12, 13), 2193, ("CHADDEN", [70, 71])),
     (69597, 3): ("LucKmk104_04061", 1036351, 8659260, 402, (18, 19), 2481),
 }
 
@@ -98,7 +100,68 @@ def _window(ctx, step, n, clip):
                    for s in definition["steps"] for v in s["scenes"] if v["scene"] == n))
 
 
-def _paired(ctx, step, following, n, key):
+def _displaced(ctx, step, n, key, lead, cross):
+    """Recover a missing first contact only when empty listener slots fix both boundaries."""
+    from msq_multi import _dialogue
+    from msq_steps import _hw_order, _hw_speaks
+    raw, d, steps = ctx["raw"], ctx["dispatch"], ctx["definition"]["steps"]
+    order = [(j, name) for j, name in _hw_order(raw) if j in (0, 1)]
+    _check([(v["sequence"], v["actorDefine"]) for v in cross["listenerOrder"]
+            if v["sequence"] in (0, 1)] == [(0, "ACTOR0"), *order])
+    prior, rows = [_listeners(ctx, j, [name for s, name in order if s == j]) for j in (0, 1)]
+    anchor = _one(v for v in d["interactions"] if v["sequence"] == 1)
+    bound = _one(step["interactions"])
+    _check(make_offer(ctx)["sites"][0]["scenes"] == [0, 1] and n == len(prior) + 2
+           and _one(v["headScene"] for v in d["interactions"] if v["sequence"] == 2
+                    and v["completesStep"]) == n + 1 + len(rows)
+           and _one(step["counters"]) == dict(todoIndex=rows[0]["todoIndex"], var="UI8AL",
+                                              max=0, label="client-lua-static")
+           and [(v["actor"]["id"], v["actor"]["define"]) for v in d["noScene"] if v["sequence"] == 1] ==
+               [(row["id"], name) for row, (_, name) in zip(rows, order[len(prior):], strict=True)
+                if row["id"] != anchor["actor"]["id"]]
+           and not anchor["completesStep"] and not bound["completesStep"] and bound["pinned"] is True
+           and anchor["confidence"] == "join" and bound["headScene"] == anchor["headScene"])
+    empty, pins = [], []
+    for start, group in ((2, prior), (n+2, rows[1:])):
+        for i, row in enumerate(group, start):
+            scene = raw["scenes"][i]
+            if not row["name"]:
+                _check(scene["steps"] == [dict(kind="return", method="return", args=[], i=0)])
+                empty.append(dict(scene=i, role="empty-handler"))
+            elif row["id"] == anchor["actor"]["id"]:
+                pin = _one(v for s in steps[:2] for v in s["interactions"] if v["headScene"] == i)
+                _check(_hw_speaks(raw, scene, row["name"]) and pin["actorId"] == row["id"]
+                       and pin["pinned"] is True and not pin["completesStep"] and not pin.get("isAcceptConflict"))
+                pins.append(i)
+            else:
+                _dialogue(ctx, i)
+    _check(empty and d["unusedScenes"] == empty and len(pins) == 2 and pins[1] == anchor["headScene"])
+    for i in (n, n+1):
+        entry = _one(v for v in d["interactions"] if any(x["scene"] == i for x in v["scenes"]))
+        old = _one(v for s in steps for v in s["interactions"] if i in v["scenes"])
+        a, scene = entry["actor"], _one(entry["scenes"])
+        _check(entry["sequence"] == 0 and old in steps[0]["interactions"] and old["pinned"] is False
+               and 0 <= a["listenerRow"] < len(prior) and not a["name"] and a["condition"] == [0, 0]
+               and not prior[a["listenerRow"]]["name"]
+               and prior[a["listenerRow"]]["id"] == a["id"] == old["actorId"]
+               and a["define"] == old["actorDefine"] == order[a["listenerRow"]][1]
+               and old["scenes"] == [i] and scene["isCutscene"] is (i != n)
+               and scene["speakers"] == ([lead[0]] if i == n else [])
+               and scene["talkLines"] == (len(lead[1]) if i == n else 0)
+               and scene["cutscenes"] == ([dict(define=key, id=raw["defines"][key]["value"])] if i != n else []))
+        for record in (entry, old):
+            _check(record["confidence"] == "order-dp" and record["trigger"] == "talk"
+                   and record["headScene"] == i and record["hasCutscene"] is (i != n)
+                   and record["playPlan"] == [dict(scene=i, playAfter=None, when=None)]
+                   and not any(record.get(k) for k in ("completesStep", "isAcceptConflict", "tradeItems",
+                       "handsOverItems", "startsQuestBattle", "needsFadeOrZoneMove", "nextSequenceOnComplete")))
+    speaker, _, numbers = _dialogue(ctx, n)
+    _check((speaker, numbers) == lead and all(v.get("speaker") in (None, rows[0]["name"])
+           for v in raw["scenes"][n]["steps"] if v["kind"] == "talk")
+           and [h["scene"] for h in raw["scenes"] for op in h["steps"] if op["method"] == "PlayCutScene"] == [n+1])
+
+
+def _paired(ctx, step, following, n, key, lead=None):
     """A named lead-in immediately before a film was attributed to an unnamed bystander."""
     from msq_steps import _hw_speaks, _objective_listeners, _witness
     raw, dispatch, seq = ctx["raw"], ctx["dispatch"], step["seq"]
@@ -106,6 +169,8 @@ def _paired(ctx, step, following, n, key):
     _check(cross["readable"] and cross["orderConsistent"] and not cross["violations"]
            and not cross.get("conflicts") and not dispatch.get("override")
            and not dispatch.get("previousBuildDisagreements"))
+    if lead:
+        return _displaced(ctx, step, n, key, lead, cross)
     group = {}
     for j in (seq-1, seq):
         keys = [x["actorDefine"] for x in cross["listenerOrder"] if x["sequence"] == j]
@@ -172,12 +237,13 @@ def _paired(ctx, step, following, n, key):
 
 def _resolve(ctx, step, following, reason, spec):
     from msq_steps import _qualification, _script, _target
-    native, actor, instance, zone, scenes, clip = spec
+    native, actor, instance, zone, scenes, clip, *lead = spec
     raw, definition, story, seq = ctx["raw"], ctx["definition"], ctx["story"], step["seq"]
     _check(raw["questId"] == definition["questId"] == story["id"] == ctx["id"]
            and native == raw["nativeId"] == story["nativeId"] == definition["nativeId"]
-           and definition["steps"][-2] is step and definition["steps"][seq] is step
-           and following == definition["steps"][-1]["seq"] == 255
+           and definition["steps"][seq] is step and following == definition["steps"][seq+1]["seq"]
+           and definition["steps"][-1]["seq"] == 255
+           and (seq == 1 and following == 2 if lead else definition["steps"][-2] is step)
            and step["type"] == "talk" and step.get("kinds", ["talk"]) == ["talk"]
            and not any(step.get(k) for k in ("standingBy", "areaRows", "kills", "alsoTypes",
                "followAreas", "attunes", "emotes", "eventRanges", "eventActionId", "actionIds",
@@ -198,9 +264,10 @@ def _resolve(ctx, step, following, reason, spec):
         _check(reason == "scene-index")
         _window(ctx, step, scenes[0], clip)
     else:
-        _check(reason == "scene-unbound" and ctx["dispatch"]["questId"] == ctx["id"]
+        _check(reason == ("scene-target-count" if lead else "scene-unbound")
+               and ctx["dispatch"]["questId"] == ctx["id"]
                and ctx["dispatch"]["nativeId"] == native)
-        _paired(ctx, step, following, scenes[0], key)
+        _paired(ctx, step, following, scenes[0], key, *lead)
     site = validate_site(ctx, "npc", *target, list(scenes))
     _check(site["clips"] == ([scenes[-1]] if clip else []) and site["fade"] is (clip is None))
     return dict(seq=seq, op="talk", sites=[site], block="")

@@ -67,8 +67,8 @@ class SiteTests(unittest.TestCase):
                     if seq == 255 and len(scenes) == 2:
                         self.assertEqual(site['clips'], [scenes[0] + 1])
                     plans[seq, len(scenes)] += 1
-        self.assertEqual(plans, {(0, 0): 1, (0, 1): 2, (0, 2): 692, (0, 3): 29,
-                                 (255, 0): 105, (255, 1): 594, (255, 2): 25})
+        self.assertEqual(plans, {(0, 0): 1, (0, 1): 2, (0, 2): 687, (0, 3): 34,
+                                 (255, 0): 103, (255, 1): 594, (255, 2): 27})
 
     def test_reserved_escort_never_shadows_dedicated_path(self):
         for make in (sites.make_offer, sites.make_report):
@@ -174,12 +174,57 @@ class SiteTests(unittest.TestCase):
     def test_distinct_completion_trade_effect_and_unowned_clips_stay_closed(self):
         for why, quests in [('handover', (65962, 67144)),
                             ('effect', (69946, 69959, 70837)), ('action', (67189,)),
-                            ('clip-owner', (68685,)), ('private-transition', (70446,)),
+                            ('private-transition', (70446,)),
                             ('continuation', (68721,)), ('plan', (67177,))]:
             for q in quests:
                 with self.subTest(q=q):
                     self.closed(sites.make_report(context(q)), 'site-report-' + why)
         self.closed(sites.make_report(context(67146)), 'site-ambiguous-receiver')
+
+    def test_repeated_ambient_dialogue_proves_only_the_reviewed_report_tails(self):
+        for q, actor, n in ((67886, 1017776, 16), (68685, 1025549, 19)):
+            with self.subTest(q=q):
+                ctx = context(q)
+                report = self.checked(sites.make_report(ctx))
+                self.assertEqual((report['actor'], report['scenes'], report['clips']),
+                                 (actor, [n, n + 1], [n + 1]))
+                instruction(ctx, n - 1, 'Talk')['textKey'] += '_OTHER'
+                self.closed(sites.make_report(ctx), 'site-report-clip-owner')
+                ctx = context(q)
+                ctx['definition']['steps'][3]['interactions'][-1]['pinned'] = True
+                self.closed(sites.make_report(ctx), 'site-report-clip-owner')
+                ctx = context(q)
+                ctx['dispatch']['interactions'][0]['playPlan'].append(dict(scene=n + 1))
+                self.closed(sites.make_report(ctx), 'site-report-clip-owner')
+                ctx = context(q)
+                instruction(ctx, n + 1, 'PlayCutScene')['cutsceneIds'][0] += 1
+                self.closed(sites.make_report(ctx), 'site-report-clip-owner')
+                ctx = context(q)
+                key = instruction(ctx, n + 1, 'PlayCutScene')['args'][0]['define']
+                next(v for v in ctx['story']['questParams'] if v['instruction'] == key)['value'] += 1
+                self.closed(sites.make_report(ctx), 'site-clip-unbound')
+                ctx = context(q)
+                instruction(ctx, n + 1, 'return')['args'] = [1, 0]
+                self.closed(sites.make_report(ctx), 'site-report-continuation')
+
+    def test_displaced_offer_and_unassigned_movie_need_separate_evidence(self):
+        ctx = context(68685)
+        offer = self.checked(sites.make_offer(ctx))
+        self.assertEqual((offer['scenes'], offer['clips']), ([0, 1, 2], [2]))
+        instruction(ctx, 3, 'Talk')['speaker'] = 'other'
+        self.closed(sites.make_offer(ctx), 'site-accept-followup')
+        ctx = context(68685)
+        instruction(ctx, 2, 'Skip')['method'] = 'LoadMovePosition'
+        self.closed(sites.make_offer(ctx), 'site-accept-followup')
+        ctx = context(68685)
+        instruction(ctx, 12, 'TurnTo')['actor'] = 'player'
+        self.assertEqual(msq_steps.make_steps(ctx)[1]['op'], 'blocked')
+        ctx = context(68685)
+        instruction(ctx, 20, 'TurnTo')['actor'] = 'player'
+        self.closed(sites.make_report(ctx), 'site-report-continuation')
+        ctx = context(67886)
+        ctx['definition']['steps'][3]['interactions'][-1]['alternativeHeadScene']['headScene'] = 14
+        self.closed(sites.make_report(ctx), 'site-report-clip-owner')
 
     def test_reward_must_return_own_selection_and_complete_on_success(self):
         for method, key, value in [('QuestCompleted', 'condition', None), ('return', 'args', [1, 0])]:
@@ -286,7 +331,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual([(raw['defines'][key]['value'], int(n)) for key, n in pairs], required)
 
     def test_unresolved_targets_choices_and_competing_scene_owners_stay_closed(self):
-        for q in (67146, 67151, 67177, 67202, 67204, 67695, 67886, 68721, 68848, 69213, 69932, 69996):
+        for q in (67146, 67151, 67177, 67202, 67204, 67695, 68721, 68848, 69213, 69932, 69996):
             with self.subTest(q=q):
                 self.assertEqual(sites.make_report(context(q))['op'], 'blocked')
 
@@ -294,7 +339,7 @@ class SiteTests(unittest.TestCase):
         expected = {67155: [822], 67184: [871], 67185: [872, 873], 67772: [1145, 1146, 1147],
                     67776: [1152], 67779: [1173], 67879: [1257], 67881: [1258], 67883: [1261],
                     67886: [1268], 67892: [1305], 68505: [1626], 69601: [2489], 70441: [3316],
-                    68044: [1440, 1441], 68679: [1807], 68715: [1879], 69912: [2614, 2615],
+                    68044: [1440, 1441], 68679: [1807], 68685: [1820], 68715: [1879], 69912: [2614, 2615],
                     70424: [3297, 3298], 70431: [3305], 70471: [3358], 70480: [3374], 70483: [3381]}
         self.assertEqual(set(expected), set(sites._REVIEWED_TAILS))
         for q, clips in expected.items():
@@ -370,14 +415,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(msq_steps.make_steps(ctx)[2]['op'], 'blocked')
 
     def test_full_candidate_coverage_still_requires_closed_gaps(self):
-        for q in (67184, 67185, 67779, 68505, 69601, 70441):
+        for q in (67184, 67185, 67779, 67886, 68505, 68685, 69601, 70441):
             with self.subTest(q=q):
                 ctx = context(q)
                 row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))
                 self.assertFalse(any(stage['block'] for stage in row['steps']))
                 self.assertEqual({n for st in row['steps'] for a in st['sites'] for n in a['clips']},
                                  batch.movie_scenes(ctx))
-        for q, unresolved in ((67171, 3), (67172, 2), (67776, 26), (68501, 4), (68608, 9), (67886, 17)):
+        for q, unresolved in ((67171, 3), (67172, 2), (67776, 26), (68501, 4), (68608, 9)):
             with self.subTest(q=q):
                 ctx = context(q)
                 row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))

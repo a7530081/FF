@@ -29,7 +29,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "21f9238f8caea040f994ee65f2245609ffedc37fa96c9635624d8ccf82130e0a";
+    public const string IndexHash = "9e22b4522d4ef4fe657753038b71ff9a21fe6277ad347e83dd3f52497e44f3e0";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -197,7 +197,7 @@ public sealed class MsqBatchCatalog
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
         var from = passage ? Site(departure, "depart", seq) : null;
         if (from != null)
-            Need(from.Territory != all[0].Territory && from.Move?.Territory == all[0].Territory &&
+            Need(!all[0].Fade && from.Territory != all[0].Territory && from.Move?.Territory == all[0].Territory &&
                 from.Scenes[0] == all[0].Scenes[0] + 1, "departure and arrival disagree");
         return new(seq,op,all,block,counter,from);
     }
@@ -219,6 +219,10 @@ public sealed class MsqBatchCatalog
                 Math.Abs(feet.X) < 100_000 && Math.Abs(feet.Y) < 100_000 && Math.Abs(feet.Z) < 100_000,
                 "invalid landing");
         }
+        bool prompted = valueSite.TryGetProperty("prompt", out var prompt);
+        if (prompted) keys = [..keys, "prompt"];
+        bool prelude = valueSite.TryGetProperty("rewardScene", out var reward);
+        if (prelude) keys = [..keys, "rewardScene"];
         Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : op == "deliver" ? [..keys, "eventItem"] : keys);
         var eventItem = op == "deliver" ? Number(valueSite, "eventItem") : 0;
         var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
@@ -240,6 +244,17 @@ public sealed class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move);
+        if (prompted)
+            Need(op == "talk" && kind == "npc" && prompt.GetString() is "normal" or "flag" &&
+                 scenes is [> 0, _] && scenes[1] == scenes[0]+1 && clips.Length == 1 && clips[0] == scenes[1],
+                 "invalid prompt and movie");
+        if (prelude)
+            Need(op == "complete" && kind == "npc" && move == null && scenes is [> 0, _] &&
+                scenes[1] == scenes[0] + 1 && reward.GetInt32() == scenes[1] &&
+                (clips.Length == 0 || clips.Length == 1 && clips[0] == scenes[1]), "invalid report prelude");
+        else if (op == "complete")
+            Need(scenes is [> 0] || scenes is [> 0, _] && scenes[1] == scenes[0] + 1 &&
+                clips.Contains(scenes[1]), "invalid reward continuation");
         if (op == "complete" && move != null)
             Need(kind == "npc" && move.Territory == territory, "invalid post-reward landing");
         if (op == "depart")
@@ -250,7 +265,7 @@ public sealed class MsqBatchCatalog
                 (scenes.Length == 2 ? clips.Length == 0 :
                     scenes[2] == scenes[1] + 1 && clips is [var film] && film == scenes[2]), "invalid single handover");
         if (op == "arrival")
-            Need(scenes is [> 0] && clips.SequenceEqual(scenes) && !site.Fade, "invalid arrival");
+            Need(scenes is [> 0] && (site.Fade ? clips.Length == 0 : clips.SequenceEqual(scenes)), "invalid arrival");
         return site;
     }
 

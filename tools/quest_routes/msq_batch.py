@@ -249,6 +249,18 @@ def validate_stage(source, stage, script):
                 contact["scenes"] == [site["scenes"][0] + 1] and contact["clips"] == [],
                 "invalid departure contact")
         validate_stage(dict(source, type="talk"), dict(seq=seq, op="talk", block="", sites=[contact]), script)
+    if "prompt" in site:
+        fields.add("prompt")
+        order = site["scenes"]
+        require(op == "talk" and site["kind"] == "npc" and site["prompt"] in ("normal", "flag")
+                and len(order) == 2 and order[1] == order[0] + 1 and site["clips"] == order[1:],
+                "invalid prompt and movie")
+    if "rewardScene" in site:
+        fields.add("rewardScene")
+        reward = site["rewardScene"]
+        require(op == "complete" and site["kind"] == "npc" and "move" not in site
+                and integer(reward, 2, 65535) and site["scenes"] == [reward - 1, reward]
+                and site["clips"] in ([], [reward]), "invalid report prelude")
     if op == "deliver":
         fields.add("eventItem")
         scenes = site.get("scenes")
@@ -287,7 +299,10 @@ def validate_stage(source, stage, script):
             all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100_000 for v in pos),
             f"invalid location: {seq}")
     if op == "arrival":
-        require(len(scenes) == 1 and clips == scenes and not site["fade"], "invalid arrival")
+        inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
+            (212, 6446152, 15), (639, 6994561, 6)}
+        require(len(scenes) == 1 and site["fade"] is inline and clips == ([] if inline else scenes)
+                and (not inline or "departure" not in stage), "invalid arrival")
     require(type(scenes) is list and scenes and type(clips) is list and
             (scenes == list(range(len(scenes))) and len(scenes) <= 3 if seq == 0 else 0 not in scenes) and
             all(integer(n, 0, 65535) and script[n] == 1 for n in scenes + clips) and
@@ -333,6 +348,11 @@ def compile_row(ctx, adapters):
         if rewards["block"]:
             stages[-1] = blocked(255, rewards["block"])
         candidate = middle.recover_single(ctx, stages) or stages
+        # These recoveries also require a distinct report prelude. Never
+        # enable the recovered route unless that binding succeeds as a unit.
+        if q in (68504, 68606, 69209) and all(not s["block"] for s in candidate):
+            evidence = middle.msq_branch_dialogue if q == 68504 else middle.msq_dialogue_evidence
+            candidate = evidence.bind_report_intro(ctx, candidate) or stages
         if all(not s["block"] for s in candidate):
             if unbound_content(ctx, candidate) == "unbound-clip":
                 candidate = middle.msq_dialogue_evidence.bind_movie_tail(ctx, candidate) or candidate

@@ -119,6 +119,9 @@ def _check_clip(ctx, number, call):
     sheet = {c['instruction']: c['cutsceneId'] for c in ctx['story']['cutscenes']}
     _need(len(ids) == 1 and _positive(ids[0]) and
           ctx['raw']['defines'].get(key, {}).get('value') == ids[0], 'site-clip-unbound')
+    if ctx['id'] in _REPEATED_AMBIENT:
+        _need([p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids,
+              'site-clip-unbound')
     if key in sheet:
         _need(sheet[key] == ids[0], 'site-clip-mismatch')
     else:
@@ -134,11 +137,13 @@ def _check_clip(ctx, number, call):
                   [p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids,
                   'site-clip-unbound')
             return
-        if (ctx['id'], number, key) == (68719, 13, 'LOC_NCUT_03'):
+        unused_id = {(68719, 13, 'LOC_NCUT_03'): 2122, (68685, 12, 'LOC_NCUT_02'): 1820}.get(
+            (ctx['id'], number, key))
+        if unused_id:
             # This reviewed continuation is explicitly unassigned. Instead
             # of treating that as dispatch evidence, cross-check the sheet
             # parameter, decoder's clip reference and the unused-scene role.
-            _need(ids == [2122] and call.get('cutsceneFiles') == ['data/story/cutscenes/2122.json'] and
+            _need(ids == [unused_id] and call.get('cutsceneFiles') == [f'data/story/cutscenes/{unused_id}.json'] and
                   [p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids and
                   [s['role'] for s in ctx['dispatch']['unusedScenes'] if s['scene'] == number] == ['cutscene'],
                   'site-clip-unbound')
@@ -172,6 +177,7 @@ _REVIEWED_TAILS = {
     70441: (3, 1047626, 10319118, 1189, 12, (3316,)),
     68044: (0, 1020682, 6864849, 622, 2, (1440, 1441)),
     68679: (1, 1026253, 7591656, 621, 3, (1807,)),
+    68685: (2, 1026249, 7588907, 128, 12, (1820,)),
     68715: (1, 1026781, 7732629, 399, 3, (1879,)),
     69912: (1, 1038656, 8932459, 957, 6, (2614, 2615)),
     70424: (0, 1046664, 10318120, 1188, 2, (3297, 3298)),
@@ -300,6 +306,13 @@ def _with_tail(ctx, kind, actor, instance, territory, scenes, handlers):
                   or v['kind'] not in _HEAD_PRESENTATION
                   or v.get('condition') and v['kind'] != 'camera' for v in head), why)
     effects = _CINEMATIC | {'ChangeBGMVolume', 'FadeIn', 'FadeOut', 'WaitForFade'}
+    if ctx['id'] == 68685:
+        _need([(v['method'], v['actor'], v['args']) for v in follow
+               if v['method'] in ('FootStep', 'TurnTo')] == [
+                   ('FootStep', 'target', [{'define': 'FOOTSTEP_OFF'}]),
+                   ('TurnTo', 'target', [0, False, True]),
+                   ('FootStep', 'target', [{'define': 'FOOTSTEP_ON'}])], why)
+        effects = _CINEMATIC | {'FootStep', 'TurnTo'}
     if ctx['id'] in (70424, 70431):
         changes = [v for v in follow if v['method'] == 'PlayBGMWithVolume']
         silence = [{'define': 'BGM_MUSIC_NO_MUSIC'}, {'define': 'BGMVOLUME_TYPE_NO_MUSIC'}, False]
@@ -421,6 +434,31 @@ def _journal(ctx, seq, builder):
     return dict(seq=seq, op='blocked', sites=[], block=code)
 
 
+def _ambient(ctx, seq, actor, n, role, why):
+    """Identify a unique, unpinned alignment on a non-objective listener."""
+    slots = ctx['dispatch']['interactions']
+    it = _exactly_one((t for t in slots if t['headScene'] == n or
+                       any(v['scene'] == n for v in t['scenes'] + t['playPlan'])), why)
+    step = _source(ctx, seq)
+    link = _exactly_one((v for v in step['interactions'] if v['actorId'] == actor), why)
+    listeners = _exactly_one((s['listeners'] for s in ctx['story']['objectives']['sequences']
+                              if s['seq'] == seq), why)
+    listener = _exactly_one((v for v in listeners if v['id'] == actor), why)
+    scene = _exactly_one(it['scenes'], why)
+    _need([v for s in ctx['definition']['steps'] for v in s['interactions'] if n in v['scenes']] == [link] and
+          listener['role'] == 'present' and listener['todoIndex'] == 255 and
+          it['sequence'] == seq and it['actor']['id'] == actor and it['actor']['condition'] == [0, 0] and
+          it['actor']['define'] == link['actorDefine'] and
+          ctx['raw']['defines'][link['actorDefine']]['value'] == actor and
+          link['pinned'] is False and link['scenes'] == [n] and link['sceneRoles'] == [role] and
+          scene['scene'] == n and scene['role'] == role and
+          all(v['trigger'] == 'talk' and v['confidence'] == 'order-dp' and v['basis'] == [] and
+              v['completesStep'] is False and v['nextSequenceOnComplete'] is None and
+              v['headScene'] == n and v['playPlan'] == [dict(scene=n, playAfter=None, when=None)] and
+              not v['handsOverItems'] and not v['startsQuestBattle'] for v in (link, it)), why)
+    return scene
+
+
 def _offer(ctx):
     handlers = _script(ctx)
     st = _source(ctx, 0)
@@ -459,6 +497,26 @@ def _offer(ctx):
                             'site-offer-trial')
         _need(stop == 1 and [v['scene'] for v in plan] == ordered, 'site-offer-trial')
         _need(2 in site['clips'], 'site-offer-trial')
+    if ctx['id'] == 68685:
+        # Slot 1 was assigned the film, slot 2 the named line. The line
+        # names slot 1, while the following empty handler fits slot 2.
+        why = 'site-accept-followup'
+        clip = _ambient(ctx, 0, 1026243, 2, 'cutscene', why)
+        _ambient(ctx, 0, 1026244, 3, 'talk', why)
+        speaker = _exactly_one((v for v in handlers[3] if v['method'] == 'Talk'), why)
+        film = [v['method'] for v in handlers[2] if v['method'] in
+                ('BeginCutScene', 'PlayCutScene', 'EndCutScene', 'return')]
+        _need(ordered == [0, 1] and site['actor'] == 1026242 and speaker['actor'] == 'target' and
+              speaker['speaker'] == ctx['raw']['defines']['ACTOR1']['name'] and
+              not ctx['raw']['defines']['ACTOR2'].get('name') and
+              handlers[4] == [dict(kind='return', method='return', args=[], i=0)] and
+              dict(scene=4, role='empty-handler') in dispatch['unusedScenes'] and
+              film == ['BeginCutScene', 'PlayCutScene', 'EndCutScene', 'return'] and
+              clip['cutscenes'] == [dict(define='LOC_NCUT_01', id=1819)] and
+              [v.get('cutsceneIds') for v in handlers[2] if v['method'] == 'PlayCutScene'] == [[1819]] and
+              all(v['method'] in _CINEMATIC and not v.get('condition') for v in handlers[2]), why)
+        ordered = [0, 1, 2]
+        site = _location(ctx, True, ordered)
     # Two reviewed follow-ups to the structural offer. Both scenes have
     # only the two pinned clips, a single empty return and no other dispatch.
     if ctx['id'] in (67997, 70446):
@@ -571,18 +629,61 @@ _PRESENTATION = frozenset(('ChangeBGMVolume', 'CreateCharacter', 'Direction', 'F
 _PRESENTATION_CLIPS = {65965: (14, [749]), 68719: (13, [2122])}
 
 
+# The final ambient listener appears both before and after the reward.
+# In both records the two complete dialogue handlers are identical.
+_REPEATED_AMBIENT = {
+    67886: (16, 1017776, 1017773, 'FLHAMINN', [1269, 1270, 1271]),
+    68685: (19, 1025549, 1026251, 'MAELSTROMOFFICER', [1821, 1822]),
+}
+
+
+def _review_report_tail(ctx, handlers, n, site, owner):
+    why = 'site-report-clip-owner'
+    reward, receiver, ambient, speaker, clips = _REPEATED_AMBIENT[ctx['id']]
+    _need(n == reward and site['actor'] == receiver and owner['actor']['define'] == _finish_actor(ctx, receiver)
+          and 'join:speaker-name' in owner['basis'] and not ctx['dispatch']['previousBuildDisagreements']
+          and not ctx['dispatch']['override'], why)
+    movie = _ambient(ctx, 3, ambient, n + 1, 'cutscene', why)
+    talk = _ambient(ctx, 255, ambient, n + 2, 'talk', why)
+    _need(handlers[n - 1] == handlers[n + 2] and talk['speakers'] == [speaker] and
+          {v['speakerKey'] for v in handlers[n - 1] if v['method'] == 'Talk'} == {speaker} and
+          _returns(handlers, n - 1) == [([], None)] and
+          [v['id'] for v in movie['cutscenes']] == clips and
+          [v.get('cutsceneIds') for v in handlers[n + 1] if v['method'] == 'PlayCutScene'] ==
+          [[k] for k in clips], why)
+    if ctx['id'] == 67886:
+        # Three adjacent inferred slots moved by one dialogue. The alternate
+        # exact-order index puts the last one immediately before the reward.
+        shifted = [v for v in _source(ctx, 3)['interactions'] if v.get('alternativeHeadScene')]
+        _need(dict(scene=13, role='talk') in ctx['dispatch']['unusedScenes'] and
+              [(v['actorId'], v['headScene'], v['alternativeHeadScene']['headScene']) for v in shifted] ==
+              [(1017792, 14, 13), (1017793, 15, 14), (ambient, 17, 15)] and
+              all(v['alternativeHeadScene']['confidence'] == 'order-exact' and v['confidence'] == 'order-dp'
+                  and not v['pinned'] and not v['completesStep'] for v in shifted), why)
+    else:
+        _need(dict(scene=n - 1, role='talk') in ctx['dispatch']['unusedScenes'], why)
+
+
 def _after_reward(ctx, handlers, n, site, owner=None, split=False):
     # Passing the reward selection unchanged across a cinematic is distinct
     # from a second grant. The front must compare both returns, on one run.
     follow = handlers.get(n + 1, [])
+    repeated = ctx['id'] in _REPEATED_AMBIENT
+    if repeated:
+        _review_report_tail(ctx, handlers, n, site, owner)
     if not any(call['method'] == 'PlayCutScene' for call in follow):
         _need(not split, 'site-report-split')
         return site
     _need(ctx['id'] != 70446, 'site-report-private-transition')
-    _need(not any(v['scene'] == n + 1 for it in ctx['dispatch'].get('interactions', ())
-                  if not (split and it is owner) for v in it['scenes']), 'site-report-clip-owner')
+    if not repeated:
+        _need(not any(v['scene'] == n + 1 for it in ctx['dispatch'].get('interactions', ())
+                      if not (split and it is owner) for v in it['scenes']), 'site-report-clip-owner')
     methods = [v['method'] for v in follow]
     allowed = _CINEMATIC
+    if ctx['id'] == 68685:
+        turn = {'FootStep', 'TurnTo', 'WaitForTurn'}
+        _need(all(v['actor'] == 'target' for v in follow if v['method'] in turn), 'site-report-continuation')
+        allowed = allowed | turn
     if split:
         allowed = allowed | {'QuestCompleted'}
         _need(not any(v['method'] not in ('Talk', 'TurnTo', 'WaitForTurn', 'PlayActionTimeline',

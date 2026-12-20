@@ -46,6 +46,15 @@ internal static partial class Probe
             Vector3 At(Stage step)
             {
                 var site=step.Sites.Single();
+                // During a handoff the previous report, next offer and the
+                // before-claim refusal often use exactly the same actor. Stay on
+                // the host's current floor when the actor is already in range.
+                if (a.Progress.Count > 0 && Id == actor && site.Kind == "npc" &&
+                    Zone == site.Territory && Vector3.DistanceSquared(Feet, site.Point) <= 36)
+                {
+                    lastWalk=0;
+                    return Feet;
+                }
                 if(Place(site) is {} why) throw new InvalidDataException($"handoff {step.Seq}/{site.Territory} {why}");
                 Require(Id==actor && Zone==site.Territory && (site.Kind=="arrival" || Vector3.DistanceSquared(Feet,site.Point)<=36),"wrong handoff position");
                 return Feet;

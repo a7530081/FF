@@ -35,8 +35,9 @@ class CompilerTests(unittest.TestCase):
         catalog = batch.read(batch.ROOT, qdir / "playable.json")["quests"]
         compiled = batch.read(batch.ROOT, qdir / "expansion-routes.json")["quests"]
         trial = {int(p.stem) for p in (batch.ROOT / qdir / "trial").glob("*.json") if p.stem.isdigit()}
-        # Dedicated escort is a later integration and may have its own trial now.
-        previous = ({d["questId"] for d in catalog + compiled} | (trial - {66726}) |
+        # Trial fixtures for the escort and CFC 72 were added after the frozen
+        # partition. Neither changes the original 311, nor proves a duty clear.
+        previous = ({d["questId"] for d in catalog + compiled} | (trial - {66726, 66897}) |
                     set(old["special_source"]) | set(old["expansion_trial"])) - set(old["host_deny"])
         self.assertEqual(len(previous & all_ids), 311)
         self.assertEqual(all_ids - previous, set(gaps))
@@ -193,7 +194,12 @@ class ManifestTests(unittest.TestCase):
                 self.assertTrue(all(s == batch.blocked(s["seq"], "reserved-escort") for s in r["steps"]))
             if r["rewards"]["block"]:
                 self.assertEqual(r["steps"][-1]["op"], "blocked")
-            if q in (68054, 70413, 70454):
+            landings = {68054: 6903562, 70413: 10273297, 70454: 10501579}
+            if q in landings:
+                self.assertFalse(any(s["block"] for s in r["steps"]), q)
+                self.assertEqual([site["move"]["pop"] for s in r["steps"]
+                                  for site in s["sites"] if "move" in site], [landings[q]])
+            if q in (69600, 70134):
                 self.assertTrue(any(s["block"] for s in r["steps"]), q)
             if q in (69158, 70446) and not any(s["block"] for s in r["steps"]):
                 # A single reward scene would omit a known follow-up cutscene.

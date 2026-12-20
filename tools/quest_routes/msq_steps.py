@@ -21,6 +21,8 @@ import msq_branch_dialogue
 import msq_scene_contact
 import msq_landing
 import msq_passage
+import msq_sequence_film
+import msq_prompt
 
 
 def recover_single(ctx, stages):
@@ -37,12 +39,20 @@ def recover_single(ctx, stages):
         "scene-movement": (msq_scene_actions, msq_landing),
         "scene-unbound": (msq_dialogue_evidence, msq_scene_contact),
         "scene-index": (msq_dialogue_evidence, msq_scene_contact),
+        "scene-target-count": (msq_scene_contact,),
         "scene-gap": (msq_dialogue_evidence,),
         "scene-choice": (msq_branch_dialogue,),
         "scene-branch": (msq_branch_dialogue,),
     }
     step = ctx["definition"]["steps"][i]
     following = stages[i + 1]["seq"]
+    prompt = msq_prompt.resolve(ctx, stages, i)
+    if prompt is not None:
+        return [*stages[:i], prompt, *stages[i+1:]]
+    if reason == "scene-unbound":
+        film = msq_sequence_film.bind_sequence(ctx, stages, i)
+        if film is not None:
+            return film
     for provider in providers.get(reason, ()):
         found = provider.resolve(ctx, step, following, reason)
         if found is None:

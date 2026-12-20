@@ -137,11 +137,16 @@ class MsqBatchTests(unittest.TestCase):
             self.assertFalse(started.rules)
         for i, scene in enumerate(site['scenes']):
             args = answers[i] if answers else reply_args(op, i)
+            if not answers and i == 0:
+                if 'rewardScene' in site:
+                    args = [0, 0]
+                elif site.get('prompt') == 'flag':
+                    args = [1, 0, 0]
             result = flow.on_scene_return(q, scene, 0, args)
             if i + 1 < len(site['scenes']):
                 self.assertEqual([p[0] for p in result.packets], ['EventPlay'], (q, result.notes))
                 self.assertFalse(result.rules)
-                if op == 'complete':
+                if op == 'complete' and 'rewardScene' not in site:
                     import struct
                     data = result.packets[0][2]
                     self.assertEqual(data[0x18], 2)
@@ -189,7 +194,58 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=970, interact=52, complete=588, wait=5, arrival=10, deliver=7))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1001, interact=55, complete=592, wait=11, arrival=17, deliver=7))
+
+    def test_gate_scene_paths(self):
+        ids = {67155, 67169, 67769, 67882, 67886, 68054, 68062, 68504, 68606, 68685, 68717,
+               68826, 68835, 69209, 69217, 70207, 70214, 70413, 70454, 70786, 70901, 70906}
+        self.assertEqual(self._replay(only=ids), Counter(accept=22, talk=53, interact=3, arrival=2, complete=22))
+
+    def test_no_credit_until_prompt_and_film_both_return(self):
+        for q, seq, flag in ((67155, 2, False), (67169, 3, False), (67769, 1, False),
+                             (68717, 1, True), (68826, 1, True), (70214, 1, False)):
+            tail = [1, 42]  # a nonzero tail isn't an explicit answer
+            good = [1] + tail if flag else tail
+            for status, args, where in ((0x32, good, 'prompt'), (0x33, good, 'film'),
+                                       (0, [0]+tail, 'prompt'), (0, tail if flag else [1]+tail, 'prompt'),
+                                       (0, [1]+tail, 'film'), (0, tail, 'early')):
+                with self.subTest(q=q, status=status, where=where, args=args):
+                    f, site = self.start(q, seq)
+                    first, end = site['scenes']
+                    self.assertEqual(site['clips'], [end])
+                    self.assertEqual(site['prompt'], 'flag' if flag else 'normal')
+                    self.assertFalse(click(f, q, site).rules)
+                    if where == 'film':
+                        self.assertFalse(f.on_scene_return(q, first, 0, good).rules)
+                        self.assertEqual(f.mirror.active[q]['seq'], seq)
+                    result = f.on_scene_return(q, first if where == 'prompt' else end, status, args)
+                    self.assertFalse(result.rules)
+                    self.assertEqual(f.mirror.active[q]['seq'], seq)
+                    self.assertFalse(f.on_scene_return(q, end, 0, tail).rules)
+
+    def test_reward_prelude_never_selects_an_item(self):
+        for q, scene in ((68504, 8), (68606, 11), (69209, 9)):
+            for first, last in (([1, 0], [1, 0]), ([], [0, 0]), ([], []), ([], [1, 1000000])):
+                with self.subTest(q=q, first=first, last=last):
+                    f, site = self.start(q, 255)
+                    self.assertEqual(site['rewardScene'], scene)
+                    self.assertEqual([x['role'] for x in rt._interaction(self.batch.stages[q, 255])['scenes']],
+                                     ['talk', 'reward'])
+                    self.assertFalse(click(f, q, site).rules)
+                    self.assertFalse(f.on_scene_return(q, scene-1, 0, first+[1, 0]).rules)
+                    self.assertFalse(f.on_scene_return(q, scene, 0, last+[1, 0]).rules)
+                    self.assertNotIn(q, f.mirror.completed)
+                    self.assertEqual(f.mirror.active[q]['seq'], 255)
+
+    def test_bad_gate_declarations(self):
+        samples = [(68606, 255, [dict(rewardScene=10), dict(rewardScene=True), dict(clips=[10])]),
+                   (68717, 1, [dict(prompt=True), dict(clips=[]), dict(scenes=[14, 18])]),
+                   (68062, 1, [dict(fade=False), dict(clips=[6])])]
+        for q, seq, changes in samples:
+            stage = self.batch.stages[q, seq]
+            for bad in changes:
+                with self.subTest(q=q, bad=bad), self.assertRaises(ValueError):
+                    rt._validate_stage(q, dict(stage, sites=[dict(stage['sites'][0], **bad)]))
 
     def _replay(self, only=None):
         # Group by zone to load each table once. Each stage uses its own new mirror.

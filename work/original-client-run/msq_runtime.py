@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '21f9238f8caea040f994ee65f2245609ffedc37fa96c9635624d8ccf82130e0a'
+INDEX_SHA256 = '9e22b4522d4ef4fe657753038b71ff9a21fe6277ad347e83dd3f52497e44f3e0'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -84,7 +84,7 @@ def _validate_stage(qid, stage):
     if passage:
         departure, arrival = stage['departure'], sites[0]
         _validate_site(qid, 'depart', departure)
-        _require(departure['move']['territory'] == arrival['territory']
+        _require(not arrival['fade'] and departure['move']['territory'] == arrival['territory']
                  and departure['territory'] != arrival['territory']
                  and departure['scenes'] == [arrival['scenes'][0] + 1], 'invalid MSQ departure')
     if multi:
@@ -94,6 +94,14 @@ def _validate_stage(qid, stage):
 
 def _validate_site(qid, op, site):
     keys = 'kind actor instance territory position scenes clips fade'
+    if isinstance(site, dict) and 'prompt' in site:
+        _require(op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'),
+                 'invalid MSQ prompt')
+        keys += ' prompt'
+    if isinstance(site, dict) and 'rewardScene' in site:
+        _require(op == 'complete' and site.get('kind') == 'npc' and 'move' not in site
+                 and _ident(site['rewardScene']), 'invalid report prelude')
+        keys += ' rewardScene'
     if isinstance(site, dict) and 'move' in site:
         move = site['move']
         _require(_keys(move, 'territory pop position yaw')
@@ -124,7 +132,7 @@ def _validate_site(qid, op, site):
              and [s for s in scenes if s in clips] == clips
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
     if op == 'arrival':
-        _require(len(scenes) == 1 and scenes == clips and not site['fade'], 'invalid MSQ arrival')
+        _require(len(scenes) == 1 and clips == ([] if site['fade'] else scenes), 'invalid MSQ arrival')
     if op == 'depart':
         _require(site['kind'] == 'npc' and 'move' in site and len(scenes) == 1 and not clips, 'invalid MSQ guide')
     if op == 'deliver':
@@ -132,7 +140,12 @@ def _validate_site(qid, op, site):
         _require(site['kind'] == 'npc' and _ident(site['eventItem']) and 2_000_000 <= site['eventItem'] < 3_000_000
                  and not site['fade'] and (scenes == [first, first+1] and not clips
                  or scenes == [first, first+1, first+2] and clips == [first+2]), 'invalid MSQ delivery')
-    if op == 'complete':
+    if 'prompt' in site:
+        _require(scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:], 'invalid MSQ prompt order')
+    if 'rewardScene' in site:
+        reward = site['rewardScene']
+        _require(scenes == [reward-1, reward] and clips in ([], [reward]), 'invalid MSQ report prelude')
+    elif op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
     if op == 'accept':
@@ -324,10 +337,12 @@ def _interaction(stage, site=None):
     op, order, clips = _action(stage, site), site['scenes'], site['clips']
     plan, scenes = [], []
     for i, n in enumerate(order):
-        role = ('offer' if not i and op == 'accept' else 'reward' if not i and op == 'complete'
+        role = ('offer' if not i and op == 'accept'
+                else 'reward' if op == 'complete' and n == site.get('rewardScene', order[0])
                 else 'cutscene' if n in clips else 'accepted' if op == 'accept' else 'talk')
         trade = op == 'deliver' and i == 0
-        when = dict(returnIndex=0, op='==', value=1) if op == 'deliver' and i == 1 else None
+        explicit = op == 'deliver' or site.get('prompt') == 'flag'
+        when = dict(returnIndex=0, op='==', value=1) if explicit and i == 1 else None
         plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=when))
         scenes.append(dict(scene=n, role='item-hand-over' if trade else role, isCutscene=n in clips,
                            cutscenes=[], handsOverItems=trade,
@@ -628,7 +643,16 @@ class MsqRuntime:
             return stop('out of order')
         # The final two uints are the quest tail, never consent or an item choice.
         args, op = list(params[:-2]), _action(stage, site)
-        if op == 'accept' and i == 0:
+        if 'prompt' in site:
+            # Cancellation exits via the status check above or no return. A
+            # successful empty return starts the film but grants no progress.
+            if i == 0:
+                if args != ([1] if site['prompt'] == 'flag' else []):
+                    return stop('invalid prompt response')
+                s.ctx['msq_prompt'] = scene
+            elif args or s.ctx.get('msq_prompt') != order[0]:
+                return stop('unconfirmed prompt movie')
+        elif op == 'accept' and i == 0:
             if args != [1]:
                 return stop('offer not confirmed')
             run.outcome['offerAccepted'] = True
@@ -641,12 +665,16 @@ class MsqRuntime:
             run.outcome['tradeConfirmed'] = True
         elif op == 'deliver' and run.outcome.get('tradeConfirmed') is not True:
             return stop('missing delivery confirmation')
+        elif op == 'complete' and i == 0 and 'rewardScene' in site:
+            if args:
+                return stop('prelude is not a reward')
         elif op == 'complete':
             options = [r['id'] for r in self.routes[q]['rewards']['optional']]
             choice = _choice(options, args)
-            if choice is None or (len(order) == 2 and (len(args) != 2 or not options and args != [1, 0])):
+            continuation = len(order) == 2 and 'rewardScene' not in site
+            if choice is None or (continuation and (len(args) != 2 or not options and args != [1, 0])):
                 return stop('invalid reward choice')
-            if i == 0:
+            if scene == site.get('rewardScene', order[0]):
                 s.ctx.update(msq_choice=choice, msq_args=tuple(args))
             elif tuple(args) != s.ctx.get('msq_args') or choice != s.ctx.get('msq_choice'):
                 return stop('mismatched reward continuation')
@@ -660,7 +688,7 @@ class MsqRuntime:
         if seen != order:
             nxt = order[len(seen)]
             run._play(out, nxt)
-            if op == 'complete':
+            if op == 'complete' and 'rewardScene' not in site:
                 # The script forwards both return values unchanged into the completion clip.
                 flags = run.scene_flags.get(nxt, run.cutscene_flags)
                 out.packets[:] = [sf.pk('EventPlay', sf.ep.event_play(s.target, q, nxt, args, flags))]

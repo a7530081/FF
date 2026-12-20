@@ -18,6 +18,10 @@ def source(q):
 
 
 def hints(c):
+    if c["id"] in (68717, 68826):
+        return dict(target=c["definition"]["steps"][2]["targetEnpc"][0]["position"])
+    if c["id"] == 70207:
+        return dict(target=c["definition"]["steps"][4]["targetEnpc"][0]["position"])
     if c["id"] not in (68860, 70407, 70469):
         return {}
     todo, = (t for t in c["story"]["objectives"]["todos"] if t["completesSeq"] == 2)
@@ -57,7 +61,8 @@ class LandingTests(unittest.TestCase):
         for q, (_, zone, *_) in moves._MARKERS.items():
             with self.subTest(quest=q):
                 c = source(q)
-                row = c["definition"]["zone"]["popRanges"][0]
+                table = c["definition"] if q == 67169 else c["definition"]["zone"]
+                row = table["popRanges"][1 if q in (68717, 70207) else 0]
                 move = moves.landing(c, zone, **hints(c))
                 self.assertEqual(set(move), {"territory", "pop", "position", "yaw"})
                 self.assertEqual((move["territory"], move["pop"], move["position"]),
@@ -72,13 +77,25 @@ class LandingTests(unittest.TestCase):
         # Read only the exact conversion artifacts used for the pins. They are
         # deliberately absent on a clean checkout and never required to compile.
         verified = 0
+        cases = []
         for q, (_, zone, bg, layer, filename, checksum, rows) in moves._MARKERS.items():
-            with self.subTest(quest=q):
-                manifest = Path("work/codex/integration/terrain-runtime") / (filename + ".json")
-                pack, = (p for p in batch.read(batch.ROOT, manifest)["packs"] if p["territoryId"] == zone)
-                self.assertEqual((pack["bgName"], pack["markerSha256"]), (bg, checksum))
-                folder = ("state/conversion-cache/territories" if pack.get("cache") == "existing"
-                          else "work/codex/cache/territories")
+            cases.append((q, zone, bg, layer, filename, checksum, rows))
+            for tid, name, table, sha, point in moves._OTHER_MAPS.get(q, ()):
+                cases.append((q, tid, name, layer, table, sha, (point,)))
+        for q, zone, bg, layer, filename, checksum, rows in cases:
+            with self.subTest(quest=q, zone=zone):
+                if filename == "served-index":
+                    city = batch.read(batch.ROOT, "data/territories/served-index.json")["territories"][bg]
+                    self.assertEqual((city["territoryId"], city["served"]), (zone, "town"))
+                    bg_path = "bg/" + city["bgPath"]
+                    folder = "state/conversion-cache/territories"
+                else:
+                    manifest = Path("work/codex/integration/terrain-runtime") / (filename + ".json")
+                    pack, = (p for p in batch.read(batch.ROOT, manifest)["packs"] if p["territoryId"] == zone)
+                    self.assertEqual((pack["bgName"], pack["markerSha256"]), (bg, checksum))
+                    bg_path = pack["bgPath"]
+                    folder = ("state/conversion-cache/territories" if pack.get("cache") == "existing"
+                              else "work/codex/cache/territories")
                 path = batch.ROOT / folder / bg / "scene/markers.json"
                 if not path.exists():
                     continue
@@ -88,11 +105,11 @@ class LandingTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(data).hexdigest(), checksum)
                 doc = json.loads(data)
                 self.assertIn(zone, doc["territoryTypes"])
-                self.assertEqual(doc["bg"], pack["bgPath"])
+                self.assertEqual(doc["bg"], bg_path)
                 for pop, pos, yaw in rows:
                     point, = (v for v in doc["markers"]["popRanges"] if v["InstanceId"] == pop)
                     self.assertEqual((point["type"], point["layerFile"], point["layer"]),
-                                     ("PopRange", "planevent", layer))
+                                     ("PopRange", "planevent", "QST_WARP" if pop == 7226900 else layer))
                     self.assertFalse(point["effectiveTemporary"])
                     self.assertEqual(point["effectiveFestivalId"], 0)
                     matrix = point["matrix"]
@@ -181,7 +198,9 @@ class LandingTests(unittest.TestCase):
                 moves.landing(c, 1188)
 
     def test_no_blanket_warp_permission(self):
-        for q, seq in ((68054, 2), (69600, 2), (70134, 2), (70207, 3), (70454, 2)):
+        # 69600 has two possible phases for one point. 70134 has two
+        # territories and a second movie assigned to another listener.
+        for q, seq in ((69600, 2), (70134, 2)):
             with self.subTest(quest=q):
                 c = source(q)
                 steps = c["definition"]["steps"]
@@ -225,6 +244,170 @@ class LandingTests(unittest.TestCase):
                     else:
                         next(a for a in calls if a["method"] == "ContinueEventBGMUntilWarp")["args"] = [1]
                     self.assertIsNone(moves.resolve(c, step, nxt, "scene-movement"))
+
+
+# Quest, sequence, next sequence, original handlers, movie replies, territory, PopRange.
+EXTENDED = (
+    (68054, 2, 255, [7, 8], [8], 614, 6903562),
+    (70207, 3, 4, [16], [16], 958, 9723274),
+    (70454, 2, 3, [5, 6], [], 1190, 10501579),
+)
+
+
+class ExtendedLandingTests(unittest.TestCase):
+    def test_full_route_preserves_scenes_and_single_move(self):
+        for q, seq, nxt, scenes, clips, zone, pop in EXTENDED:
+            with self.subTest(quest=q):
+                ctx = batch.context(batch.ROOT, q)
+                row = batch.compile_row(ctx, batch.providers())
+                self.assertEqual(row["previous"], [{68054: 68053, 70207: 70206, 70454: 70453}[q]])
+                self.assertFalse(row["rewards"]["block"])
+                self.assertFalse(any(s["block"] for s in row["steps"]))
+                self.assertFalse(batch.unbound_content(ctx, row["steps"]))
+                stage = row["steps"][seq]
+                self.assertEqual((stage["op"], row["steps"][seq+1]["seq"]), ("talk", nxt))
+                site, = stage["sites"]
+                self.assertEqual([s["seq"] for s in row["steps"] for v in s["sites"] if "move" in v], [seq])
+                self.assertEqual((site["scenes"], site["clips"], site["fade"]), (scenes, clips, q == 70454))
+                self.assertEqual(site["move"], moves.landing(ctx, zone, **hints(ctx)))
+                self.assertEqual((site["move"]["territory"], site["move"]["pop"]), (zone, pop))
+                self.assertEqual(row["steps"][seq+1]["sites"][0]["territory"], zone)
+                self.assertEqual(row["steps"][-1]["op"], "complete")
+                if q == 70454:
+                    menu, = (v for v in ctx["raw"]["scenes"][6]["steps"] if v["kind"] == "menu")
+                    self.assertEqual(len(menu["texts"]), 3)
+
+    def test_reject_incomplete_evidence(self):
+        for q, seq, nxt, scenes, *_ in EXTENDED:
+            original = source(q)
+            step = original["definition"]["steps"][seq]
+            self.assertIsNone(moves.resolve(original, step, nxt, "scene-action"))
+            self.assertIsNone(moves.resolve(original, step, seq, "scene-movement"))
+            self.assertIsNone(moves.resolve(original, deepcopy(step), nxt, "scene-movement"))
+            for fault in ("previous", "hook", "extra", "counter", "pin", "trade", "actor", "next",
+                          "territory", "pop", "position", "condition", "reply", "conflict", "role"):
+                with self.subTest(quest=q, fault=fault):
+                    c = deepcopy(original)
+                    d, raw = c["definition"], c["raw"]
+                    step = d["steps"][seq]
+                    link = step["interactions"][0]
+                    calls = raw["scenes"][scenes[-1]]["steps"]
+                    if fault == "previous":
+                        d["requirements"]["previous"] = []
+                    elif fault == "hook":
+                        raw["hooks"]["IsAcceptEvent"]["steps"] = []
+                    elif fault == "extra":
+                        d["zone"]["popRanges"].append(dict(d["zone"]["popRanges"][0]))
+                    elif fault == "counter":
+                        step["todos"][0]["qty"] = 2
+                    elif fault == "pin":
+                        link["pinned"] = False
+                    elif fault == "trade":
+                        step["tradeItems"] = [1]
+                    elif fault == "actor":
+                        link["actorId"] += 1
+                    elif fault == "next":
+                        link["nextSequenceOnComplete"] = seq
+                    elif fault == "territory":
+                        d["steps"][seq+1]["targetEnpc"][0]["territoryId"] += 1
+                    elif fault == "pop":
+                        d["zone"]["popRanges"][-1]["levelRow"] += 1
+                    elif fault == "position":
+                        c["story"]["content"]["popRanges"][-1]["levelRow"]["position"][0] += 1
+                    elif fault == "condition":
+                        calls[0]["condition"] = "ret#1"
+                    elif fault == "reply":
+                        calls[-1]["args"] = [1]
+                    elif fault == "conflict":
+                        c["dispatch"]["e28"]["crossCheck"]["conflicts"] = [1]
+                    else:
+                        raw["scenes"][scenes[0]]["steps"][0]["kind"] = "quest_progress"
+                    self.assertIsNone(moves.resolve(c, step, nxt, "scene-movement"))
+
+    def test_tail_must_be_unused_and_preserve_movie_or_menu(self):
+        for q, seq, nxt, scenes, *_ in (EXTENDED[0], EXTENDED[2]):
+            original = source(q)
+            for fault in ("claimed", "unused", "role", "content", "define"):
+                with self.subTest(quest=q, fault=fault):
+                    c = deepcopy(original)
+                    d, raw = c["definition"], c["raw"]
+                    step = d["steps"][seq]
+                    if fault == "claimed":
+                        step["interactions"][1]["scenes"].append(scenes[1])
+                    elif fault == "unused":
+                        c["dispatch"]["unusedScenes"].clear()
+                    elif fault == "role":
+                        d["sceneDispatch"]["unusedScenes"][0]["role"] = "unknown"
+                    elif fault == "define":
+                        key = "NCUT_EVENT_04130" if q == 68054 else "BIND_ACTOR_00496"
+                        raw["defines"][key]["value"] += 1
+                    elif q == 68054:
+                        c["story"]["cutscenes"].pop()
+                    else:
+                        calls = raw["scenes"][6]["steps"]
+                        calls.remove(next(v for v in calls if v["kind"] == "menu"))
+                    self.assertIsNone(moves.resolve(c, step, nxt, "scene-movement"))
+
+    def test_location_does_not_authorize_branch_or_movie(self):
+        # Other providers must prove the actual trigger and all scene results.
+        for q, seq, zone, pop in ((68835, 1, 819, 7926816), (70413, 1, 1187, 10273297),
+                                  (70786, 4, 1207, 11041791), (70901, 4, 1186, 11859478),
+                                  (70906, 2, 1186, 12084590)):
+            with self.subTest(quest=q):
+                c = source(q)
+                steps = c["definition"]["steps"]
+                self.assertEqual(moves.landing(c, zone)["pop"], pop)
+                self.assertIsNone(moves.resolve(c, steps[seq], steps[seq+1]["seq"], "scene-movement"))
+                with self.assertRaises(ValueError):
+                    moves.exit_landing(c, zone)
+                c["raw"]["defines"]["POPRANGE0"]["value"] += 1
+                with self.assertRaises(ValueError):
+                    moves.landing(c, zone)
+
+    def test_shared_and_multi_map_points_only_with_source_evidence(self):
+        for q, seq, zone, pop in ((67169, 3, 418, 5827491), (67769, 1, 418, 5827491),
+                                  (68717, 1, 744, 7737246), (68826, 1, 820, 7929719),
+                                  (70214, 1, 963, 9438295)):
+            with self.subTest(quest=q):
+                c = source(q)
+                kw = hints(c)
+                self.assertEqual(moves.landing(c, zone, **kw)["pop"], pop)
+                if kw:
+                    for bad in ({}, dict(target=[0, 0, 0])):
+                        with self.assertRaises(ValueError):
+                            moves.landing(c, zone, **bad)
+                if q == 68826:
+                    for other in (814, 819):
+                        with self.assertRaises(ValueError):
+                            moves.landing(c, other, **kw)
+                    wrong = deepcopy(c)
+                    wrong["definition"]["zone"]["popRanges"][2]["territoryId"] = zone
+                    with self.assertRaises(ValueError):
+                        moves.landing(wrong, zone, **kw)
+                if zone == 418:
+                    index = batch.read(batch.ROOT, "data/territories/served-index.json")
+                    index["territories"]["r2t1"]["territoryId"] = 458
+                    with patch.object(batch, "read", return_value=index), self.assertRaises(ValueError):
+                        moves.landing(c, zone)
+                if q == 67169:
+                    old = deepcopy(c)
+                    old["definition"]["popRanges"][0]["levelType"] = 51
+                    with self.assertRaises(ValueError):
+                        moves.landing(old, zone)
+                c["definition"]["steps"][seq]["targetEnpc"][0]["levelRow"] += 1
+                with self.assertRaises(ValueError):
+                    moves.landing(c, zone, **kw)
+
+    def test_two_intermediate_points_need_both_objectives(self):
+        c = source(70207)
+        first = c["definition"]["steps"][1]["targetEnpc"][0]
+        for bad in ({}, dict(target=first["position"])):
+            with self.assertRaises(ValueError):
+                moves.landing(c, 958, **bad)
+        with self.assertRaises(ValueError):
+            moves.exit_landing(c, 958)
+        first["levelRow"] += 1
+        self.assertIsNone(moves.resolve(c, c["definition"]["steps"][3], 4, "scene-movement"))
 
 
 if __name__ == "__main__":

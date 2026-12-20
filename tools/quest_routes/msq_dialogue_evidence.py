@@ -1,6 +1,7 @@
 """Verify a split dialogue and movie against the existing, unmodified TC tables."""
 import re
 
+import msq_gap
 from msq_sites import _CINEMATIC, make_offer, validate_site
 
 # Reviewed local keys. These limit the scope of the rule. Neither an adjacent
@@ -531,17 +532,34 @@ def _movie_tail(ctx, stages):
         _joined_talk(ctx, group[j], step["interactions"][j], listeners[j], scenes[k], j == 0)
     film = scenes[n]["steps"]
     methods = [v["method"] for v in film]
+    # Both reviewed clips of 68062 share one handler and one acknowledgement.
+    # Other gaps still admit precisely one PlayCutScene between their brackets.
+    plays = [v for v in film if v["method"] == "PlayCutScene"]
+    if ctx["id"] == 68062:
+        pair = [("NCUT_EVENT_05110", 1459), ("NCUT_EVENT_05120", 1460)]
+        _need((seq, n, target[:3]) == (2, 10, (1020270, 6851575, 628))
+              and names == ["ACTOR5", "ACTOR6", "ACTOR7"] and right["actor"]["id"] == 1020465
+              and [v["scenes"][0]["speakers"] for v in group[:2]] == [["TATARU"], ["ALPHINAUD"]]
+              and d["unusedScenes"] == [{"scene": n, "role": "cutscene"}]
+              and scenes[n]["params"] == ["quest", "player", "target"]
+              and [(v["args"], v["cutsceneIds"]) for v in plays] ==
+                  [([{"define": key}], [clip]) for key, clip in pair]
+              and all([(v["instruction"], v["cutsceneId"]) for v in src["cutscenes"]] == pair
+                      for src in (ctx["story"], ctx["definition"])), why)
+    else:
+        _one(plays, why)
     _need(all((v["method"] in _CINEMATIC or v["method"] == "PlayBGMWithVolume" and
                v["args"] == [{"define": "BGM_MUSIC_NO_MUSIC"}, {"define": "BGMVOLUME_TYPE_NO_MUSIC"}, False])
               and not v.get("condition") for v in film)
-          and methods.count("BeginCutScene") == methods.count("PlayCutScene") == methods.count("EndCutScene") == 1
-          and methods.index("BeginCutScene") < methods.index("PlayCutScene") < methods.index("EndCutScene"), why)
-    play = film[methods.index("PlayCutScene")]
-    clip = _one(play["cutsceneIds"], why)
-    instruction = _one(play["args"], why)["define"]
-    _need(play["actor"] == "quest" and play["cutsceneFiles"] == [f"data/story/cutscenes/{clip}.json"]
-          and all([v["cutsceneId"] for v in source["cutscenes"] if v["instruction"] == instruction] == [clip]
-                  for source in (ctx["story"], ctx["definition"])), why)
+          and methods.count("BeginCutScene") == methods.count("EndCutScene") == 1
+          and all(methods.index("BeginCutScene") < j < methods.index("EndCutScene")
+                  for j, method in enumerate(methods) if method == "PlayCutScene"), why)
+    for play in plays:
+        clip = _one(play["cutsceneIds"], why)
+        instruction = _one(play["args"], why)["define"]
+        _need(play["actor"] == "quest" and play["cutsceneFiles"] == [f"data/story/cutscenes/{clip}.json"]
+              and all([v["cutsceneId"] for v in source["cutscenes"] if v["instruction"] == instruction] == [clip]
+                      for source in (ctx["story"], ctx["definition"])), why)
     site = validate_site(ctx, "npc", *target, [n-1, n])
     _need(site["scenes"] == [n-1, n] and site["clips"] == [n], why)
     return [*stages[:i], dict(stage, sites=[site]), *stages[i+1:]]
@@ -635,9 +653,19 @@ def bind_movie_tail(ctx, stages):
         return None
 
 
+def bind_report_intro(ctx, stages):
+    """Require the complete reviewed scene plan before enabling either reward intro."""
+    try:
+        return msq_gap.bind_report_intro(ctx, stages)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
+        return None
+
+
 def resolve(ctx, step, following, reason):
     """Return a complete objective only after the ordinary scene resolver has declined."""
     try:
+        if ctx["id"] in (68606, 69209):
+            return msq_gap.resolve(ctx, step, following, reason)
         if (ctx["id"], step["seq"]) == (69916, 3):
             return _recurring(ctx, step, following, reason)
         if (ctx["id"], step["seq"]) in _PAIRS or (reason == "scene-gap" and step["seq"] == 1):

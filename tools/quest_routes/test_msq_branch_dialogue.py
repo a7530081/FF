@@ -86,11 +86,87 @@ class BranchDialogue(unittest.TestCase):
         c["raw"]["defines"]["BIND_ACTOR_GATE_00445"]["value"] += 1
         self.assertFalse(branch.guard_line(c, 20, calls[36]))
 
+    def test_first_conversations_keep_native_actors_movies_and_landings(self):
+        for q, original, expected, clips, move in (
+                (70413, 10272021, [[0, 1], [8, 9], [10], [15]], [9], (1187, 10273297)),
+                (68835, 7926169, [[0, 1], [3], [12], [15]], [], (819, 7926816)),
+                (68504, 7074616, [[0, 1], [2], [3], [5], [7, 8]], [], None)):
+            with self.subTest(q=q):
+                c = batch.context(batch.ROOT, q)
+                stages = batch.compile_row(c, batch.providers())["steps"]
+                self.assertFalse(any(s["block"] for s in stages))
+                self.assertEqual([s["seq"] for s in stages], [s["seq"] for s in c["definition"]["steps"]])
+                self.assertEqual([s["sites"][0]["scenes"] for s in stages], expected)
+                site, = stages[1]["sites"]
+                self.assertEqual((site["instance"], site["clips"], site["fade"]),
+                                 (original, clips, not clips))
+                self.assertEqual(batch.unbound_content(c, stages), "")
+                if move:
+                    self.assertEqual((site["move"]["territory"], site["move"]["pop"]), move)
+                    self.assertEqual(site["move"]["territory"], stages[2]["sites"][0]["territory"])
+                else:
+                    self.assertFalse(any("move" in s["sites"][0] for s in stages))
+                    self.assertEqual(stages[-1]["sites"][0]["rewardScene"], 8)
+
+    def test_first_conversations_reject_changed_scene_or_next_actor(self):
+        for q, n, reason in ((70413, 9, "scene-branch"), (68835, 3, "scene-choice"),
+                             (68504, 2, "scene-choice")):
+            with self.subTest(q=q):
+                c = context(q)
+                before = deepcopy(c)
+                step, following = c["definition"]["steps"][1:3]
+                self.assertIsNotNone(branch.resolve(c, step, 2, reason))
+                self.assertEqual(before, c)
+                self.assertIsNone(branch.resolve(c, step, 3, reason))
+                following["targetEnpc"][0]["levelRow"] += 1
+                self.assertIsNone(branch.resolve(c, step, 2, reason))
+                following["targetEnpc"][0]["levelRow"] -= 1
+                calls = handler(c, n)["steps"]
+                if q == 70413:
+                    film, = (v for v in calls if v["method"] == "PlayCutScene")
+                    film["condition"] = film["args"][2]["select"]["if"]
+                else:
+                    menu, = (v for v in calls if v["kind"] == "menu")
+                    calls[-1]["args"] = [{"result": menu["id"]}]
+                    self.assertFalse(branch._menu(c, handler(c, n), reason))
+                self.assertIsNone(branch.resolve(c, step, 2, reason))
+
+    def test_travel_requires_the_original_marker_and_speaker(self):
+        for q, reason in ((70413, "scene-branch"), (68835, "scene-choice")):
+            with self.subTest(q=q):
+                c = context(q)
+                step = c["definition"]["steps"][1]
+                marker, = c["definition"]["zone"]["popRanges"]
+                marker["levelRow"] += 1
+                self.assertIsNone(branch.resolve(c, step, 2, reason))
+                marker["levelRow"] -= 1
+                if q == 68835:
+                    actor, = (a for a in c["story"]["scriptActors"] if a["id"] == 1028961)
+                    actor["placementCandidates"][0]["territoryId"] = 819
+                else:
+                    c["story"]["cutscenes"][0]["cutsceneId"] += 1
+                self.assertIsNone(branch.resolve(c, step, 2, reason))
+
+    def test_report_prelude_is_atomic(self):
+        c = batch.context(batch.ROOT, 68504)
+        sites, middle, _ = batch.providers()
+        base = [sites.make_offer(c), *middle.make_steps(c), sites.make_report(c)]
+        stages = middle.recover_single(c, base)
+        before = deepcopy(stages)
+        plan = branch.bind_report_intro(c, stages)
+        self.assertEqual(plan[-1]["sites"][0]["scenes"], [7, 8])
+        self.assertEqual(before, stages)
+        self.assertIsNone(branch.bind_report_intro(c, stages[1:]))
+        stages[-1]["sites"][0]["actor"] += 1
+        self.assertIsNone(branch.bind_report_intro(c, stages))
+        handler(c, 7)["steps"][-1]["args"] = [False]
+        self.assertIsNone(branch.bind_report_intro(c, before))
+        self.assertTrue(batch.compile_row(c, batch.providers())["steps"][1]["block"])
+
     def test_cancel_travel_and_unresolved_films_stay_closed(self):
         for q, seq, reason in ((65963, 1, "scene-choice"), (68817, 5, "scene-choice"),
                                (69911, 2, "scene-choice"), (70070, 1, "scene-choice"),
-                               (68504, 1, "scene-choice"), (68835, 1, "scene-choice"),
-                               (70413, 1, "scene-branch"), (67895, 3, "scene-action")):
+                               (67895, 3, "scene-action")):
             with self.subTest(q=q):
                 c = context(q)
                 steps = c["definition"]["steps"]

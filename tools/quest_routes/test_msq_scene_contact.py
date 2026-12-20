@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import msq_batch as batch
@@ -22,6 +23,45 @@ def sample(q):
 
 
 class SceneContact(unittest.TestCase):
+    def test_displaced_first_contact(self):
+        ctx = batch.context(batch.ROOT, 69217)
+        step = ctx["definition"]["steps"][1]
+        reason = "scene-target-count"
+        self.assertIsNone(resolve(ctx, step, 255, reason))
+        self.assertIsNone(resolve(ctx, step, 2, "scene-unbound"))
+        result = resolve(ctx, step, 2, reason)
+        site, = result["sites"]
+        self.assertEqual((site["actor"], site["instance"], site["territory"], site["scenes"],
+                          site["clips"], site["fade"]), (1027549, 7796144, 820, [12, 13], [13], False))
+        stages = batch.compile_row(ctx, batch.providers())["steps"]
+        self.assertEqual(stages[1], result)
+        self.assertEqual([s["op"] for s in stages], ["accept", "talk", "talk", "complete"])
+        self.assertFalse(batch.unbound_content(ctx, stages))
+
+    def test_displaced_evidence_must_agree(self):
+        ctx = batch.context(batch.ROOT, 69217)
+        raw, dispatch = ctx["raw"], ctx["dispatch"]
+        offer, step = ctx["definition"]["steps"][:2]
+        old = next(v for v in offer["interactions"] if v["headScene"] == 12)
+        prior = next(v for v in offer["interactions"] if v["headScene"] == 4)
+        movie = next(v for v in dispatch["interactions"] if v["headScene"] == 13)
+        scenes = raw["scenes"]
+        talk = next(v for v in scenes[12]["steps"] if v["kind"] == "talk")
+        for obj, key, bad in (
+            (old, "pinned", True), (old, "actorId", 1027549), (movie, "completesStep", True),
+            (movie, "confidence", "join"), (step["interactions"][0], "pinned", False),
+            (prior, "pinned", False), (movie["scenes"][0], "speakers", ["KAISHIRR"]),
+            (dispatch, "noScene", []), (dispatch, "unusedScenes", []),
+            (scenes[5], "steps", scenes[4]["steps"]), (scenes[17], "steps", scenes[8]["steps"]),
+            (talk, "speaker", "?"), (talk, "speakerKey", "KAISHIRR"),
+            (scenes[12]["steps"][-1], "args", [1]), (scenes[13]["steps"][1], "cutsceneIds", [1]),
+            (scenes[25], "steps", scenes[13]["steps"]), (step["targetEnpc"][0], "levelRow", 1),
+            (step["targetEnpc"][0], "enpcBaseId", 1), (step["counters"][0], "max", 1),
+            (raw["hooks"]["IsAnnounce"], "steps", []), (raw["hooks"]["IsAcceptEvent"], "steps", []),
+        ):
+            with self.subTest(field=key, value=str(bad)[:32]), patch.dict(obj, {key: bad}):
+                self.assertIsNone(resolve(ctx, step, 2, "scene-target-count"))
+
     def test_exact_handler_sequence(self):
         sites, steps, pay = batch.providers()
         for q, expected in CASES.items():
