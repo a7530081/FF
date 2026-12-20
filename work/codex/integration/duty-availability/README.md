@@ -125,3 +125,9 @@
 - `& work/codex/integration/duty-availability/check.ps1 -VigilSystems` 對應 [2125](verified-vigil-systems.json)，7,861 tick，約 131 秒。
 
 兩組均以定位輔助靠近尾王，由伺服器結算 47,684 HP 的戰鬥，一次擊倒、零滅團。66488 由第 3 段推至 4，回到區域 132，模擬場景 7 結束後交任一次，取得 4,616 Gil 和 528 職業經驗。提前交任及重複領取均遭拒絕。自然走完全程、畫面預警與過場仍待實機確認。
+
+## 風神戰的離線戰鬥與交任
+
+`& work/codex/integration/duty-availability/check.ps1 -WindSystems` 使用合成 44 級咒術師、武器 2125 和定位輔助。[314 項檢查](verified-wind-systems.json)中，1047 區的 4246177（基底 239）由戰鬥結算擊倒，47,300 HP，7,861 tick 約 131 秒，零滅團。66055 第 2 段到 3，返回 130。模擬場景 7 回覆後交任一次，取得 3,208 Gil、549 職業經驗及 27643 一件。提前、重複回報皆拒絕。未確認自然走位、技能預警或畫面。
+
+[普通難度攻略](https://www.thonky.com/final-fantasy-xiv/duties/the-howling-eye)記載石柱掩護與羽毛攻擊，這份擊殺記錄不能證明兩種機制都能運作。[困難難度攻略](https://ffxiv.consolegameswiki.com/wiki/The_Howling_Eye_%28Hard%29)的兩名增援和紅綠連線另屬不同難度。普通難度資料中兩筆同名擺放不能當成「找真身」的證據。`src/Reimagined.Runs/ClientDuties.cs` 只授予 4246177 擊殺進度，保留 4246419。

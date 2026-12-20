@@ -1,3 +1,7 @@
+## 2026-12-20 終章與 2.1 跨程序重播
+
+[八職同角色重播](integration/arr-continuation/README.md#終章至護送)從隔離 70057 接續至 66726。兩程序分別通過 2,268 和 1,153 項檢查。正式選用路線仍止於 66058。另有[風神實際戰鬥至交任](integration/duty-availability/README.md#風神戰的離線戰鬥與交任)和[束縛機制查證](integration/stage-receipts/README.md#日後一次實測)。下一段由 66727 起。
+
 ## 2026-12-20 三城選用設定到 66058
 
 [營火至議會](integration/arr-continuation/README.md#從營火到議會)通過 19 站、四組八職重播，共 7,047 項檢查。合成前置分段驗證。70057 目前仍是模擬專用，尚無法從正常設定連續進入。

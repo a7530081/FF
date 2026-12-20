@@ -157,3 +157,13 @@ foreach ($stage in 'camp','wind','rescue','council') {
 ```
 
 [70057 的戰果驗證](../stage-receipts/README.md)另跑 415 項通過，含另外八個離線邊界。此路線在 66058 結束。70057 目前只透過 LoadOfflineContinuation 使用隔離資料，沒有正式的戰鬥事件來源，不接受直接報勝。實機清單保留營火自然進場與重試、風神入退場與 66056 的畫面恢復、工房乘騎和回區。
+
+## 終章至護送
+
+`& work/codex/integration/arr-continuation/check-host.ps1 -Stage relay` 在專案快取下建立全新的合成角色目錄。兩端都使用 OriginalFront 的 SaveMode.Deferred。先用 Finale 跑到 66711，關閉後由 Dawn 讀回相同八個角色。每個角色均核對職業、六個已完成任務、沒有未交任務與不能重領。沒有重新授予 70058 或 66711。分段跑 `-Stage dawn` 才會預置 70058。共 2,268 + 1,153 項檢查，開啟合成資料 264 + 200 次。
+
+- [Finale](finale-host/Program.cs) 以合成等級和前置 66058、66236 驗證 70057、66573、69408、69409、70058、66711。IC5060 使用隔離軌跡，CFC15、16、830 注入擊倒事件。IC5061 由場地戰鬥模擬，包含主動放棄重試，必要時使用 50 級測試裝備。
+- [Dawn](dawn-host/Program.cs) 接續 69410、69411、69412、69413、66725、66726。69410 使用測試定位與場地戰鬥。護送事件核對舊場次失效、失敗重試及重複交任。八人戰採合成結果，拒絕七人、舊場次、錯誤內容和重複回報。仍需另驗[莫古力討伐戰改版後的機制](https://ffxiv.consolegameswiki.com/wiki/Thornmarch_%28Hard%29)。
+- 測試發現 WriteThrough 每次操作重讀資料，無法保留刻意不寫入存檔的 EscortAttempt 和 TrialRegistration。這組重播依正式主機模式執行，不更改持久化格式。跨程序測試在 66711 結束後重啟，另於 66726 護送中重啟，不能沿用舊護送狀態。
+
+這些是既有離線規則的連續性驗證，不會將 70057 或 66726 加入正式角色目錄。
