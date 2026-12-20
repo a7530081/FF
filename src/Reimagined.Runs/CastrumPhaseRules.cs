@@ -94,8 +94,11 @@ public sealed class CastrumPhaseRules
 public sealed partial class RunService
 {
     // Isolated replay only. There is no front command, spawn model or live battle registration.
-    public QuestOutcome ReplayCastrum5060(Operation op, IReadOnlyList<CastrumPhaseRules.Observation> observations) =>
-        ReplayCastrumCore(op, observations, null);
+    public QuestOutcome ReplayCastrum5060(Operation op, IReadOnlyList<CastrumPhaseRules.Observation> observations)
+    {
+        try { return ReplayCastrumCore(op, observations, null); }
+        catch (StaleCastrumReceipt) { return Refuse("replay-5060", 70057, "stage-receipt-required"); }
+    }
 
     // Abort the transaction before Commit can create a receipt or increment
     // the revision. A normal denied outcome would still commit both.
@@ -124,6 +127,12 @@ public sealed partial class RunService
             const int id = 70057;
             QuestOutcome Deny(string reason) => Refuse("replay-5060", id, reason);
             var log = LogOf(Own(state, op));
+            // Mutate has already served any committed retry. A new batch cannot
+            // claim a collector key or replace a live or interrupted attempt.
+            if (expectedAttempt is null &&
+                (op.Id.StartsWith(BattleStageReceipt.OperationPrefix, StringComparison.Ordinal) ||
+                 log.Active.TryGetValue(id, out var claimed) && claimed.Trial5060Attempt != Guid.Empty))
+                throw new StaleCastrumReceipt();
             if (QRules().Catalog.Find(id) is not { IsTrial:true, Previous:[66058], QuestBattleIds:[5060] } q ||
                 !log.Active.TryGetValue(id, out var p) || p.Seq != 3 ||
                 q.Step(3) is not { Type:"quest-battle", QuestBattleId:5060 } step ||

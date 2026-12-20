@@ -125,11 +125,27 @@ public sealed partial class FieldWorlds
         foreach (var p in BattleRoutePoints(field, def, start)) field.Regions.Prewarm(p);
     }
 
+    // The admission probe and the spawn tick must ask exactly the same floor question.
+    private static Vector3? BattleHome(TerritoryMap map, StoryBattleEnemy enemy)
+    {
+        var point=new Vector3((float)enemy.X,(float)enemy.Y,(float)enemy.Z);
+        return float.IsFinite(point.X) && float.IsFinite(point.Y) && float.IsFinite(point.Z)
+            ? FieldTerritory.Stand(map.Collision,point,1.5f,6f) : null;
+    }
+
+    public static bool QuestBattleGrounded(TerritoryMap map, StoryQuestBattle def)
+    {
+        var start=new Vector3((float)def.StartX,(float)def.StartY,(float)def.StartZ);
+        return float.IsFinite(start.X) && float.IsFinite(start.Y) && float.IsFinite(start.Z) &&
+            FieldTerritory.Stand(map.Collision,start)!=null && def.Enemies.Count>0 &&
+            def.Enemies.All(enemy=>BattleHome(map,enemy)!=null);
+    }
+
     private static List<Vector3> BattleRoutePoints(FieldTerritory field, StoryQuestBattle def, Vector3 start)
     {
         var points = new List<Vector3>();
         foreach (var e in def.Enemies)
-            if (FieldTerritory.Stand(field.Map.Collision, new Vector3((float)e.X, (float)e.Y, (float)e.Z), 1.5f, 6f) is { } home) points.Add(home);
+            if (BattleHome(field.Map,e) is { } home) points.Add(home);
         foreach (var ally in def.Allies)
             if (FieldTerritory.Stand(field.Map.Collision, new Vector3((float)ally.X, (float)ally.Y, (float)ally.Z), 3f, 30f) is { } at) points.Add(at);
         points.Add(start);
@@ -215,7 +231,7 @@ public sealed partial class FieldWorlds
         {
             var e = def.Enemies.First(x => x.Param == param);
             var key = $"qb{def.QuestBattleId}.{param}";
-            var home = FieldTerritory.Stand(s.Territory.Map.Collision, new Vector3((float)e.X, (float)e.Y, (float)e.Z), 1.5f, 6f);
+            var home = BattleHome(s.Territory.Map,e);
             if (home is null) { QuestBattleIssues.Add($"{key}: no standable floor near ({e.X:F1},{e.Y:F1},{e.Z:F1})"); continue; }
             var look = loaded.FirstOrDefault(a => a.BNpcBaseId == e.BNpcBaseId) ?? loaded.FirstOrDefault(a => a.BNpcNameId == e.BNpcNameId);
             // E19: quest-battle enemies deliberately keep v1 max HP (FieldMonsterRules.Health), not original-front-monster-hp-v2:

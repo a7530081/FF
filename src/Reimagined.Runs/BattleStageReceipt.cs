@@ -48,6 +48,7 @@ public sealed class BattleStageReceipt
     readonly List<Observation> trace = [];
     Fact? last;
     bool closed;
+    bool inspecting;
 
     BattleStageReceipt(RunService service, Func<Snapshot?> inspect, Snapshot snapshot, Operation op)
     {
@@ -63,7 +64,8 @@ public sealed class BattleStageReceipt
     public static bool CanEngage5060(QuestProgress? progress) =>
         progress is { Seq: 3, Counters: { } counters } && counters.GetValueOrDefault("UI8AL") == 0;
 
-    internal static string OperationId(Guid id) => $"stage-5060-{id:N}";
+    internal const string OperationPrefix = "stage-5060-";
+    internal static string OperationId(Guid id) => $"{OperationPrefix}{id:N}";
 
     public static BattleStageReceipt? Begin5060(RunService? service, Func<Snapshot?>? inspect, bool enabled = false)
     {
@@ -80,18 +82,37 @@ public sealed class BattleStageReceipt
         return Status.Failed;
     }
 
+    // The monitor permits same-thread callbacks. Never recursively sample the
+    // simulator or continue the outer operation after a nested interruption.
+    bool InspectOrClose()
+    {
+        inspecting = true;
+        bool valid = false;
+        try
+        {
+            valid = inspect() == original && !closed;
+            return valid;
+        }
+        finally
+        {
+            inspecting = false;
+            if (!valid) closed = true;
+        }
+    }
+
     public Status Observe(Fact? fact)
     {
         lock (sync)
         {
             if (closed) return Status.Rejected;
-            if (inspect() != original) return Fail();
+            if (!inspecting && !InspectOrClose()) return Status.Failed;
             if (fact is null) return Fail();
             if (fact.TicketId != original.Ticket.Id) return Status.Rejected;
             if (fact == last) return Status.Duplicate;
             // A conflicting duplicate, missing fact or malformed current-ticket
             // record invalidates the entire attempt, never just that record.
-            if (fact.Serial != trace.Count + 1L || phases.Phase == Stage.Cleared) return Fail();
+            // Only foreign records and exact resends can be ignored while sampling.
+            if (inspecting || fact.Serial != trace.Count + 1L || phases.Phase == Stage.Cleared) return Fail();
             var actors = original.Ticket.Roster;
             var add = Slot.None;
             var damage = 0;
@@ -150,12 +171,7 @@ public sealed class BattleStageReceipt
     {
         lock (sync)
         {
-            if (closed) return null;
-            if (inspect() != original)
-            {
-                closed = true;
-                return null;
-            }
+            if (closed || inspecting || !InspectOrClose()) return null;
             if (phases.Phase != Stage.Cleared) return null;
             closed = true;
             return service.SettleCastrum5060(op, trace, original.Ticket.Id);

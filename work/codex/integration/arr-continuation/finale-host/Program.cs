@@ -206,7 +206,33 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     No(s.QuestRoomArrival(Op(),west,140),"west premature landing");
     No(s.QuestBattleResult(Op(),west,865,true),"west CFC is not content");
     string westAttempt=job+"-"+order;
-    No(s.QuestBattleResult(Op(),west,5060,true),"west raw win refused");
+    // Load the actual instance table even though the quest row above is only a fixture.
+    // A standalone receipt demonstration must never be mistaken for an enabled world.
+    var beforeGate=s.GetInventorySnapshot(Op());
+    var westHost=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true, SourceTerritory=()=>140,
+        EnterWorld=(_,_,_)=>throw new InvalidDataException("unexpected 5060 live entry")
+    };
+    var westGate=new StationTrial(new(false,StationTrial.BattleInstance),trial,s,_=>Op(),_=>{}){Instance=westHost};
+    Need(Active(west).Seq==3 && !table.ContainsKey(west),"review new 5060 instance binding");
+    Need(westGate.BattleCheck(west,5060,0,2002252,4301817) is {Accepted:false,Reason:"not-in-allow-list"} &&
+         westGate.BattleEnter(west,5060,0,2002252,4301817) is {Accepted:false,Reason:"not-in-allow-list"},
+         "5060 must be refused by the instance table");
+    Need(westHost.Current==null && westHost.TakePendingEnter()==null && westHost.Result("won")==null,
+         "no live 5060 outcome without entry");
+    var westFront=new QuestHost(s,_=>Op(),_=>{}){CurrentTerritory=()=>140};
+    var raw=JsonSerializer.SerializeToNode(westFront.Handle(new JsonObject{
+        ["type"]="quest-op",["op"]="battle-result",["questId"]=west,["questBattleId"]=5060,["won"]=true}))!;
+    Need((bool?)raw["accepted"]==false && (string?)raw["reason"]=="instance-result-required",
+         "5060 front raw win refused");
+    Need(s.QuestBattleResult(Op(),west,5060,true) is {Accepted:false,Reason:"phase-replay-required"},
+         "5060 rules raw win refused");
+    s=resume();
+    var afterGate=s.GetInventorySnapshot(Op());
+    Need(Active(west).Seq==3 && !s.GetQuestSnapshot(Op()).Completed.Contains(west) &&
+         afterGate.Gil==beforeGate.Gil && beforeGate.Slots.SequenceEqual(afterGate.Slots),"5060 refusal persisted");
+    Console.WriteLine($"PASS IC5060 gate {job} no binding, no world, no raw win, seq 3 on reload");
     void RejectWest(string reason, Func<CastrumPhaseRules.Observation[],CastrumPhaseRules.Observation[]> change)
     {
         var op=Op();
@@ -430,9 +456,14 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
         Need(!Award(cfc),"stale result");
         s=resume();
         Need(Active(last).Seq==seq+1 && UltimaOpen()==(seq==4),"return pending");
-        No(s.QuestRoomArrival(Op(),last,zone),"not at staging");
-        Yes(s.QuestRoomArrival(Op(),last,1053),"staging");
-        No(s.QuestRoomArrival(Op(),last,1053),"no duplicate staging");
+        var entryScene=seq==2 ? 10 : 19;
+        No(s.QuestRoomArrival(Op(),last,zone,seq+1,entryScene),"not at staging");
+        No(s.QuestRoomArrival(Op(),last,1053),"missing arrival identity");
+        No(s.QuestRoomArrival(Op(),last,1053,seq+1,seq==2?19:10),"wrong staging scene");
+        No(s.QuestRoomArrival(Op(),last,1053,seq==2?5:3,seq==2?19:10),"arrival from a different visit");
+        Need(Active(last).Seq==seq+1,"stale arrival cannot advance");
+        Yes(s.QuestRoomArrival(Op(),last,1053,seq+1,entryScene),"staging");
+        No(s.QuestRoomArrival(Op(),last,1053,seq+1,entryScene),"no duplicate staging");
         Need(UltimaOpen(),"Ultima available after first return");
     }
     No(s.QuestTalk(Op(),last,shadow),"talk cannot win");
@@ -448,6 +479,7 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     var arena5061=new QuestBattleInstanceHost(roster5061,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(job=="GLA"?"":"companions"))
     {
         DutyOn=()=>true, SourceTerritory=()=>source5061,
+        PlacementReady=(d,story)=>Reimagined.Server.FieldWorlds.QuestBattleGrounded(manorMaps.FieldMaps[d.HostTerritoryId],story),
         EnterWorld=(_,_,_)=>throw new InvalidOperationException("no empty finale")
     };
     var entry5061=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=arena5061};
@@ -467,6 +499,43 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
         var pop=manorMaps.Maps[1053].Pops[9163577];
         var start5061=pop.Position;
         roster5061[last]=table[last];
+        var questDir=Path.Combine(root,"data/original-client/quest-battles");
+        var diskWaves=QuestBattleInstanceHost.FileWaves(questDir,5061);
+        Need(diskWaves is {Count:0},"review changed 5061 generic proposal");
+        var soloData=QuestBattleInstanceHost.Story(table[last],"bound",diskWaves);
+        Need(soloData.Enemies.Count==1 && soloData.Waves.Count==1 && soloData.Waves[0].Members.Count==1,
+            "empty generic proposal must not erase reviewed solo");
+        Need(QuestBattleInstanceHost.Story(table[last],"none",diskWaves).Enemies.Count==0 &&
+            QuestBattleInstanceHost.Story(table[last] with {QuestBattleId=9999},"bound",diskWaves).Enemies.Count==0,
+            "fallback must stay local to 5061");
+        arena5061.WavesOf=_=>[["other"]];
+        Need(Probe5061(shadow,9164247)=="wrong-finale-content" &&
+             entry5061.BattleEnter(last,5061,shadow,0,9164247).Reason=="wrong-finale-content" &&
+             arena5061.TakePendingEnter()==null && arena5061.Current==null,"reject wrong wave");
+        arena5061.WavesOf=_=>[["legacy4305720"],["legacy4305720"]];
+        Need(Probe5061(shadow,9164247)=="wrong-finale-content","reject duplicate wave");
+        arena5061.WavesOf=_=>[["legacy4305720"]];
+        Need(Probe5061(shadow,9164247)==null,"valid explicit solo wave");
+        arena5061.WavesOf=qb=>QuestBattleInstanceHost.FileWaves(questDir,qb);
+        var boss=table[last].Enemies.Single();
+        foreach(var bad in new[]{boss with {LevelRow=4305721}, boss with {BNpcBaseId=1975},
+            boss with {BNpcNameId=2144}, boss with {Param="other"}, boss with {Boss=false}})
+        {
+            roster5061[last]=table[last] with {Enemies=[bad]};
+            Need(Probe5061(shadow,9164247)=="wrong-finale-content" && arena5061.Current==null && Active(last).Seq==6,
+                "invalid solo actor");
+        }
+        foreach(var badFloor in new[]{table[last] with {Enemies=[boss with {Y=1000000}]},
+            table[last] with {StartX=double.NaN},table[last] with {Enemies=[boss with {Z=double.PositiveInfinity}]}})
+        {
+            roster5061[last]=badFloor;
+            Need(Probe5061(shadow,9164247)=="quest-battle-no-floor" &&
+                entry5061.BattleEnter(last,5061,shadow,0,9164247).Reason=="quest-battle-no-floor" &&
+                arena5061.Current==null && arena5061.TakePendingEnter()==null && Active(last).Seq==6,
+                "invalid floor refused before world transfer");
+        }
+        roster5061[last]=table[last];
+        Need(Probe5061(shadow,9164247)==null,"reviewed 5061 entry with disk waves");
         var travel5061=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
             Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
         int attemptSeed=0;
@@ -505,7 +574,11 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
             fields5061.Tick(++tick);
             Need(fields5061.QuestBattleEnemiesAlive(who)==1 && fields5061.QuestBattleOutcome(who)==null,"live solo enemy");
             if(attempt==0)
+            {
+                Need(!fields5061.EndQuestBattle(who,"won",tick) && fields5061.QuestBattleOutcome(who)==null,
+                    "explicit end cannot replace field victory");
                 Need(fields5061.EndQuestBattle(who,"abandoned",++tick),"abandon");
+            }
             else
             {
                 var route=fields5061.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(10));
@@ -520,7 +593,9 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
             }
             string expected=fields5061.QuestBattleOutcome(who)!;
             soloWon=expected=="won";
-            Need(!soloWon || fields5061.QuestBattleEnemiesAlive(who)==0,"victory requires kill");
+            Need(!soloWon || (fields5061.QuestBattleEnemiesAlive(who)==0 &&
+                fields5061.View(s.GetCharacter("test-owner",who).Career,tick)?.QuestBattle?.Enemies is
+                    [{MonsterId:"qb5061.legacy4305720",State:"dead"}]),"victory requires recorded defeat");
             Console.WriteLine($"5061 {job} attempt {attempt} {expected} at {tick}");
             tick+=600;
             var result5061=fields5061.TakeFinishedQuestBattles(tick).Single();
@@ -536,8 +611,9 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     No(s.QuestBattleResult(Op(),last,5061,true),"duplicate solo");
     s=resume();
     No(s.QuestComplete(Op(),last,finalLeader,-1),"return first");
-    No(s.QuestRoomArrival(Op(),last,1053),"wrong last landing");
-    Yes(s.QuestRoomArrival(Op(),last,212),"Sands return");
+    No(s.QuestRoomArrival(Op(),last,1053,7,30),"wrong last landing");
+    No(s.QuestRoomArrival(Op(),last,212,7,19),"wrong final scene");
+    Yes(s.QuestRoomArrival(Op(),last,212,7,30),"Sands return");
     int ItemCount(int id)=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==id).Sum(x=>x.Quantity);
     int mountKeys=ItemCount(6008),fantasia=ItemCount(6221);
     const int dawn=66711,dawnMinfilia=1006693,alphinaud=1007722;

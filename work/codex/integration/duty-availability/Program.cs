@@ -359,6 +359,7 @@ internal static partial class Survey
         {
             66488 => (132,1006491,4265777,8),
             66055 => (130,1006730,4277023,8),
+            70058 => (212,1006692,4259227,36),
             _ => TurnIns.GetValueOrDefault(id)
         };
         var choice=q.Rewards.OptionalItems.Count>0?0:-1;
@@ -800,13 +801,22 @@ internal static partial class Survey
             h.Load();
             h.Handle(new JsonObject{["type"]="hello"});
             h.Handle(new JsonObject{["type"]="ready"});
+            if (id!=57) Equip(h,id is 11 or 58 ? 43 : adjusted || sync!=null ? 115 : 42,rewardWeapon);
+            Stage(h,quest,step);
+            return PlayLoadedCombat(h,id,zone,adjusted,sync,rewardWeapon,saved);
+        }
+        finally { Console.SetOut(saved); }
+    }
+
+    // Shared by the single-duty probes and the continuous relay. Never reseed here.
+    static bool PlayLoadedCombat(Bridge h,int id,int zone,bool adjusted,SyncAudit? sync,bool rewardWeapon,TextWriter saved)
+    {
+            var (_,quest,step)=Results.Single(e=>e.Cfc==id);
             var d=Field<DutyHost>(h,"dutyHost");
             var q=Field<QuestCatalog>(h,"quests").Find(quest)!;
             var fields=Field<FieldWorlds>(h,"fields");
             var actor=h.CharacterId;
-            if (id!=57) Equip(h,id is 11 or 58 ? 43 : adjusted || sync!=null ? 115 : 42,rewardWeapon);
             var initialGear=sync!=null ? UnmodifiedGear(h) : null;
-            Stage(h,quest,step);
             Need(Ok(Send(h,id,"register")) && Ok(Send(h,id,"commence")) && h.InDutyWorld,$"combat start {id}");
             h.Handle(new JsonObject{["type"]="ready"});
             var session=d.Active!;
@@ -918,8 +928,6 @@ internal static partial class Survey
             else Report.Add(new {cfc=id,quest,step,zone,adjusted,hp,awards,updates,warps,ticks,pulls,fought,
                 defeats=defeats.Order().ToArray(),targets,session.Wipes,cleared,advanced,report,ok});
             return ok && (id!=57 || (report && pulls==0 && (int)exit["returnTerritory"]! ==139));
-        }
-        finally { Console.SetOut(saved); }
     }
 
     public static int Run(string[] args)
@@ -951,6 +959,7 @@ internal static partial class Survey
                 new JsonSerializerOptions{WriteIndented=true})+"\n");
             return passed ? 0 : 1;
         }
+        if (args is ["--finale-relay"]) return CheckFinaleRelay();
         if (args is ["--leviathan"]) return CheckLeviathan();
         if (args is ["--synced"]) return CheckItemSync();
         if (args is ["--equipment"])

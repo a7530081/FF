@@ -2863,6 +2863,9 @@ public sealed partial class Bridge : IDisposable
             ReadContestAttempt = () => contestAttempt,
             EnterWorld = QuestBattleWorldEnter,
             WavesOf = id => QuestBattleInstanceHost.FileWaves(dir, id),
+            PlacementReady = (d,story) =>
+                territories.QuestBattleHost(d.QuestId,d.QuestBattleId,d.TerritoryTypeId,d.HostTerritoryId) is {} map &&
+                FieldWorlds.QuestBattleGrounded(map,story),
             TimeLimitOverrideS = double.TryParse(Environment.GetEnvironmentVariable("OF_QB_TIME_LIMIT_S"), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var limit) && limit > 0 ? limit : 0
         };

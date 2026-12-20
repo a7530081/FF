@@ -1291,6 +1291,8 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     def guide_bridge(stage, wire='finder'):
         env(**dict(final_cfg if qid==70058 else fort_cfg,DUTY_WIRE=wire,DUTY='1'))
         conn=bridge(zone,active=[(qid,stage)],level=50)
+        # Match BridgeConn on a live link. A detached or replaced connection must not queue.
+        conn.link.conn=conn
         return conn
     for wire in ('','finder-auto,finder','finder-log'):
         b=guide_bridge(seq,wire)
@@ -1302,6 +1304,12 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     talk(b,obj(site),guide)
     check('guide early %d'%cfc,not b.link.msgs and b.evflow.open.get(qid) is arrival
           and len(b.evflow.open)==int(cfc==830),b.logs[-4:])
+    for reason,other in (('detached',None),('replaced',object())):
+        b=guide_bridge(seq)
+        b.link.conn=other
+        talk(b,obj(site),guide)
+        check('guide %s %d'%(reason,cfc),not b.link.msgs and not b.evflow.open
+              and not getattr(b,'duty_finder',None),b.logs[-4:])
     b=guide_bridge(seq)
     talk(b,obj(site+1),guide)
     talk(b,obj(site),1900839)

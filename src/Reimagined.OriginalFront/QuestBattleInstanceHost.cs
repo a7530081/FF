@@ -144,6 +144,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public double TimeLimitOverrideS { get; set; }
     /// <summary>The adapted waves of a battle (param lists), normally <see cref="FileWaves"/>; null = <see cref="DefaultWaves"/>.</summary>
     public Func<int, IReadOnlyList<IReadOnlyList<string>>?>? WavesOf { get; set; }
+    /// <summary>Check the actual terrain before leaving the launch world. Required for the solo finale.</summary>
+    public Func<QuestBattleInstanceDef, StoryQuestBattle, bool>? PlacementReady { get; set; }
 
     private object? pendingEnter;
     private int nonce;
@@ -156,8 +158,10 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// <summary>Called by StationTrial.BattleEnter after its shared checks (quest known and active, the step is the prompt step or the battle step,
     /// the battle is the step's). Refusals never change the quest.</summary>
     /// <summary>Every refusal of <see cref="Enter"/> before the world is entered; (refusal, null) or (null, def, enemies mode). No state changes.</summary>
-    private (string? Refused, QuestBattleInstanceDef? Def, string Enemies) Gate(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance)
+    private (string? Refused, QuestBattleInstanceDef? Def, string Enemies) Gate(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance,
+        out StoryQuestBattle? prepared)
     {
+        prepared=null;
         var id = q.Id;
         if (!DutyOn()) return ("quest-battle-needs-duty", null, "");                       // the director code of the front is guarded by OF_DUTY=1
         if (!table.TryGetValue(id, out var def) || def.QuestBattleId != questBattleId) return ("not-in-allow-list", null, "");
@@ -347,6 +351,18 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             if (def is not {QuestId:70058,QuestBattleId:5061,PromptSeq:6,BattleSeq:6,PromptScene:24,
                 RequestKind:11,Cfc:867,TerritoryTypeId:1052}) return ("wrong-finale-content",null,"");
             if (!def.AllBound || tokens.Contains(TokenNoEnemies)) return ("quest-battle-enemies-unbound",null,"");
+            // The generic 5061 proposal has no placements. Use only the reviewed
+            // single-actor adaptation. Never reinterpret a conflicting nonempty plan.
+            if (def.HostTerritoryId!=1044 || def.LevelSync!=50 ||
+                def.Enemies is not [{ Param:"legacy4305720", LevelRow:4305720, BNpcBaseId:1976, BNpcNameId:2143, Boss:true }])
+                return ("wrong-finale-content",null,"");
+            var plan=WavesOf?.Invoke(questBattleId);
+            if (plan is { Count:>0 } && plan is not [["legacy4305720"]])
+                return ("wrong-finale-content",null,"");
+            prepared=Story(def,"bound",plan);
+            if (prepared.Enemies.Count!=1 || prepared.Waves.Count!=1 || prepared.Waves[0].Members.Count!=1 ||
+                prepared.Allies.Count!=0) return ("quest-battle-enemies-unbound",null,"");
+            if (PlacementReady?.Invoke(def,prepared)!=true) return ("quest-battle-no-floor",null,"");
         }
         // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
@@ -413,7 +429,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// <summary>E28 qb-entry-ct9003: quest-op battle-check in instance mode = every refusal of <see cref="Enter"/> without entering the world.</summary>
     public QuestOutcome Check(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance = 0)
     {
-        var (refused, _, _) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance);
+        var (refused, _, _) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance, out _);
         return new("battle-check", q.Id, refused is null, refused, null, false, false, null, []);
     }
 
@@ -428,12 +444,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public QuestOutcome Enter(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance)
     {
         var id = q.Id;
-        var (gateRefused, gateDef, enemies) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance);
+        var (gateRefused, gateDef, enemies) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance, out var prepared);
         if (gateRefused is not null) return No(id, gateRefused);
         var def = gateDef!;
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         // The ordinary last-wave plan would make the competitor a kill target.
-        var story = Story(def, enemies, id==QuestContest.Quest ? null : WavesOf?.Invoke(def.QuestBattleId));
+        var story = prepared ?? Story(def, enemies, id==QuestContest.Quest ? null : WavesOf?.Invoke(def.QuestBattleId));
         if (id==69398 && q.IsTrial && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([4,4]) ||
             story.Enemies.Count!=8 || story.Allies.Count!=5)) return No(id,"incomplete-pursuit-roster");
         if (id==66318 && q.IsTrial && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([6,5,5]) ||
@@ -503,7 +519,15 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId is 65950 or 66080)
+            if (b.Def.QuestId==70058)
+            {
+                // A disappeared or stale journal entry cannot yield a victory envelope.
+                if (q is {IsTrial:true} && entry?.Seq==6 && b.Def.QuestBattleId==5061 &&
+                    runs.QuestBattleResult(op("quest-battle-result"),q.Id,5061,true) is {Accepted:true,Entry.Seq:7} receipt)
+                    applied.Add(receipt);
+                else b.Phase=outcome="lost";
+            }
+            else if (b.Def.QuestId is 65950 or 66080)
             {
                 var answer=runs.LimsaInstanceVictory(op("limsa-instance-victory"),b.Def.QuestId,b.Def.QuestBattleId,
                     b.Launch.Territory,b.Def.TerritoryTypeId,b.Npc,b.Instance);
@@ -633,6 +657,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             waves=def.ScriptWaves;
         }
+        // Only 5061 has a separate reviewed solo binding and an empty generic file.
+        if (legacy && enemies=="bound" && waves is { Count:0 }) waves=null;
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);
         list = list.Select(e => e with { Wave = waveOf.GetValueOrDefault(e.Param) }).Where(e => e.Wave > 0).ToList();

@@ -58,8 +58,9 @@ public sealed partial class FieldWorlds
     public bool EndQuestBattle(string characterId, string outcome, long tick)
     {
         if (!sessions.TryGetValue(characterId, out var s) || s.Battle is not { Outcome: null } b) return false;
-        // In the race only the world's post-tick arbiter can produce a victory.
-        if (b.Def.QuestBattleId == QuestContest.Battle && outcome is not ("lost" or "timeout" or "abandoned")) return false;
+        // Only world ticks can award the contest or the solo finale.
+        if ((b.Def.QuestBattleId == QuestContest.Battle || b.Def is {QuestId:70058,QuestBattleId:5061}) &&
+            outcome is not ("lost" or "timeout" or "abandoned")) return false;
         Finish(s, b, outcome, tick);
         if (outcome == "abandoned") b.EndsAt = tick;
         return true;

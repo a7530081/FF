@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Reimagined.Runs;
 using static Reimagined.Runs.BattleStageReceipt;
+using static Reimagined.Runs.CastrumPhaseRules;
 
 try { return Run(); }
 catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
@@ -87,7 +88,13 @@ static int Run()
     Snapshot Origin() => new(new Ticket(140, 2002252, 4301817, actors), owner, character, 1049, 5060, true);
     var world = Origin();
     var service = Fresh();
-    BattleStageReceipt? Begin() => Begin5060(service, () => world, enabled: true);
+    Action? duringInspect = null;
+    Snapshot Inspect()
+    {
+        Interlocked.Exchange(ref duringInspect, null)?.Invoke();
+        return world;
+    }
+    BattleStageReceipt? Begin() => Begin5060(service, Inspect, enabled: true);
     BattleStageReceipt New()
     {
         world = Origin();
@@ -111,6 +118,26 @@ static int Run()
             new(id,10,actors.Boss,Kind.Health,12,0),
             new(id,11,actors.Director,Kind.EndConfirmed)
         ];
+    }
+    // The same synthetic trace as Stream, serialized by the legacy batch API.
+    Operation TicketOp() => new($"stage-5060-{world.Ticket.Id:N}", owner, character);
+    Observation[] Batch(Operation op) =>
+    [
+        new(op.Id,5060,1,Signal.OpeningHit,58), new(op.Id,5060,2,Signal.OpeningHit,42),
+        new(op.Id,5060,3,Signal.AddDown,Add:Slot.CenturionC),
+        new(op.Id,5060,4,Signal.AddDown,Add:Slot.CenturionA),
+        new(op.Id,5060,5,Signal.AddDown,Add:Slot.Tribune),
+        new(op.Id,5060,6,Signal.AddDown,Add:Slot.CenturionB),
+        new(op.Id,5060,7,Signal.EmpoweredHit,88), new(op.Id,5060,8,Signal.TransitionStarted),
+        new(op.Id,5060,9,Signal.TransitionConfirmed), new(op.Id,5060,10,Signal.BoundHit,12),
+        new(op.Id,5060,11,Signal.EndConfirmed)
+    ];
+    void RejectBatch(RunService s, string context)
+    {
+        var revision=s.Revision;
+        foreach (var op in new[] { Op(), TicketOp() })
+            Check(s.ReplayCastrum5060(op,Batch(op)) is { Accepted:false, Reason:"stage-receipt-required" }
+                && s.Revision==revision, "no batch write " + context);
     }
     int Current() => service.GetQuestSnapshot(Op()).Active.Single(x => x.Quest == quest).Seq;
     (long Gil, int Count) Balance()
@@ -171,6 +198,10 @@ static int Run()
             !service.QuestBattleResult(Op(), quest, 5060, true).Accepted, "no raw victory");
         Check(!service.QuestInteract(Op(), quest, 2002252, 4301817).Accepted &&
             !service.QuestRoomArrival(Op(), quest, 140).Accepted, "marker and early return rejected");
+        var legacy=Op();
+        Check(service.ReplayCastrum5060(legacy,Batch(legacy)) is { Accepted:true, Entry.Seq:4, Reward:null }
+            && service.QuestAbandon(Op(),quest).Accepted, "unclaimed offline batch still works");
+        Enter();
         var before = Balance();
         var valid = Origin();
         foreach (var invalid in new Snapshot[] {
@@ -229,6 +260,34 @@ static int Run()
             world=previous;
             Check(expired.Replay() == null && Begin() == null, "expired tickets cannot resume");
         }
+        var interrupted=New();
+        var firstFact=Stream()[0];
+        duringInspect=()=>Check(interrupted.Observe(null)==Status.Failed, "nested missing fact");
+        Check(interrupted.Observe(firstFact)==Status.Failed && interrupted.Observe(firstFact)==Status.Rejected,
+            "outer observation must not continue after closing during inspection");
+        foreach (var kind in new[] { Kind.Death, Kind.Timeout, Kind.Abandon })
+        {
+            var ready=New();
+            Deliver(ready);
+            var revision=service.Revision;
+            duringInspect=()=>Check(ready.Observe(new(world.Ticket.Id,12,actors.Director,kind))==Status.Failed,
+                "nested interruption " + kind);
+            Check(ready.Replay()==null && ready.Replay()==null && service.Revision==revision && Current()==3,
+                "interrupted settlement " + kind);
+            RejectBatch(service,"after " + kind);
+        }
+        var unavailable=New();
+        Deliver(unavailable);
+        var beforeFault=service.Revision;
+        duringInspect=()=>throw new TimeoutException("synthetic inspection failure");
+        try
+        {
+            unavailable.Replay();
+            throw new InvalidDataException("inspection error was swallowed");
+        }
+        catch (TimeoutException) { }
+        Check(unavailable.Replay()==null && service.Revision==beforeFault && Current()==3,
+            "an inspection error cannot leave a resumable result");
         var missing=New();
         Check(missing.Observe(null)==Status.Failed && missing.Observe(Stream()[0])==Status.Rejected,
             "missing current-ticket evidence fails closed");
@@ -245,6 +304,9 @@ static int Run()
         var reopenedRevision=service.Revision;
         Check(stale.Replay() == null && service.Revision==reopenedRevision && Current()==3,
             "reaccepted same step cannot use old ticket or write a denial");
+        var staleOp=TicketOp();
+        Check(service.ReplayCastrum5060(staleOp,Batch(staleOp)) is { Accepted:false, Reason:"stage-receipt-required" }
+            && Current()==3, "a discarded ticket key cannot become a new batch");
         Check(Balance()==before, "no award on rejected attempts");
 
         // Pin the old world so that this rejection can only come from the store,
@@ -286,12 +348,25 @@ static int Run()
         var beforeReads=service.Revision;
         Check(Balance()==before && Current()==3 && service.Revision>beforeReads,
             "inventory and quest snapshots changed the store version");
+        RejectBatch(service,"while ready");
         var beforeSettlement=service.Revision;
+        int nestedCalls=0;
+        QuestOutcome? nestedResult=null;
+        var lastFact=Stream()[^1];
+        duringInspect=()=>
+        {
+            nestedCalls++;
+            Check(receipt.Observe(lastFact)==Status.Duplicate &&
+                receipt.Observe(lastFact with { TicketId=Guid.NewGuid() })==Status.Rejected,
+                "nested duplicate and foreign records remain harmless");
+            nestedResult=receipt.Replay();
+        };
         var concurrent = Enumerable.Range(0,4).Select(_=>Task.Run(receipt.Replay)).ToArray();
         Task.WaitAll(concurrent);
         Check(concurrent.Count(t=>t.Result is { Accepted:true, Entry.Seq:4, Reward:null, CompleteFlag:false })==1 &&
             concurrent.Count(t=>t.Result==null)==3 && receipt.Replay()==null &&
             service.Revision==beforeSettlement+1,"one settlement, one write");
+        Check(nestedCalls==1 && nestedResult==null, "recursive replay did not consume the result");
         Check(service.GetQuestSnapshot(Other()).Active.Single(x=>x.Quest==quest).Seq==3,
             "other character did not advance");
         Check(Current()==4 && Balance()==before && Begin()==null, "stage only, no award");
@@ -332,6 +407,11 @@ static int Run()
         one.QuestGrant(Op(),[66058,66236]);
         Check(one.QuestAccept(Op(),quest,1006690).Accepted && one.QuestTalk(Op(),quest,1006578).Accepted &&
             one.QuestTalk(Op(),quest,1006633).Accepted,"write-through entry");
+        var timedOut=world=Origin();
+        var expired=Begin5060(one,()=>timedOut,enabled:true)!;
+        Check(expired.Observe(new(timedOut.Ticket.Id,1,actors.Director,Kind.Timeout))==Status.Failed,
+            "write-through timeout");
+        using (var resumed=Writer()) RejectBatch(resumed,"after reload of a timed-out ticket");
         var first=world=Origin();
         var loser=Begin5060(one,()=>first,enabled:true)!;
         Deliver(loser);
@@ -343,6 +423,18 @@ static int Run()
             loser.Replay()==null && winner.Replay() is {Accepted:true,Entry.Seq:4,Reward:null} &&
             one.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==quest).Seq==4,
             "newest ticket survives cross-instance reads and supersedes older ticket");
+        using var reopened=Writer();
+        var key=TicketOp();
+        Check(reopened.ReplayCastrum5060(key,Batch(key)) is { Accepted:true,Entry.Seq:4,Reward:null },
+            "committed exact batch retry survives restart");
+        var changed=Batch(key);
+        changed[^1]=changed[^1] with { Alive=false };
+        try
+        {
+            reopened.ReplayCastrum5060(key,changed);
+            throw new InvalidDataException("changed batch was not rejected");
+        }
+        catch (RuleException ex) when (ex.Code=="operation-conflict") { checks++; }
     }
     // Separate fixture boundaries, never grant any route under test.
     foreach (string key in new[]{"OF_THUNDER_REPLAY","OF_QUEST_RANGE","OF_SNOW","OF_SCENES_NEW",

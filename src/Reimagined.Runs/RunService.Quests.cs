@@ -697,8 +697,11 @@ public sealed partial class RunService
         });
 
     // The territory comes from the rules host, never from the scene return payload.
-    public QuestOutcome QuestRoomArrival(Operation operation, int questId, int territory) => store.Mutate(operation,
-        new { kind = "quest-room-arrival", operation.CharacterId, questId, territory }, state =>
+    // 70058 visits 1053 twice. Include the scene identity in both the receipt
+    // and the atomic journal check so a late reply cannot acknowledge either visit.
+    public QuestOutcome QuestRoomArrival(Operation operation, int questId, int territory, int seq=0, int scene=0) => store.Mutate(operation,
+        questId==70058 ? (object)new { kind = "quest-room-arrival", operation.CharacterId, questId, territory, seq, scene }
+                       : new { kind = "quest-room-arrival", operation.CharacterId, questId, territory }, state =>
     {
         var career=Own(state,operation);
         RequireOutsideRunOrField(state,career);
@@ -706,6 +709,7 @@ public sealed partial class RunService
         if (QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
             !log.Active.TryGetValue(questId,out var p) ||
             (questId,territory,p.Seq) is not ((66053,212,2) or (66488,132,4) or (66055,130,3) or (66057,130,6) or (70057,140,4) or (70058,1053,3 or 5) or (70058,212,7)) ||
+            (questId==70058 && (seq!=p.Seq || (seq,scene) is not ((3,10) or (5,19) or (7,30)))) ||
             q.Step(p.Seq) is not {Type:"enter-area"} step || step.ArrivalTerritory!=territory)
             return Refuse("room-arrival",questId,"wrong-room-or-stage");
         QuestRules.Advance(q,p);

@@ -2,6 +2,21 @@
 
 **離線試驗通過，實機仍為 OPEN。** 既有試驗會接受一整批合成事件。新增的 `BattleStageReceipt` 先核對每筆事件的場次、角色和演員，再由 `SettleCastrum5060` 於推進任務的同一筆交易內重驗角色、任務與場次。預設關閉，沒有新增客戶端指令、一般任務登錄或副本登錄。原有的整批重播仍只適合作為測試工具。
 
+## 2026-12-20 實際入口與合成驗證的界線
+
+[離線主機驗證](../arr-continuation/finale-host/Program.cs)在進入合成戰果測試前，使用專案實際載入的 `instance-bindings.json` 和第 3 段入口 2002252／4301817。八個合成職業都得到相同結果。
+
+| 檢查 | 結果 |
+|---|---|
+| `StationTrial.BattleCheck`、`BattleEnter` | `not-in-allow-list`，沒有建立場次或待送入場事件 |
+| 前端要求直接勝利 | `instance-result-required` |
+| 呼叫規則層直接勝利 | `phase-replay-required` |
+| 重開合成進度 | 保留第 3 段，沒有支付報酬，物品與金幣不變 |
+
+`FieldWorld.QuestBattle.cs` 有玩家生命、敵人死亡和一般勝負。現有正式流程未把 5060 的演員代次、導演切換、轉場確認與結尾存活串到 `Begin5060`。八職試驗後半才由測試供給這些事件。只要正式戰鬥尚未產生完整事件，便不可把合成結果計入可玩場次。
+
+[官方 6.1 變更](https://na.finalfantasyxiv.com/lodestone/topics/detail/c73cd284013587066d8f9e697fab1db9f007372c)確認西風岬改為單人戰。[任務資料](https://ffxiv.consolegameswiki.com/wiki/Operation_Archon)列出四個增援，並與[另一份攻略](https://www.ginx.tv/en/beat-rhitahtyn-sas-arvina)同樣描述終段受束縛時仍須攻擊。兩份資料都不足以支持「連點按鍵解綁」為必要條件。這些敘述不能證明台服場次事件的識別碼、時序、演員或實際血量。
+
 ## 依據與衝突
 
 | 檢查點 | 專案內可核對的依據 |
@@ -45,7 +60,9 @@
 & work/original-client-study/venv/Scripts/python.exe -B work/codex/integration/stage-receipts/verify.py
 ```
 
-建置無警告或錯誤，456 項檢查通過。這是條件檢查次數，沒有進行遊戲實測。
+這輪合併驗證建置無警告或錯誤，530 項檢查通過。這是條件檢查次數，沒有進行遊戲實測。
+
+新增測試先重現兩個錯誤，再測修正。第一個是檢查場次的函式回呼時，同一執行緒可能再次送入中斷訊號，外層原本仍會結算。現在拒絕遞迴結算，檢查期間的中斷與例外會關閉該場。另一個是已登記場次的角色仍能使用舊式整批重播推進。現在在寫入進度的同一筆交易內阻擋，保持同一份已完成收據重送時的原結果，且變造的重送仍回報衝突。未登記的獨立批次測試仍可用。
 
 ## 日後一次實測
 

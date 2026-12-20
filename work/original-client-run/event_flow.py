@@ -3133,6 +3133,12 @@ class EventFlow:
             trial_route = _trial_route(self.plans, handler)
             if trial_route is not None:
                 return trial_route.scene_return(self, s, step, scene, status, params)
+            if handler == 70058 and s.ctx.get('mode') == 'trial-arrival':
+                # A late abort belongs to its old scene too. Keep the new scene or pending host reply intact.
+                if s.waiting == 'rules' or any(old_seq < s.ctx['seq'] and old_scene == scene
+                                               for old_seq, (_, old_scene) in self._FINALE_ARRIVALS.items()):
+                    step.notes.append('late arrival return for scene %s ignored' % scene)
+                    return step
             # E21 quest-wire P2 (work/lane-wf/quest-wire/verified.md, MS): the status byte (+6 = handler+0x94) comes first. Non-zero =
             # the client aborted the scene (0x35 busy, 0x39 no target, 0x40 unknown handler, 0x4e range, 0x51 refused, 0x32/0x33 cancelled);
             # its params are not marshalled (may be garbage), so no rules op and no next scene. e21-eq3 advanced a quest on a 0x35 return.
@@ -5194,6 +5200,14 @@ class EventFlow:
                     return
                 self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66050,seq=3,
                                         scene=4,npc=0,listener=5020000,instance=1039,result=1))
+            elif mode == 'trial-arrival' and s.handler == 70058:
+                seq = s.ctx['seq']
+                if (s.ctx['quest'] != s.handler or (self.mirror.active.get(s.handler) or {}).get('seq') != seq
+                        or self.table.territory != s.arg or self._FINALE_ARRIVALS.get(seq) != (s.arg, cur['scene'])):
+                    self._finish(s, step, result=0)
+                    return
+                self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=s.handler,
+                                          seq=seq, scene=cur['scene']))
             elif mode == 'trial-arrival':
                 self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=s.ctx['quest']))
             elif mode == 'guild-join':
@@ -5561,12 +5575,15 @@ class EventFlow:
     def vigil_arrival(self):
         return self._trial_arrival(66488, 132, 4, 7)
 
+    # TC territory hooks require 1053 twice, then 212. The order of the
+    # content scenes is inferred. Scene 25 belongs to the solo encounter.
+    _FINALE_ARRIVALS = {3: (1053, 10), 5: (1053, 19), 7: (212, 30)}
+
     def finale_arrival(self):
-        # TC territory hooks require 1053 twice, then 212. The order of the
-        # content scenes is inferred. Scene 25 belongs to the solo encounter.
-        return (self._trial_arrival(70058, 1053, 3, 10) or
-                self._trial_arrival(70058, 1053, 5, 19) or
-                self._trial_arrival(70058, 212, 7, 30))
+        seq = (self.mirror.active.get(70058) or {}).get('seq')
+        if seq in self._FINALE_ARRIVALS:
+            territory, scene = self._FINALE_ARRIVALS[seq]
+            return self._trial_arrival(70058, territory, seq, scene)
 
     def escape_arrival(self):
         return self._trial_arrival(66057, 130, 6, 40)
