@@ -1,8 +1,9 @@
-"""Opt-in numeric model projection for the reviewed HW field quest trials.
+"""Numeric models for the reviewed HW trials and opt-in expansion fields.
 
 No model registry writes or quest activation. The three 401 name assignments
 are encounter inferences, not locally observed name-to-base relationships.
 """
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -11,12 +12,20 @@ from pathlib import Path
 import expansion_quests
 
 
-_DATA = Path(__file__).resolve().parents[2] / 'data'
+_ROOT = Path(__file__).resolve().parents[2]
+_DATA = _ROOT / 'data'
+# An isolated release uses a checked junction back to this project's data.
+# Preserve the no-redirection rule below for every source file.
+if (_ROOT.parent.parts[-3:] == ('work', 'codex', 'cache')
+        and _DATA.resolve() == _ROOT.parents[3] / 'data'):
+    _DATA = _ROOT.parents[3] / 'data'
+_FIELDS = _DATA / 'original-client/ambient-expansion.json'
 _TABLE = _DATA / 'story/msq/enemy-bindings.json'
 _XDEF = _DATA / 'original-client/quests/e28-xdef-hw-1'
 _AMBIENT = _DATA / 'original-client/e27-xter-hw/spawns/397.json'
 _APPEARANCE = _DATA / 'original-client/npcs/401.json'
 _DIGEST = {
+    _FIELDS: 'bb22c86b5043e8152e0e4a382faca09df138571157261b570008b50d453c7195',
     _TABLE: '8c21be16247bdfb32f9ecf6e29fe48213ac6ac055b17d6ff1197db53b882d423',
     _XDEF / '67120.json': 'c1e919dab5e5a80ab0da69feefb929a247aef014463e0e52447ac62e9e63f2f9',
     _XDEF / '67121.json': '32a8986cde0d43d1216aa1a5fc972bc3b7aac9760ad5f89b286c423dec1fd64c',
@@ -86,7 +95,17 @@ class FieldModelLookup:
             if os.environ.get('OF_MSQ_BATCH') == '1':
                 try:
                     import msq_runtime
-                    return msq_runtime.hunt_model(territory, base, name)
+                    if not msq_runtime.enabled():
+                        return {}
+                    # Resolve an exact zone/base/name match only. Keep private
+                    # quest actors and the gated 397 supply group independent.
+                    quest_model = msq_runtime.hunt_model(territory, base, name)
+                    if quest_model:
+                        return quest_model
+                    fields = self._read(_FIELDS)
+                    if [base, name] in fields['zones'].get(str(territory), ()):
+                        return deepcopy(fields['models'].get(str(base), {}))
+                    return {}
                 except (ImportError, OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
                     pass
             return {}

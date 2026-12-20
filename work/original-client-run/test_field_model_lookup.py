@@ -28,6 +28,37 @@ class LookupTests(unittest.TestCase):
         self.enterContext(mock.patch.object(m.expansion_quests, 'os', env))
         self.enterContext(mock.patch.object(m.expansion_quests.fields, 'os', env))
 
+    def test_expansion_catalog_numeric_models_and_gates(self):
+        import json
+        import msq_runtime
+        self.env.update(dict.fromkeys(msq_runtime.GATES, '1'))
+        self.enterContext(mock.patch.object(msq_runtime, 'os', m.os))
+        seen = set()
+        doc = json.loads(m._FIELDS.read_bytes())
+        known = {int(k): v for k, v in json.loads((m._FIELDS.parent / 'bnpc-models.json').read_bytes())['bases'].items()}
+        for z, pairs in doc['zones'].items():
+            for base, name in pairs:
+                zone = int(z)
+                value = self.engine.lookup(known, zone, base, name)
+                if base in known:
+                    self.assertFalse(value)
+                else:
+                    self.assertEqual(value, doc['models'][str(base)], (zone, base, name))
+                    seen.add(base)
+        self.assertEqual(len(seen), 616)
+        key = (818, 10316, 8631)
+        self.assertEqual(self.engine.lookup(known, *key)['modelType'], 3)
+        self.assertFalse(self.engine.lookup(known, 817, 10316, 8631))
+        self.assertFalse(self.engine.lookup(known, 818, 10316, 8632))
+        self.assertFalse(self.engine.lookup({10316: {}}, *key))
+        for k in msq_runtime.GATES:
+            with mock.patch.dict(self.env, {k: '0'}):
+                self.assertFalse(self.engine.lookup(known, *key))
+        with mock.patch.dict(self.env, {'OF_HW_SUPPLY_397': '0'}):
+            self.assertFalse(self.engine.lookup(known, *SUPPLY))
+        with mock.patch.dict(m._DIGEST, {m._FIELDS: '0' * 64}):
+            self.assertFalse(m.FieldModelLookup().lookup(known, *key))
+
     def test_unregistered_67120_does_not_fall_back_even_with_its_switch(self):
         self.env['OF_EXPANSION_QUEST_TRIAL'] = '67120'
         self.assertNotIn(67120, m.expansion_quests.ALLOWED)

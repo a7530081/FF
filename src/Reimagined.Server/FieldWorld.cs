@@ -140,7 +140,8 @@ public sealed partial class FieldTerritory
         return names;
     }
 
-    public static FieldTerritory Load(TerritoryMap map, string projectRoot, IReadOnlyList<EncounterSet> fieldRoutes, bool readSpawns = true, string? datasetPath = null)
+    public static FieldTerritory Load(TerritoryMap map, string projectRoot, IReadOnlyList<EncounterSet> fieldRoutes, bool readSpawns = true, string? datasetPath = null,
+        ExpansionFieldIndex? expansion = null)
     {
         var root = Path.Combine(projectRoot, "state/conversion-cache/territories", map.BgName);
         var issues = new List<string>();
@@ -171,9 +172,23 @@ public sealed partial class FieldTerritory
         var spawns = new List<FieldSpawn>();
         var spawnsPath = Path.Combine(root, "spawns/spawns.json");
         // Original-client route only (FieldWorld.OriginalSpawns.cs): the labelled dataset replaces spawns.json when given.
-        if (readSpawns && datasetPath is not null && File.Exists(datasetPath))
-            spawns.AddRange(ReadDatasetSpawns(map, datasetPath, reviewed, issues, hpTable, FieldMonsterHpV3.For(projectRoot), MonsterSkillTable.For(projectRoot)));
-        else if (readSpawns && File.Exists(spawnsPath))
+        bool dedicated = readSpawns && datasetPath is not null && File.Exists(datasetPath);
+        if (dedicated)
+            spawns.AddRange(ReadDatasetSpawns(map, datasetPath!, reviewed, issues, hpTable, FieldMonsterHpV3.For(projectRoot), MonsterSkillTable.For(projectRoot)));
+        if (readSpawns && (!dedicated || FieldWorlds.IsSupplyPath(datasetPath!)) && expansion?.Source(map) is {} path)
+        {
+            try
+            {
+                var candidates = ReadDatasetSpawns(map, path, reviewed, issues, hpTable, FieldMonsterHpV3.For(projectRoot),
+                    MonsterSkillTable.For(projectRoot), expansion);
+                ExpansionFieldIndex.Merge(spawns,candidates,issues);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException)
+            {
+                issues.Add($"{map.TerritoryId}: expansion observations unavailable ({e.GetType().Name})");
+            }
+        }
+        else if (readSpawns && !dedicated && File.Exists(spawnsPath))
         {
             using var document = JsonDocument.Parse(File.ReadAllBytes(spawnsPath));
             foreach (var group in document.RootElement.GetProperty("groups").EnumerateArray())
@@ -221,7 +236,7 @@ public sealed partial class FieldTerritory
                 }
             }
         }
-        else issues.Add($"{map.TerritoryId}: spawns.json missing; no monsters");
+        else if (!dedicated) issues.Add($"{map.TerritoryId}: spawns.json missing; no monsters");
         var music = new List<FieldMusicRange>();
         var baseSituation = 0;
         var musicPath = Path.Combine(root, "music/music.json");
@@ -458,6 +473,7 @@ public sealed partial class FieldWorlds
 
     /// <summary>Optional per-territory spawn dataset path (original-client route only; null = conversion-cache spawns.json).</summary>
     private readonly Func<int, string?>? spawnDataset;
+    private readonly ExpansionFieldIndex? expansionFields;
     /// <summary>E19: ordinary field monster max HP (original-front-monster-hp-v2) for quest spawns; null = v1 baseline.</summary>
     private readonly FieldMonsterHpTable? monsterHp;
     /// <summary>E20 hp-v3 / exp-v3: only when this host serves the original-client route (a spawn dataset is given).</summary>
@@ -474,10 +490,13 @@ public sealed partial class FieldWorlds
     public Func<string, int?>? ExperienceBonusPercent { get; set; }
 
     public FieldWorlds(TerritoryCatalog territories, RunService runs, SkillCatalog catalog, FieldTravel travel,
-        IReadOnlyDictionary<string, EquipmentDefinition> equipment, IReadOnlyList<EncounterSet> fieldRoutes, Func<int, string?>? spawnDataset = null)
+        IReadOnlyDictionary<string, EquipmentDefinition> equipment, IReadOnlyList<EncounterSet> fieldRoutes, Func<int, string?>? spawnDataset = null,
+        bool enableExpansionFields = false)
     {
         this.territories = territories; this.runs = runs; this.catalog = catalog; this.travel = travel; this.equipment = equipment;
         this.fieldRoutes = fieldRoutes; this.spawnDataset = spawnDataset;
+        if (enableExpansionFields && spawnDataset is not null && MsqBatchCatalog.Enabled)
+            expansionFields = ExpansionFieldIndex.Open(territories.ProjectRoot);
         monsterHp = FieldMonsterHpTable.For(territories.ProjectRoot);
         monsterHpV3 = spawnDataset is not null ? FieldMonsterHpV3.For(territories.ProjectRoot) : null;
         foreach (var (id, map) in territories.FieldMaps)
@@ -493,7 +512,7 @@ public sealed partial class FieldWorlds
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         FieldTerritory field;
-        try { field = FieldTerritory.Load(map, territories.ProjectRoot, fieldRoutes, datasetPath: spawnDataset?.Invoke(map.TerritoryId)); }
+        try { field = FieldTerritory.Load(map, territories.ProjectRoot, fieldRoutes, datasetPath: spawnDataset?.Invoke(map.TerritoryId), expansion: expansionFields); }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
             // An unreadable spawn table never takes the territory down: served with no monsters, issue recorded.

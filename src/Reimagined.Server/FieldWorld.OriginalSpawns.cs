@@ -2,7 +2,8 @@
 // Optional spawn source for FieldTerritory: data/original-client/spawns/<territoryId>.json instead of the conversion-cache
 // spawns.json. Off by default (FieldWorlds spawnDataset null); only the OriginalFront host turns it on.
 // Used: ambient[] groups only (tier legacy_layout_candidate, labelled per placement in FieldSpawn.StatSource);
-// candidateClusters (observation_cluster) and everything under "separate" are never spawned.
+// candidateClusters and everything under "separate" are never spawned. The opt-in expansion
+// index selects reviewed pairs in ambient (3.x–6.x) and observedAnchors (7.x).
 // Interpretation fields come from ambient[].interpreted (tier implementation_choice): respawnSeconds = popIntervalRaw read as
 // seconds, wanderRadiusM = wanderingRangeRaw read as metres, aggro = activeType 1 passive, otherwise the first sense slot
 // (1 vision, 2 hearing). Max HP = the observed Mappy value for (base, name, level) when the dataset has exactly one distinct
@@ -26,15 +27,19 @@ public sealed partial class FieldTerritory
         System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) && v > 0 ? v : 1.0;
 
     public static List<FieldSpawn> ReadDatasetSpawns(TerritoryMap map, string path, IReadOnlyDictionary<int, EnemyDefinition> reviewed, List<string> issues,
-        FieldMonsterHpTable? hpTable = null, FieldMonsterHpV3? hpV3 = null, MonsterSkillTable? skills = null)
+        FieldMonsterHpTable? hpTable = null, FieldMonsterHpV3? hpV3 = null, MonsterSkillTable? skills = null,
+        ExpansionFieldIndex? expansion = null)
     {
         var spawns = new List<FieldSpawn>();
-        bool supply = FieldWorlds.IsSupplyPath(path);
-        using var document = supply ? FieldWorlds.OpenSupplyDataset(path) : JsonDocument.Parse(File.ReadAllBytes(path));
+        bool supply = expansion is null && FieldWorlds.IsSupplyPath(path);
+        using var document = expansion is not null ? expansion.Read(map,path) :
+            supply ? FieldWorlds.OpenSupplyDataset(path) : JsonDocument.Parse(File.ReadAllBytes(path));
+        if (expansion is not null && document is null)
+        { issues.Add($"{map.TerritoryId}: expansion field identity mismatch"); return []; }
         if (document is null || (supply && map is not { TerritoryId:397,Kind:"field",BgName:"r2f1" }))
         { issues.Add("397 supply candidate unavailable or disabled"); return []; }
         var root = document.RootElement;
-        if (!supply && map.TerritoryId==397 && root.TryGetProperty("tool",out var tool) &&
+        if (!supply && expansion is null && map.TerritoryId==397 && root.TryGetProperty("tool",out var tool) &&
             tool.ValueKind==JsonValueKind.String && tool.GetString()=="e27-xter-hw/2026-12-13.1")
         { issues.Add("397 supply candidate requires its reviewed path"); return []; }
         if (root.GetProperty("territory").GetProperty("territoryType").GetInt32() != map.TerritoryId)
@@ -44,7 +49,7 @@ public sealed partial class FieldTerritory
         var hpScale = PlacementHpScale;
         var layoutHp = new Dictionary<long, int>();
         var hpPath = Path.ChangeExtension(path, ".hp.json");
-        if (!supply && File.Exists(hpPath))
+        if (!supply && expansion is null && File.Exists(hpPath))
         {
             using var hpDoc = JsonDocument.Parse(File.ReadAllBytes(hpPath));
             var header=hpDoc.RootElement;
@@ -67,16 +72,19 @@ public sealed partial class FieldTerritory
                 }
             }
         }
-        var references=DutyHpReferences.Load(map,path,root,issues,reviewedLayout ? layoutHp : null);
+        var references=expansion is not null ? null : DutyHpReferences.Load(map,path,root,issues,reviewedLayout ? layoutHp : null);
         bool ranged = Environment.GetEnvironmentVariable("OF_FIELD_ACTION_RANGE") == "1";
-        foreach (var group in root.GetProperty("ambient").EnumerateArray())
+        var groupSource = expansion is not null && map.TerritoryId>=1187 ? "observedAnchors" : "ambient";
+        foreach (var group in root.GetProperty(groupSource).EnumerateArray())
         {
             var nameId = group.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32();
             var name = group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString() ?? "";
             var baseId = group.GetProperty("bnpcBase").GetProperty("value").GetInt32();
             var groupKey = group.GetProperty("groupKey").GetString() ?? "";
             if (supply && groupKey != FieldWorlds.SupplyGroup) continue;
-            var placementSource = supply ? "observation_cluster (synthetic id)" : "legacy_layout_candidate";
+            if (expansion is not null && !expansion.Allows(map.TerritoryId,baseId,nameId)) continue;
+            var placementSource = expansion is not null ? "observation_cluster (synthetic id, estimated senses)" :
+                supply ? "observation_cluster (synthetic id)" : "legacy_layout_candidate";
             // observed max HP per level (exactly one distinct value only)
             var observedHp = new Dictionary<int, int>();
             if (group.TryGetProperty("hp", out var hp) && hp.TryGetProperty("value", out var hpValues) && hpValues.ValueKind == JsonValueKind.Array)
@@ -100,7 +108,8 @@ public sealed partial class FieldTerritory
                 var ranges = aggroRaw.GetProperty("senseRange").EnumerateArray().Select(x => x.GetDouble()).ToArray();
                 double SenseRange(int kind) { for (var i = 0; i < senses.Length && i < ranges.Length; i++) if (senses[i] == kind) return ranges[i]; return 0; }
                 var first = senses.FirstOrDefault(s => s is 1 or 2);
-                var aggro = aggroRaw.GetProperty("activeType").GetInt32() == 1 ? "passive" : first == 1 ? "vision" : first == 2 ? "hearing" : "passive";
+                var aggro = expansion?.Sense(baseId) ??
+                    (aggroRaw.GetProperty("activeType").GetInt32() == 1 ? "passive" : first == 1 ? "vision" : first == 2 ? "hearing" : "passive");
                 var leash = aggroRaw.TryGetProperty("senseTerritoryRange", out var tr) && tr.GetDouble() > 0 ? tr.GetDouble() : 40;
                 var respawn = point.GetProperty("popIntervalRaw").GetInt32();
                 var wander = point.GetProperty("wanderingRangeRaw").GetDouble();
@@ -166,11 +175,11 @@ public sealed partial class FieldTerritory
                     template = template with { Attacks = kit, SourceReference = template.SourceReference + $" Actions {MonsterSkillTable.Rule}: " +
                         string.Join(",", kit.Select(k => k.ActionId)) + "." };
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
-                    aggro, SenseRange(1), SenseRange(2), leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
+                    aggro, expansion is null ? SenseRange(1) : 14, expansion is null ? SenseRange(2) : 10, leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
                     known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} {placementSource}; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : "")));
             }
         }
-        if (skills is not null) DutyCastTrial.Apply(map, path, spawns, issues);
+        if (skills is not null && expansion is null) DutyCastTrial.Apply(map, path, spawns, issues);
         if (map is {TerritoryId:1036,Kind:"instance",BgName:"s1d1"} &&
             Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE")=="1")
         {

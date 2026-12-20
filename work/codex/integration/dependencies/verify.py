@@ -30,8 +30,9 @@ V16 = "integration-external-v16"
 V17 = "integration-external-v17"
 V18 = "integration-external-v18"
 V19 = "integration-external-v19"
-PROFILE = "integration-external-v20"
-PROFILES = (PROFILE, V19, V18, V17, V16, V15, V14, V13, V12, V11, V10, V9, V8, V7, V6, V5, V4, V3, V2, LEGACY)
+V20 = "integration-external-v20"
+PROFILE = "integration-external-v21"
+PROFILES = (PROFILE, V20, V19, V18, V17, V16, V15, V14, V13, V12, V11, V10, V9, V8, V7, V6, V5, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -43,6 +44,15 @@ CLIENT = "data/original-client"
 JOBS = "data/jobs"
 FRONT = "work/original-client-run"
 INTEGRATION = "work/codex/integration"
+# 397 and 401 already belong to the v20 inventory. Do not reclassify them.
+AMBIENT_INPUTS = (
+    f"{CLIENT}/ambient-expansion.json",
+    *(f"{CLIENT}/e27-xter-hw/spawns/{zone}.json" for zone in (398, 399, 400, 402)),
+    *(f"{CLIENT}/spawns-sb/{zone}.ambient.json" for zone in (612, 613, 614, 620, 621, 622)),
+    *(f"{CLIENT}/spawns-shb/{zone}.json" for zone in range(813, 819)),
+    *(f"{CLIENT}/ew-territories/spawns-ew/{zone}.json" for zone in range(956, 962)),
+    *(f"{CLIENT}/spawns-dt/{zone}.json" for zone in range(1187, 1193)),
+)
 CONTINUATION = f"{INTEGRATION}/arr-continuation/continuation.py"
 CHAIN = "data/story/msq/chain.json"
 ENEMY_BINDINGS = "data/story/msq/enemy-bindings.json"
@@ -392,7 +402,7 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
-    if profile in (V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
                                 ("field_model_lookup", "expansion_fields"))
         groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
@@ -405,12 +415,12 @@ def table(profile=PROFILE):
         ]
         # 129/135, warps, territories and zone-lines already occur above.
         groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
-    if profile in (V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["bridge"].append(f"{FRONT}/expansion_scene_proof.py")
         # The trial plan, XDEF, dispatch, MSQ and NPC tables already occur
         # above. Do not infer more paths from the clip table or from a glob.
         groups["scene-proof"] = [SCENE_PROOF, *paths("data/story/scenes", SCENE_PROOF_IDS)]
-    if profile in (V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         # Profile sources arr_profile, local_services and continuation, plus
         # station_flow, event_flow and scene_flow, already occur above.
         groups["startup"] = list(STARTUP_FILES)
@@ -441,20 +451,20 @@ def table(profile=PROFILE):
             *paths(f"{CLIENT}/quests/trial", BANQUET_TRIALS),
             *client("quests/trial/scenes/66391 spawns/encounters/1041"),
         ]
-    if profile in (V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["titan"] = list(client("quests/trial/66393 quests/scenes/66393 spawns/encounters/1046"))
-    if profile in (V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["aftermath"] = [
             *paths(f"{CLIENT}/quests/scenes", (66053, 69403, 66412, 66414)),
             *client("quests/trial/66053 quests/trial/66412 quests/trial/scenes/66412"),
         ]
-    if profile in (V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["highlands"] = [
             *paths(f"{CLIENT}/quests/scenes", (66054, 66419, 66420, 66422, 66423, 66425, 66426, 66433, 66446, 66447)),
             *paths(f"{CLIENT}/quests/trial", (66054, 66422, 66425, 66426, 66446, 66447)),
             *paths(f"{CLIENT}/quests/trial/scenes", (66054, 66422, 66425, 66426, 66447)),
         ]
-    if profile in (V11, V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["vigil"] = [
             *paths(f"{CLIENT}/quests/scenes", (66448, 69404, 66460, 66463, 69405, 66474, 66475, 66476, 66477, 66488)),
             *paths(f"{CLIENT}/quests/trial", (66448, 66463, 66475, 66476, 66477, 66488)),
@@ -463,12 +473,12 @@ def table(profile=PROFILE):
         ]
         # Historical evidence only. These are not playable instance bindings.
         groups["vigil-evidence"] = client("quest-battles/e27-3/qb-60 quest-battles/e27-3/qb-61")
-    if profile in (V12, V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V12, V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         groups["return"] = [
             *paths(f"{CLIENT}/quests/scenes", (66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499)),
             *client("quests/trial/66492 quests/trial/scenes/66492"),
         ]
-    if profile in (V13, V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V13, V14, V15, V16, V17, V18, V19, V20, PROFILE):
         # The fourteen later stages already belong to the legacy inventory.
         groups["garuda"] = [
             *paths(f"{CLIENT}/quests/scenes", (66503, 69406, 66511, 66055, 66056)),
@@ -481,7 +491,7 @@ def table(profile=PROFILE):
             "quest-battles/e27-4/qb-86 quest-battles/e27-3/qb-62 quest-battles/e27-3/qb-63 "
             "quest-battles/e27-3/qb-64 quest-battles/e27-3/qb-65")
 
-    if profile in (V14, V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V14, V15, V16, V17, V18, V19, V20, PROFILE):
         # v13 already pins the unmodified scene, both shared quest catalogs,
         # NPC maps (140, 152, 212), level sync, duty 77 and the QB5061 binding.
         groups["bridge"].append(f"{FRONT}/duty_finder.py")
@@ -505,13 +515,13 @@ def table(profile=PROFILE):
         groups["thunder-evidence"] = ["data/story/msq/quests/69421.json", "data/story/scenes/69421.json"]
         groups["duty-stats"].append(f"{CLIENT}/e27-level-cap/level-mods.json")
         groups["common"].extend(client("bnpc-models bnpc-models-trials"))
-    if profile in (V15, V16, V17, V18, V19, PROFILE):
+    if profile in (V15, V16, V17, V18, V19, V20, PROFILE):
         groups["dawn"] = client("""
             quests/trial/69410 quests/trial/scenes/69410
             quests/scenes/69410 quests/scenes/69411 quests/scenes/69412
             quests/scenes/69413 quests/scenes/66725
         """)
-    if profile in (V16, V17, V18, V19, PROFILE):
+    if profile in (V16, V17, V18, V19, V20, PROFILE):
         # _checked_trials validates both scene sources. Only the trial
         # scene drives the opt-in escort. No duties are added to the profile.
         groups["escort"] = client("quests/trial/66726 quests/trial/scenes/66726 quests/scenes/66726")
@@ -520,15 +530,17 @@ def table(profile=PROFILE):
         groups["msq-batch"] = paths(MSQ_BATCH, ("index", *(label for label, _ in MSQ_VERSIONS)))
         known = {name for values in groups.values() for name in values}
         groups["msq-npcs"] = [name for name in paths(f"{CLIENT}/npcs", MSQ_SITE_ZONES) if name not in known]
-    if profile in (V17, V18, V19, PROFILE):
+    if profile in (V17, V18, V19, V20, PROFILE):
         groups["crown"] = client("duties/result-contracts/66 bnpc-models-moogle")
-    if profile in (V18, V19, PROFILE):
+    if profile in (V18, V19, V20, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in ("arr_handoff", "arr_events"))
         groups["arr-handoff"] = list(HANDOFF_TABLES)
         groups["tidal"] = list(TIDAL_TABLES)
     if profile == PROFILE:
+        groups["ambient-expansion"] = list(AMBIENT_INPUTS)
+    if profile in (V20, PROFILE):
         groups["common"].extend(CHAPTER_TRAVEL)
-    if profile in (V19, PROFILE):
+    if profile in (V19, V20, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{name}.py" for name in (
             "chara_lobby", "level_packets", "hw_job_view", "hw_quests"))
         groups["hw-qualification"] = list(HW_INPUTS)
@@ -649,7 +661,7 @@ class CheckError(ValueError):
 def absent(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    if profile in (V18, V19, PROFILE):
+    if profile in (V18, V19, V20, PROFILE):
         return ABSENT
     if profile == V17:
         return V17_ABSENT
@@ -727,6 +739,7 @@ def inventory(profile=PROFILE):
 # lstat a fixed path and must fail without opening the unexpected file.
 PROBE_NAMES = frozenset(name for profile in PROFILES for name in absent(profile))
 FILES = inventory()
+V20_FILES = inventory(V20)
 V19_FILES = inventory(V19)
 V18_FILES = inventory(V18)
 V17_FILES = inventory(V17)
@@ -751,7 +764,7 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V19: V19_FILES, V18: V18_FILES, V17: V17_FILES, V16: V16_FILES, V15: V15_FILES, V14: V14_FILES, V13: V13_FILES, V12: V12_FILES, V11: V11_FILES, V10: V10_FILES, V9: V9_FILES, V8: V8_FILES, V7: V7_FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
+    return {PROFILE: FILES, V20: V20_FILES, V19: V19_FILES, V18: V18_FILES, V17: V17_FILES, V16: V16_FILES, V15: V15_FILES, V14: V14_FILES, V13: V13_FILES, V12: V12_FILES, V11: V11_FILES, V10: V10_FILES, V9: V9_FILES, V8: V8_FILES, V7: V7_FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
             V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 
@@ -948,7 +961,8 @@ def _bound_table(name, record):
     """Bind a bounded second read to the raw bytes authenticated by snapshot()."""
     if (name not in V14_MIGRATION_DATA and name not in V16_MIGRATION_DATA and name not in V17_REVIEWED
             and name not in HANDOFF_TABLES and name not in TIDAL_TABLES and name not in HW_INPUTS
-            and name not in CHAPTER_INPUTS and name not in CHAPTER_TRAVEL and name not in MSQ_FRONT_DIGEST):
+            and name not in CHAPTER_INPUTS and name not in CHAPTER_TRAVEL and name not in MSQ_FRONT_DIGEST
+            and name not in AMBIENT_INPUTS):
         raise CheckError("Unlisted review target")
     before = inspect(name)
     try:
@@ -1314,7 +1328,7 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
     _migration_ids(old_release, expected_old_sha256, new_release)
     if type(previous) is not dict or set(previous) != set(V19_INPUT_CHANGES):
         raise CheckError("Unexpected v19 input set")
-    current = snapshot(new_release, PROFILE)
+    current = snapshot(new_release, V20)
     prior = {k: current["files"][k] for k in V19_FILES}
     for name in V19_INPUT_CHANGES:
         raw = previous[name]
@@ -1338,9 +1352,32 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
 # No new dependency profile is needed when the set of files is unchanged.
 # Reconstruct the old digest from actual prior bytes. This also authenticates
 # every shared file we did not edit, including terrain and the other helpers.
-MSQ_REFRESH = (f"{FRONT}/field_model_lookup.py", f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json", *MSQ_AREA_CHANGES)
+FIELD_LOOKUP = f"{FRONT}/field_model_lookup.py"
+V20_LOOKUP_DIGEST = "cec46305fc1ef410f5a91358328da4a6765e9327788e4432998626e548e8834e"
+MSQ_REFRESH = (FIELD_LOOKUP, f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json", *MSQ_AREA_CHANGES)
 MSQ_FRONT_DIGEST = {name: CHAPTER_INPUTS[name] for name in MSQ_REFRESH if name in CHAPTER_INPUTS}
-MSQ_FRONT_DIGEST[f"{FRONT}/field_model_lookup.py"] = "cec46305fc1ef410f5a91358328da4a6765e9327788e4432998626e548e8834e"
+MSQ_FRONT_DIGEST[FIELD_LOOKUP] = "f515b6d844664d7f952582a9acfa7d6b56faa9412df13470bad80101aaa57334"
+AMBIENT_DIGEST = "f94b1c51535a506ee19556b7fd89bb2c8ed5afb07adda578432cf0201b2762a0"
+
+
+def upgrade_from_v20(old_release, expected_old_sha256, new_release, previous):
+    """Rebuild the exact v20 pin. Only the field lookup changed among its 1,367 files."""
+    _migration_ids(old_release, expected_old_sha256, new_release)
+    if type(previous) is not dict or set(previous) != {FIELD_LOOKUP}:
+        raise CheckError("Unexpected v20 input set")
+    raw = previous[FIELD_LOOKUP]
+    if type(raw) is not bytes or not 0 < len(raw) <= DELTA_LIMIT:
+        raise CheckError("Invalid previous field lookup")
+    current = snapshot(new_release)
+    files = {name: current["files"][name] for name in V20_FILES}
+    files[FIELD_LOOKUP] = dict(group=V20_FILES[FIELD_LOOKUP], bytes=len(raw),
+                               sha256=hashlib.sha256(raw).hexdigest())
+    original = dict(profile=V20, release=old_release, files=files, absent=list(absent(V20)))
+    if token(original) != expected_old_sha256 or sum(r["bytes"] for r in files.values()) > TOTAL_LIMIT:
+        raise CheckError("Unverified v20 inputs")
+    if hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() != V20_LOOKUP_DIGEST:
+        raise CheckError("Unexpected previous field lookup")
+    return _checked_v21_catalog(current)
 
 
 def refresh_chapters(old_release, expected_old_sha256, new_release, previous):
@@ -1360,10 +1397,22 @@ def refresh_chapters(old_release, expected_old_sha256, new_release, previous):
     old = previous[f"{MSQ_BATCH}/index.json"].replace(b"\r\n", b"\n")
     if hashlib.sha256(old).hexdigest() != MSQ_PREVIOUS_INDEX:
         raise CheckError("Unexpected previous chapter index")
+    return _checked_v21_catalog(current)
+
+
+def _checked_v21_catalog(current):
     for name, expected in MSQ_FRONT_DIGEST.items():
         payload = _bound_table(name, current["files"][name]).replace(b"\r\n", b"\n")
         if hashlib.sha256(payload).hexdigest() != expected:
             raise CheckError("Unexpected chapter source " + name)
+    # Sign each path together with its LF-normalized digest. snapshot and
+    # the reconstructed predecessor still authenticate the exact on-disk bytes.
+    digests = {}
+    for name in AMBIENT_INPUTS:
+        payload = _bound_table(name, current["files"][name]).replace(b"\r\n", b"\n")
+        digests[name] = hashlib.sha256(payload).hexdigest()
+    if token(digests) != AMBIENT_DIGEST:
+        raise CheckError("Unexpected ambient expansion data")
     return _checked_career_catalog(current, MSQ_CURRENT_INDEX)
 
 

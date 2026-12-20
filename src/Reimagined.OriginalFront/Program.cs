@@ -337,6 +337,7 @@ public sealed partial class Bridge : IDisposable
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=69421 || thunderTrial) && (id!=66897 || leviathanTrial) && (id!=70057 || archonTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         string? supplyDataset = null;
+        bool expansionFields = false;
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -370,6 +371,7 @@ public sealed partial class Bridge : IDisposable
             var batch = MsqBatchCatalog.Attach(jobEvents.Catalog, project, zone => territories.Map(zone) != null, itemData, Say);
             // The batch includes quest-based currents. The verified table only projects
             // paid completions. It does not authorize travel or create player records.
+            expansionFields = a.SpawnDataset && batch.Routes.Count != 0;
             if (batch.Routes.Count != 0) runs.AttachFlightProgress(project, Say);
             var hwRoutes=HwJobRoutes.Attach(batch.Catalog,project,hwJobs,zone=>territories.Map(zone)!=null,Say);
             quests = hwRoutes?.Catalog ?? batch.Catalog;
@@ -683,7 +685,7 @@ public sealed partial class Bridge : IDisposable
         string? fixedSeed=Environment.GetEnvironmentVariable("OF_FIELD_NONCE");
         if (string.IsNullOrEmpty(fixedSeed))
             fixedSeed=Path.GetFileName(a.StateDir).StartsWith("of-selftest-", StringComparison.Ordinal) ? SelfTestNonce : null;
-        fields = new FieldWorlds(territories, runs, catalog, travel, encounters.Equipment, encounters.FieldRoutes, dataset)
+        fields = new FieldWorlds(territories, runs, catalog, travel, encounters.Equipment, encounters.FieldRoutes, dataset, expansionFields)
         {
             ClientLoadingHold = false,
             ExperienceBonusPercent = FoodExperienceBonus,

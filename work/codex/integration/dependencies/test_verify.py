@@ -57,7 +57,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V17_FILES), 1316)
         self.assertEqual(len(v.V18_FILES), 1348)
         self.assertEqual(len(v.V19_FILES), 1361)
-        self.assertEqual(len(v.FILES), 1367)
+        self.assertEqual(len(v.V20_FILES), 1367)
+        self.assertEqual(len(v.FILES), 1396)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -2666,7 +2667,7 @@ class QualificationUpgrade(unittest.TestCase):
 
 
     def test_same_profile_refresh(self):
-        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH)
+        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH + v.AMBIENT_INPUTS)
         names.add(f"{v.MSQ_BATCH}/2x.json")
         current = {n: BindingChecks().read(n) for n in names}
         prior = {n: b"prior:" + n.encode() for n in v.MSQ_REFRESH}
@@ -2688,9 +2689,9 @@ class QualificationUpgrade(unittest.TestCase):
                 v.refresh_chapters(self.OLD, digest, RELEASE, prior)
 
     def test_v20_chapter_migration(self):
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertEqual(v.token(dict(profile=v.V20, files=v.V20_FILES, absent=v.absent(v.V20))),
                          "2604c0294d021a0c2562d7a1fda562ad64f2dd269e9304a31c28923705d6dd50")
-        self.assertEqual(set(v.FILES) - set(v.V19_FILES), set(v.CHAPTER_TRAVEL))
+        self.assertEqual(set(v.V20_FILES) - set(v.V19_FILES), set(v.CHAPTER_TRAVEL))
         self.assertEqual(len(v.V19_INPUT_CHANGES), 12)
         names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.V19_INPUT_CHANGES)
         names.update(v.CHAPTER_TRAVEL)
@@ -2702,16 +2703,72 @@ class QualificationUpgrade(unittest.TestCase):
         previous[path] = current[path].replace(b"        7981395,\n        7981400,\n        8044006,\n", b"")
         with fixture_tree(v.V19, {**current, **previous}):
             old = v.token(v.snapshot(self.OLD, v.V19))
-        with fixture_tree(v.PROFILE, current):
-            self.assertEqual(v.upgrade_from_v19(self.OLD, old, RELEASE, previous), v.snapshot(RELEASE))
+        with fixture_tree(v.V20, current):
+            self.assertEqual(v.upgrade_from_v19(self.OLD, old, RELEASE, previous), v.snapshot(RELEASE, v.V20))
             with self.assertRaisesRegex(v.CheckError, "Unverified v19 inputs"):
                 v.upgrade_from_v19(self.OLD, old, RELEASE, {**previous, path: b"drift"})
             with self.assertRaisesRegex(v.CheckError, "Unexpected v19 input set"):
                 v.upgrade_from_v19(self.OLD, old, RELEASE, {**previous, "extra": b""})
         for name in (next(iter(v.CHAPTER_TRAVEL)), v.FRONT + "/event_flow.py", path, f"{v.MSQ_BATCH}/5x.json"):
-            with self.subTest(name=name), fixture_tree(v.PROFILE, {**current, name: b"drift"}):
+            with self.subTest(name=name), fixture_tree(v.V20, {**current, name: b"drift"}):
                 with self.assertRaises(v.CheckError):
                     v.upgrade_from_v19(self.OLD, old, RELEASE, previous)
+
+
+class AmbientUpgrade(unittest.TestCase):
+    OLD = "v2-aaaa1111bbbb2222"
+
+    def test_v21_scope(self):
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "a04bfae6576acb9b26f89643d6f3ab3bc475a0311e2f519c7be4120defd5bd44")
+        self.assertEqual(v.absent(v.V20), v.ABSENT)
+        self.assertEqual(len(v.AMBIENT_INPUTS), 29)
+        self.assertEqual(set(v.FILES) - set(v.V20_FILES), set(v.AMBIENT_INPUTS))
+        self.assertEqual({p: v.FILES[p] for p in v.V20_FILES}, v.V20_FILES)
+        for zone in (397, 401):
+            self.assertIn(f"{v.CLIENT}/e27-xter-hw/spawns/{zone}.json", v.V20_FILES)
+        self.assertIn(f"{v.CLIENT}/spawns-sb/613.ambient.json", v.AMBIENT_INPUTS)
+        self.assertNotIn(f"{v.CLIENT}/spawns-sb/613.json", v.FILES)
+
+    def test_v20_previous_shape(self):
+        with patch.object(v, "snapshot", side_effect=AssertionError("unexpected scan")):
+            for previous in (None, {}, {"extra": b"x", v.FIELD_LOOKUP: b"x"},
+                             {v.FIELD_LOOKUP: ""}, {v.FIELD_LOOKUP: b""},
+                             {v.FIELD_LOOKUP: b"x" * (v.DELTA_LIMIT + 1)}):
+                with self.assertRaises(v.CheckError):
+                    v.upgrade_from_v20(self.OLD, "a" * 64, RELEASE, previous)
+            with self.assertRaises(v.CheckError):
+                v.upgrade_from_v20(RELEASE, "a" * 64, RELEASE, {v.FIELD_LOOKUP: b"x"})
+
+    def test_v21_migration(self):
+        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH + v.AMBIENT_INPUTS)
+        current = {n: BindingChecks().read(n) for n in names}
+        previous = {v.FIELD_LOOKUP: b"previous lookup\r\n"}
+        with fixture_tree(v.V20, {**current, **previous}):
+            pin = v.token(v.snapshot(self.OLD, v.V20))
+        # The prior pin alone cannot admit an unreviewed previous helper.
+        with fixture_tree(v.PROFILE, current):
+            with self.assertRaisesRegex(v.CheckError, "Unexpected previous field lookup"):
+                v.upgrade_from_v20(self.OLD, pin, RELEASE, previous)
+        with patch.object(v, "V20_LOOKUP_DIGEST", hashlib.sha256(b"previous lookup\n").hexdigest()):
+            # New sources accept equivalent LF and CRLF. The old pin remains byte-exact.
+            crlf = {n: current[n].replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+                    for n in (*v.AMBIENT_INPUTS, v.FIELD_LOOKUP)}
+            with fixture_tree(v.PROFILE, {**current, **crlf}):
+                self.assertEqual(v.upgrade_from_v20(self.OLD, pin, RELEASE, previous), v.snapshot(RELEASE))
+                with self.assertRaisesRegex(v.CheckError, "Unverified v20 inputs"):
+                    v.upgrade_from_v20(self.OLD, pin, RELEASE, {v.FIELD_LOOKUP: b"previous lookup\n"})
+            for name, reason in (
+                (v.FIELD_LOOKUP, "Unexpected chapter source"),
+                (v.AMBIENT_INPUTS[0], "Unexpected ambient expansion data"),
+                (v.AMBIENT_INPUTS[-1], "Unexpected ambient expansion data"),
+                (f"{v.CLIENT}/e27-xter-hw/spawns/397.json", "Unverified v20 inputs"),
+                (f"{v.CLIENT}/e27-xter-hw/spawns/401.json", "Unverified v20 inputs"),
+                (f"{v.MSQ_BATCH}/index.json", "Unverified v20 inputs"),
+            ):
+                with self.subTest(name=name), fixture_tree(v.PROFILE, {**current, name: b"drift"}):
+                    with self.assertRaisesRegex(v.CheckError, reason):
+                        v.upgrade_from_v20(self.OLD, pin, RELEASE, previous)
 
 
 class Index(unittest.TestCase):
