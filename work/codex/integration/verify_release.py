@@ -64,6 +64,7 @@ def digest(data):
 SESSION_HELPERS = (
     *("work/original-client-run/" + name for name in (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "arr_handoff.py", "arr_events.py", "local_services.py",
+        "hw_quests.py", "hw_job_view.py", "level_packets.py", "chara_lobby.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
         "duty_finder.py", "event_packets.py", "flight_front.py", "travel_packets.py",
         "quest_trial.py", "event_flow.py", "station_flow.py", "scene_flow.py", "qb_prompt.py", "range_flow.py",

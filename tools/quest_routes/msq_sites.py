@@ -106,6 +106,16 @@ def _check_clip(ctx, number, call):
     else:
         # A layout-linked clip (e.g. 68719) is not a sheet cutscene. Require
         # its exact scene, named constant and ID in the original dispatch.
+        if ctx['id'] in (67184, 67185) and number == 2:
+            # These HW handlers use layout constants rather than sheet cutscenes.
+            # Match the native quest stem and the local quest parameter as well.
+            stem = ctx['story']['nativeId'].split('_', 1)[0].lower()
+            keys = {'Ncut_heavna50710': 871, 'Ncut_heavna50810': 872, 'Ncut_heavna50820': 873}
+            _need(ctx['lane'] == 'hw-3' and not ctx['dispatch'] and key.startswith('Ncut_' + stem) and
+                  keys.get(key) == ids[0] and ids[0] in _REVIEWED_TAILS[ctx['id']][-1] and
+                  [p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids,
+                  'site-clip-unbound')
+            return
         if (ctx['id'], number, key) == (68719, 13, 'LOC_NCUT_03'):
             # This reviewed continuation is explicitly unassigned. Instead
             # of treating that as dispatch evidence, cross-check the sheet
@@ -123,6 +133,133 @@ def _check_clip(ctx, number, call):
               'site-clip-unbound')
 
 
+# Reviewed after the original scene index was built. Each row identifies the
+# only verified interaction *before* an unassigned, nonbranching presentation.
+# The client still has to finish that scene. These are not completion grants.
+# quest -> sequence, actor, instance, territory, tail scene, ordered clip IDs
+_REVIEWED_TAILS = {
+    67155: (4, 1012667, 5858228, 400, 12, (822,)),
+    67184: (0, 1014575, 5932917, 401, 2, (871,)),
+    67185: (0, 1013386, 5883615, 401, 2, (872, 873)),
+    67772: (0, 1016566, 6184575, 397, 2, (1145, 1146, 1147)),
+    67776: (0, 1016074, 6198441, 155, 2, (1152,)),
+    67779: (0, 1016818, 6273615, 418, 2, (1173,)),
+    67879: (1, 1012380, 5853388, 418, 5, (1257,)),
+    67881: (6, 1017739, 6433088, 180, 41, (1258,)),
+    67883: (4, 1017756, 6433880, 146, 23, (1261,)),
+    67886: (3, 1017775, 6445511, 351, 11, (1268,)),
+    67892: (0, 1017749, 6517240, 351, 2, (1305,)),
+    68505: (3, 1024045, 7074976, 212, 6, (1626,)),
+    69601: (4, 1003027, 3877984, 205, 16, (2489,)),
+    70441: (3, 1047626, 10319118, 1189, 12, (3316,)),
+}
+
+
+def _tail_anchor(ctx, seq, actor, instance, territory, order, n):
+    why = 'site-tail-owner'
+    st = _source(ctx, seq)
+    _exactly_one((r for r in st['targetEnpc'] if (r['enpcBaseId'], r['levelRow'], r['territoryId'])
+                  == (actor, instance, territory)), why)
+    table = json.loads(_zone_file(ctx, territory)[0].read_bytes())
+    npc = _exactly_one((r for r in table['npcs'] if r['enpcBaseId'] == actor), why)
+    role = 'issuer' if seq == 0 else 'target' if ctx['id'] == 68505 else 'involved'
+    spawn = npc['spawn']
+    _need(npc['instanceId'] == instance and
+          (spawn['policy'] == 'standing' or
+           (spawn['policy'] == 'quest-gated' and ctx['id'] in spawn['questIds'])), why)
+    _exactly_one((r for r in npc['handlers'] if r['kind'] == 'Quest' and r['role'] == role
+                  and r['handlerId'] == r['questId'] == ctx['id']), why)
+
+    dispatch = ctx['dispatch']
+    if dispatch:
+        _need(not any(s['scene'] == n for j in dispatch['interactions'] for s in j['scenes']) and
+              not any(p['scene'] == n for j in dispatch['interactions'] for p in j['playPlan']), why)
+        unused = dispatch['unusedScenes']
+        _need(unused.count(n) == 1 if ctx['id'] == 67155 else
+              [s['role'] for s in unused if s['scene'] == n] == ['cutscene'], why)
+        link = _exactly_one((r for r in dispatch['interactions'] if r['sequence'] == seq
+                             and r['completesStep']), why)
+        _need(link['actor']['id'] == actor and link['headScene'] == order[0] and
+              link['trigger'] == ('talk' if seq else 'talk-issuer') and
+              link['actor']['condition'] == ([0, 0] if seq else None) and
+              [p['scene'] for p in link['playPlan']] == [s['scene'] for s in link['scenes']] == order and
+              not link.get('handsOverItems') and not link.get('startsQuestBattle'), why)
+        token = link['actor']['define']
+    else:
+        index = ctx['definition']['sceneDispatch']
+        _need(ctx['lane'] == 'hw-3' and ctx['id'] in (67184, 67185) and seq == 0 and
+              [s['scene'] for s in st['scenes']] == order and index['mapComplete'] and
+              index['unassignedContentScenes'].count(n) == 1 and n not in index['warpScenes'] and
+              not index['textOrderViolations'] and not index['openSteps'], why)
+        token = 'ACTOR0'
+    _need(ctx['raw']['defines'][token]['value'] == actor, why)
+    if seq:
+        timeline = ctx['story']['objectives']['sequences']
+        listeners = _exactly_one((s['listeners'] for s in timeline if s['seq'] == seq), why)
+        _need([v['id'] for v in listeners if v['role'] == 'target'] == [actor], why)
+        if ctx['id'] == 68505:
+            # Only this NPC listens at 3 and 255, in the same placement.
+            # Keep 5 -> 6 together on 3. The distinct reward click remains 7.
+            final = _exactly_one((s['listeners'] for s in timeline if s['seq'] == 255), why)
+            receiver = ctx['definition']['receiver']
+            _need(len(listeners) == 1 and [v['id'] for v in final] == [actor] and
+                  final[0]['role'] == 'target' and receiver['levelRow'] == instance and
+                  receiver['territoryId'] == territory and receiver['enpcBaseId'] == actor and
+                  [r['headScene'] for r in dispatch['interactions'] if r['sequence'] == 255
+                   and r['actor']['id'] == actor and r['completesStep']] == [7], why)
+
+    # The two list-only entries do not have a hook for this sequence. All
+    # other anchors must still agree with their original positive branch.
+    check = f'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_{seq} and p3 == {token}'
+    guards = [v for v in ctx['raw']['hooks']['IsAcceptEvent']['steps']
+              if check in v.get('condition', '')]
+    if ctx['id'] in (68505, 67892):
+        _need(not guards, 'site-tail-guard')
+    else:
+        prefix = re.compile(r'^(?:not \(p1:GetQuestSequence\(p0:GetQuestId\(\)\) == SEQ_[0-9]+\) and )*')
+        _need(len(guards) == 2 and guards[0]['args'][0] is False and guards[1]['args'][0] is True and
+              all(v['method'] == 'return' and len(v['args']) == 1 for v in guards) and
+              [prefix.sub('', v['condition']) for v in guards] ==
+              [check + ' and 1 <= p1:GetQuestUI8AL(p0:GetQuestId())', check], 'site-tail-guard')
+
+
+_HEAD_PRESENTATION = frozenset("""animation bind bgm camera fade position quest_accepted return
+    skip_control sound spawn talk turn visibility wait walk_out""".split())
+
+
+def _with_tail(ctx, kind, actor, instance, territory, scenes, handlers):
+    anchor = _REVIEWED_TAILS.get(ctx['id'])
+    if not anchor:
+        return scenes
+    seq, base, layout, zone, n, ids = anchor
+    order = [n - 1] if seq else [0, 1]
+    if list(scenes) not in (order, [*order, n]):
+        _need(n not in scenes, 'site-tail-order')
+        return scenes
+    why = 'site-tail-script'
+    _need((kind, actor, instance, territory) == ('npc', base, layout, zone), 'site-tail-owner')
+    _tail_anchor(ctx, seq, actor, instance, territory, order, n)
+    head, follow = handlers[n - 1], handlers[n]
+    record = _exactly_one((r for r in ctx['raw']['scenes'] if r['scene'] == n), why)
+    _need(record['handler'] == f'OnScene{n:05d}' and record['params'] == ['quest', 'player', 'target'] and
+          _returns(handlers, n - 1) == _returns(handlers, n) == [([], None)] and
+          head[-1]['method'] == follow[-1]['method'] == 'return' and
+          not any(v['method'] in ('Menu', 'YesNo', 'QuestReward', 'NpcTrade', 'ContinueEventBGMUntilWarp')
+                  or v['kind'] not in _HEAD_PRESENTATION
+                  or v.get('condition') and v['kind'] != 'camera' for v in head), why)
+    effects = _CINEMATIC | {'ChangeBGMVolume', 'FadeIn', 'FadeOut', 'WaitForFade'}
+    methods = [v['method'] for v in follow]
+    _need(all(v['method'] in effects and not v.get('condition') for v in follow) and
+          methods.count('BeginCutScene') == methods.count('EndCutScene') == 1 and
+          all(methods.index('BeginCutScene') < i < methods.index('EndCutScene')
+              for i, name in enumerate(methods) if name == 'PlayCutScene'), why)
+    calls = [v for v in follow if v['method'] == 'PlayCutScene']
+    _need([v.get('cutsceneIds') for v in calls] == [[i] for i in ids] and
+          [v.get('cutsceneFiles') for v in calls] == [[f'data/story/cutscenes/{i}.json'] for i in ids],
+          'site-tail-clip')
+    return [*order, n]
+
+
 def validate_site(ctx, kind, actor, instance, territory, position, scenes):
     """Verify a known ordered interaction against local positions and script.
 
@@ -134,6 +271,7 @@ def validate_site(ctx, kind, actor, instance, territory, position, scenes):
     _need(type(scenes) in (tuple, list) and scenes and
           all(type(n) is int and n in handlers for n in scenes) and
           len(set(scenes)) == len(scenes), 'site-scene-order')
+    scenes = _with_tail(ctx, kind, actor, instance, territory, scenes, handlers)
     clips = []
     fade = False
     ambiguous = False

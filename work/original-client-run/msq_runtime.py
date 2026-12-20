@@ -10,7 +10,7 @@ import math
 import os
 from pathlib import Path
 
-INDEX_SHA256 = '42cc858d68d840668301a7b57d2407c704a1b0dd27fba80de93cbb20588d5bfd'
+INDEX_SHA256 = 'cc0afdbe9966439a2245475495945e154ac7b70bf36fe775d4ab97dac73522ff'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}

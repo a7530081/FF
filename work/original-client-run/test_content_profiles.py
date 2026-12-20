@@ -847,7 +847,7 @@ class ContentProfiles(unittest.TestCase):
         expected[LOCK] = "0"
         expected["OF_EXPANSION_QUEST_TRIAL"] = (
             "67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062,67122,67129,67121,67128")
-        self.assertEqual(set(expected), profiles.CHAPTER_KEYS)
+        self.assertEqual(set(expected) | set(profiles._JOB_SWITCHES), profiles.CHAPTER_KEYS)
         self.assertEqual(profiles.CHAPTER_PROFILES.count("chapters-batch"), 1)
         for extra in ({}, SYSTEMS, {**SYSTEMS, **DEFAULTS}):
             env = Guarded({**extra, profiles.CONTENT: "chapters-batch"}, OTHER_PRIVATE="unused")
@@ -855,6 +855,19 @@ class ContentProfiles(unittest.TestCase):
             self.assertEqual(delta, {k: v for k, v in expected.items() if extra.get(k) != v})
             self.assertNotIn(IDS, delta)
             self.assertFalse(delta.keys() & profiles._LATE_FLAGS)
+
+    def test_qualification_is_a_standalone_named_selection(self):
+        for env in ({}, SYSTEMS, {**DEFAULTS, **SYSTEMS}):
+            base = profiles.resolve({**env, profiles.CONTENT: "chapters-batch"})
+            request = {**env, profiles.CONTENT: "chapters-jobs"}
+            overlay = profiles.resolve(request)
+            self.assertEqual({**env, **overlay}, {**env, **base, "OF_HW_JOBS": "1", "OF_HW_ENTRY": "1",
+                "OF_HW_QUALIFICATION": "1", "OF_HW_QUESTS": "1", "OF_OPTIONAL_JOBS": "MCH,DRK,AST",
+                "OF_CLASS_CHANGE": "1", "OF_SOUL_CRYSTALS": "1"})
+            for key, value in ((SELECT,"uldah-escort"), ("OF_HW_ENTRY","1"), ("OF_OPTIONAL_JOBS","AST"),
+                               ("OF_SOUL_CRYSTALS","0"), ("OF_PLAYER_STATS","0"), ("OF_FIELD_DRAFT","1")):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({**request, key:value})
 
     def test_chapters_batch_with_escort(self):
         for city in ("uldah", "gridania", "limsa"):

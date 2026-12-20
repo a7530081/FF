@@ -1,5 +1,17 @@
 # 單筆任務定位
 
+## 隔離職業測試
+
+```powershell
+& ./work/codex/integration/msq-focus/check.ps1 -Stage v2-lebt2gby -Jobs
+```
+
+使用同一份封裝依序選取三個新建角色，檢查背包同步、任務發獎、拒絕重領及武器交換後的水晶與職業。只在測試區補足起始等級與兩項主線前置。結果在指令輸出的測試目錄。指定其他封裝時，需同時符合模組和目錄索引。
+
+`check_job_wire.py` 在專案 Python 加 `-I -S -B -X utf8` 後直接執行，可檢查步驟順序與拒絕條件。加 `--frames` 時從標準輸入讀入剛才產生的單職 `*-frames.json`，核對主機回覆和前端結果。兩者都不開遊戲。
+
+## 主線定位
+
 從專案根目錄用 PowerShell 7 指定已封裝的版本、任務 ID 和想觀察的序號。
 
 ```powershell

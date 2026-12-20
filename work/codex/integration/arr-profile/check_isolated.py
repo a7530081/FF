@@ -38,6 +38,7 @@ def verify_helpers(session):
     pins = json.loads((session / "pin.json").read_bytes())
     helpers = [FRONT / name for name in (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "arr_handoff.py", "arr_events.py", "local_services.py",
+        "hw_quests.py", "hw_job_view.py", "level_packets.py", "chara_lobby.py",
         "event_flow.py", "quest_trial.py", "station_flow.py", "scene_flow.py", "qb_prompt.py",
         "range_flow.py", "artisan_routes.py", "msq_runtime.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
@@ -614,18 +615,34 @@ def check_batch(menu, bf, initial, result):
     need(Path(msq_runtime.__file__).resolve().parent == menu._ROOT / FRONT,
          "MSQ dependency came from a different build")
     previous = menu.resolve({**initial, menu.CONTENT: "chapters-scenes"})
-    need(result == {**previous, "OF_MSQ_BATCH": "1"}, "batch changed prior chapter controls")
+    careers = initial[menu.CONTENT] == "chapters-jobs"
+    expected = {**previous, "OF_MSQ_BATCH": "1"}
+    if careers:
+        expected.update(OF_HW_JOBS="1", OF_HW_ENTRY="1", OF_HW_QUALIFICATION="1",
+                        OF_HW_QUESTS="1", OF_OPTIONAL_JOBS="MCH,DRK,AST")
+        expected.update({key: "1" for key in ("OF_CLASS_CHANGE", "OF_SOUL_CRYSTALS")
+                         if initial.get(key) != "1"})
+    need(result == expected, "batch changed prior chapter controls")
     request = {**initial, menu.local_services.SELECTOR: "systems"}
     env = {**request, **menu.resolve(request), **menu.local_services.resolve(request)}
     with patch.dict(os.environ, env, clear=True):
         need(msq_runtime.enabled() and not env.get("OF_MOOGLE_ESCORT") and not env.get("OF_QUEST_TRIAL"),
              "MSQ batch leaked a city or dedicated quest selection")
         flow = build_events(bf, 398)
+        ids = {67645, 67232, 67646, 67589, 67659, 67548}
+        need(ids.intersection(flow.plans.quests) == (ids if careers else set()), "job quest set")
+        if careers:
+            import hw_quests
+            import hw_job_view
+            need(all(Path(m.__file__).resolve().parent == menu._ROOT / FRONT
+                     for m in (hw_quests, hw_job_view)), "career helper origin")
+            need(len(flow.plans.hw_quests.stages) == 19 and set(hw_job_view.classes()) == {31, 32, 33},
+                 "missing job stages or classes")
         runtime = getattr(flow.plans, "msq_runtime", None)
         routes = getattr(runtime, "routes", {})
         source = msq_runtime.load_manifest(menu._DATA / "quests/msq-batch")
         need(len(source) == 724 and 66726 in source and flow.plans.get(66726) is None and
-             routes.keys() == source.keys() - {66726} and len(flow.plans.quests) == 969 and
+             routes.keys() == source.keys() - {66726} and len(flow.plans.quests) == (975 if careers else 969) and
              all(flow.plans.get(q) and routes[q] == source[q] for q in routes),
              "wrong MSQ batch membership, placement or dedicated route")
         # The same profile explicitly loads field 398. Use a known, level-52
@@ -686,7 +703,7 @@ def catalog(folder, only=None):
     cases = {name: {menu.SELECTOR: name} for name in menu.PROFILES}
     cases.update({name: {menu.CONTENT: name} for name in menu.CHAPTER_PROFILES})
     need(len(cases) == len(menu.PROFILES) + len(menu.CHAPTER_PROFILES), "duplicate profile name")
-    need((EARLY.keys() | LATE | THUNDER_CHECKS | {"chapters-batch", "arr-handoff", "tidal-check"}) <= cases.keys(), "missing named service checks")
+    need((EARLY.keys() | LATE | THUNDER_CHECKS | {"chapters-batch", "chapters-jobs", "arr-handoff", "tidal-check"}) <= cases.keys(), "missing named service checks")
     if only:
         need(set(only) <= cases.keys(), "unknown selected profile")
         cases = {name: cases[name] for name in only}
@@ -714,7 +731,7 @@ def catalog(folder, only=None):
         else:
             need(not ({"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM"} & result.keys()), name + " leaked city desk")
         admitted = None
-        if name == "chapters-batch":
+        if name in ("chapters-batch", "chapters-jobs"):
             admitted = check_batch(menu, bf, {**defaults, **request}, result)
         elif name in EARLY or name in LATE or name in THUNDER_CHECKS or name in ("arr-handoff", "tidal-check"):
             admitted = check_plans(menu, bf, name, {**defaults, **request}, result)

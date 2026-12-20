@@ -55,7 +55,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V15_FILES), 1250)
         self.assertEqual(len(v.V16_FILES), 1314)
         self.assertEqual(len(v.V17_FILES), 1316)
-        self.assertEqual(len(v.FILES), 1348)
+        self.assertEqual(len(v.V18_FILES), 1348)
+        self.assertEqual(len(v.FILES), 1361)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -2543,29 +2544,29 @@ class TidalUpgrade(unittest.TestCase):
             cls.pin = v.token(cls.prior)
 
     def test_v17_scope_and_release_report(self):
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertEqual(v.token(dict(profile=v.V18, files=v.V18_FILES, absent=v.ABSENT)),
                          "79f47e1f16451eef442fc8e41778c9674b91c44526bdc0fc6bcb5f4a6b608316")
-        self.assertLess(v.V17_FILES.items(), v.FILES.items())
+        self.assertLess(v.V17_FILES.items(), v.V18_FILES.items())
         self.assertLess(set(v.V17_ABSENT), set(v.ABSENT))
         self.assertEqual(set(self.front), {v.FRONT + "/" + n for n in (
             "content_profile.ps1", "content_profiles.py", "bridge_front.py", "duty_finder.py",
             "event_flow.py", "range_flow.py", "station_flow.py", "quest_trial.py")})
         additions = set(self.new) | {v.FRONT + "/arr_events.py", v.FRONT + "/arr_handoff.py"}
         self.assertEqual(len(additions), 32)
-        self.assertEqual(v.FILES.keys() - v.V17_FILES.keys(), additions)
+        self.assertEqual(v.V18_FILES.keys() - v.V17_FILES.keys(), additions)
         forbidden = {f"{v.CLIENT}/spawns/{prefix}{tail}" for prefix in ("", "encounters/")
                      for tail in ("281.json", "281.hp.json")}
         self.assertEqual(set(v.ABSENT) - set(v.V17_ABSENT), forbidden)
-        with fixture_tree(v.PROFILE, self.new):
+        with fixture_tree(v.V18, self.new):
             current, report = v.review_v17_upgrade(self.OLD, self.pin, RELEASE, self.front)
-            self.assertEqual(current, v.snapshot(RELEASE))
+            self.assertEqual(current, v.snapshot(RELEASE, v.V18))
             self.assertEqual(report["changed"], sorted(self.front))
             self.assertEqual(report["added"], sorted(additions))
             self.assertEqual(report["forbidden"], sorted(forbidden))
             self.assertEqual(report["unchanged"], len(v.V17_FILES) - len(self.front))
             self.assertEqual(report["from"], {"profile": v.V17, "release": self.OLD, "sha256": self.pin,
                                                "files": 1316, "absent": 151})
-            self.assertEqual(report["to"], {"profile": v.PROFILE, "release": RELEASE, "sha256": v.token(current),
+            self.assertEqual(report["to"], {"profile": v.V18, "release": RELEASE, "sha256": v.token(current),
                                              "files": 1348, "absent": 155})
             self.assertNotIn("old:", v.encoded(report))
             self.assertNotIn(str(v.ROOT), v.encoded(report))
@@ -2594,25 +2595,53 @@ class TidalUpgrade(unittest.TestCase):
                 v.upgrade_from_v17(self.OLD, self.pin, RELEASE, self.front)
 
     def test_require_authenticated_v17_and_unchanged_shared_inputs(self):
-        with fixture_tree(v.PROFILE, self.new):
+        with fixture_tree(v.V18, self.new):
             for pin, helpers in (("0" * 64, self.front), (self.pin, {}), (self.pin, {**self.front, v.MIGRATION_STARTUP: b"x"})):
                 with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                     v.review_v17_upgrade(self.OLD, pin, RELEASE, helpers)
         for name in (v.MSQ_BATCH + "/index.json", v.CLIENT + "/travel/room-warps.json"):
-            with fixture_tree(v.PROFILE, {**self.new, name: b"unreviewed"}):
+            with fixture_tree(v.V18, {**self.new, name: b"unreviewed"}):
                 with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                     v.review_v17_upgrade(self.OLD, self.pin, RELEASE, self.front)
 
     def test_reject_partial_or_changed_handoff_and_tidal_sources(self):
         for name in (v.HANDOFF_TABLES[1], v.TIDAL_TABLES[-1]):
-            with fixture_tree(v.PROFILE, {**self.new, name: b"{}\n"}):
+            with fixture_tree(v.V18, {**self.new, name: b"{}\n"}):
                 with self.assertRaisesRegex(v.CheckError, "Unexpected v18 source"):
                     v.upgrade_from_v17(self.OLD, self.pin, RELEASE, self.front)
-        with fixture_tree(v.PROFILE, self.new):
-            doc = v.snapshot(RELEASE)
+        with fixture_tree(v.V18, self.new):
+            doc = v.snapshot(RELEASE, v.V18)
             doc["files"][v.TIDAL_TABLES[0]]["sha256"] = "a" * 64
             with self.assertRaisesRegex(v.CheckError, "Changed table during upgrade"):
                 v._check_v18_data(doc)
+
+
+class QualificationUpgrade(unittest.TestCase):
+    OLD = "v2-aaaa1111bbbb2222"
+
+    def test_v19_coverage_and_pinned_upgrade(self):
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "90c4cefb329f9324cbbf9ddfdec8ffdadec5a015c68d366f7d81bb827a7f4429")
+        self.assertEqual(set(v.FILES) - set(v.V18_FILES), set(v.HW_INPUTS) |
+                         {f"{v.FRONT}/{name}.py" for name in ("hw_quests", "hw_job_view",
+                                                              "chara_lobby", "level_packets")})
+        self.assertEqual(len(set(v.V18_INPUT_CHANGES)), 12)
+        prior = {p: b"prior!" + p.encode() for p in v.V18_INPUT_CHANGES}
+        real = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES)
+        real.update(f"{v.MSQ_BATCH}/{n}.json" for n in ("index", *(k for k, _ in v.MSQ_VERSIONS)))
+        inputs = {k: BindingChecks().read(k) for k in real}
+        with fixture_tree(v.V18, {**inputs, **prior}):
+            pin = v.token(v.snapshot(self.OLD, v.V18))
+        with fixture_tree(v.PROFILE, inputs):
+            self.assertEqual(v.upgrade_from_v18(self.OLD, pin, RELEASE, prior), v.snapshot(RELEASE))
+            with self.assertRaises(v.CheckError):
+                v.upgrade_from_v18(self.OLD, pin, RELEASE, {**prior, v.MIGRATION_STARTUP: b"x"})
+            with self.assertRaises(v.CheckError):
+                v.upgrade_from_v18(self.OLD, pin, RELEASE, {**prior, v.V18_INPUT_CHANGES[0]: b"drift"})
+        for name in (v.HW_INPUTS[1], f"{v.MSQ_BATCH}/3x.json", v.FRONT + "/arr_handoff.py"):
+            with self.subTest(name=name), fixture_tree(v.PROFILE, {**inputs, name: b"drift"}):
+                with self.assertRaises(v.CheckError):
+                    v.upgrade_from_v18(self.OLD, pin, RELEASE, prior)
 
 
 class Index(unittest.TestCase):

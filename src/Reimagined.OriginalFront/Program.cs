@@ -165,11 +165,12 @@ public sealed partial class Bridge : IDisposable
         json.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         var project = a.ProjectRoot;
         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
-        // Isolated review only. The selectable jobs, saves and grants still use the main catalog.
+        // Review only unless a verified OF_HW_JOBS projection is explicitly requested.
         optionalSkillCatalog = OptionalJobCatalog.Load(Path.Combine(project, "data/jobs"));
         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
         if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
         if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
+        var hwJobs = PrepareHeavenswardJobs(project);
         var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
         if (Environment.GetEnvironmentVariable("OF_DOH") == "1") catalog.AttachArtisans(project, itemData);
         var shopPath=Path.Combine(project,"data/original-client/items/shops.json");
@@ -213,6 +214,7 @@ public sealed partial class Bridge : IDisposable
             // Owner 2026-12-08 (AGENTS.md): the Roguelike draft is cancelled; runs carry the original kit (level + job quests), no
             // offers and no automatic picks, for the player and the AI companions alike. OF_FIELD_DRAFT=1 restores the historical
             // draft for reference runs only.
+            HeavenswardProfile = hwJobs,
             OriginalKitRuns = Environment.GetEnvironmentVariable("OF_FIELD_DRAFT") != "1"
         };
         Console.WriteLine($"RULES kit mode: {(runs.OriginalKitRuns ? "original kit (no draft)" : "historical draft (OF_FIELD_DRAFT=1)")}");
@@ -369,7 +371,8 @@ public sealed partial class Bridge : IDisposable
             // The batch includes quest-based currents. The verified table only projects
             // paid completions. It does not authorize travel or create player records.
             if (batch.Routes.Count != 0) runs.AttachFlightProgress(project, Say);
-            quests = batch.Catalog;
+            var hwRoutes=HwJobRoutes.Attach(batch.Catalog,project,hwJobs,zone=>territories.Map(zone)!=null,Say);
+            quests = hwRoutes?.Catalog ?? batch.Catalog;
             runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
             if (disguiseTrial) runs.EnableDisguiseTrial();
@@ -386,6 +389,9 @@ public sealed partial class Bridge : IDisposable
                 ForkTrial = handoff, ForkCorpses = handoff ? HandoffCorpses : null,
                 BanquetTrial = handoff,
                 JobEvents = jobEvents,
+                HwJobs = hwRoutes==null ? null : new HwJobBridge(hwRoutes,runs,Op,zone=>territories.Map(zone)!=null,
+                    () => (territory, !CanChangeHeavenswardWeapon() ? null :
+                        StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null))),
                 Batch = batch.Routes.Count == 0 ? null : new MsqBatchBridge(batch, zone => territories.Map(zone) != null,
                     () => (territory, !clientReady || InDuty || deathReturning || fields.InCombat(CharacterId) ||
                         !fields.RubySiteReady(CharacterId)
@@ -540,6 +546,7 @@ public sealed partial class Bridge : IDisposable
         runs.OriginalSoulCrystals = Environment.GetEnvironmentVariable("OF_SOUL_CRYSTALS") == "1"
             && Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0";
         if (runs.OriginalSoulCrystals) inventory.SoulChange = ChangeSoulCrystal;
+        if (hwJobs != null) inventory.HeavenswardWeapon = ChangeHeavenswardWeapon;
         if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, E27.CraftingRunsPort.TryAttach(runs, project, Say), Op, Say);
         if (Environment.GetEnvironmentVariable("OF_ADAPT_MAIL") == "1") mailHost = new MailHost(runs, Op, Say, absorbStore: Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_STORE") == "1");   // adapt-mail HOOK
         if (E27.RepairMateriaHost.SwitchOn)
@@ -780,7 +787,12 @@ public sealed partial class Bridge : IDisposable
         Console.WriteLine($"LEVEL HP: {doc.RootElement.GetProperty("rule").GetString()} ({doc.RootElement.GetProperty("tier").GetString()}) for {table.Count} jobs; THM Lv24 {table["THM"][23]}, Lv35 {table["THM"][34]}");
         return (job, level) =>
         {
-            if (!table.TryGetValue(job, out var row)) return 1000;
+            if (!table.TryGetValue(job, out var row))
+            {
+                if (job is "MCH" or "DRK" or "AST" && resolve() is { } stats && stats.Knows(job, level))
+                    return stats.HpFor(job, level, stats.BaseAttributes(job, level, 0)["VIT"]);
+                return 1000;
+            }
             if (level > row.Length && resolve() is { } pipeline)
             {
                 int effective = pipeline.StatLevel(level);
@@ -1073,7 +1085,7 @@ public sealed partial class Bridge : IDisposable
 
     private void EnterTerritory(int id)
     {
-        if (id != territory) questHost?.ResetMoogleEscort();
+        if (id != territory) { questHost?.ResetMoogleEscort(); questHost?.HwJobs?.Reset(); }
         townPositionOwner = null;
         if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
         var beforeResume = runs.GetCharacter(Owner, CharacterId);
@@ -2463,7 +2475,7 @@ public sealed partial class Bridge : IDisposable
 
     private void Request(int seq, int actionId, string? target)
     {
-        if (!abilityByAction.TryGetValue(actionId, out var ability))
+        if (!TryPlayerAbility(actionId, out var ability))
         {
             Emit(new { type = "result", seq, actionId, accepted = false, reason = "no-rule-ability" });
             return;
@@ -2484,7 +2496,7 @@ public sealed partial class Bridge : IDisposable
     {
         var seq = (int)m["seq"]!; var actionId = (int)m["actionId"]!;
         var clientT = (double?)m["clientT"] ?? 0;
-        if (!fields.Present(CharacterId) || !abilityByAction.TryGetValue(actionId, out var ability))
+        if (!fields.Present(CharacterId) || !TryPlayerAbility(actionId, out var ability))
         { Emit(new { type = "confirmed", seq, actionId, accepted = false, reason = "no-rule-ability" }); return; }
         var world = fields.WorldOf(CharacterId);
         var (result, instance) = world.ConfirmIntent(CharacterId, ability, (string?)m["target"]);
@@ -3664,6 +3676,7 @@ public sealed partial class Bridge : IDisposable
             questHost?.ResetMoogleEscort();
             if (fields.Present(CharacterId)) fields.Leave(CharacterId, "original-front-select", tick);
             if (wantAllies) { wantAllies = false; Say("allies leave: another character was selected"); }
+            questHost?.HwJobs?.Reset();
             CharacterId = id;
         }
         var created = false;
@@ -4745,6 +4758,7 @@ public sealed partial class Bridge : IDisposable
                     {
                         questHost?.ResetMoogleEscort();
                         questHost?.ArtisanHandIns?.ResetSession();
+                        questHost?.HwJobs?.Reset();
                         activities.ResetSession();
                     }
                     Console.WriteLine("FRONT connected");

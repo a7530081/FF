@@ -9,9 +9,13 @@ HERE = Path(__file__).resolve().parent
 if not (HERE / 'msq_batch.py').is_file():
     # Isolated review copy: resolve compiler imports from this project only.
     sys.path.insert(0, str(HERE.parents[3] / 'tools/quest_routes'))
+    for folder in ('msq27-steps', 'msq27-rewards'):
+        sys.path.insert(0, str(HERE.parent / folder))
 sys.path.insert(0, str(HERE))
 import msq_batch as batch
 import msq_sites as sites
+import msq_steps
+import msq_rewards
 
 
 def context(q=67120):
@@ -63,7 +67,7 @@ class SiteTests(unittest.TestCase):
                     if seq == 255 and len(scenes) == 2:
                         self.assertEqual(site['clips'], [scenes[0] + 1])
                     plans[seq, len(scenes)] += 1
-        self.assertEqual(plans, {(0, 0): 1, (0, 1): 2, (0, 2): 698, (0, 3): 23,
+        self.assertEqual(plans, {(0, 0): 1, (0, 1): 2, (0, 2): 692, (0, 3): 29,
                                  (255, 0): 105, (255, 1): 594, (255, 2): 25})
 
     def test_reserved_escort_never_shadows_dedicated_path(self):
@@ -285,6 +289,83 @@ class SiteTests(unittest.TestCase):
         for q in (67146, 67151, 67177, 67202, 67204, 67695, 67886, 68721, 68848, 69213, 69932, 69996):
             with self.subTest(q=q):
                 self.assertEqual(sites.make_report(context(q))['op'], 'blocked')
+
+    def test_reviewed_tails_require_every_local_clip_in_original_order(self):
+        expected = {67155: [822], 67184: [871], 67185: [872, 873], 67772: [1145, 1146, 1147],
+                    67776: [1152], 67779: [1173], 67879: [1257], 67881: [1258], 67883: [1261],
+                    67886: [1268], 67892: [1305], 68505: [1626], 69601: [2489], 70441: [3316]}
+        self.assertEqual(set(expected), set(sites._REVIEWED_TAILS))
+        for q, clips in expected.items():
+            with self.subTest(q=q):
+                ctx = context(q)
+                seq, actor, instance, territory, n, _ = sites._REVIEWED_TAILS[q]
+                stage = sites.make_offer(ctx) if not seq else msq_steps.make_steps(ctx)[seq - 1]
+                self.assertFalse(stage['block'])
+                site, = stage['sites']
+                self.assertEqual(binding(site)[:4], ['npc', actor, instance, territory])
+                self.assertEqual(site['scenes'], [n - 1, n] if seq else [0, 1, 2])
+                self.assertEqual(site['clips'], [n])
+                self.assertEqual(sites.validate_site(ctx, *binding(site)), site)
+                calls = sites._script(ctx)[n]
+                self.assertEqual([v['cutsceneIds'][0] for v in calls if v['method'] == 'PlayCutScene'], clips)
+                calls.remove(next(v for v in calls if v['method'] == 'PlayCutScene'))
+                with self.assertRaisesRegex(ValueError, 'site-tail-clip'):
+                    sites.validate_site(ctx, *binding(site))
+
+    def test_unassigned_tail_never_consumes_an_alternative_hook_or_teleport(self):
+        ctx = context(67184)
+        ctx['definition']['sceneDispatch']['warpScenes'].append(2)
+        self.closed(sites.make_offer(ctx), 'site-tail-owner')
+        ctx = context(67185)
+        ctx['story']['questParams'] = [v for v in ctx['story']['questParams'] if v['value'] != 873]
+        self.closed(sites.make_offer(ctx), 'site-clip-unbound')
+        ctx = context(67779)
+        it = next(v for v in ctx['dispatch']['interactions'] if v['sequence'] == 255)
+        it['scenes'].append(dict(scene=2))
+        self.closed(sites.make_offer(ctx), 'site-tail-owner')
+        ctx = context(67772)
+        hook = ctx['raw']['hooks']['IsAcceptEvent']['steps']
+        matched = next(v for v in hook if 'SEQ_0 and p3 == ACTOR0' in v.get('condition', '') and v['args'] == [True])
+        matched['condition'] = 'other and ' + matched['condition']
+        self.closed(sites.make_offer(ctx), 'site-tail-guard')
+
+    def test_tail_must_return_empty_and_cannot_move_or_choose(self):
+        for method in ('Menu', 'LoadMovePosition', 'QuestReward', 'NpcTrade', 'ContinueEventBGMUntilWarp'):
+            ctx = context(67184)
+            instruction(ctx, 2, 'PlayBGM')['method'] = method
+            self.closed(sites.make_offer(ctx), 'site-tail-script')
+        ctx = context(69601)
+        instruction(ctx, 16, 'return')['args'] = [1]
+        self.assertEqual(msq_steps.make_steps(ctx)[3]['op'], 'blocked')
+        ctx = context(70441)
+        instruction(ctx, 12, 'PlayCutScene')['condition'] = 'other'
+        self.assertEqual(msq_steps.make_steps(ctx)[2]['op'], 'blocked')
+
+    def test_same_actor_story_and_reward_are_distinct_interactions(self):
+        ctx = context(68505)
+        talk = msq_steps.make_steps(ctx)[2]
+        report = sites.make_report(ctx)
+        self.assertEqual((talk['op'], talk['seq'], talk['sites'][0]['scenes']), ('talk', 3, [5, 6]))
+        self.assertEqual((report['op'], report['seq'], report['sites'][0]['scenes']), ('complete', 255, [7]))
+        self.assertEqual(binding(talk['sites'][0])[:4], binding(report['sites'][0])[:4])
+        ctx['definition']['receiver']['levelRow'] += 1
+        self.assertEqual(msq_steps.make_steps(ctx)[2]['op'], 'blocked')
+
+    def test_full_candidate_coverage_still_requires_closed_gaps(self):
+        for q in (67184, 67185, 67779, 68505, 69601, 70441):
+            with self.subTest(q=q):
+                ctx = context(q)
+                row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))
+                self.assertFalse(any(stage['block'] for stage in row['steps']))
+                self.assertEqual({n for st in row['steps'] for a in st['sites'] for n in a['clips']},
+                                 batch.movie_scenes(ctx))
+        for q, unresolved in ((67171, 3), (67172, 2), (67776, 26), (68501, 4), (68608, 9), (67886, 17)):
+            with self.subTest(q=q):
+                ctx = context(q)
+                row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))
+                self.assertTrue(row['steps'][-1]['block'])
+                self.assertIn(unresolved, batch.movie_scenes(ctx))
+                self.assertNotIn(unresolved, {n for st in row['steps'] for a in st['sites'] for n in a['clips']})
 
 
 if __name__ == '__main__':

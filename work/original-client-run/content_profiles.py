@@ -1061,7 +1061,10 @@ def _arr(env):
 CONTENT = "OF_CONTENT_PROFILE"
 _BATCH_PROFILE = "chapters-batch"
 _BATCH_SWITCH = "OF_MSQ_BATCH"
-CHAPTER_PROFILES = ("chapters", "chapters-scenes", _BATCH_PROFILE)
+_JOB_PROFILE = "chapters-jobs"
+_JOB_SWITCHES = dict(OF_HW_JOBS="1", OF_HW_ENTRY="1", OF_HW_QUALIFICATION="1", OF_HW_QUESTS="1",
+                     OF_OPTIONAL_JOBS="MCH,DRK,AST", OF_CLASS_CHANGE="1", OF_SOUL_CRYSTALS="1")
+CHAPTER_PROFILES = ("chapters", "chapters-scenes", _BATCH_PROFILE, _JOB_PROFILE)
 _CHAPTER_BASE = dict.fromkeys(("OF_" + name for name in """
 EXPANSION_ROUTES EXPANSION_TERRAIN SCENES_NEW E27_EXPANSION_NPCS E27_HW_398
 QUEST_ALLOW_HANDOVER QUEST_ITEM_RECEIPTS QUEST_VARS QUEST_REPORT_TRADE QUEST_EMOTE
@@ -1069,7 +1072,7 @@ HW_SUPPLY_397 HW_PATROL_401 QUEST_EOBJ QUEST_EOBJ_SPAWN QUEST_EVENT_ENEMIES
 """.split()), "1")
 _CHAPTER_BASE[_LOCK] = "0"
 _CHAPTER_KEYS = frozenset(_CHAPTER_BASE) | {"OF_EXPANSION_QUEST_TRIAL", "OF_EXPANSION_SCENE_PROOF"}
-CHAPTER_KEYS = _CHAPTER_KEYS | {_BATCH_SWITCH}
+CHAPTER_KEYS = _CHAPTER_KEYS | {_BATCH_SWITCH} | set(_JOB_SWITCHES)
 
 
 def _check_batch_manifest():
@@ -1110,16 +1113,26 @@ def _chapters(env):
         raise ValueError("Unknown chapter profile")
     wanted = dict(_CHAPTER_BASE)
     # Reuse the reviewed selection. The scene gate owns the extra routes in both catalogs.
-    proof = mode in ("chapters-scenes", _BATCH_PROFILE)
+    proof = mode in ("chapters-scenes", _BATCH_PROFILE, _JOB_PROFILE)
     wanted[expansion_quests.SWITCH] = ",".join(str(i) for i in expansion_quests.ALLOWED
                                                 if proof or i not in expansion_quests.proof.QUESTS)
     wanted[expansion_quests.proof.SWITCH] = str(int(proof))
     if wanted.keys() != _CHAPTER_KEYS or not _exists("quests/expansion-routes.json"):
         raise ValueError("Chapter index is unavailable")
-    if mode == _BATCH_PROFILE:
+    if mode in (_BATCH_PROFILE, _JOB_PROFILE):
         if any(wanted.get(key) != "1" for key in ("OF_SCENES_NEW", "OF_E27_EXPANSION_NPCS", "OF_EXPANSION_TERRAIN")):
             raise ValueError("Incomplete chapter batch")
         wanted[_BATCH_SWITCH] = "1"
+    if mode == _JOB_PROFILE:
+        if any(k.upper() == SELECTOR and env[k] for k in env):
+            raise ValueError("Job qualification needs a standalone chapter selection")
+        for raw in env:
+            key = raw.upper()
+            if (key in _JOB_SWITCHES.keys() - set(local_services.SYSTEMS)
+                    or key in ("OF_FIELD_DRAFT", "OF_QUEST_EXP_V0") and env[raw] not in ("", "0")
+                    or key in ("OF_PLAYER_STATS", "OF_LEVEL_HP") and env[raw] not in ("", "1")):
+                raise ValueError("Conflicting career qualification option")
+        wanted.update(_JOB_SWITCHES)
     guarded = {}
     for raw in env:
         k = raw.upper()
@@ -1135,7 +1148,7 @@ def _chapters(env):
             if k in guarded or k in wanted and env[raw] not in (wanted[k], ""):
                 raise ValueError("Conflicting chapter setting")
             guarded[k] = env[raw]
-        elif mode == _BATCH_PROFILE and (k.startswith(("OF_MSQ_", "OF_MOOGLE_", "OF_HW_"))
+        elif mode in (_BATCH_PROFILE, _JOB_PROFILE) and (k.startswith(("OF_MSQ_", "OF_MOOGLE_", "OF_HW_"))
                                          or k in _LATE_FLAGS or k in (_TITAN, _BRAY)):
             raise ValueError("Unsupported manual batch setting")
         elif k.startswith(("OF_TEST_", "OF_SELFTEST_", "OF_EXPANSION_")):

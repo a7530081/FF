@@ -1,10 +1,11 @@
 #requires -Version 7.0
 # No caller-supplied profile, save path, network endpoint or authorization override.
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='Quest')]
 param(
     [Parameter(Mandatory)][ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
-    [Parameter(Mandatory)][ValidateRange(65536,99999)][int]$Quest,
-    [ValidateRange(0,255)][int]$Seq
+    [Parameter(Mandatory,ParameterSetName='Quest')][ValidateRange(65536,99999)][int]$Quest,
+    [Parameter(ParameterSetName='Quest')][ValidateRange(0,255)][int]$Seq,
+    [Parameter(Mandatory,ParameterSetName='Jobs')][switch]$Jobs
 )
 $ErrorActionPreference='Stop'
 $goal = if ($PSBoundParameters.ContainsKey('Seq')) { "$Seq" } else { '-' }
@@ -86,6 +87,12 @@ try {
         if ((Get-FileHash -LiteralPath (Join-Path $bin $file)).Hash -ne $assemblies[$file]) {
             throw "Test binary differs from package for $file"
         }
+    }
+    if ($Jobs) {
+        Write-Output $dir.Name
+        & $net $dll $Stage jobs
+        if ($LASTEXITCODE) { throw "Job check failed. See $($dir.Name)/hw-job.log" }
+        return
     }
     & $net $dll @($Stage,"$Quest",$goal,"$($watch.ElapsedMilliseconds)")
     if($LASTEXITCODE){throw "Focus check failed. See $($dir.Name)/focus.log"}

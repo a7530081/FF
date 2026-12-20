@@ -197,6 +197,14 @@ def client_select_json(rec, world_name, class_job, level, territory, look):
 EXP_INDEX = {}      # ClassJob row -> ExpArrayIndex, filled from charamake-tc.json by CharaLobby (jobs map to their class)
 
 
+_HW_CLASSES = {}
+if os.environ.get('OF_HW_JOBS') == '1':
+    import hw_job_view
+    _HW_CLASSES = hw_job_view.classes()
+    CLASSJOB_BY_ABBR.update({row['abbreviation']: cls for cls, row in _HW_CLASSES.items()})
+    EXP_INDEX.update({cls: row['expArrayIndex'] for cls, row in _HW_CLASSES.items()})
+
+
 def rec_class_row(class_job):
     return JOB_PARENT.get(class_job, class_job)
 
@@ -332,6 +340,9 @@ class CharaLobby:
             territory = sp['territory'] if sp else 130
         look = starter_look(self.tc, class_job, rec['race'], rec['gender'])
         cls = self.tc['startingClasses'].get(str(rec_class_row(class_job)), {})
+        if class_job in _HW_CLASSES:
+            look, weapon = hw_job_view.appearance(class_job, careers[rec['careerCharacterId']])
+            cls = dict(_HW_CLASSES[class_job], weapon={'itemRow': weapon})
         return dict(rec=rec, content_id=int(rec['contentId'], 16), actor_id=int(rec['actorId'], 16), class_job=class_job,
                     exp_index=cls.get('expArrayIndex', EXP_INDEX.get(rec_class_row(class_job), 0)), level=level, territory=territory,
                     start=sp, look=look, career_exists=cv is not None, job_abbr=cls.get('abbreviation'),

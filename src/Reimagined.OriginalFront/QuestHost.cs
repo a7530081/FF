@@ -107,6 +107,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal Func<int,string?,ExpansionQuestSite?>? ExpansionEmote { get; init; }
     public IQuestDelivery? ArtisanHandIns { get; init; }
     internal MsqBatchBridge? Batch { get; init; }
+    internal HwJobBridge? HwJobs { get; init; }
     public IJobEventRoute? JobEvents { get; init; }
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
         (zone is 129 or 132 or 133 or 212 ? TownPosition?.Invoke() : null);
@@ -2649,8 +2650,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 case "quest-op":
                 {
                     var q = I("questId"); var npc = I("npc");
+                    if (name=="hw-begin")
+                        return HwJobs?.Begin(ctx,q,m) ?? new {type="quest-result",ctx,op=name,questId=q,accepted=false,reason="hw-disabled"};
                     var o = name switch
                     {
+                        _ when HwJobs is {} hw && HwJobRoutes.Owns(q) => hw.Dispatch(q,name,m),
                         _ when Batch is {} batch && batch.Contains(q) => batch.Dispatch(runs,op,q,name,m),
                         _ when q==66897 => LeviathanAction(name,m),
                         "duty-cleared" when I("cfcId")==72 && runs.LeviathanRouteReady && LeviathanAt!=null &&
@@ -3155,6 +3159,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         ids.Contains(QuestContest.Quest) ||
                         ids.Contains(QuestContest.Prerequisite) && runs.QuestContestReady ||
                         Batch is { } batch && ids.Any(batch.Protects) ||
+                        HwJobs!=null && ids.Any(HwJobRoutes.Protected) ||
                         JobEvents is { } events && ids.Any(events.BlocksGrant) ||
                         ArtisanHandIns is { } handIns && ids.Any(handIns.BlocksGrant) ||
                         ids.Any(runs.ProtectsCompiledGrant) ||

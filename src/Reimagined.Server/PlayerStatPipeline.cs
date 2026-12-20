@@ -40,7 +40,7 @@ public sealed partial class PlayerStatPipeline
         [1] = "STR", [2] = "DEX", [3] = "VIT", [4] = "INT", [5] = "MND", [6] = "PIE", [19] = "Tenacity", [21] = "Defense", [22] = "DirectHit",
         [24] = "MagicDefense", [27] = "CriticalHit", [44] = "Determination", [45] = "SkillSpeed", [46] = "SpellSpeed",
     };
-    private static readonly Dictionary<string, string> MainOf = new(StringComparer.Ordinal)
+    private readonly Dictionary<string, string> MainOf = new(StringComparer.Ordinal)
     {
         ["GLA"] = "STR", ["PGL"] = "STR", ["MRD"] = "STR", ["LNC"] = "STR", ["PLD"] = "STR", ["MNK"] = "STR", ["WAR"] = "STR", ["DRG"] = "STR",
         ["ARC"] = "DEX", ["BRD"] = "DEX", ["ROG"] = "DEX", ["NIN"] = "DEX", ["THM"] = "INT", ["BLM"] = "INT", ["ACN"] = "INT", ["SMN"] = "INT",
@@ -66,7 +66,7 @@ public sealed partial class PlayerStatPipeline
     /// <summary>k_ref(job, L): the at-level reference damage per potency the output scale divides by (level-health.json).</summary>
     public double ReferenceK(string job, int level)
     {
-        if (level < 1 || !kRef.TryGetValue(job, out var kr)) return 0;
+        if (level < 1 || !WithinReviewedLevels(job, level) || !kRef.TryGetValue(job, out var kr)) return 0;
         // Above the last weapon reference keep the same denominator as field growth:
         // MonsterLevelScale.G also stops at Lv50. Do not silently reset all gear to x1.
         if (level > kr.Length && kr.Length == OriginalCap && level <= PlayableLevelCap) return kr[^1];
@@ -86,7 +86,7 @@ public sealed partial class PlayerStatPipeline
         capLevel.TryGetValue(itemLevel, out var lv) && lv.TryGetValue(param, out var raw) && capPercent.TryGetValue(param, out var pc) && pc.TryGetValue(slotCat, out var pct)
             ? (int)Math.Round(raw * pct / 1000.0, MidpointRounding.AwayFromZero) : 0;
 
-    public bool Knows(string job, int level) => mods.ContainsKey(job) && levels.ContainsKey(level);
+    public bool Knows(string job, int level) => WithinReviewedLevels(job, level) && mods.ContainsKey(job) && levels.ContainsKey(level);
 
     public static PlayerStatPipeline? Load(string project)
     {
@@ -140,6 +140,7 @@ public sealed partial class PlayerStatPipeline
     /// <summary>Max HP from a VIT value (the formula alone; used by the Lv90 screenshot test vector).</summary>
     public int HpFor(string job, int level, int vit)
     {
+        if (!WithinReviewedLevels(job, level)) throw new ArgumentOutOfRangeException(nameof(level));
         var l = levels[level];
         return (int)Math.Floor(l.LevelHp * mods[job]["HP"] / 100.0) + (int)Math.Floor((vit - l.Main) * (tanks.Contains(job) ? l.KTank : l.KOther));
     }
@@ -147,6 +148,7 @@ public sealed partial class PlayerStatPipeline
     /// <summary>Naked attributes (level x ClassJob modifier + tribe delta). tribe 0 = no delta.</summary>
     public Dictionary<string, int> BaseAttributes(string job, int level, int tribe)
     {
+        if (!WithinReviewedLevels(job, level)) throw new ArgumentOutOfRangeException(nameof(level));
         var l = levels[level]; var m = mods[job];
         var delta = tribes.GetValueOrDefault(tribe);
         return Attrs.ToDictionary(a => a, a => (int)Math.Floor(l.Main * m[a] / 100.0) + (delta?.GetValueOrDefault(a) ?? 0), StringComparer.Ordinal);

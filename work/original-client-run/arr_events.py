@@ -46,7 +46,9 @@ def snapshot(q, entry, active):
 
 def attach(flow):
     plans = flow.plans
-    if any(plans.get(q) for q in config.IDS):
+    # Batch owns its projected definitions, including replies for overlapping ARR IDs.
+    batch = getattr(plans, 'msq_runtime', None)
+    if any(plans.get(q) and (batch is None or q not in batch) for q in config.IDS):
         # Retain the guard even if a required switch is disabled after login.
         plans.arr_events = Handoff(plans)
 
@@ -140,7 +142,8 @@ class Handoff:
         self.receipt = None
 
     def __contains__(self, q):
-        return type(q) is int and q in SCENES
+        batch = getattr(self.plans, 'msq_runtime', None)
+        return type(q) is int and q in SCENES and (batch is None or q not in batch)
 
     def _qualified(self, m, q):
         plan = self.plans.get(q)

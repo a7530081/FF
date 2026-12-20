@@ -29,6 +29,7 @@ import expansion_quests
 import unlock_routes
 import artisan_routes
 import msq_runtime
+import hw_quests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRIAL_DIR = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'trial')
@@ -60,7 +61,7 @@ def ids():
     requested = os.environ.get(SWITCH)
     if not requested:
         return out
-    reserved = set(expansion_quests.reserved_ids()) | msq_runtime.reserved_ids()
+    reserved = set(expansion_quests.reserved_ids()) | msq_runtime.reserved_ids() | hw_quests.ALLOWED
     for x in requested.split(','):
         x = x.strip()
         if (x.isdigit() and int(x) not in out and int(x) not in _OFFLINE_DUTIES
@@ -71,7 +72,7 @@ def ids():
 
 
 def enabled():
-    return bool(ids() or expansion_quests.ids() or unlock_routes.ids() or artisan_routes.ids() or msq_runtime.enabled())
+    return bool(ids() or expansion_quests.ids() or unlock_routes.ids() or artisan_routes.ids() or msq_runtime.enabled() or hw_quests.enabled())
 
 
 def load(qid, root=None):
@@ -489,6 +490,7 @@ def apply(plans, log=None, root=None):
         added.extend(unlock_routes.apply(plans, log))
         added.extend(artisan_routes.apply(plans, log))
         added.extend(msq_runtime.apply(plans, log))
+        added.extend(hw_quests.apply(plans, log))
     want = ids()
     if not want:
         return added

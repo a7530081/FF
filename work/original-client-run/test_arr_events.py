@@ -103,6 +103,17 @@ class ArrStationTests(unittest.TestCase):
     def move(self, b, pos):
         rg.on_pos(b, pos, 100.0, self.ranges)
 
+    def test_overlapping_batches_keep_ownership(self):
+        plans = SimpleNamespace(get=lambda q: True, msq_runtime=set(config.IDS))
+        arr.attach(SimpleNamespace(plans=plans))
+        self.assertFalse(hasattr(plans, 'arr_events'))
+        plans.msq_runtime.remove(65900)
+        arr.attach(SimpleNamespace(plans=plans))
+        self.assertIn(65900, plans.arr_events)
+        self.assertNotIn(65901, plans.arr_events)
+        plans.msq_runtime.add(65900)
+        self.assertNotIn(65900, plans.arr_events)
+
     def test_registered_steps(self):
         self.assertEqual(set(self.plans.quests), set(config.IDS))
         stats = Counter()

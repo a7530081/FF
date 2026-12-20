@@ -22,6 +22,7 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
     public Func<bool>? ArtisanWindow { get; set; }
     public Action<InventoryOutcome>? ArtisanChanged { get; set; }
     public Func<InventoryRequest, InventoryOutcome>? SoulChange { get; set; }
+    public Func<InventoryRequest, InventoryOutcome?>? HeavenswardWeapon { get; set; }
     public bool SafeReceipt { get; init; } = Environment.GetEnvironmentVariable("OF_INVENTORY_RECEIPT") == "1";
 
     public static CharacterAppearance? StarterAppearance(JsonObject message, bool enabled)
@@ -55,6 +56,8 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         {
             if (runs.OriginalSoulCrystals && SoulChange != null && RunService.TouchesSoul(request))
                 return Result(ctx, name, SoulChange(request));
+            if (RunService.TouchesMainHand(request) && HeavenswardWeapon?.Invoke(request) is { } transaction)
+                return Result(ctx, name, transaction);
             if (RunService.TouchesMainHand(request) && runs.ArtisanToolSource(op("artisan-probe"), request) is { } previous)
             {
                 var changed = runs.ArtisanToolChange(op("artisan-equip"), request, ArtisanWindow?.Invoke() == true);

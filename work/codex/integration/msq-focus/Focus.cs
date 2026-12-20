@@ -8,7 +8,7 @@ using Reimagined.Runs;
 
 internal static class FocusLauncher
 {
-    public static int Main(string[] args)=>Probe.FocusMain(args);
+    public static int Main(string[] args)=>args is [var stage,"jobs"] ? Probe.CheckJobs(stage) : Probe.FocusMain(args);
 }
 
 internal static partial class Probe

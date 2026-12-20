@@ -91,7 +91,11 @@ def base_attributes(level, class_job=7, tribe=None):
     1..50). tribe=None adds no racial bonus (implementation_choice); pass the character's Tribe row id to add it."""
     t = table()
     main = _level_row(level)['main']
-    mods = t['classJobs'][str(class_job)]['modifiers']
+    if class_job in (31, 32, 33) and os.environ.get('OF_HW_JOBS') == '1':
+        import hw_job_view
+        mods = hw_job_view.classes()[class_job]['modifiers']
+    else:
+        mods = t['classJobs'][str(class_job)]['modifiers']
     bonus = t['tribes'][str(tribe)] if tribe is not None else {}
     return {a: math.floor(main * mods[a] / 100) + bonus.get(a, 0) for a in ('STR', 'DEX', 'VIT', 'INT', 'MND', 'PIE')}
 
@@ -107,7 +111,7 @@ def stat_values(level, hp, mp, class_job=7, tribe=None):
         v[k] = sub                                         # ParamGrow BaseSpeed (+8): the client's own reference value
     v['Determination'] = row['main']                       # REFERENCE Sapphire: determination = MAIN (not SUB)
     v['AttackPower'] = v['STR']                            # REFERENCE Sapphire (STR unless ROG/ARC/MCH); INFERRED for THM
-    v['AttackMagicPotency'] = v['INT']                     # REFERENCE Sapphire
+    v['AttackMagicPotency'] = v['MND'] if class_job == 33 else v['INT']                     # REFERENCE Sapphire
     v['HealingMagicPotency'] = v['MND']                    # REFERENCE Sapphire
     v['Haste'] = 100                                       # REFERENCE Sapphire; MEASURED 0 makes every cast instant
     o = STAT_OVERRIDE

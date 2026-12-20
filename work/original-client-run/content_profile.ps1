@@ -151,7 +151,16 @@ function Get-ProjectContentOverlay {
             $specific += @{OF_DUTY_CASTRUM_TRIAL='1'; OF_DUTY_PRAETORIUM_TRIAL='1'; OF_DUTY_ULTIMA_TRIAL='1'; OF_QB5061='1'}
         }
     }
+    $career = $env:OF_CONTENT_PROFILE -ceq 'chapters-jobs'
+    $jobs = @{OF_HW_JOBS='1'; OF_HW_ENTRY='1'; OF_HW_QUALIFICATION='1'; OF_HW_QUESTS='1';
+        OF_OPTIONAL_JOBS='MCH,DRK,AST'; OF_CLASS_CHANGE='1'; OF_SOUL_CRYSTALS='1'}
     foreach ($entry in $settings.PSObject.Properties) {
+        if ($career -and $jobs.ContainsKey($entry.Name)) {
+            if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
+                $entry.Value -cne $jobs[$entry.Name]) { throw 'Unexpected career option.' }
+            $overlay.Add($entry.Name,$entry.Value)
+            continue
+        }
         if (($observation -or $followup -or $thunder -or $tidal -or $story) -and $specific.ContainsKey($entry.Name)) {
             if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
                 $entry.Value -cne $specific[$entry.Name]) { throw 'Unexpected duty option.' }
@@ -184,7 +193,16 @@ function Get-ProjectContentOverlay {
         elseif ($followup) { Write-Host "Selected follow-up duty check $($env:OF_ARR_PROFILE)" }
         else { Write-Host "Selected first duty check $($env:OF_ARR_PROFILE)" }
     }
-    if ($env:OF_CONTENT_PROFILE -ceq 'chapters-batch') {
+    if ($career) {
+        if ($env:OF_ARR_PROFILE) { throw 'Use one standalone chapter selection.' }
+        foreach ($key in $jobs.Keys) {
+            $actual = if ($overlay.ContainsKey($key)) { $overlay[$key] }
+                      else { [Environment]::GetEnvironmentVariable($key,'Process') }
+            if ($actual -cne $jobs[$key]) { throw "Incomplete career option: $key" }
+        }
+        Assert-ProjectChapterBatch -Overlay $overlay
+        Write-Host 'Selected chapter profile chapters-jobs'
+    } elseif ($env:OF_CONTENT_PROFILE -ceq 'chapters-batch') {
         Assert-ProjectChapterBatch -Overlay $overlay
         Write-Host 'Selected chapter profile chapters-batch'
     } elseif ($overlay.ContainsKey('OF_MSQ_BATCH')) { throw 'Unexpected chapter batch.' }

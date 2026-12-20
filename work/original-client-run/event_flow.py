@@ -324,6 +324,9 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
         arr_events.snapshot(q, e, self.active[q])
+        if q in (67232, 67548) and os.environ.get('OF_HW_QUESTS') == '1':
+            counters = e.get('counters') or {}
+            self.active[q]['hwSeen'] = counters.get('hwSeen', 0) if isinstance(counters, dict) else None
         if q == 67128:
             self.active[q]['patrolMask'] = e.get('patrolMask', 0 if e.get('seq') == 1 else None)
 
@@ -689,7 +692,7 @@ def unsupported_capabilities(q):
 
 
 def _trial_route(plans, qid):
-    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
+    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events', 'hw_quests'):
         routes = getattr(plans, name, None)
         if routes is not None and qid in routes:
             return routes
@@ -709,6 +712,9 @@ def _available(plans, mirror, qid):
     handoff = getattr(plans, 'arr_events', None)
     if handoff is not None and qid in handoff:
         return handoff.eligible(mirror, qid)
+    hw = getattr(plans, 'hw_quests', None)
+    if hw is not None and qid in hw:
+        return hw.eligible(mirror, qid)
     batch = getattr(plans, 'msq_runtime', None)
     if batch is not None and qid in batch:
         return batch.eligible(mirror, qid)
@@ -3745,6 +3751,9 @@ class EventFlow:
         now = time.monotonic() if now is None else now
         step = Step()
         for s in list(self.open.values()):
+            if s.ctx.get('hw_phase') == 'playing' and now - s.ctx['hw_started'] >= 1200:
+                self._finish(s, step, result=0)
+                continue
             if s.waiting == 'return' and self._cur_is_cutscene(s) and now - getattr(s, 'return_since', now) > SCENE_RETURN_WAIT_S:
                 waited = now - getattr(s, 'return_since', now)
                 if CUTSCENE_HARD_LIMIT_S > 0 and waited > CUTSCENE_HARD_LIMIT_S:
@@ -3764,6 +3773,8 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
+        if handler in self.open and handler in getattr(self.plans, 'hw_quests', ()):
+            return step
         if handler in self.open and (handler in getattr(self.plans, 'msq_runtime', ())
                                      or handler in getattr(self.plans, 'arr_events', ())):
             return step
@@ -4253,7 +4264,14 @@ class EventFlow:
         """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
         step = Step()
         t = msg.get('type')
-        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
+        hw = getattr(self.plans, 'hw_quests', None)
+        if hw is None and (msg.get('op') == 'hw-begin' or msg.get('questId') in (67645, 67232, 67646, 67589, 67659, 67548)
+                           or isinstance(msg.get('entry'), dict) and msg['entry'].get('quest') in (67645, 67232, 67646, 67589, 67659, 67548)):
+            step.ignored_reply = True
+            return step
+        if hw is not None and hw.begin_reply(self, msg, step):
+            return step
+        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events', 'hw_quests'):
             routes = getattr(self.plans, name, None)
             if routes is not None and not routes.matches_reply(self, msg):
                 step.ignored_reply = True

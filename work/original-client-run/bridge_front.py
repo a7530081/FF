@@ -1357,7 +1357,7 @@ class BridgeConn(e3.E3):
         if step.ignored_reply:
             return
         if m.get('type') == 'quest-result' and m.get('op') == 'complete' and m.get('accepted') is True:
-            for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
+            for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events', 'hw_quests'):
                 routes = getattr(self.evflow.plans, prop, None)
                 if routes is not None and m.get('questId') in routes:
                     routes.sync_inventory(self.evflow, m)

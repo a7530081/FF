@@ -538,6 +538,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("accept", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("accept", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("accept",questId,"hw-site-required");
         var log = LogOf(career);
         if (questId==66897 && (leviathanSite || !q.OfflineLeviathan) &&
             (!leviathanSite || !LeviathanRouteReady)) return Refuse("accept",questId,"leviathan-site-required");
@@ -643,6 +644,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("talk", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("talk",questId,"hw-site-required");
         if (expectedSeq.HasValue && LogOf(career).Active.GetValueOrDefault(questId)?.Seq!=expectedSeq)
             return Refuse("talk",questId,"stale-talk");
         if (questId==70057 && LogOf(career).Active.GetValueOrDefault(questId) is {Seq:2} archon &&
@@ -764,6 +766,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("interact", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("interact",questId,"hw-site-required");
         if(stationField!=null && questId==65939)return Refuse("interact",questId,"station-proof-required");
         if (q.Id==66002 && q.IsTrial && (!SeverinTrialReady(q) ||
             (LogOf(career).Active.GetValueOrDefault(questId)?.Seq,eobj,instance,action,eventItem)!=(4,2001279,3929264,0,0)))
@@ -789,6 +792,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("event-enemy-kill", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("event-enemy-kill",questId,"hw-site-required");
         var (ok, reason, entry) = rules.EventEnemyKilled(LogOf(career), q, levelRow, bnpcNameId);
         return ok ? new QuestOutcome("event-enemy-kill", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("event-enemy-kill", questId, reason ?? "refused");
     });
@@ -809,6 +813,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("emote", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("emote", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("emote",questId,"hw-site-required");
         // 66540 seq 1: EQUIP_CHECK_HEAD and EQUIP_CHECK_BODY apply at the moment of the salute.
         if (((questId == 66540 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1) ||
              (questId == 66057 && q.IsTrial && LogOf(career).Active.GetValueOrDefault(questId)?.Seq is 2 or 3)) &&
@@ -984,6 +989,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("battle-result", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("battle-result",questId,"hw-site-required");
         if (questId is 65950 or 66080 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
@@ -1082,6 +1088,7 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("hand-over", questId, "batch-site-required");
+        if (q.HwJobRoute) return Refuse("hand-over",questId,"hw-site-required");
         if(stationField!=null && questId==65939)return Refuse("hand-over",questId,"station-proof-required");
         if (q.Id==66002 && q.IsTrial)
         {
@@ -1143,6 +1150,8 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
+        if (q.HwJobRoute && (choice!=-1 || !HwProof(operation,career,q,255,npc,out _)))
+            return Refuse("complete",questId,"hw-report-proof-required");
         if (q.BatchRoute || batch != null)
         {
             if (batch == null || !q.BatchRoute || !ReferenceEquals(q,batch.Definition) ||
@@ -1270,6 +1279,7 @@ public sealed partial class RunService
     /// </summary>
     private QuestOutcome GuildJoin(Career career, QuestRules rules, QuestDef q, int npc)
     {
+        if (hwProjected && q.ClassJobUnlock is 31 or 32 or 33) return Refuse("complete", q.Id, "hw-qualification-required");
         var log = LogOf(career);
         if (q.IssuerNpc != npc) return Refuse("complete", q.Id, "wrong-npc");
         var why = rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career));
@@ -1299,6 +1309,7 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (questIds.Contains(66897) && (questRules?.Catalog.Find(66897) is {OfflineLeviathan:false,BatchRoute:false} ||
             log.Active.GetValueOrDefault(66897)?.LeviathanRoute==true)) return Snap(career);
+        if (hwRoutes!=null && questIds.Any(HwJobRoutes.Protected)) return Snap(career);
         if (questIds.Contains(66726) && (questRules?.Catalog.Find(66726) is {OfflineMoogle:false} ||
             log.Active.GetValueOrDefault(66726)?.MoogleRoute==true)) return Snap(career);
         foreach (var id in questIds) { log.Completed.Add(id); log.Active.Remove(id); }

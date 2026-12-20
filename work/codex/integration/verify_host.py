@@ -86,6 +86,8 @@ PROOF = frozenset((*COMPILED,69546,69550))
 MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
             for city in continuation.CITIES for phase in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", "campfire", "wind", "breakout", "council")}
 BATCH = "chapters-batch"
+JOB_PROFILE = "chapters-jobs"
+JOB_QUESTS = {67645, 67232, 67646, 67589, 67659, 67548}
 MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
 MIGRATED.setdefault(BATCH, (None, BATCH))
 MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
@@ -171,7 +173,14 @@ def settings(name):
         if chapters:
             selection[content_profiles.CONTENT] = chapters
         selected = {**selection, **content_profiles.resolve(selection)}
-        if name == BATCH:
+        if name == JOB_PROFILE:
+            expected = dict(settings(BATCH), OF_CONTENT_PROFILE=JOB_PROFILE,
+                            OF_CLASS_CHANGE="1", OF_SOUL_CRYSTALS="1", OF_HW_JOBS="1",
+                            OF_HW_ENTRY="1", OF_HW_QUALIFICATION="1", OF_HW_QUESTS="1",
+                            OF_OPTIONAL_JOBS="MCH,DRK,AST")
+            if selected != expected:
+                raise ValueError("Job selection changed chapter prerequisites")
+        elif name == BATCH:
             prior = settings("chapters-scenes")
             if (selected != {**prior, content_profiles.CONTENT: BATCH, "OF_MSQ_BATCH": "1"} or
                     any(selected.get(k) != "1" for k in ("OF_EXPANSION_TERRAIN", "OF_SCENES_NEW",
@@ -307,11 +316,17 @@ def validate(name, result):
         require(state[key] is True, "missing " + key)
     registered = set(state["registeredJobs"])
     reviewed = {r["job"]: r for r in state["reviewedJobs"]}
-    require(not registered.intersection(OPTIONAL), "review jobs leaked into the live catalog")
-    require(len(registered) == 19, "unexpected battle job count")
-    require(set(reviewed) == (set(OPTIONAL) if name == "combined" else set()), "unexpected review jobs")
+    careers = {"AST": (33, 67548, 8840), "DRK": (32, 67589, 8839), "MCH": (31, 67232, 8574)}
+    active = set(careers) if name == JOB_PROFILE else set()
+    require(registered.intersection(OPTIONAL) == active, "unexpected optional job registration")
+    require(len(state["registeredJobs"]) == len(registered) == 19 + len(active), "unexpected battle job count")
+    require(set(reviewed) == (set(OPTIONAL) if name == "combined" else active)
+            and len(reviewed) == len(state["reviewedJobs"]), "unexpected review jobs")
     for job, row in reviewed.items():
-        require(row["reviewOnly"] and row["classJobId"] > 0 and row["questId"] > 0
+        if job in active:
+            require((row["classJobId"], row["questId"], row["soulCrystalItemId"]) == careers[job],
+                    "job qualification identity " + job)
+        require(row["reviewOnly"] is (job not in active) and row["classJobId"] > 0 and row["questId"] > 0
                 and row["soulCrystalItemId"] > 0, "missing job evidence " + job)
         if job in ("DRK", "MCH", "AST"):
             require(row["requiredLevel"] == 50 and row["startingLevel"] == 30, "job level mixup " + job)
@@ -351,7 +366,7 @@ def validate(name, result):
     require(result.get("arrHandoff", False) is (name == HANDOFF), "ARR handoff host callbacks or gate")
     require(all(not row.get("tidalBound") and row.get("tidalRoster") is None
                 for cfc, row in fields.items() if name != TIDAL or cfc != 72), "unexpected tidal field binding")
-    if name != BATCH:
+    if name not in (BATCH, JOB_PROFILE):
         require(result.get("msqBatch") is None, "unexpected MSQ batch activation")
     if name == "disabled":
         require(not fields, "unexpected duty maps")
@@ -487,7 +502,7 @@ def validate(name, result):
         require(set(service_queries._ACTIVITIES) == {r.removesuffix("-op") for r in state["activities"]},
                 "activity query topic drift")
         require(all(type(state[k]) is bool for k in service_queries._MODULES), "service field type drift")
-        require(checks["progress"]["entries"] == (["AST", "DRK", "MCH"] if name == "combined" else []),
+        require(checks["progress"]["entries"] == (["AST", "DRK", "MCH"] if name in ("combined", JOB_PROFILE) else []),
                 "optional entry status or order")
         require(set(checks["progress"]["keys"]) == set(service_queries._PROGRESS) and
                 checks["progress-player"]["reason"] == "service-invalid-query", "invalid progress projection")
@@ -536,7 +551,7 @@ def validate(name, result):
                 if chapters == "chapters":
                     selections.difference_update(PROOF)
                 extra.update(selections)
-                if name == BATCH:
+                if name in (BATCH, JOB_PROFILE):
                     rows = batch_catalog()
                     mounted = {f.get("territory") for f in fields.values()}
                     if result["terrain398"]:
@@ -551,6 +566,9 @@ def validate(name, result):
                 require(set(result["requested"]) == trial, "city trial selection")
                 extra.update(trial)
             require(result["chapterRegistered"] == 143 + len(extra), "combined route count")
+        if name == JOB_PROFILE:
+            require(extra.isdisjoint(JOB_QUESTS), "career quest route collision")
+            extra.update(JOB_QUESTS)
         approved = set(DELIVERY[name]) if name in ("delivery-one", "delivery-all") else set()
         trial_ids = set(state["trialIds"])
         require(trial_ids == set(ARTISAN_INTROS) | extra | approved, "trial identity and admission")

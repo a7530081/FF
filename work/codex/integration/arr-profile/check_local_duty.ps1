@@ -14,7 +14,7 @@ param(
                  'uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check','tidal-check','arr-handoff',IgnoreCase=$false)]
     [string]$Route,
     [Parameter(ParameterSetName='Route')]
-    [ValidateSet('chapters-batch',IgnoreCase=$false)][string]$ContentProfile
+    [ValidateSet('chapters-batch','chapters-jobs',IgnoreCase=$false)][string]$ContentProfile
 )
 $ErrorActionPreference = 'Stop'
 
@@ -28,8 +28,8 @@ function Test-LocalDutyResult {
         else { $expected += "Selected ARR route $Selector" }
     }
     if ($ContentProfile) {
-        if ($ContentProfile -cne 'chapters-batch') { return $false }
-        $expected += 'Selected chapter profile chapters-batch'
+        if ($ContentProfile -cnotin 'chapters-batch','chapters-jobs') { return $false }
+        $expected += "Selected chapter profile $ContentProfile"
     }
     $expected += 'PASS preflight only. No host or client started.'
     # Require each complete selection line and the final no-start confirmation,
@@ -40,6 +40,7 @@ function Test-LocalDutyResult {
 
 $selector = if ($PSCmdlet.ParameterSetName -eq 'Route') {
     if (-not $Route -and -not $ContentProfile) { throw 'Missing route or chapter selection.' }
+    if ($Route -and $ContentProfile -ceq 'chapters-jobs') { throw 'Use the standalone jobs profile.' }
     if ($Route -and $ContentProfile -and $Route -cnotmatch '-(escort|crown)$') {
         throw 'Only the dedicated escort or crown can accompany the chapter batch in this check.'
     }

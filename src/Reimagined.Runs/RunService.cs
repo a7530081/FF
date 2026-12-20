@@ -639,6 +639,7 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             var job = catalog.Job(plan.JobId);
+            if (hwProjected && (EntryJob(job.Id) || EntryJob(career.SelectedJobId))) throw Error("hw-entry-no-companion");
             if (job.IsArtisan || ArtisanCatalog.IsClass(career.SelectedJobId)) throw Error("artisan-no-companion");
             var level = Math.Clamp(plan.Level, 1, 100);
             if (job.BaseJobId is { } baseJob) career.UnlockedJobs.Add(baseJob);
@@ -856,11 +857,13 @@ public sealed partial class RunService : IDisposable
         AddExperienceToTrack(career,track,amount);
     }
 
-    private static void AddExperienceToTrack(Career career,string track,long amount)
+    private void AddExperienceToTrack(Career career,string track,long amount)
     {
         if (!career.Progress.TryGetValue(track, out var progress)) career.Progress.Add(track, progress = new JobProgress());
         progress.Experience = checked(progress.Experience + amount);
-        while (progress.Level < 100 && progress.Experience >= CareerExperienceToNext(progress.Level))
+        // Keep earned XP on the track. Do not promote a projected job beyond its verified stat band.
+        var reviewedCap = hwProjected && EntryJob(track) ? 50 : 100;
+        while (progress.Level < reviewedCap && progress.Experience >= CareerExperienceToNext(progress.Level))
         {
             progress.Experience -= CareerExperienceToNext(progress.Level);
             progress.Level++;

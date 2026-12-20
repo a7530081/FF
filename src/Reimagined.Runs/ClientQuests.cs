@@ -83,6 +83,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public bool IsTrial { get; init; }
     internal bool CompiledRoute { get; init; }
     internal bool BatchRoute { get; init; }
+    internal bool HwJobRoute { get; init; }
     // The legacy replay is separate from the opt-in field route and its duty registration.
     internal bool OfflineLeviathan { get; init; }
     internal bool LeviathanHasDuty { get; init; }
@@ -140,7 +141,7 @@ public sealed partial class QuestCatalog
     /// <summary>Sibling variants satisfy each other's prerequisites (implementation_choice IC-QUEST-ALIAS: same name and issuer, one is the start-class variant).</summary>
     public IReadOnlyDictionary<int, HashSet<int>> Aliases => aliases;
     /// <summary>ClassJob ids by abbreviation (standard numbering; THM 7 is sheet-checked in E1, the rest INFERRED for TC).</summary>
-    public static IReadOnlyDictionary<string, int> ClassJobIds => DohEnabled ? AllClassIds : CombatClassIds;
+    public static IReadOnlyDictionary<string, int> ClassJobIds => ActiveClassIds();
     internal static bool DohEnabled => Environment.GetEnvironmentVariable("OF_DOH") == "1";
     internal static readonly (string Abbr, int Id, string Name)[] DohClasses =
     [
@@ -627,6 +628,9 @@ public sealed class QuestProgress
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StationJournal? Station { get; set; }
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    internal StationObjectives.Proof[]? HwContacts { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? EnvoyAcceptance { get; set; }
@@ -1212,6 +1216,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public static QuestEntry View(int questId, QuestProgress p)
     {
         var counters=new SortedDictionary<string,int>(p.Counters);
+        if (p.HwContacts!=null && (questId,p.Seq) is (67232,3) or (67548,2))
+            counters["hwSeen"]=RunService.HwSeen(p);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
         if (questId==66895 && RunService.GatesEnabled && p.Seq is >=1 and <=3) RunService.GateCounters(p,counters);

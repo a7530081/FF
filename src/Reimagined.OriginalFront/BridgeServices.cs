@@ -18,7 +18,7 @@ public sealed partial class Bridge
                 ?? throw new InvalidDataException("Missing reviewed job source");
             return (object)new { job = job.Id, classJobId = source.ClassJobId, questId = source.QuestId,
                 startingLevel = source.StartingLevel, requiredLevel = source.RequiredLevel,
-                soulCrystalItemId = source.SoulCrystalItemId, reviewOnly = true };
+                soulCrystalItemId = source.SoulCrystalItemId, reviewOnly = !catalog.Jobs.Any(x => x.Id == job.Id) };
         }).ToArray();
     }
 

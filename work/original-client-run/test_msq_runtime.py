@@ -1,10 +1,13 @@
 """No sockets or saves. Exercise the installed event path with independent journal mirrors."""
 from collections import Counter, defaultdict
 import os
+from pathlib import Path
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import event_flow as ev
 import msq_runtime as rt
 import quest_trial
@@ -178,7 +181,7 @@ class MsqBatchTests(unittest.TestCase):
                     else:
                         self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
                     stats[op] += 1
-        self.assertEqual(stats, Counter(accept=723, talk=900, interact=32, complete=576))
+        self.assertEqual(stats, Counter(accept=723, talk=900, interact=32, complete=582))
 
     def test_offer_requirements_and_locked_report(self):
         gate = self.batch.eligible
