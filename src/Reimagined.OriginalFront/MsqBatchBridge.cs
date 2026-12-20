@@ -73,7 +73,8 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
             m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
-                !(action == "wait" && p.Key is "eventAction" or "waitNonce")))
+                !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
+                !(action == "arrival" && p.Key == "arrival")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
@@ -81,7 +82,8 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         var site = step.Sites[0];
         if (Number(m["instance"]) != site.Instance ||
             (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
-                               : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
+             : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
+             : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
             return No("batch-wrong-target");
         if (Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
             (site.Clips.Length == 0 ? m.ContainsKey("cutsceneDone") : !Sequence(m["cutsceneDone"],site.Clips)))
@@ -94,8 +96,11 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         }
         else if (m.ContainsKey("choice")) return No("batch-invalid-frame");
         var (zone,feet) = locate();
+        // EnterTerritory is scoped to the current map. The journal marker is not a proximity trigger.
         if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
-            !(Vector3.DistanceSquared(site.Position,here) <= 36f)) return No("batch-wrong-site");
+            !float.IsFinite(here.LengthSquared()) ||
+            (site.Kind != "arrival" && !(Vector3.DistanceSquared(site.Position,here) <= 36f)))
+            return No("batch-wrong-site");
         MsqWaitTicket? ticket = null;
         if (action == "wait")
         {

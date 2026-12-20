@@ -32,7 +32,7 @@ internal static partial class Probe
                 ["npc"]=site.Kind=="npc"?site.Actor:0, ["instance"]=site.Instance,
                 ["scene"]=site.Scenes[^1], ["scenes"]=JsonSerializer.SerializeToNode(site.Scenes), ["result"]=1
             };
-            if(site.Kind=="eobj") m["eobj"]=site.Actor;
+            if(site.Kind is "eobj" or "arrival") m[site.Kind]=site.Actor;
             if(s.Op=="wait") m["eventAction"]=site.EventAction;
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
@@ -97,7 +97,8 @@ internal static partial class Probe
                 "missing-extra-66236" => "personal-chocobo-required",
                 "missing-extra-66031" => "crystal-tower-required",
                 "missing-role" => "role-quest-required",
-                "wrong-instance" => "batch-wrong-target",
+                "wrong-instance" or "wrong-listener" or "fake-object" => "batch-wrong-target",
+                "wrong-territory" => "batch-wrong-site",
                 "outside-range" => "batch-wrong-site",
                 "cancelled" => "batch-cancelled",
                 "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
@@ -188,8 +189,18 @@ internal static partial class Probe
                         Fresh(q);
                         foreach(int cfc in q.Clears) runs.AwardDutyClear(Operation(),cfc,0,0);
                     }
+                    if(s.Op=="arrival")
+                    {
+                        Require(i>0 && site.Territory!=Zone,"arrival must follow a zone change");
+                        Deny(q,s,ev,"wrong-territory");
+                    }
                     ev.Blocker=Place(site);
                     if(ev.Blocker!=null) return ev;
+                    if(s.Op=="arrival")
+                    {
+                        Deny(q,s,ev,"wrong-listener",m=>m["arrival"]=5_000_000);
+                        Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
+                    }
                     if(i==0)
                     {
                         Qualify(q,ev,s);
@@ -245,7 +256,7 @@ internal static partial class Probe
                             fresh.Gil==old.Gil && Lifetime(fresh)==Lifetime(old),"journal or early reward");
                     }
                     else Payout(q,ev,result,old,fresh);
-                    ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z]));
+                    ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     Deny(q,s,ev,next==null?"repeat-claim":"repeat-stage");
                     if(next==null) ev.ClaimReplayRejected=true;
                 }

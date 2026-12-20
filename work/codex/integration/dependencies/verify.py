@@ -948,7 +948,7 @@ def _bound_table(name, record):
     """Bind a bounded second read to the raw bytes authenticated by snapshot()."""
     if (name not in V14_MIGRATION_DATA and name not in V16_MIGRATION_DATA and name not in V17_REVIEWED
             and name not in HANDOFF_TABLES and name not in TIDAL_TABLES and name not in HW_INPUTS
-            and name not in CHAPTER_INPUTS and name not in CHAPTER_TRAVEL):
+            and name not in CHAPTER_INPUTS and name not in CHAPTER_TRAVEL and name not in MSQ_FRONT_DIGEST):
         raise CheckError("Unlisted review target")
     before = inspect(name)
     try:
@@ -1296,10 +1296,11 @@ def refresh_search_areas(old_release, expected_old_sha256, new_release, previous
     return _checked_career_catalog(current)
 
 
-MSQ_CONTACT_INDEX = "1662f7335e2cb15fce639bf116d6e03d3b1f2a585801f08fbf31ffc175c7bddc"
+MSQ_PREVIOUS_INDEX = "1662f7335e2cb15fce639bf116d6e03d3b1f2a585801f08fbf31ffc175c7bddc"
+MSQ_CURRENT_INDEX = "52ee6c45abd7208dafa5869318ece1fa1f07e4dafc0b80f65a822a238acc521e"
 CHAPTER_INPUTS = {
     f"{INTEGRATION}/terrain-runtime/packs.json": "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed",
-    f"{FRONT}/msq_runtime.py": "fbc99ff8804f5556d3d1e9d8b29406c4484bd3440164005407699193b3a96747",
+    f"{FRONT}/msq_runtime.py": "61c47c1d39eac99c4e5c80b235fd9da62edc0b5d846b281cb0d4b49613fa8f9c",
     f"{FRONT}/event_flow.py": "2416f11275f6a4f52286aa6ecf8babe06860c51cc600d862b6375a78973c6144",
     f"{FRONT}/station_flow.py": "432555af29bab0f3e934008cb3db989cafa166046ead7be271c540a40f9fe1e0",
     f"{FRONT}/e27_teleport_wire.py": "7f71e98f826ac48fd3c8981fac989df3a10716ac7b0d5dfabb44ba8f5c1c501a",
@@ -1330,7 +1331,41 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
         payload = _bound_table(name, current["files"][name]).replace(b"\r\n", b"\n")
         if hashlib.sha256(payload).hexdigest() != expected:
             raise CheckError("Unexpected chapter source " + name)
-    return _checked_career_catalog(current, MSQ_CONTACT_INDEX)
+    return _checked_career_catalog(current, MSQ_CURRENT_INDEX)
+
+
+# No new dependency profile is needed when the set of files is unchanged.
+# Reconstruct the old digest from actual prior bytes. This also authenticates
+# every shared file we did not edit, including terrain and the other helpers.
+MSQ_REFRESH = (f"{FRONT}/bridge_front.py", *MSQ_AREA_CHANGES)
+MSQ_FRONT_DIGEST = {
+    f"{FRONT}/bridge_front.py": "932b4eeb702f2bc52652569002c1365691a408031969552ac5f6d9146a957afe",
+    f"{FRONT}/msq_runtime.py": CHAPTER_INPUTS[f"{FRONT}/msq_runtime.py"],
+}
+
+
+def refresh_chapters(old_release, expected_old_sha256, new_release, previous):
+    """Verify a catalog-only revision or a reviewed change to its shared event handlers."""
+    _migration_ids(old_release, expected_old_sha256, new_release)
+    if type(previous) is not dict or set(previous) != set(MSQ_REFRESH):
+        raise CheckError("Unexpected chapter update set")
+    current = snapshot(new_release)
+    files = dict(current["files"])
+    for name, raw in previous.items():
+        if type(raw) is not bytes or not 0 < len(raw) <= FILE_LIMIT:
+            raise CheckError("Invalid previous chapter input")
+        files[name] = dict(group=FILES[name], bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+    prior = dict(current, release=old_release, files=files)
+    if token(prior) != expected_old_sha256 or sum(r["bytes"] for r in files.values()) > TOTAL_LIMIT:
+        raise CheckError("Unverified chapter inputs")
+    old = previous[f"{MSQ_BATCH}/index.json"].replace(b"\r\n", b"\n")
+    if hashlib.sha256(old).hexdigest() != MSQ_PREVIOUS_INDEX:
+        raise CheckError("Unexpected previous chapter index")
+    for name, expected in MSQ_FRONT_DIGEST.items():
+        payload = _bound_table(name, current["files"][name]).replace(b"\r\n", b"\n")
+        if hashlib.sha256(payload).hexdigest() != expected:
+            raise CheckError("Unexpected chapter source " + name)
+    return _checked_career_catalog(current, MSQ_CURRENT_INDEX)
 
 
 def _checked_career_catalog(current, expected_index=MSQ_AREA_INDEX):

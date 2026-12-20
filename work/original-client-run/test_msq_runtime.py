@@ -98,7 +98,12 @@ class MsqBatchTests(unittest.TestCase):
         return flow, site
 
     def play(self, flow, q, site, op, answers=None):
-        started = click(flow, q, site)
+        if op == 'arrival':
+            flow.player_id = 0x10000001
+            started = flow.plans.msq_runtime.arrival(flow)
+            self.assertIsNotNone(started, (q, site['territory']))
+        else:
+            started = click(flow, q, site)
         if op == 'wait':
             self.assertEqual([p[0] for p in started.packets], ['EventStart'])
             begin, = started.rules
@@ -170,7 +175,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=940, interact=49, complete=591, wait=5))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=942, interact=49, complete=592, wait=5, arrival=10))
 
     def _replay(self, only=None):
         # Group by zone to load each table once. Each stage uses its own new mirror.

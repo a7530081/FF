@@ -9,6 +9,7 @@ import re
 import json
 from msq_sites import _zone_file, validate_site
 import msq_area_evidence
+import msq_arrival
 import msq_dialogue_evidence
 import msq_wait_evidence
 import msq_scene_actions
@@ -22,7 +23,9 @@ def recover_single(ctx, stages):
         return None
     i, = missing
     reason = stages[i]["block"]
-    if reason == "special-objective":
+    if reason == "objective-unknown":
+        provider = msq_arrival
+    elif reason == "special-objective":
         provider = msq_area_evidence
     elif reason == "wait-at-location":
         provider = msq_wait_evidence
@@ -38,6 +41,8 @@ def recover_single(ctx, stages):
     if found is None and reason == "special-objective":
         found = msq_single_contact.resolve(ctx, step, following, reason)
     if found is not None:
+        if found["op"] == "arrival" and stages[i - 1]["sites"][0]["territory"] == found["sites"][0]["territory"]:
+            return None
         return [*stages[:i], found, *stages[i + 1:]]
     return None
 

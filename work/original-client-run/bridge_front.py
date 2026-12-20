@@ -2933,6 +2933,13 @@ class BridgeConn(e3.E3):
             if arrival is not None:
                 self._events_apply(arrival)
 
+        if fresh_flow and not m.get('error') and not self.evflow.open:
+            batch = getattr(self.evflow.plans, 'msq_runtime', None)
+            if batch is not None:
+                arrival = batch.arrival(self.evflow)
+                if arrival is not None:
+                    self._events_apply(arrival)
+
     def r_quest_result(self, m):
         if m.get('accepted'):
             self._refresh_content()

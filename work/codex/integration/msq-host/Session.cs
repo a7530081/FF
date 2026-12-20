@@ -11,7 +11,7 @@ using Reimagined.Server;
 internal static partial class Probe
 {
     sealed record Rejection(string Test, int Seq, string Reason, double? Distance);
-    sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet);
+    sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet, double WalkMetres=0);
     sealed class Evidence
     {
         public Evidence() { }
@@ -242,10 +242,43 @@ internal static partial class Probe
             return null;
         }
 
+        // Isolated fixtures only. Skip long travel but use the map's mover and
+        // the real position handler for the final approach. Never force a step
+        // through an obstacle. A direct placement is recorded as zero metres.
+        double lastWalk;
+        (Vector3 Start, Vector3 End)? Approach(Site site, TerritoryMap map)
+        {
+            var mover=map.Collision.Mover;
+            for(int i=0;i<12;i++)
+            {
+                var t=i*MathF.Tau/12;
+                var direction=new Vector3(MathF.Cos(t),0,MathF.Sin(t));
+                if(FieldTerritory.Stand(map.Collision,site.Point+direction*6.6f,3,4) is not {} start ||
+                    !(Vector3.DistanceSquared(start,site.Point)>40f) || !mover.CanStandAt(start) ||
+                    FieldTerritory.Stand(map.Collision,start) is not {} stable ||
+                    !(Vector3.DistanceSquared(stable,start)<.02f)) continue;
+                var end=mover.Move(start,-direction*1.65f).Position;
+                if(Vector3.DistanceSquared(end,site.Point)<34f && mover.CanStandAt(end)) return (start,end);
+            }
+            return null;
+        }
+
         string? Place(Site site,bool far=false)
         {
-            if(world.Map(site.Territory)==null) return "territory-unavailable";
-            if(Ground(site,far) is not {} floor) return far ? "no-distant-floor" : "no-reachable-floor";
+            lastWalk=0;
+            if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
+            var walk=far || site.Kind=="arrival" ? null : Approach(site,map);
+            // A journal marker can be above a gate or in mid-air. A territory
+            // event needs a real landing in that map, not a made-up marker floor.
+            var startAt=walk?.Start;
+            if(site.Kind=="arrival" && !far)
+            {
+                startAt=FieldTerritory.Stand(map.Collision,site.Point);
+                if(startAt==null)
+                    foreach(var p in map.Pops.Values.OrderBy(p=>Vector3.DistanceSquared(p.Position,site.Point)))
+                        if(FieldTerritory.Stand(map.Collision,p.Position) is {} entry) {startAt=entry;break;}
+            }
+            if((startAt ?? Ground(site,far)) is not {} floor) return far ? "no-distant-floor" : "no-reachable-floor";
             Require(!host.Auto && !host.InDuty && !fields.InQuestBattle(Id),"busy fixture");
             var actor=Id;
             if((bool)arrive.Invoke(host,[site.Territory,(double)floor.X,(double)floor.Y,(double)floor.Z,0d,
@@ -253,8 +286,19 @@ internal static partial class Probe
             host.Drain();
             Ready();
             Require(actor==Id && Zone==site.Territory,"unexpected arrival territory");
+            if(walk is {} leg)
+            {
+                var start=Feet;
+                if(!(Vector3.DistanceSquared(start,leg.Start)<.09f) ||
+                    !(Vector3.DistanceSquared(start,site.Point)>36f)) return "approach-start";
+                Act(new JsonObject {["type"]="pos",["x"]=(double)leg.End.X,["y"]=(double)leg.End.Y,
+                    ["z"]=(double)leg.End.Z,["rot"]=0d});
+                if(actor!=Id || Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,leg.End)<.09f))
+                    return "approach-refused";
+                lastWalk=Math.Round(Vector3.Distance(start,Feet),3);
+            }
             var d=Vector3.DistanceSquared(Feet,site.Point);
-            return float.IsFinite(d) && (far?d>36:d<=36) ? null : "position-unverified";
+            return float.IsFinite(d) && (far?d>36:site.Kind=="arrival" || d<=36) ? null : "position-unverified";
         }
     }
 }

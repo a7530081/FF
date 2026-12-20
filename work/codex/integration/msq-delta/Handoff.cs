@@ -46,7 +46,7 @@ internal static partial class Probe
             {
                 var site=step.Sites.Single();
                 if(Place(site) is {} why) throw new InvalidDataException($"handoff {step.Seq}/{site.Territory} {why}");
-                Require(Id==actor && Vector3.DistanceSquared(Feet,site.Point)<=36,"wrong handoff position");
+                Require(Id==actor && Zone==site.Territory && (site.Kind=="arrival" || Vector3.DistanceSquared(Feet,site.Point)<=36),"wrong handoff position");
                 return Feet;
             }
             void Step(Row q, Evidence ev, int i)
@@ -77,7 +77,7 @@ internal static partial class Probe
                     ev.ClaimReplayRejected=true;
                 }
                 ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,seq,Math.Round(Vector3.Distance(site.Point,feet),3),
-                    site.Scenes,[feet.X,feet.Y,feet.Z]));
+                    site.Scenes,[feet.X,feet.Y,feet.Z],lastWalk));
             }
 
             for(int i=0;i<first.Steps.Length-1;i++) Step(first,a,i);

@@ -1,4 +1,6 @@
 """Verify a split dialogue and movie against the existing, unmodified TC tables."""
+import re
+
 from msq_sites import _CINEMATIC, make_offer, validate_site
 
 # Reviewed local keys. These limit the scope of the rule. Neither an adjacent
@@ -15,14 +17,81 @@ _PAIRS = {
 }
 
 
+def _indexed_bounds(ctx, group, scenes):
+    """A single missing talk sits between a named offer listener and a movie.
+
+    A repeated anonymous speaker is only supporting evidence. The far end
+    of the contiguous listener run must still have a named speaker.
+    """
+    from msq_steps import _hw_speaks, _need, _one, _script, _verify_hook
+
+    why = "scene-gap"
+    d, raw = ctx["dispatch"], ctx["raw"]
+    head = group[0]["headScene"]
+    assigned = [s["scene"] for v in d["interactions"] for s in v["scenes"]]
+    offers = [v for v in d["interactions"] if v["sequence"] == 0]
+    names = [v["actor"]["define"] for v in offers]
+    prior = _one((v["listeners"] for v in ctx["story"]["objectives"]["sequences"]
+                  if v["seq"] == 0), why)
+    _need(not d["noScene"] and group[0]["actor"]["listenerRow"] == len(prior) > 0 and
+          len(offers) == len(prior)+1 and len(set(names)) == len(names) and
+          names == [v["actorDefine"] for v in d["e28"]["crossCheck"]["listenerOrder"]
+                    if v["sequence"] == 0] and
+          d["unusedScenes"] == [{"scene": head-1, "role": "talk"}] and
+          len(scenes) == len(raw["scenes"]) and sorted(scenes) == list(range(len(scenes))) and
+          assigned == [n for n in sorted(scenes) if n != head-1] and
+          group[-1]["confidence"] == "join", why)
+    _verify_hook(raw, 0, names)
+    for j, (item, listener) in enumerate(zip(offers[1:], prior)):
+        a = item["actor"]
+        define = raw["defines"][a["define"]]
+        _need(a["listenerRow"] == j and listener["role"] == "present"
+              and listener["kind"] == define["kind"] == "ENpcResident"
+              and a["name"] == listener["name"] == define["name"]
+              and a["id"] == listener["id"] == define["value"], why)
+
+    def ambient(item):
+        actor, n = item["actor"], item["headScene"]
+        row = _one(item["scenes"], why)
+        key = _one(row["speakers"], why)
+        lines = [op for op in scenes[n]["steps"] if op["kind"] == "talk"]
+        _need(row["scene"] == n and row["role"] == "talk" and not item["completesStep"]
+              and item["trigger"] == "talk" and actor["condition"] == [0, 0]
+              and item["playPlan"] == [{"scene": n, "playAfter": None, "when": None}]
+              and len(lines) == row["talkLines"] > 0 and all(
+                  op["actor"] == "target" and op["speakerKey"] == key and
+                  op.get("speaker") in (None, actor["name"]) and not op.get("condition") and
+                  op["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{key}_") and
+                  op["args"][2] == {"define": op["textKey"]} for op in lines), why)
+        _script(ctx, [n])
+        return key
+
+    ambient(offers[-1])
+    for j, item in enumerate(group[1:], 1):
+        actor = item["actor"]
+        _need(item["headScene"] == head+j, why)
+        key = ambient(item)
+        if item["confidence"] == "join":
+            _need(_hw_speaks(raw, scenes[head+j], actor["name"]), why)
+            continue
+        previous = _one((v for v in offers if v["actor"]["define"] == actor["define"]), why)
+        _need(previous["confidence"] == item["confidence"] == "order-dp"
+              and previous["actor"]["id"] == actor["id"]
+              and previous["actor"]["name"] == actor["name"] and ambient(previous) == key
+              and actor["name"] in raw["speakers"][key]["candidates"]
+              and [v for v in d["interactions"] if any(s["speakers"] == [key]
+                   for s in v["scenes"])] == [previous, item], why)
+
+
 def _bounds(ctx, seq, entry, source):
     """Require one hook branch for each listener, bounded by identified neighbors."""
     from msq_steps import _hw_speaks, _need, _objective_listeners, _one, _verify_hook
 
     why = "scene-unbound"
     d, raw = ctx["dispatch"], ctx["raw"]
-    _, start, _, clips = _PAIRS[ctx["id"], seq]
     head = entry["headScene"]
+    reviewed = _PAIRS.get((ctx["id"], seq))
+    start = reviewed[1] if reviewed else head-1
     old = ctx["id"] == 67167
     group = sorted((v for v in d["interactions"] if v["sequence"] == seq),
                    key=lambda v: v["headScene"])
@@ -47,7 +116,7 @@ def _bounds(ctx, seq, entry, source):
               and listeners[0]["todoIndex"] == todo["index"]
               and all(v["role"] == "present" and v["todoIndex"] == 255 for v in listeners[1:])
               and d["unusedScenes"] == [start + 1] and
-              [(v["scene"], v["cutscenes"]) for v in d["unusedSceneSummary"]] == [(start + 1, clips)], why)
+              [(v["scene"], v["cutscenes"]) for v in d["unusedSceneSummary"]] == [(start + 1, reviewed[3])], why)
     else:
         listeners = _objective_listeners(ctx, seq, entry)
         cross = d["e28"]["crossCheck"]
@@ -84,7 +153,9 @@ def _bounds(ctx, seq, entry, source):
               and _hw_speaks(raw, scenes[start-1], left["actor"]["name"]), why)
     right = _one((v for n, v in assigned if n == start+2), why)
     _need(right is group[1] and right["headScene"] == start+2, why)
-    if ctx["id"] == 68002:
+    if not reviewed:
+        _indexed_bounds(ctx, group, scenes)
+    elif ctx["id"] == 68002:
         # Both guards have unjoined speaker keys. The objective itself is
         # independently named, preceding a fade and an unconditional movie.
         _need(_hw_speaks(raw, scenes[start], entry["actor"]["name"]) and
@@ -99,14 +170,81 @@ def _bounds(ctx, seq, entry, source):
               _hw_speaks(raw, scenes[start+2], right["actor"]["name"]), why)
 
 
+def _indexed_script(ctx, n, talk, film, entry, first):
+    """Validate both complete handlers, including client-only menu or walk-out cleanup."""
+    from msq_steps import _PRESENTATION, _need, _one, _script
+
+    why = "scene-gap"
+    raw = ctx["raw"]
+    _script(ctx, [n+1])
+    dialogue = _one((v for v in raw["scenes"] if v["scene"] == n), why)
+    _need(dialogue["handler"] == f"OnScene{n:05d}" and
+          all(v["params"] == ["quest", "player", "target"] for v in raw["scenes"]
+              if v["scene"] in (n, n+1)) and
+          [v["method"] for v in talk if v["kind"] == "fade"] == ["FadeIn", "FadeOut"] and
+          not any(v["method"] in ("LoadMovePosition", "ContinueEventBGMUntilWarp",
+                                  "YesNo", "CancelEventScene") for v in talk), why)
+    key = first["speakerKey"]
+    # A speaker key derived from this very scene cannot establish its owner.
+    # Require every other occurrence to agree with the same listener.
+    owners = {s["scene"]: v["actor"]["id"] for v in ctx["dispatch"]["interactions"]
+              for s in v["scenes"]}
+    lines = [(scene["scene"], op) for scene in raw["scenes"] for op in scene["steps"]
+             if op.get("speakerKey") == key and op["kind"] == "talk"]
+    _need(len(lines) == raw["speakers"][key]["lines"] and not first.get("condition") and
+          all((i == n or owners.get(i) == entry["actor"]["id"]) and op["actor"] == "target"
+              and op["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{key}_")
+              and op["args"][2] == {"define": op["textKey"]} for i, op in lines), why)
+    if any(v["kind"] == "menu" for v in talk):
+        # _cosmetic_menu checks local use of the result and rejects a returned choice.
+        _script(ctx, [n], local=True)
+        menu = _one((v for v in talk if v["kind"] == "menu"), why)
+        choice = f"ret#{menu['id']} == 1"
+        camera = "p1:GetRace() == RACE_LALAFELL"
+        _need([(v["method"], v["condition"]) for v in talk if v.get("condition")
+               and v["condition"] not in (choice, f"not ({choice})")] ==
+              [("PlayTargetRelationCamera", camera), ("PlayTargetRelationCamera", f"not ({camera})")]
+              and {v.get("condition") for v in talk if v["kind"] == "talk" and v.get("condition")}
+              == {choice, f"not ({choice})"}, why)
+        return key, _CINEMATIC
+
+    # CancelMove is allowed only as the last quest-level cleanup after fading
+    # out the complete group of local actors. It never supplies a destination.
+    _need([v["method"] for v in talk[-6:]] ==
+          ["FadeOut", "WaitForFade", "CancelMove", "Skip", "CleanupLCutActors", "return"]
+          and all(v.get("actor") == "quest" for v in talk[-6:-1])
+          and talk[-4]["kind"] == "move" and talk[-4]["args"] == talk[-5]["args"] == []
+          and talk[-3]["args"] == [{"define": "SKIP_FINALIZE_AUTO_FADEIN"}]
+          and not any(v.get("condition") for v in talk)
+          and all(v["kind"] in _PRESENTATION and v["method"] != "CancelMove"
+                  for v in talk if v is not talk[-4])
+          and [v["args"] for v in talk if v["method"] == "return"] == [[]], why)
+    actors = talk[-2]["args"]
+    _need(actors[:2] == [{"param": 1}, {"param": 2}] and len(actors) > 2, why)
+    walkers = {"target", "player"}
+    for arg in actors[2:]:
+        spawn = _one((v for v in talk if v.get("id") == arg["result"]
+                      and v["method"] == "CreateCharacter"), why)
+        walkers.add(f"${spawn['id']} ({spawn['args'][0]['define']})")
+    exits = [v for v in talk if v["kind"] == "walk_out"]
+    _need(len(walkers) == len(actors) == len(exits) and {v["actor"] for v in exits} == walkers
+          and all(v["method"] == "PathWalkOut" and v["args"] ==
+                  [0, 10, {"define": "MOVE_WALK"}, {"define": "GROUND_CALC_FREQUENCY_2"}]
+                  for v in exits), why)
+    mute = {"define": "BGMVOLUME_TYPE_NO_MUSIC"}
+    _need([(v["method"], v["args"]) for v in film if v["kind"] == "bgm"] ==
+          [("StopEventBGM", []), ("ChangeBGMVolume", [mute]),
+           ("PlayBGMWithVolume", [{"define": "BGM_MUSIC_NO_MUSIC"}, mute])], why)
+    return key, _CINEMATIC | {"ChangeBGMVolume", "PlayBGMWithVolume"}
+
+
 def _pair(ctx, step, following, reason):
     from msq_steps import _need, _one, _qualification, _script, _target, _witness
 
     seq = step["seq"]
-    actor, n, key, clips = _PAIRS[ctx["id"], seq]
+    reviewed = _PAIRS.get((ctx["id"], seq))
     indexed_movie = reason == "scene-gap"
-    _need(reason in ("scene-gap", "scene-unbound") and indexed_movie == (ctx["id"] in
-          (67892, 68039, 69297, 70492)) and step["type"] == "talk" and
+    _need(reason in ("scene-gap", "scene-unbound") and step["type"] == "talk" and
           step["kinds"] == ["talk"] and not any(step.get(k) for k in
           ("standingBy", "areaRows", "kills", "alsoTypes", "followAreas", "attunes", "emotes",
            "eventActionId", "actionIds", "emoteIds", "tradeItems", "questBattleId", "eventItem",
@@ -115,9 +253,22 @@ def _pair(ctx, step, following, reason):
           ctx["definition"]["steps"][seq+1]["seq"] == following, reason)
     _qualification(ctx, seq)
     target = _target(ctx, step, "npc")
-    _need(target[0] == actor, reason)
     entry = _one((v for v in ctx["dispatch"]["interactions"] if v["sequence"] == seq
                   and v["completesStep"] is True), reason)
+    if reviewed:
+        actor, n, key, clips = reviewed
+        _need(target[0] == actor and indexed_movie == (ctx["id"] in
+              (67892, 68039, 69297, 70492)), reason)
+    else:
+        _need(indexed_movie and seq == 1 and following == 255 and
+              [v["seq"] for v in ctx["definition"]["steps"]] == [0, 1, 255], reason)
+        actor, n = target[0], entry["headScene"]-1
+        movie = _one(entry["scenes"], reason)
+        clip = _one(ctx["story"]["cutscenes"], reason)
+        _need(movie["role"] == "cutscene" and movie["isCutscene"] is True and
+              [(v["instruction"], v["cutsceneId"]) for v in ctx["definition"]["cutscenes"]] ==
+              [(clip["instruction"], clip["cutsceneId"])], reason)
+        clips = [clip["cutsceneId"]]
     source = _one((v for v in step["interactions"] if v.get("completesStep") is True), reason)
     _need(entry["confidence"] == "order-dp" and source.get("pinned") is not True and
           entry["hasCutscene"] is indexed_movie and source["hasCutscene"] is indexed_movie
@@ -129,10 +280,15 @@ def _pair(ctx, step, following, reason):
     _need(_witness(ctx, step, "npc", actor, following, pin_check=_bounds) ==
           [n+1 if indexed_movie else n], reason)
     raw = ctx["raw"]
-    _script(ctx, [n, n+1])
     talk, film = (_one((h["steps"] for h in raw["scenes"] if h["scene"] == i), reason)
                   for i in (n, n+1))
     lines = [v for v in talk if v["kind"] == "talk"]
+    _need(lines, reason)
+    if reviewed:
+        _script(ctx, [n, n+1])
+        cinematic = _CINEMATIC
+    else:
+        key, cinematic = _indexed_script(ctx, n, talk, film, entry, lines[0])
     name = entry["actor"]["name"]
     first = lines[0]
     speaker = raw["speakers"][key]
@@ -144,7 +300,7 @@ def _pair(ctx, step, following, reason):
               for v in lines if v.get("actor") == "target") and
           not any(v["kind"].startswith("cutscene") for v in talk), reason)
     camera = "p1:GetRace() == RACE_LALAFELL"
-    _need([(v["method"], v["condition"]) for v in talk if v.get("condition")] ==
+    _need(not reviewed or [(v["method"], v["condition"]) for v in talk if v.get("condition")] ==
           ([("PlayTargetRelationCamera", camera), ("PlayTargetRelationCamera", f"not ({camera})")]
            if ctx["id"] == 68002 else []), reason)
     if ctx["id"] == 69594:
@@ -155,7 +311,7 @@ def _pair(ctx, step, following, reason):
         _need(first["actor"] == "target", reason)
     methods = [v["method"] for v in film]
     plays = [v for v in film if v["method"] == "PlayCutScene"]
-    _need(all(v["method"] in _CINEMATIC and not v.get("condition") for v in film) and
+    _need(all(v["method"] in cinematic and not v.get("condition") for v in film) and
           methods.count("BeginCutScene") == methods.count("EndCutScene") == 1 and
           all(methods.index("BeginCutScene") < j < methods.index("EndCutScene")
               for j, method in enumerate(methods) if method == "PlayCutScene") and
@@ -170,7 +326,7 @@ def _pair(ctx, step, following, reason):
               [{"define": v["args"][0]["define"], "id": v["cutsceneIds"][0]} for v in plays], reason)
     site = validate_site(ctx, "npc", *target, [n, n+1])
     _need(site["scenes"] == [n, n+1] and site["clips"] == [n+1] and
-          site["fade"] is (ctx["id"] in (68002, 69594)), reason)
+          site["fade"] is (not reviewed or ctx["id"] in (68002, 69594)), reason)
     return dict(seq=seq, op="talk", sites=[site], block="")
 
 
@@ -264,12 +420,142 @@ def _recurring(ctx, step, following, reason):
     return dict(seq=3, op="talk", sites=[site], block="")
 
 
+def _joined_talk(ctx, item, source, listener, scene, completes):
+    """Check the identified NPC and actual lines on one side of a missing movie."""
+    from msq_steps import _hw_speaks, _need, _one
+
+    why, raw = "unbound-clip", ctx["raw"]
+    a, n = item["actor"], scene["scene"]
+    define = raw["defines"][a["define"]]
+    row = _one(item["scenes"], why)
+    _need(a["id"] == listener["id"] == source["actorId"] == define["value"]
+          and a["name"] == listener["name"] == source["actorName"] == define["name"]
+          and a["define"] == source["actorDefine"] and a["condition"] == [0, 0]
+          and a["listenerKind"] == source["listenerKind"] == "npc"
+          and listener["kind"] == define["kind"] == "ENpcResident"
+          and item["headScene"] == source["headScene"] == row["scene"] == n
+          and item["playPlan"] == source["playPlan"] == [{"scene": n, "playAfter": None, "when": None}]
+          and row["role"] == "talk" and row["returns"] == [{"cond": None, "args": "[]"}]
+          and source["pinned"] is True and source["scenes"] == [n]
+          and all(v["confidence"] == "join" and v["basis"] == ["join:speaker-name"]
+                  and v["trigger"] == "talk" and v["completesStep"] is completes
+                  and not any(v.get(k) for k in ("isAcceptConflict", "hasCutscene", "needsFadeOrZoneMove",
+                              "handsOverItems", "tradeItems", "startsQuestBattle")) for v in (item, source))
+          and _hw_speaks(raw, scene, a["name"]), why)
+    calls = scene["steps"]
+    lines = [op for op in calls if op["kind"] == "talk"]
+    _need(len(lines) == row["talkLines"] and lines[0]["actor"] == lines[-1]["actor"] == "target"
+          and sorted({op["speakerKey"] for op in lines}) == row["speakers"], why)
+    for op in lines:
+        _need(op["method"] == "Talk" and op["text"].strip() and
+              op["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{op['speakerKey']}_") and
+              op["args"][2] == {"define": op["textKey"]}, why)
+        if op["actor"] != "target":
+            _need(completes and any(v["method"] == "CreateCharacter" and v["i"] < op["i"]
+                  and op["actor"] == f"${v['id']} ({v['args'][0]['define']})" for v in calls), why)
+    # Existing dialogue can stage relative walks around local actors. Do not
+    # infer a destination or accept any motion in the movie or ambient talk.
+    local = {v["id"] for v in calls if v["method"] in ("BindCharacter", "CreateCharacter")}
+    for op in calls:
+        if op["kind"] not in ("position", "walk_in", "walk_out"):
+            continue
+        args = op["args"]
+        _need(completes and local and row["hasFade"] and len(args) == 3
+              and not op.get("condition") and op["method"] in ("Position", "WalkIn", "WalkOut"), why)
+        if op["method"] == "Position":
+            _need((args[0].get("result") in local or args[0].get("param") in (1, 2))
+                  and args[1]["define"].startswith("ARRANGE_TYPE_")
+                  and type(args[2]) in (int, float), why)
+        else:
+            _need(all(type(v) in (int, float) for v in args[:2])
+                  and args[2]["define"] in ("MOVE_WALK", "MOVE_RUN"), why)
+    # Only model-dependent camera and gaze adjustments may be conditional.
+    for op in calls:
+        cond = op.get("condition")
+        if cond:
+            _need(completes and op["method"] in ("LookAt", "PlayTargetRelationCamera")
+                  and re.fullmatch(r"(?:p1:Get(?:Race|Tribe|Sex)\(\)|(?:RACE|TRIBE|SEX)_[A-Z]+|"
+                                   r"not|and|[0-9() =?:])+", cond), why)
+
+
+def _movie_tail(ctx, stages):
+    from msq_steps import (_need, _objective_listeners, _one, _script, _target,
+                           _verify_hook, _witness)
+
+    why = "unbound-clip"
+    raw, d, steps = ctx["raw"], ctx["dispatch"], ctx["definition"]["steps"]
+    _need([v["seq"] for v in stages] == [v["seq"] for v in steps] and
+          all(not v["block"] and v["sites"] for v in stages)
+          and stages[0]["op"] == "accept" and stages[-1]["op"] == "complete", why)
+    movies = {s["scene"] for s in raw["scenes"] if any(
+              op["method"] == "PlayCutScene" for op in s["steps"])}
+    sites = [site for stage in stages for site in stage["sites"]]
+    n = _one(movies - {k for site in sites for k in site["clips"]}, why)
+    _need([v["role"] for v in d["unusedScenes"] if v["scene"] == n] == ["cutscene"]
+          and not any(n in v["scenes"] or n+1 in v["scenes"] for v in sites)
+          and not any(n == p["scene"] for v in d["interactions"] for p in v.get("playPlan", [])), why)
+    i = _one((j for j, s in enumerate(stages) if any(n-1 in v["scenes"] for v in s["sites"])), why)
+    step, stage = steps[i], stages[i]
+    seq = step["seq"]
+    _need(0 < i < len(stages)-1 and step["type"] == stage["op"] == "talk"
+          and step["kinds"] == ["talk"] and not step.get("areaRows")
+          and [(s["seq"], v["scene"]) for s in steps for v in s.get("scenes", [])
+               if n-1 <= v["scene"] <= n+1] == [(seq, n-1), (seq, n+1)]
+          and [(s["seq"], p["scene"]) for s in steps for v in s.get("interactions", [])
+               for p in v.get("playPlan", []) if n-1 <= p["scene"] <= n+1] ==
+              [(seq, n-1), (seq, n+1)], why)
+    group = [v for v in d["interactions"] if v["sequence"] == seq]
+    left, right = group[:2]
+    cross = d["e28"]["crossCheck"]
+    names = [v["actor"]["define"] for v in group]
+    listeners = _objective_listeners(ctx, seq, left)
+    _need(cross["readable"] and cross["orderConsistent"] and not cross["violations"]
+          and not cross.get("conflicts") and not d.get("override") and not d.get("previousBuildDisagreements")
+          and not any(v["sequence"] == seq for v in d["noScene"])
+          and names == [v["actorDefine"] for v in cross["listenerOrder"] if v["sequence"] == seq]
+          and len(set(names)) == len(listeners) == len(names)
+          and [v["actor"]["id"] for v in group] == [v["id"] for v in listeners]
+          and right["actor"]["listenerRow"] == left["actor"]["listenerRow"]+1
+          and [(v, s["scene"]) for v in d["interactions"] for s in v["scenes"]
+               if n-1 <= s["scene"] <= n+1] == [(left, n-1), (right, n+1)], why)
+    _verify_hook(raw, seq, names)
+    target = _target(ctx, step, "npc")
+    _need(_witness(ctx, step, "npc", target[0], steps[i+1]["seq"]) == [n-1]
+          and stage["sites"] == [validate_site(ctx, "npc", *target, [n-1])], why)
+    _script(ctx, [n-1, n, n+1])
+    scenes = {s["scene"]: s for s in raw["scenes"]}
+    for j, k in enumerate((n-1, n+1)):
+        _joined_talk(ctx, group[j], step["interactions"][j], listeners[j], scenes[k], j == 0)
+    film = scenes[n]["steps"]
+    methods = [v["method"] for v in film]
+    _need(all(v["method"] in _CINEMATIC and not v.get("condition") for v in film)
+          and methods.count("BeginCutScene") == methods.count("PlayCutScene") == methods.count("EndCutScene") == 1
+          and methods.index("BeginCutScene") < methods.index("PlayCutScene") < methods.index("EndCutScene"), why)
+    play = film[methods.index("PlayCutScene")]
+    clip = _one(play["cutsceneIds"], why)
+    instruction = _one(play["args"], why)["define"]
+    _need(play["actor"] == "quest" and play["cutsceneFiles"] == [f"data/story/cutscenes/{clip}.json"]
+          and all([v["cutsceneId"] for v in source["cutscenes"] if v["instruction"] == instruction] == [clip]
+                  for source in (ctx["story"], ctx["definition"])), why)
+    site = validate_site(ctx, "npc", *target, [n-1, n])
+    _need(site["scenes"] == [n-1, n] and site["clips"] == [n], why)
+    return [*stages[:i], dict(stage, sites=[site]), *stages[i+1:]]
+
+
+def bind_movie_tail(ctx, stages):
+    """Attach one unclaimed film to a witnessed talk without mutating the route."""
+    try:
+        return _movie_tail(ctx, stages)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
+        return None
+
+
 def resolve(ctx, step, following, reason):
     """Return a complete objective only after the ordinary scene resolver has declined."""
     try:
         if (ctx["id"], step["seq"]) == (69916, 3):
             return _recurring(ctx, step, following, reason)
-        if (ctx["id"], step["seq"]) in _PAIRS:
+        if (ctx["id"], step["seq"]) in _PAIRS or (reason == "scene-gap" and step["seq"] == 1):
             return _pair(ctx, step, following, reason)
     except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
         pass

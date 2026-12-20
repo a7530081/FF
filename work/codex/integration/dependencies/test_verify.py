@@ -2653,7 +2653,7 @@ class QualificationUpgrade(unittest.TestCase):
         with fixture_tree(v.V18, {**inputs, **prior}):
             pin = v.token(v.snapshot(self.OLD, v.V18))
         with fixture_tree(v.V19, inputs), patch.object(v, '_checked_career_catalog',
-                lambda snap, check=v._checked_career_catalog: check(snap, v.MSQ_CONTACT_INDEX)):
+                lambda snap, check=v._checked_career_catalog: check(snap, v.MSQ_CURRENT_INDEX)):
             self.assertEqual(v.upgrade_from_v18(self.OLD, pin, RELEASE, prior), v.snapshot(RELEASE, v.V19))
             with self.assertRaises(v.CheckError):
                 v.upgrade_from_v18(self.OLD, pin, RELEASE, {**prior, v.MIGRATION_STARTUP: b"x"})
@@ -2664,6 +2664,28 @@ class QualificationUpgrade(unittest.TestCase):
                 with self.assertRaises(v.CheckError):
                     v.upgrade_from_v18(self.OLD, pin, RELEASE, prior)
 
+
+    def test_same_profile_refresh(self):
+        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH)
+        names.add(f"{v.MSQ_BATCH}/2x.json")
+        current = {n: BindingChecks().read(n) for n in names}
+        prior = {n: b"prior:" + n.encode() for n in v.MSQ_REFRESH}
+        with fixture_tree(v.PROFILE, {**current, **prior}):
+            digest = v.token(v.snapshot(self.OLD))
+        index = hashlib.sha256(prior[f"{v.MSQ_BATCH}/index.json"]).hexdigest()
+        with fixture_tree(v.PROFILE, current):
+            with self.assertRaisesRegex(v.CheckError, "previous chapter index"):
+                v.refresh_chapters(self.OLD, digest, RELEASE, prior)
+            with patch.object(v, "MSQ_PREVIOUS_INDEX", index):
+                self.assertEqual(v.refresh_chapters(self.OLD, digest, RELEASE, prior), v.snapshot(RELEASE))
+                with self.assertRaisesRegex(v.CheckError, "Unverified chapter inputs"):
+                    v.refresh_chapters(self.OLD, digest, RELEASE, {**prior, v.MSQ_REFRESH[0]: b"drift"})
+                with self.assertRaisesRegex(v.CheckError, "chapter update set"):
+                    v.refresh_chapters(self.OLD, digest, RELEASE, {**prior, "extra": b"unsafe"})
+        with patch.object(v, "MSQ_PREVIOUS_INDEX", index), fixture_tree(
+                v.PROFILE, {**current, v.MSQ_REFRESH[0]: b"drift"}):
+            with self.assertRaisesRegex(v.CheckError, "Unexpected chapter source"):
+                v.refresh_chapters(self.OLD, digest, RELEASE, prior)
 
     def test_v20_chapter_migration(self):
         self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),

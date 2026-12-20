@@ -202,6 +202,8 @@ def validate_stage(source, stage, script):
         return
     expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact",
                 "wait-at-location": "wait", "report": "complete"}
+    if source["type"] == "unknown" and source.get("kinds") == ["zone-arrival"]:
+        expected["unknown"] = "arrival"
     require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
             (op == "complete") == (seq == 255) and not stage["block"] and len(stage["sites"]) == 1,
             f"unverified operation: {seq}")
@@ -212,15 +214,18 @@ def validate_stage(source, stage, script):
         require(site.get("kind") == "eobj" and integer(site.get("eventAction"), 11, 13),
                 f"unverified wait: {seq}")
     require(set(site) == fields
-            and site["kind"] in ("npc", "eobj") and
+            and (site["kind"] == "arrival" if op == "arrival" else site["kind"] in ("npc", "eobj")) and
             (op != "talk" or site["kind"] == "npc") and (op != "interact" or site["kind"] == "eobj")
             and all(integer(site[k]) for k in ("actor", "instance", "territory"))
-            and site["actor"] // 1_000_000 == (1 if site["kind"] == "npc" else 2)
+            and (site["actor"] == 5020000 if op == "arrival" else
+                 site["actor"] // 1_000_000 == (1 if site["kind"] == "npc" else 2))
             and type(site["fade"]) is bool, f"invalid site: {seq}")
     pos, scenes, clips = site["position"], site["scenes"], site["clips"]
     require(type(pos) is list and len(pos) == 3 and
             all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100_000 for v in pos),
             f"invalid location: {seq}")
+    if op == "arrival":
+        require(len(scenes) == 1 and clips == scenes and not site["fade"], "invalid arrival")
     require(type(scenes) is list and scenes and type(clips) is list and
             (scenes == list(range(len(scenes))) and len(scenes) <= 3 if seq == 0 else 0 not in scenes) and
             all(integer(n, 0, 65535) and script[n] == 1 for n in scenes + clips) and
@@ -265,9 +270,12 @@ def compile_row(ctx, adapters):
             stages[-1] = blocked(255, "final-objective")
         if rewards["block"]:
             stages[-1] = blocked(255, rewards["block"])
-        upgraded = middle.recover_single(ctx, stages)
-        if upgraded is not None and not unbound_content(ctx, upgraded):
-            stages = upgraded
+        candidate = middle.recover_single(ctx, stages) or stages
+        if all(not s["block"] for s in candidate):
+            if unbound_content(ctx, candidate) == "unbound-clip":
+                candidate = middle.msq_dialogue_evidence.bind_movie_tail(ctx, candidate) or candidate
+            if not unbound_content(ctx, candidate):
+                stages = candidate
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
     for original, stage in zip(source, stages, strict=True):

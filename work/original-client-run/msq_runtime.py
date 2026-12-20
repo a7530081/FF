@@ -12,11 +12,12 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '1662f7335e2cb15fce639bf116d6e03d3b1f2a585801f08fbf31ffc175c7bddc'
+INDEX_SHA256 = '52ee6c45abd7208dafa5869318ece1fa1f07e4dafc0b80f65a822a238acc521e'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
+ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
 WAIT_SECONDS = {11: 2, 12: 5, 13: 10}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
@@ -66,14 +67,16 @@ def _validate_stage(qid, stage):
         _require(stage['block'] and not stage['sites'], 'open action on blocked stage')
         return
     _require(not stage['block'] and len(stage['sites']) == 1 and
-             (op == 'accept' if seq == 0 else op == 'complete' if seq == 255 else op in ('talk', 'interact', 'wait')),
+             (op == 'accept' if seq == 0 else op == 'complete' if seq == 255
+              else op in ('talk', 'interact', 'wait', 'arrival')),
              'ambiguous MSQ stage')
     site, = stage['sites']
     keys = 'kind actor instance territory position scenes clips fade'
     _require(_keys(site, keys + (' eventAction' if op == 'wait' else ''))
              and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
-             and site['kind'] in ('npc', 'eobj') and _point(site['position'])
+             and site['kind'] in ('npc', 'eobj', 'arrival') and _point(site['position'])
              and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
+             and (site['kind'] == 'arrival') == (op == 'arrival') == (site['actor'] == ARRIVAL_LISTENER)
              and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
              (op in ('interact', 'wait') or op == 'accept' and qid == 69312
               or op == 'complete' and qid in (68498, 68607, 69991, 70070)), 'invalid MSQ actor')
@@ -84,6 +87,8 @@ def _validate_stage(qid, stage):
              and all(type(s) is int for s in clips)
              and [s for s in scenes if s in clips] == clips
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
+    if op == 'arrival':
+        _require(len(scenes) == 1 and scenes == clips and not site['fade'], 'invalid MSQ arrival')
     if op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
@@ -164,6 +169,8 @@ def _plan(row):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
             if site['kind'] == 'npc':
                 s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
+            elif site['kind'] == 'arrival':
+                s.update(listener=site['actor'], arrivalTerritory=site['territory'], **target)
             else:
                 s['targetEobj'].append(dict(target, eobjId=site['actor']))
                 if st['op'] == 'wait':
@@ -334,6 +341,35 @@ class MsqRuntime:
             return None
         return self.stages.get((q, seq))
 
+    def _arrival_candidate(self, flow):
+        """A level row marks the map. Only the territory selects an entry event."""
+        match = None
+        for q in flow.mirror.active:
+            stage = self._current(flow, q)
+            if stage and stage['op'] == 'arrival' and stage['sites'][0]['territory'] == flow.table.territory:
+                if match is not None:
+                    return None
+                match = q, stage
+        return match
+
+    def arrival(self, flow):
+        """Called only for a fresh, synchronized zone flow, after dedicated events."""
+        from event_flow import Session, Step, ep
+
+        if flow.open or not _ident(flow.player_id):
+            return None
+        match = self._arrival_candidate(flow)
+        if match is None:
+            return None
+        q, stage = match
+        s = Session('Quest', q, flow.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=flow.table.territory,
+                    quest=q, seq=stage['seq'], slot=flow.mirror.active[q]['slot'], base=0,
+                    returned=[], clips=[], msq_stage=stage)
+        step = Step()
+        flow._start(s, step)
+        flow._scene_begin(s, step, _interaction(stage), 'msq-batch')
+        return step
+
     def _site(self, flow, s, stage):
         q, table = s.handler, flow.table
         if (not stage or stage['op'] == 'blocked' or len(flow.open) != 1 or flow.open.get(q) is not s
@@ -341,6 +377,13 @@ class MsqRuntime:
                 or s.ctx.get('slot') != flow.mirror.active.get(q, {}).get('slot')):
             return None
         site, = stage['sites']
+        if stage['op'] == 'arrival':
+            from event_packets import EVENT_TYPE
+            if (s.ctx.get('msq_stage') is stage and s.ev_type == EVENT_TYPE['EnterTerritory']
+                    and _ident(flow.player_id) and s.target == flow.player_id and s.arg == site['territory']
+                    and self._arrival_candidate(flow) == (q, stage)):
+                return site
+            return None
         if not _at(getattr(flow, 'attune_position', None), site, 6) or not _target(table, s, site):
             return None
         if site['kind'] == 'eobj':

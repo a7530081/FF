@@ -69,7 +69,7 @@ public sealed partial class RunService
         var def = route.Definition;
         if (action == "complete" && seq == 255)
             return QuestCompleteCore(operation,id,def.ReceiverNpc,choice,false,batch:route);
-        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait")))
+        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival")))
             return Refuse(action,id,"batch-stage-invalid");
         return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action }, state =>
         {
