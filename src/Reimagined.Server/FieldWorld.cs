@@ -326,6 +326,7 @@ public sealed partial class FieldWorlds
         public required Monster[] Monsters;
         public SastashaEncounter? Sastasha;
         public ThunderEncounter? Thunder;
+        public MoogleDutyEncounter? MoogleDuty;
         public MoogleGuard? Guard;
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
@@ -726,6 +727,7 @@ public sealed partial class FieldWorlds
             Feet = feet, Facing = facing, LastSeen = tick, LastSaveTick = tick, Unsaved = true, PeaceSince = tick, Random = StableSeed(nonce) | 1, Battle = battle };
         session.Sastasha = SastashaEncounter.Bind(session);
         session.Thunder = ThunderEncounter.Bind(session);
+        session.MoogleDuty = MoogleDutyEncounter.Bind(session);
         var profile = runs.GetCharacter(owner, id);
         AddActor(world, profile, ToCombat(feet), false);
         world.SetAutoCast(id, career.AutoBattle);
@@ -1204,6 +1206,7 @@ public sealed partial class FieldWorlds
         if (s.Guard != null) ObserveMoogle(s, out _, out _);
         if (s.Moved) s.Unsaved = true;
         UpdateMonsters(s, tick);
+        s.MoogleDuty?.Advance(this, s, tick);
         UpdateCombatState(s, tick);
         if (s.Battle is not null) UpdateBattle(s, tick);
         // Saves wait until a mounted body is grounded again (a stop mid-descent is never stored in the air).
@@ -1691,6 +1694,7 @@ public sealed partial class FieldWorlds
         if (m.State == MonsterState.Engaged) { m.State = MonsterState.Returning; m.Health = m.Spawn.Template.MaxHealth; }
         s.Sastasha?.End(s, m.Spawn.InstanceId);
         s.Thunder?.End(this, s, m, tick);
+        s.MoogleDuty?.Reset(s, m, tick);
     }
 
     /// <summary>E24: final-boss BNpcName ids per duty instance territory (set by the duty host).</summary>
@@ -1721,6 +1725,7 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.TryGetValue(characterId, out var s)) return 0;
         if (s.Thunder != null) return 0; // This wave can only begin at the protected HP threshold.
+        if (s.MoogleDuty != null) return 0; // The observed roster has its own local release order.
         var ids = instanceIds.ToHashSet();
         if (s.Sastasha?.DirectorRelease(this, s, ids, tick) is int joined) return joined;
         var n = 0;
@@ -1755,6 +1760,7 @@ public sealed partial class FieldWorlds
 
     private void Kill(Session s, Monster m, long tick, string reason = "defeated")
     {
+        if (s.MoogleDuty is { } wave && !wave.AcceptDeath(s, m, tick, reason)) return;
         s.World.RemoveEnemy(m.Spawn.Id, reason);
         s.Engaged.Remove(m);
         m.State = MonsterState.Dead; m.Health = 0; m.Moving = false;
@@ -1763,6 +1769,7 @@ public sealed partial class FieldWorlds
         // Dedicated post-tick judges. No field kills, loot or quest credit.
         if (s.Battle?.Contest != null || s.Battle?.Archon != null) return;
         if (s.Thunder?.ConsumeGuardian(m, reason) == true) return;
+        if (s.MoogleDuty is { } moogle && !moogle.IsFinal(m)) return;
         if (s.Sastasha is { } encounter)
         {
             encounter.End(s, m.Spawn.InstanceId);

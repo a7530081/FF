@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Reimagined.OriginalFront;
 using Reimagined.Runs;
 
 internal static partial class Probe
@@ -106,6 +107,13 @@ internal static partial class Probe
                 Require(Count(current)-Count(old)==drops.Where(p=>p.Id==item && p.Hq==hq).Sum(p=>p.Count),
                     "incorrect inventory "+item);
             }
+            if (id == 68069)
+            {
+                var currents = runs.ReadFlightProgress(Bridge.Owner, Id, 612);
+                Require(currents is { SetRow:7, VerifiedMainQuests:1 } &&
+                    currents.VerifiedQuestIds.SequenceEqual([id]) && !currents.EvidenceComplete,
+                    "paid quest current missing or full flight improperly granted");
+            }
             ev.Paid=true;
             ev.Gil=q.Rewards.Gil;
             ev.Experience=exp;
@@ -176,6 +184,12 @@ internal static partial class Probe
                         "unexpected stage before action");
                     var here=Feet;
                     var distance=Math.Round(Vector3.Distance(site.Point,here),3);
+                    if (q.Id == 68069 && s.Op == "complete")
+                    {
+                        var before = runs.ReadFlightProgress(Bridge.Owner, Id, 612);
+                        Require(before is { SetRow:7, VerifiedMainQuests:0 } && !before.VerifiedQuestIds.Contains(q.Id),
+                            "current before payment");
+                    }
                     var result=Send(Request(q,s));
                     var fresh=Read();
                     if((bool?)result["accepted"]!=true)

@@ -279,6 +279,12 @@ def trial_bnpc_models(models, env, load):
         need[2987] = (345, 795)
         if env.get('OF_THUNDER_PHASES') == '1':
             need[2989] = (418, None)
+    if ('66726' in selected and env.get('OF_DUTY_MOOGLE_TRIAL') == '1'
+            and env.get('OF_MOOGLE_ESCORT') == env.get('OF_DAWN') == '1'):
+        extra = qtr.moogle_models(load('bnpc-models-moogle.json'))
+        if models.keys() & extra.keys():
+            raise ValueError('conflicting CFC 66 model')
+        models = {**models, **extra}
     if not need:
         return models
     rows = load('bnpc-models-trials.json')['bases']
@@ -2907,6 +2913,11 @@ class BridgeConn(e3.E3):
             rwp.spawn_doors(self)
         if fresh_flow and not m.get('error') and (66282 in self.evmirror.active or 66337 in self.evmirror.active or 65620 in self.evmirror.active or 65611 in self.evmirror.active or 66050 in self.evmirror.active or 66053 in self.evmirror.active or 66488 in self.evmirror.active or 66055 in self.evmirror.active or 66057 in self.evmirror.active or 70057 in self.evmirror.active or 70058 in self.evmirror.active):
             arrival = self.evflow.letter_arrival() or self.evflow.manor_arrival() or self.evflow.toto_arrival() or (65611 in self.evmirror.active and self.evflow.snow_arrival()) or (65620 in self.evmirror.active and self.evflow.ice_arrival()) or self.evflow.sands_arrival() or self.evflow.vigil_arrival() or self.evflow.garuda_arrival() or self.evflow.escape_arrival() or (70057 in self.evmirror.active and self.evflow.archon_arrival()) or self.evflow.finale_arrival()
+            if arrival is not None:
+                self._events_apply(arrival)
+
+        if fresh_flow and not m.get('error') and 66726 in self.evmirror.active and not self.evflow.open:
+            arrival = self.evflow.moogle_arrival()
             if arrival is not None:
                 self._events_apply(arrival)
 

@@ -101,6 +101,10 @@ public sealed class DutyQuestResults
                 || (match.ReturnTo!=0 && (source.Type!="instance-entry" || duty.TotalPlayers!=match.PartySize))
                 || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
             if (id is 69421 or 66897 && (duty.UnlockQuest!=id || !session.HasFullParty() || progress.PendingDutyReturn!=null)) continue;
+            if (id==66726 && (!quest.OfflineMoogle || progress.MoogleRoute) &&
+                (!QuestRules.MoogleDutyReady(quest) || !progress.MoogleRoute || progress.MoogleReturned ||
+                 !session.MoogleFieldCleared || !session.MooglePartyCurrent || progress.PendingDutyReturn!=null ||
+                 progress.MoogleRegistration!=session.MoogleRegistration || progress.MoogleInstance!=observedInstance)) continue;
             if (quest is {Id:69421,IsTrial:true} && (!QuestRules.ThunderReady(quest) || !progress.ThunderArrived ||
                 session.ThunderRegistration==null || progress.ThunderRegistration!=session.ThunderRegistration ||
                 progress.ThunderInstance!=observedInstance || progress.ThunderReturned || session.Launch.Territory!=152)) continue;
@@ -144,6 +148,9 @@ public sealed class DutyQuestResults
             match.ReturnTo!=observedTerritory || match.Territory!=r.Territory ||
             !match.Sequences.Contains(p.Seq-1) || catalog.Find(questId) is not {} q ||
             !ValidReturn(q,p.Seq,r.Cfc)) return null;
+        if (questId==66726 && (!q.OfflineMoogle || p.MoogleRoute) &&
+            (!QuestRules.MoogleDutyReady(q) || !p.MoogleRoute || p.MoogleRegistration==null ||
+             p.MoogleInstance!=departedInstance || p.MoogleReturned)) return null;
         if (q is {Id:69421,IsTrial:true} && (!QuestRules.ThunderReady(q) || !p.ThunderArrived ||
             p.ThunderRegistration==null || p.ThunderInstance!=departedInstance || p.ThunderReturned)) return null;
         if (q is {Id:65905,IsTrial:true} && (!QuestRules.RiftReady(q) || !p.RiftArrived ||

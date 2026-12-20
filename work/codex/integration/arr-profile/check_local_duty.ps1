@@ -10,7 +10,8 @@ param(
     [ValidateSet('uldah-archon','gridania-archon','limsa-archon',
                  'uldah-finale','gridania-finale','limsa-finale',
                  'uldah-dawn','gridania-dawn','limsa-dawn',
-                 'uldah-escort','gridania-escort','limsa-escort','thunder-check','thunder-phases-check',IgnoreCase=$false)]
+                 'uldah-escort','gridania-escort','limsa-escort',
+                 'uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check',IgnoreCase=$false)]
     [string]$Route,
     [Parameter(ParameterSetName='Route')]
     [ValidateSet('chapters-batch',IgnoreCase=$false)][string]$ContentProfile
@@ -39,8 +40,8 @@ function Test-LocalDutyResult {
 
 $selector = if ($PSCmdlet.ParameterSetName -eq 'Route') {
     if (-not $Route -and -not $ContentProfile) { throw 'Missing route or chapter selection.' }
-    if ($Route -and $ContentProfile -and -not $Route.EndsWith('-escort')) {
-        throw 'Only the dedicated escort can accompany the chapter batch in this check.'
+    if ($Route -and $ContentProfile -and $Route -cnotmatch '-(escort|crown)$') {
+        throw 'Only the dedicated escort or crown can accompany the chapter batch in this check.'
     }
     [string]$Route
 } else { "$($City.ToLowerInvariant())-$($Duty.ToLowerInvariant())-check" }

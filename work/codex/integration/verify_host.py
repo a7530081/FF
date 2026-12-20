@@ -99,6 +99,7 @@ TERMINAL = {"archon": (70057,), "finale": (70057, 69408, 69409, 70058)}
 # The last four definitions are already part of the main catalog.
 TERMINAL["dawn"] = TERMINAL["finale"] + DAWN_ROUTE[:1]
 TERMINAL["escort"] = TERMINAL["dawn"] + (66726,)
+TERMINAL["crown"] = TERMINAL["escort"]
 MIGRATED.update({f"{city}-{phase}": (f"{city}-{phase}", None)
                  for city in continuation.CITIES for phase in TERMINAL})
 THUNDER = "thunder-check"
@@ -166,6 +167,12 @@ def settings(name):
             raise ValueError("Batch route enabled by another selection")
         if city and city.partition("-")[2] in TERMINAL:
             origin, _, phase = city.partition("-")
+            if phase == "crown":
+                escort = settings(origin + "-escort")
+                if selected != {**escort, content_profiles.SELECTOR: city, "OF_DUTY_MOOGLE_TRIAL": "1",
+                                "OF_EXPANSION_TERRAIN": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder,finder-929"}:
+                    raise ValueError("Crown must add only the local field, terrain and standard finder to Escort")
+                return selected
             if phase == "escort":
                 dawn = settings(origin + "-dawn")
                 if selected != {**dawn, content_profiles.SELECTOR: city, "OF_MOOGLE_ESCORT": "1",
@@ -302,11 +309,12 @@ def validate(name, result):
     require(result["contest"] is bool(city), "contest gate did not match profile")
     coast = bool(city) or name.split("+")[-1] in continuation.CORE
     terminal = city.partition("-")[2] if city else ""
-    escort = terminal == "escort"
+    crown = terminal == "crown"
+    escort = crown or terminal == "escort"
     dawn = escort or terminal == "dawn"
     # This report describes the host's admitted route, not an unlock or clear.
     expected_escort = dict(quest=66726, territory=152, guard=4515258, arrival=4550125,
-                           ward=4516242, stopAt=7)
+                           ward=4516242, stopAt=255 if crown else 7)
     require(result.get("moogleEscort") == (expected_escort if escort else None),
             "escort field, placement, or stop boundary")
     finale = dawn or terminal == "finale"
@@ -324,6 +332,8 @@ def validate(name, result):
     banquet = titan or bool(city and city.endswith("-banquet"))
     fields = {b["cfc"]: b for b in result["battlefields"]}
     require(len(fields) == len(result["battlefields"]), "duplicate field")
+    require(all(not b.get("moogleBound") and b.get("moogleRoster") is None
+                for cfc, b in fields.items() if not crown or cfc != 66), "unexpected Moogle field binding")
     if name != BATCH:
         require(result.get("msqBatch") is None, "unexpected MSQ batch activation")
     if name == "disabled":
@@ -332,6 +342,8 @@ def validate(name, result):
         required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set()) | ({8} if banquet else set())
         if finale:
             required_fields.update((15, 16, 830))
+        if crown:
+            required_fields.add(66)
         if name in THUNDER_CHECKS:
             required_fields.add(77)
         if wind:
@@ -363,6 +375,20 @@ def validate(name, result):
                 field = fields.get(cfc, {})
                 require(field.get("territory") == zone and [f["site"] for f in field.get("finals", ())] == [site],
                         "wrong finale field or credited target " + str(cfc))
+        if crown:
+            # 66 is already in the duty index. Verify the live field, not a new registration.
+            # Placements and health are local estimates, not client observations.
+            court = fields.get(66, {})
+            actions = ([870, 29216], [870, 29215], [872, 29211], [29187], [872], [29213],
+                       [870, 29214, 29207], [872, 29217, 29210, 29209, 29196, 29208])
+            roster = [dict(site=906614620+i, baseId=14620+i, nameId=718+i,
+                           hp=349520 if i == 7 else 12940, actions=actions[i]) for i in (7, *range(7))]
+            require(court.get("territory") == 1067 and court.get("placements") == 8 and
+                    court.get("finals") == [] and court.get("adjustedFloor") is False and
+                    court.get("hpOverrides") == court.get("castKits") == 0,
+                    "Thornmarch terrain, roster size or unexpected generic boss credit")
+            require(court.get("moogleBound") is True and court.get("moogleRoster") == roster,
+                    "Thornmarch host field, identity, health or action schedule")
         if name in THUNDER_CHECKS:
             thunder = fields.get(77, {})
             phases = name == THUNDER_PHASES
@@ -503,7 +529,7 @@ def validate(name, result):
                     and not trial_ids.intersection((66573, 66711, 69421, *DAWN_ROUTE[1:])),
                     "duplicate or misplaced terminal trial")
         if escort:
-            require(result["requested"][-1:] == [66726] and 66726 in trial_ids and 66 not in fields,
+            require(result["requested"][-1:] == [66726] and 66726 in trial_ids and (66 in fields) == crown,
                     "escort not attached or unverified Thornmarch enabled")
         require(state["artisanDelivery"] == bool(approved), "hand-in host mismatch")
         require(state["questDefinitions"] == 189 + len(trial_ids), "unexpected loaded definitions")

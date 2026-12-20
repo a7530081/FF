@@ -41,8 +41,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 98)
-        self.assertEqual(len(set(profiles.PROFILES)), 98)
+        self.assertEqual(len(profiles.PROFILES), 101)
+        self.assertEqual(len(set(profiles.PROFILES)), 101)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -77,7 +77,7 @@ class ContentProfiles(unittest.TestCase):
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL", "OF_QB5060", "OF_QB5061", "OF_DUTY_CASTRUM_TRIAL",
             "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_DUTY_THUNDER_TRIAL",
-            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_MOOGLE_ESCORT", "OF_THUNDER_PHASES"}, profiles.KEYS)
+            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_MOOGLE_ESCORT", "OF_DUTY_MOOGLE_TRIAL", "OF_THUNDER_PHASES"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -254,7 +254,7 @@ class ContentProfiles(unittest.TestCase):
                 (sfile, lambda d: d["interactions"][-1].update(playPlan=[{"scene": 24}])),
                 (qfile, lambda d: d["requirements"].update(previous=[69413])),
                 (qfile, lambda d: d["instances"][0].update(cfcId=77)),
-                (qfile, lambda d: d["steps"][7].update(dutyClearCfcId=66)),
+                (qfile, lambda d: d["steps"][7].update(dutyClearCfcId=77)),
                 (qfile, lambda d: d["steps"][8].update(scenes=[{"scene": 25}])),
                 (qfile, lambda d: d["steps"][-1].update(interactions=[{"actorId": 1007862}])),
                 (sfile, lambda d: d["interactions"].append({"sequence": 255, "headScene": 35})),
@@ -271,6 +271,80 @@ class ContentProfiles(unittest.TestCase):
                 return json.dumps(doc).encode()
             with self.subTest(path=path), patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
                 check()
+
+    def test_crown_shared_quest_and_manual_finder(self):
+        self.assertEqual(profiles._SEGMENTS["crown"], profiles._SEGMENTS["escort"])
+        self.assertEqual(profiles._STAGE_FLAGS["crown"],
+                         profiles._STAGE_FLAGS["escort"] | {"OF_DUTY_MOOGLE_TRIAL"})
+        self.assertEqual({name for name in profiles.PROFILES if name.endswith("-crown")},
+                         {"uldah-crown", "gridania-crown", "limsa-crown"})
+        for city in ("uldah", "gridania", "limsa"):
+            for extra in ({}, {**DEFAULTS, **SYSTEMS, profiles.CONTENT: "chapters-batch"}):
+                with self.subTest(city=city, chapters=bool(extra)):
+                    request = Guarded({SELECT: city + "-crown", **extra}, OTHER_PRIVATE="unused")
+                    delta = profiles.resolve(request)
+                    self.assertFalse(delta.keys() & (extra.keys() - {"OF_DUTY_WIRE"}))
+                    effective = {**extra, **delta}
+                    self.assertEqual(delta[IDS].split(",")[-2:], ["69410", "66726"])
+                    self.assertEqual(delta[IDS].split(",").count("66726"), 1)
+                    self.assertFalse({"66727", "66728", "69421"}.intersection(delta[IDS].split(",")))
+                    self.assertEqual(delta["OF_DUTY_WIRE"], "spawnid,acs-late,finder,finder-929")
+                    self.assertEqual("OF_MSQ_BATCH" in delta, bool(extra))
+                    self.assertNotIn("66726", delta.get("OF_EXPANSION_QUEST_TRIAL", "").split(","))
+                    for key in ("OF_MOOGLE_ESCORT", "OF_DUTY_MOOGLE_TRIAL", "OF_DAWN", "OF_CHASE",
+                                "OF_DUTY", "OF_DUTY_COMBAT", "OF_EXPANSION_TERRAIN", "OF_SCENES_NEW",
+                                "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN", "OF_QUEST_RANGE"):
+                        self.assertEqual(effective[key], "1")
+                    self.assertNotIn("OF_DUTY_THUNDER_TRIAL", delta)
+
+    def test_crown_refuses_manual_selection(self):
+        for key, value in (("OF_DUTY_MOOGLE_TRIAL", "1"), ("OF_MOOGLE_ESCORT", "1"), ("OF_MOOGLE_REPLAY", "1"),
+                           ("OF_THUNDER_PHASES", "1"), ("OF_DUTY_WIRE", "spawnid,acs-late,finder,finder-929"),
+                           ("OF_DUTY_WIRE", "spawnid,acs-late,finder-auto"), ("OF_DUTY_WIRE", "finder-797"),
+                           ("OF_DUTY_WIRE", "finder-only-66"), ("OF_DUTY_COMBAT", "0"), ("OF_DUTY", "0"),
+                           ("OF_SCENES_NEW", "0"), ("OF_EXPANSION_TERRAIN", "0"), ("OF_PREGRANT", "1"),
+                           (IDS, "66726")):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-crown", key: value})
+        for route in ("", "uldah-escort"):
+            with self.assertRaises(ValueError):
+                profiles.resolve({SELECT: route, "of_duty_moogle_trial": "1"})
+
+    def test_crown_rejects_incomplete_entry_return_report_and_actors(self):
+        qfile = "quests/trial/66726.json"
+        sfile = "quests/trial/scenes/66726.json"
+        read = profiles._dependency
+        base = json.loads(read("quests/playable.json", 4*1024*1024))["quests"]
+        def check():
+            return profiles._checked_trials(base, ((66726, "trial-scene"),), 66725, crown=True)
+        self.assertEqual(check(), ["66726"])
+        for path, change in (
+                (qfile, lambda d: d["trial"].pop("continuation")),
+                (qfile, lambda d: d["trial"].update(stopAt=8)),
+                (qfile, lambda d: d["trial"]["continuation"].update(switch="OF_MOOGLE_ESCORT")),
+                (qfile, lambda d: d["steps"][7].update(dutyClearCfcId=None)),
+                (qfile, lambda d: d["steps"][7].update(instanceContentRow=20022)),
+                (qfile, lambda d: d["steps"][8].update(arrivalTerritory=153)),
+                (qfile, lambda d: d["steps"][8]["interactions"][0].update(completesStep=True)),
+                (qfile, lambda d: d["steps"][-1]["targetEnpc"][0].update(levelRow=4307835)),
+                (sfile, lambda d: d["interactions"][-2].update(trigger="talk")),
+                (sfile, lambda d: d["interactions"][-1].update(headScene=32)),
+                ("duties/index.json", lambda d: d.update(duties=[])),
+                ("duties/cfc-66.json", lambda d: d["duty"].update(totalPlayers=4)),
+                ("duties/cfc-66.json", lambda d: d.update(observedOnlyNames=[])),
+                ("duties/result-contracts/66.json", lambda d: d["objectives"][1].update(acceptsClear=True)),
+                ("duties/result-contracts/66.json", lambda d: d.update(registered=True)),
+                ("npcs/153.json", lambda d: d.update(npcs=[])),
+                ("bnpc-models-moogle.json", lambda d: d["bases"]["14627"].update(scale=3.0))):
+            doc = json.loads(read(path, 1024*1024))
+            change(doc)
+            def changed(key, limit):
+                return json.dumps(doc).encode() if key == path else read(key, limit)
+            with self.subTest(path=path), patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+                check()
+        exists = profiles._exists
+        with patch.object(profiles, "_exists", lambda key: key == "spawns/1067.json" or exists(key)), self.assertRaises(ValueError):
+            check()
 
     def test_thunder_separate_finder_and_no_replay(self):
         expected = {IDS: "69421", LOCK: "0", "OF_DUTY_THUNDER_TRIAL": "1", "OF_DUTY_COMBAT": "1",

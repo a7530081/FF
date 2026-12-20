@@ -215,10 +215,10 @@ public sealed partial class RunService
             (Quest!=69421 || session.Launch.Territory==152) &&
             (Quest!=65905 || session.Launch.Territory==351) &&
             session.Duty.TotalPlayers==Size && session.Duty.UnlockQuest==Quest && session.Duty.Bosses.Count==0 && session.HasFullParty();
-        public string? Registration(DutySession s) => Quest switch {69421=>s.ThunderRegistration,65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,65905=>s.RiftRegistration,_=>throw new InvalidOperationException()};
-        public string? Registration(QuestProgress p) => Quest switch {69421=>p.ThunderRegistration,65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,65905=>p.RiftRegistration,_=>throw new InvalidOperationException()};
-        public int Instance(QuestProgress p) => Quest switch {69421=>p.ThunderInstance,65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,65905=>p.RiftInstance,_=>throw new InvalidOperationException()};
-        public bool Returned(QuestProgress p) => Quest switch {69421=>p.ThunderReturned,65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,65905=>p.RiftReturned,_=>throw new InvalidOperationException()};
+        public string? Registration(DutySession s) => Quest switch {66726=>s.MoogleRegistration,69421=>s.ThunderRegistration,65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,65905=>s.RiftRegistration,_=>throw new InvalidOperationException()};
+        public string? Registration(QuestProgress p) => Quest switch {66726=>p.MoogleRegistration,69421=>p.ThunderRegistration,65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,65905=>p.RiftRegistration,_=>throw new InvalidOperationException()};
+        public int Instance(QuestProgress p) => Quest switch {66726=>p.MoogleInstance,69421=>p.ThunderInstance,65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,65905=>p.RiftInstance,_=>throw new InvalidOperationException()};
+        public bool Returned(QuestProgress p) => Quest switch {66726=>p.MoogleReturned,69421=>p.ThunderReturned,65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,65905=>p.RiftReturned,_=>throw new InvalidOperationException()};
     }
     private static readonly OfflineRoute SnowDuty=new(65611,"snow",27,1062,4,4,QuestRules.SnowReady);
     private static readonly OfflineRoute IceDuty=new(65620,"ice",79,377,8,4,QuestRules.IceReady);
@@ -274,7 +274,9 @@ public sealed partial class RunService
     private QuestOutcome ClearOffline(Operation op,DutySession session,int observedTerritory,int observedInstance,
         OfflineRoute route,DutyQuestResults? results)
     {
-        object receipt=route==ThunderDuty
+        object receipt=route==MoogleDuty
+            ? new {kind="moogle-clear",op.CharacterId,session.Instance,session.MoogleRegistration,observedTerritory,observedInstance}
+            : route==ThunderDuty
             ? new {kind="thunder-clear",op.CharacterId,session.Instance,session.ThunderRegistration,observedTerritory,observedInstance}
             : route==SnowDuty
             ? new {kind="snow-clear",op.CharacterId,session.Instance,session.SnowRegistration,observedTerritory,observedInstance}
@@ -289,6 +291,7 @@ public sealed partial class RunService
             var catalog=QRules().Catalog;
             if (results==null || catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
                 session.Phase!=DutyPhase.Cleared || !route.Matches(session) ||
+                route==MoogleDuty && (!MoogleRouteReady || !session.MoogleFieldCleared || !session.MooglePartyCurrent) ||
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not
                     {PendingDutyReturn:null} p || p.Seq!=route.ClearSeq || route.Returned(p) || route.Registration(p)==null ||
                 route.Registration(p)!=route.Registration(session) || route.Instance(p)!=observedInstance)
@@ -316,9 +319,11 @@ public sealed partial class RunService
             if (results==null || catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not {} p || p.Seq!=route.ClearSeq+1 ||
                 route.Registration(p)==null || route.Returned(p) ||
+                route==MoogleDuty && (!MoogleRouteReady || !p.MoogleRoute || observedTerritory!=152) ||
                 results.ArrivedAfterDuty(catalog,log,route.Quest,route.Instance(p),observedTerritory) is not {} entry)
                 return Refuse("scene-finished",route.Quest,route.Key+"-return-required");
-            if (route==ThunderDuty) p.ThunderReturned=true;
+            if (route==MoogleDuty) p.MoogleReturned=true;
+            else if (route==ThunderDuty) p.ThunderReturned=true;
             else if (route==SnowDuty) p.SnowReturned=true;
             else if (route==RiftDuty) p.RiftReturned=true;
             else if (route==TowerDuty) p.TowerReturned=true;
@@ -1119,7 +1124,8 @@ public sealed partial class RunService
 
     private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
         IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null,
-        MsqBatchRoute? batch=null) => store.Mutate(operation,
+        MsqBatchRoute? batch=null,bool moogleReport=false) => store.Mutate(operation,
+        moogleReport ? (object)new { kind = "moogle-report", operation.CharacterId, questId, npc, choice } :
         batch != null ? (object)new { kind = "batch-complete", operation.CharacterId, questId, npc, choice } :
         parcel != null ? (object)new { kind = "expansion-parcel", operation.CharacterId, questId, npc, choice, parcel } :
         artisanItems != null ? (object)new { kind = "artisan-hand-in", operation.CharacterId, questId, npc, choice, artisanItems } :
@@ -1137,12 +1143,16 @@ public sealed partial class RunService
                 return Refuse("complete",questId,"batch-site-required");
             if (BatchProgressBlock(career, q, 255) is { } reportBlock)
                 return Refuse("complete",questId,reportBlock);
+            if (BatchCurrentUnavailable(questId)) return Refuse("complete",questId,"batch-reward-table-missing");
             int options = q.Rewards.OptionalItems.Count;
             if (options == 0 ? choice != -1 : choice < 0 || choice >= options)
                 return Refuse("complete",questId,"bad-reward-choice");
         }
         if (q.Id==ExpansionField.Supply && parcel is not { Seq:255, Item:2001572, Quantity:3 })
             return Refuse("complete",questId,"expansion-parcel-required");
+        if (q.Id==66726 && (moogleReport || !q.OfflineMoogle || log.Active.GetValueOrDefault(66726)?.MoogleRoute==true) &&
+            (!moogleReport || !MoogleRouteReady || !MoogleDuty.Configured(moogleResults) || choice!=-1))
+            return Refuse("complete",66726,"moogle-scene-required");
         if (q.Id==65624 && !marshalReport) return Refuse("complete",65624,"marshal-scene-required");
         if (q.Id==65618 && (q.IsTrial || scholarReport) && (!scholarReport || !QuestRules.ScholarReady(q)))
             return Refuse("complete",65618,"scholar-scene-required");

@@ -34,9 +34,10 @@ MAPS = {
     144: 'w1eb', 388: 'w1ed', 1062: 'r1d3', 1063: 'l1d1', 1067: 'f1fa',
     281: 'o1fa', 374: 'f1fb', 377: 'r1fc', 426: 'z1e9',
 }
-# Native layouts for outstanding MSQ issuers. Four event territories share a
-# dungeon model, but retain their own use-15 territory and their own layers.
+# Native layouts for outstanding MSQ issuers. Seven event territories share a
+# separate background, but retain their own use-15 territory and their own layers.
 MSQ = {
+    737: 'g3d2', 738: 'g3e6', 786: 'e3ee', 918: 'n4da', 1160: 'm5e7', 1206: 'y6e3', 1220: 'x6fa',
     400: 'd2f3',
     613: 'e3f1', 639: 'e3e1', 681: 'e3e5', 744: 'e3e7', 759: 'e3ec', 829: 'g3e7',
     813: 'n4f1', 814: 'n4f2', 816: 'n4f4', 818: 'n4f6', 820: 'n4t2',
@@ -46,7 +47,7 @@ MSQ = {
     1171: 'x6e1', 1186: 'x6t1', 1189: 'y6f3', 1191: 'x6f2', 1192: 'x6f3',
     1207: 'x6e2', 1254: 'x6d6', 1268: 'x6e8', 1274: 'x6e9', 1299: 'x6eb',
 }
-MSQ_SIBLINGS = {1056: 1050, 1089: 1070, 1119: 1097, 1254: 1242}
+MSQ_SIBLINGS = {737:403,918:898,1220:1200,1056: 1050, 1089: 1070, 1119: 1097, 1254: 1242}
 INSTANCES = {1062: 27, 1063: 32, 1067: 66, 281: 72, 374: 77, 377: 79, 426: 84}
 ACTIVITIES = {144: 'round25-event', 388: 'round25-challenge'}
 NATIVE = ROOT.parent / 'game/sqpack'
@@ -272,7 +273,7 @@ def run():
         else:
             expected = MSQ_SIBLINGS.get(zone, zone)
             if zone in MSQ_SIBLINGS:
-                require(meta[bg]['siblingUses'][str(zone)] == 15 and meta[bg]['intendedUse'] == 3,
+                require(meta[bg]['siblingUses'][str(zone)] == 15 and meta[bg]['intendedUse'] == {737:29,1220:10}.get(zone,3),
                         'unverified event sibling')
             require(meta[bg]['territoryId'] == expected and path == 'bg/' + meta[bg]['bgPath'],
                     f'indexed territory mismatch for {zone}')

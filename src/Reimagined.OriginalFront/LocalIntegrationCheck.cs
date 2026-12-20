@@ -139,11 +139,19 @@ internal static class LocalIntegrationCheck
             Query("unknown-duty", "duty-difficulty", "check", new JsonObject { ["cfc"] = int.MaxValue });
             var noField = Query("missing-field", "duty-difficulty", "check", new JsonObject { ["cfc"] = 66 });
             var hasField = Query("known-field", "duty-difficulty", "check", new JsonObject { ["cfc"] = 4 });
-            if ((bool?)noField["accepted"] == true &&
-                ((string?)noField["result"]?["duty"]?["binding"] != DutyHost.FieldRefusal ||
-                 (bool?)noField["result"]?["readyForFieldCheck"] != false ||
-                 (string?)hasField["result"]?["duty"]?["binding"] is not ("legacy-names" or "field-placement")))
-                throw new InvalidDataException("Incorrect field availability for the control duties.");
+            // CFC 66 has no ordinary boss trigger. Its isolated trial is owned by the director.
+            var expected66 = Environment.GetEnvironmentVariable("OF_DUTY_MOOGLE_TRIAL") == "1"
+                ? "director-required" : DutyHost.FieldRefusal;
+            if ((bool?)noField["accepted"] == true)
+            {
+                var binding66 = (string?)noField["result"]?["duty"]?["binding"];
+                var ready66 = (bool?)noField["result"]?["readyForFieldCheck"];
+                var binding4 = (string?)hasField["result"]?["duty"]?["binding"];
+                if (binding66 != expected66 || ready66 != false)
+                    throw new InvalidDataException($"CFC 66 field check: expected {expected66}/False, received {binding66}/{ready66}.");
+                if (binding4 is not ("legacy-names" or "field-placement"))
+                    throw new InvalidDataException($"CFC 4 field check: expected legacy-names or field-placement, received {binding4}.");
+            }
             var expansions = Query("expansions", "duty-op", "expansion-list");
             Query("entry", "duty-op", "expansion-check", new JsonObject { ["cfc"] = 86 });
             Query("register", "duty-op", "register", new JsonObject { ["cfc"] = 86 });
@@ -185,11 +193,17 @@ public sealed partial class Bridge
         ? new { territory = archonDestination!.Territory, pop = ArchonReturnPop } : null;
 
     internal object? IntegrationMsqBatch => questHost?.Batch?.Report();
-    internal object? IntegrationMoogleEscort() =>
-        questHost?.MoogleEscortReady == true && IntegrationDawnRoute() != null &&
-        (dutyHost == null || !dutyHost.Catalog.Duties.TryGetValue(66, out var duty) || !dutyHost.CanEnterField(duty))
-            ? new { quest = 66726, territory = 152, guard = 4515258, arrival = 4550125, ward = 4516242, stopAt = 7 }
-            : null;
+    internal object? IntegrationMoogleEscort()
+    {
+        if (questHost?.MoogleEscortReady != true || IntegrationDawnRoute() == null) return null;
+        var stopAt = 7;
+        if (dutyHost != null && dutyHost.Catalog.Duties.TryGetValue(66, out var duty) && dutyHost.CanEnterField(duty))
+        {
+            if (questHost.MoogleDutyAt == null || !VerifyMoogleField(duty)) return null;
+            stopAt = 255;
+        }
+        return new { quest = 66726, territory = 152, guard = 4515258, arrival = 4550125, ward = 4516242, stopAt };
+    }
 
     internal int[]? IntegrationDawnRoute()
     {
@@ -233,11 +247,16 @@ public sealed partial class Bridge
         {
             if (!fields.Territories.TryGetValue(d.Territory, out var field)) continue;
             var seen = field.Spawns;
+            var moogle = d.Cfc == 66 && VerifyMoogleField(d);
             var thunder = d.Cfc==77 && VerifyThunderField(d)
                 ? seen.SingleOrDefault(s=>s is { InstanceId:4712010,BNpcBaseId:2987,BNpcNameId:2832 }) : null;
             rows.Add(new
             {
                 cfc = d.Cfc, territory = d.Territory, placements = seen.Count,
+                moogleBound = moogle,
+                moogleRoster = moogle ? seen.Select(s => new { site = s.InstanceId, baseId = s.BNpcBaseId,
+                    nameId = s.BNpcNameId, hp = s.Template.MaxHealth,
+                    actions = s.Template.Attacks?.Select(a => a.ActionId).ToArray() }).ToArray() : null,
                 thunderPhases = d.Cfc==77 ? Reimagined.Server.FieldWorlds.ThunderPhaseManifest(field) : null,
                 thunderBound = thunder!=null,
                 thunderTarget = thunder==null ? null : new { site=thunder.InstanceId, hp=thunder.Template.MaxHealth,

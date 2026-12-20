@@ -113,6 +113,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     // 66726 field contact. Only the field tick records arrival. Interaction
     // consumes that observation after rechecking this actor and both positions.
+    internal Func<int,bool>? MoogleDutyAt { get; set; }
     private readonly MoogleEscort moogleEscort=new();
     private MoogleEscort.Attempt? moogleAttempt;
     private long moogleSerial;
@@ -176,8 +177,24 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             return outcome;
         }
         if (!MoogleEscortReady) return Deny("moogle-unavailable");
-        if (action is "complete" or "duty-cleared" or "battle-result" or "scene-finished" or "battle-enter")
-            return Deny("moogle-duty-unavailable");
+        if (action is "complete" or "scene-finished")
+        {
+            if (!QuestRules.MoogleTrial || MoogleDutyAt==null) return Deny("moogle-duty-unavailable");
+            int here=action=="scene-finished" ? 152 : 153;
+            if (CurrentTerritory?.Invoke()!=here || !MoogleDutyAt(here) || FieldPosition?.Invoke() is not {} at ||
+                I("territory")!=here || I("result")!=1 || I("eobj")!=0 || (bool?)m["cancelled"]==true ||
+                m.ContainsKey("choice") && (int?)m["choice"]!=-1 ||
+                m.Any(pair=>pair.Key is "arrived" or "alive" or "won" or "actor" or "attempt" or "guard" or "approved" or
+                    "cfcId" or "questBattleId" or "cleared" or "reward" or "dutyInstance" or "registration"))
+                return Deny("invalid-moogle-site");
+            if (action=="scene-finished")
+                return (I("seq"),I("scene"),I("listener"),I("npc"),I("instance"))==(8,32,5020000,0,1067)
+                    ? runs.MoogleReturn(op("moogle-return"),here) : Deny("invalid-moogle-return");
+            if ((I("seq"),I("scene"),I("npc"),I("instance"))!=(255,35,1007862,4307834) ||
+                !m.ContainsKey("choice")) return Deny("invalid-moogle-report");
+            return runs.MoogleReport(op("moogle-report"),new(action,255,35,here,1007862,0,4307834,at),-1);
+        }
+        if (action is "duty-cleared" or "battle-result" or "battle-enter") return Deny("moogle-duty-unavailable");
         if (CurrentTerritory?.Invoke() is not {} zone || QuestFeet(zone) is not {} feet ||
             m["territory"]!=null && I("territory")!=zone || (bool?)m["cancelled"]==true || I("result")!=1 ||
             m.ContainsKey("choice") && (int?)m["choice"]!=-1 ||
@@ -2612,6 +2629,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     {
                         _ when Batch is {} batch && batch.Contains(q) => batch.Dispatch(runs,op,q,name,m),
                         _ when q==66726 => MoogleAction(name,m),
+                        "duty-cleared" when I("cfcId")==66 && QuestRules.MoogleTrial && MoogleEscortReady &&
+                            CurrentTerritory?.Invoke()==1067 && session is {Phase:DutyPhase.Cleared,
+                                Duty:{Cfc:66,Territory:1067,InstanceContentRow:20011,TotalPlayers:8},MoogleFieldCleared:true} =>
+                            runs.MoogleClear(op("moogle-clear"),session,1067,session.Instance),
                         "duty-cleared" when I("cfcId")==66 =>
                             new QuestOutcome(name,q,false,"moogle-duty-unavailable",null,false,false,null,[]),
                         _ when QuestRules.IsDawnQuest(q) && QuestRules.DawnRequested && name!="abandon" && !DawnSite(q,name,m) =>

@@ -38,6 +38,16 @@ public sealed partial class RunService
         });
     }
 
+    // Deny only affected payments if the current projection could not be loaded.
+    // The 34 MSQ sources come from the pinned flight-progress/main.json. Checking
+    // membership in zone.Main as well prevents claiming against a stale attachment.
+    private bool BatchCurrentUnavailable(int id) => (id is
+        67144 or 67153 or 67170 or 67183 or 67196 or 67200 or 67201 or 67202 or 67203 or
+        67204 or 68026 or 68035 or 68052 or 68069 or 68082 or 68089 or 68840 or 68856 or
+        68876 or 69157 or 69179 or 69189 or 69931 or 69943 or 69952 or 69973 or 69984 or
+        69999 or 70424 or 70431 or 70445 or 70461 or 70480 or 70494) &&
+        (flightRequirements is not { } data || !data.Values.Any(zone => zone.Main.Contains(id)));
+
     private string? BatchProgressBlock(Career career, QuestDef q, int seq)
     {
         if (!MsqBatchCatalog.Enabled || !q.BatchRoute) return "batch-disabled";

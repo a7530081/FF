@@ -53,7 +53,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V13_FILES), 1215)
         self.assertEqual(len(v.V14_FILES), 1243)
         self.assertEqual(len(v.V15_FILES), 1250)
-        self.assertEqual(len(v.FILES), 1314)
+        self.assertEqual(len(v.V16_FILES), 1314)
+        self.assertEqual(len(v.FILES), 1316)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -63,7 +64,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V13_ABSENT), 129)
         self.assertEqual(len(v.V14_ABSENT), 139)
         self.assertEqual(len(v.V15_ABSENT), 147)
-        self.assertEqual(len(v.ABSENT), 147)
+        self.assertEqual(len(v.V16_ABSENT), 147)
+        self.assertEqual(len(v.ABSENT), 151)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -486,17 +488,78 @@ class BindingChecks(unittest.TestCase):
                     (2, 5000000, [3], True), (3, 1008276, [8], True),
                     (4, 2003347, [9], False), (4, 2003347, [10], False), (4, 1008276, [17], False),
                     (5, 1008277, [20], True), (6, 2003046, [24, 25], True)]
+        gated = [(8, 5020000, [32], False), (255, 1007862, [35], True)]
+        self.assertEqual([r["sequence"] for r in selected["interactions"] if r["sequence"] >= 7], [8, 255])
         self.assertEqual([(r["sequence"], r["actor"]["id"], [s["scene"] for s in r["scenes"]], r["completesStep"])
-                          for r in selected["interactions"]], expected)
+                          for r in selected["interactions"]], expected + gated)
         self.assertEqual([(s["seq"], i["actorId"], i["headScene"], i["completesStep"])
                           for s in quest["steps"] for i in s["interactions"]],
-                         [(seq, actor, scenes[0], done) for seq, actor, scenes, done in expected])
+                         [(seq, actor, scenes[0], done) for seq, actor, scenes, done in expected + gated])
         self.assertEqual([s["seq"] for s in quest["steps"]], [*range(9), 255])
-        self.assertFalse(any(s.get("dutyClearCfcId") is not None for s in quest["steps"]))
-        self.assertFalse(any(s["interactions"] or s["scenes"] for s in quest["steps"] if s["seq"] >= 7))
-        duty = self.table(v.CLIENT + "/duties/cfc-66.json")["duty"]
-        self.assertEqual((duty["cfc"], duty["territoryType"], duty["unlock"]["msqQuest"]["id"]), (66, 1067, 66726))
+        self.assertEqual(trial["switch"], "OF_QUEST_TRIAL + OF_MOOGLE_ESCORT")
+        self.assertEqual(trial["blocked"], ["CFC 66", "report", "reward"])
+        self.assertEqual(trial["continuation"], {
+            "switch": "OF_DUTY_MOOGLE_TRIAL", "fromSequence": 7, "cfcId": 66, "territoryId": 1067,
+            "arrivalTerritory": 152, "reportSequence": 255})
+        steps = {s["seq"]: s for s in quest["steps"]}
+        self.assertEqual([(n, s["dutyClearCfcId"]) for n, s in steps.items() if s.get("dutyClearCfcId") is not None],
+                         [(7, 66)])
+        self.assertEqual([(n, s["arrivalTerritory"]) for n, s in steps.items() if s.get("arrivalTerritory") is not None],
+                         [(8, 152)])
+        entry = steps[7]
+        self.assertEqual((entry["listener"], entry["territoryId"], entry["instanceContentRow"], steps[8]["listener"]),
+                         (5010000, 1067, 20011, 5020000))
+        self.assertFalse(entry["scenes"] or entry["interactions"] or entry["targetEnpc"] or steps[8]["targetEnpc"])
+        for seq, trigger, head in ((8, "duty-entry", 32), (255, "talk", 35)):
+            op, = steps[seq]["interactions"]
+            scene, = steps[seq]["scenes"]
+            self.assertEqual((op["trigger"], scene["scene"], scene["completed"], scene["reward"]),
+                             (trigger, head, seq == 255, seq == 255))
+        receiver, = steps[255]["targetEnpc"]
+        for person in (receiver, quest["receiver"]):
+            self.assertEqual((person["enpcBaseId"], person["territoryId"], person["levelRow"]),
+                             (1007862, 153, 4307834))
+        position, = [row["position"] for row in self.table(v.CLIENT + "/npcs/153.json")["npcs"]
+                     if (row["enpcBaseId"], row["instanceId"]) == (1007862, 4307834)]
+        self.assertLess(math.dist(receiver["position"], position), 0.01)
         self.assertEqual([(i["cfcId"], i["territoryId"]) for i in quest["instances"]], [(66, 1067)])
+
+    def test_crown_requires_exact_contract_and_dedicated_models(self):
+        c = v.CLIENT + "/duties"
+        self.assertEqual([(r["territoryType"], r["totalPlayers"], r["file"])
+                          for r in self.table(c + "/index.json")["duties"] if r["cfc"] == 66],
+                         [(1067, 8, "cfc-66.json")])
+        doc = self.table(c + "/cfc-66.json")
+        duty = doc["duty"]
+        self.assertEqual((duty["cfc"], duty["territoryType"], duty["instanceContentRow"], duty["bg"],
+                          duty["unlock"]["msqQuest"]["id"], duty["totalPlayers"], duty["levelRequired"],
+                          duty["levelSync"], duty["timeLimitMin"]), (66, 1067, 20011, "f1fa", 66726, 8, 50, 50, 60))
+        contract = self.table(c + "/result-contracts/66.json")
+        self.assertEqual((contract["cfc"], contract["territory"], contract["quest"],
+                          contract["partySize"], contract["clearSequence"]), (66, 1067, 66726, 8, [7]))
+        self.assertIs(contract["registered"], False)
+        self.assertIsNone(contract["finalDeathBinding"])
+        self.assertEqual(contract["objectives"], [
+            {"seq": 7, "result": 5010000, "territories": [1067], "acceptsClear": True},
+            {"seq": 8, "result": 5020000, "territories": [152], "acceptsClear": False}])
+        self.assertIn(v.CLIENT + "/monster-hp-v3.json", v.FILES)
+        bases = self.table(v.CLIENT + "/bnpc-models-moogle.json")["bases"]
+        self.assertEqual(set(bases), {str(i) for i in range(14620, 14628)})
+        for source in ("bnpc-models", "bnpc-models-trials"):
+            self.assertTrue(set(bases).isdisjoint(self.table(f"{v.CLIENT}/{source}.json")["bases"]))
+        actors = {a["base"] for boss in doc["bosses"] for a in boss["bossMod"]["actors"].values()}
+        observed = {(r["bnpcBase"], r["bnpcNameId"]) for r in doc["observedOnlyNames"] if r["rows"] > 0}
+        for i in range(8):
+            self.assertIn(14620 + i, actors)
+            self.assertIn((14620 + i, 718 + i), observed)
+            row = bases[str(14620 + i)]
+            self.assertEqual((row["modelChara"], row["modelType"], row["npcEquip"], row["scale"]),
+                             (8, 2, 328 + i, 10.0 if i == 7 else 3.0))
+        self.assertEqual(v.token(bases), "327e928deeb7dce5e6fd41c1e7ba36e061ab3fcabe308a4f9ef6351071e7b400")
+        for selector in ("content_profiles.py", "content_profile.ps1"):
+            text = self.read(f"{v.FRONT}/{selector}")
+            for flag in (b"crown", b"OF_MOOGLE_ESCORT", b"OF_DUTY_MOOGLE_TRIAL", b"OF_EXPANSION_TERRAIN"):
+                self.assertIn(flag, text, selector)
 
     def test_escort_ranges_actor_and_existing_model(self):
         folder = v.CLIENT + "/quests"
@@ -1064,6 +1127,31 @@ class BindingChecks(unittest.TestCase):
                     self.assertIs(type(item["hq"]), bool)
                     self.assertGreater(item["count"], 0)
 
+    def test_batch_gates_for_flight_and_unbound_clips(self):
+        rows, _ = self.batch_rows()
+        by_id = {r["id"]: r for r in rows}
+        # Existing FlightDocument validates the actual current/quest/area triples.
+        # The MSQ batch may only expose the quest reward, never ground currents.
+        routes = self.table(v.INTEGRATION + "/flight-progress/main.json")["routes"]
+        flight = {r["quest"] for r in routes}
+        self.assertEqual(len(flight), 34)
+        self.assertLessEqual(flight, by_id.keys())
+        self.assertEqual({q for q in flight if by_id[q]["rewards"]["block"]}, {67183, 67196})
+        for qid in (67183, 67196):
+            self.assertEqual(by_id[qid]["rewards"]["block"], "reward-unlocks")
+        self.assertEqual(by_id[67133]["rewards"]["block"], "reward-otherReward")
+        self.assertEqual({q for q in flight if by_id[q]["steps"][-1]["op"] == "blocked"},
+                         {67144, 67183, 67196, 67202, 67204, 68035, 69179, 69189, 70424, 70431, 70480})
+        for qid in (67184, 68501, 68608, 69601, 70441):
+            self.assertEqual(by_id[qid]["steps"][-1],
+                             {"seq": 255, "op": "blocked", "sites": [], "block": "unbound-clip"})
+        self.assertEqual(sum(all(s["op"] != "blocked" for s in q["steps"]) for q in rows), 31)
+        counts = {}
+        for row in rows:
+            for step in row["steps"]:
+                counts[step["op"]] = counts.get(step["op"], 0) + 1
+        self.assertEqual(counts, {"accept": 723, "talk": 900, "interact": 32, "complete": 576, "blocked": 1835})
+
     def test_batch_sites_match_pinned_npc_tables(self):
         rows, _ = self.batch_rows()
         by_zone = {}
@@ -1110,7 +1198,7 @@ class BindingChecks(unittest.TestCase):
         catalog = self.table(v.MSQ_PACKS)
         self.assertEqual(catalog["schema"], 1)
         rows = catalog["packs"]
-        self.assertEqual(len(rows), 43)
+        self.assertEqual(len(rows), 51)
         zones = {r["territoryId"] for r in rows}
         self.assertEqual(len(zones), len(rows))
         self.assertLessEqual(zones, set(v.MSQ_SITE_ZONES))
@@ -1123,7 +1211,23 @@ class BindingChecks(unittest.TestCase):
                 self.assertRegex(row[key + "Sha256"], r"^[a-fA-F0-9]{64}\Z")
                 self.assertGreater(row[key + "Bytes"], 0)
         self.assertEqual(self.host_digest(v.MSQ_PACKS),
-                         "9677c418ec2cfac33d0866a266fb195da5f24b74e8e98663c8ffee2dcb51d3e2")
+                         "66063f20c9da8d1a1c2d9337c2b9ee0e0baaed6ca55137567b6f04a5e8d8b485")
+        # These event areas have only explicitly reviewed arrival points. No
+        # raw LVD_zone point or additional entrance is an admissible fallback.
+        scoped = {
+            1056: [9159691, 9206936, 9387141, 9404119],
+            1089: [9328435, 9329917, 9387076, 9387083, 9387103, 9387105, 9387114, 9387120, 9391419],
+            1119: [9563510, 9564169, 9723276, 9564147, 9564152, 9564162, 9564166],
+        }
+        self.assertEqual({r["territoryId"]: r["pops"] for r in rows if r["territoryId"] in scoped}, scoped)
+        self.assertEqual(sum(len(set(r["pops"])) for r in rows), 421)
+        additional = [r for r in rows if r["territoryId"] in v.MSQ_TERRAIN_ADDED]
+        self.assertEqual({r["territoryId"]: r["bgName"] for r in additional}, {
+            428: "r2e3", 737: "g3d2", 738: "g3e6", 786: "e3ee",
+            918: "n4da", 1160: "m5e7", 1206: "y6e3", 1220: "x6fa"})
+        self.assertTrue(all(not r["exits"] and r["pops"] and r["sites"] for r in additional))
+        self.assertEqual(sum(len(set(r["pops"])) for r in additional), 18)
+        self.assertEqual(sum(len(set(r["sites"])) for r in additional), 10)
         existing = self.table(v.TERRAIN_PACKS)["packs"]
         peers = catalog["peers"]
         self.assertCountEqual([r["territoryId"] for r in peers], [614, 622, 628, 815, 817, 819, 963])
@@ -1143,10 +1247,16 @@ class BindingChecks(unittest.TestCase):
             back = links[step["destination"], step["symmetricExit"]]
             self.assertEqual((back["destination"], back["symmetricExit"], back["pop"], back["returnPop"]),
                              (source, gate, step["returnPop"], step["pop"]))
-        # The packs record tested offer locations only. They do not attest
-        # every intermediate interaction, and acceptance is still host-gated.
-        sites = {(r["territoryId"], pos) for r in rows for pos in r["sites"]}
+        # The first 43 packs cover offers. The eight additions record
+        # interactions reached via a known arrival rather than an exit.
         quests, _ = self.batch_rows()
+        visits = {(s["territory"], s["instance"]) for q in quests for stage in q["steps"] for s in stage["sites"]}
+        extra = {(r["territoryId"], pos) for r in additional for pos in r["sites"]}
+        self.assertEqual(extra, {(z, i) for z, i in visits if z in v.MSQ_TERRAIN_ADDED})
+        self.assertEqual(sum(s["territory"] in v.MSQ_TERRAIN_ADDED for q in quests
+                             for stage in q["steps"] for s in stage["sites"]), 11)
+        zones -= v.MSQ_TERRAIN_ADDED.keys()
+        sites = {(r["territoryId"], pos) for r in rows if r["territoryId"] in zones for pos in r["sites"]}
         offers = [(q["id"], s["territory"], s["instance"]) for q in quests for s in q["steps"][0]["sites"]
                   if s["territory"] in zones]
         self.assertEqual((len(offers), len(sites)), (322, 309))
@@ -1930,7 +2040,7 @@ class Upgrade(unittest.TestCase):
 
     def test_old_profiles_reject_live_override_without_reading_files(self):
         with patch.object(v, "file_hash", side_effect=AssertionError):
-            for profile in v.PROFILES[3:]:
+            for profile in v.PROFILES[v.PROFILES.index(v.V13):]:
                 with self.subTest(profile=profile):
                     code, data, err = cli(["--profile", profile, "--index"])
                     self.assertEqual((code, data), (1, ""))
@@ -2067,30 +2177,30 @@ class EscortUpgrade(unittest.TestCase):
         with fixture_tree(v.V15, self.front):
             old = v.snapshot(self.OLD, v.V15)
             with self.assertRaisesRegex(v.CheckError, "Missing input"):
-                v.snapshot(RELEASE)
+                v.snapshot(RELEASE, v.V16)
         return old
 
     def test_escort_and_batch_inputs_are_fixed(self):
-        self.assertLess(v.V15_FILES.items(), v.FILES.items())
-        self.assertEqual(v.V15_ABSENT, v.ABSENT)
+        self.assertLess(v.V15_FILES.items(), v.V16_FILES.items())
+        self.assertEqual(v.V15_ABSENT, v.V16_ABSENT)
         extra = {f"{v.CLIENT}/quests/{stem}/66726.json" for stem in ("trial", "trial/scenes", "scenes")}
         batch = {f"{v.MSQ_BATCH}/{stem}.json" for stem in ("index", "2x", "3x", "4x", "5x", "6x", "7x")}
         sites = {f"{v.CLIENT}/npcs/{zone}.json" for zone in v.MSQ_SITE_ZONES}
-        self.assertEqual(v.FILES.keys() - v.V15_FILES.keys(),
+        self.assertEqual(v.V16_FILES.keys() - v.V15_FILES.keys(),
                          extra | batch | (sites - v.V15_FILES.keys()) | {v.MSQ_PACKS, v.FRONT + "/msq_runtime.py"})
-        self.assertEqual({n for n, g in v.FILES.items() if g == "msq-batch"}, batch)
-        self.assertEqual({n for n, g in v.FILES.items() if g == "msq-npcs"}, sites - v.V15_FILES.keys())
-        self.assertEqual({name for name, group in v.FILES.items() if group == "escort"}, extra)
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertEqual({n for n, g in v.V16_FILES.items() if g == "msq-batch"}, batch)
+        self.assertEqual({n for n, g in v.V16_FILES.items() if g == "msq-npcs"}, sites - v.V15_FILES.keys())
+        self.assertEqual({name for name, group in v.V16_FILES.items() if group == "escort"}, extra)
+        self.assertEqual(v.token(dict(profile=v.V16, files=v.V16_FILES, absent=v.V16_ABSENT)),
                          "619d63ee3240199e6930a6435d85bde6a11d11330a69bc2f701328cc99cef91b")
         helpers = {v.FRONT + "/" + name for name in ("content_profile.ps1", "content_profiles.py",
                    "bridge_front.py", "event_flow.py", "quest_trial.py", "range_flow.py", "station_flow.py")}
         self.assertEqual(len(v.V15_MIGRATION_FRONT), 7)
         self.assertEqual(set(v.V15_MIGRATION_FRONT), helpers)
         old = self.baseline()
-        with fixture_tree(v.PROFILE):
+        with fixture_tree(v.V16):
             now = v.upgrade_from_v15(self.OLD, v.token(old), RELEASE, self.front)
-            self.assertEqual(now, v.snapshot(RELEASE))
+            self.assertEqual(now, v.snapshot(RELEASE, v.V16))
             self.assertEqual({p for p, r in old["files"].items() if r != now["files"][p]}, helpers)
             with self.assertRaises(v.CheckError):
                 v.read_reference(io.BytesIO(v.encoded(old).encode()), self.OLD, v.token(old))
@@ -2117,13 +2227,99 @@ class EscortUpgrade(unittest.TestCase):
     def test_v15_shared_tables_and_original_digest_remain_mandatory(self):
         pin = v.token(self.baseline())
         for name in (v.TRIAL_MODELS, v.SCH_STARTER, f"{v.CLIENT}/bnpc-models.json"):
-            with self.subTest(name=name), fixture_tree(v.PROFILE, {name: b"unexpected change"}):
+            with self.subTest(name=name), fixture_tree(v.V16, {name: b"unexpected change"}):
                 with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                     v.upgrade_from_v15(self.OLD, pin, RELEASE, self.front)
-        with fixture_tree(v.PROFILE):
+        with fixture_tree(v.V16):
             for expected, supplied in (("d" * 64, self.front), (pin, {}), (pin, {**self.front, v.MIGRATION_STARTUP: b"x"})):
                 with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                     v.upgrade_from_v15(self.OLD, expected, RELEASE, supplied)
+
+
+class CrownUpgrade(unittest.TestCase):
+    OLD = "v2-f00d111122223333"
+
+    @classmethod
+    def setUpClass(cls):
+        # Read only the twelve fixed, reviewed sources for the new version.
+        # Every other input, including all previous helper bytes, is synthetic.
+        cls.data = {p: b"prior:" + p.encode("ascii") for p in v.V16_MIGRATION_DATA}
+        cls.front = {p: b"prior:" + p.encode("ascii") for p in v.V16_MIGRATION_FRONT}
+        checks = BindingChecks()
+        cls.current = {p: checks.read(p) for p in set(cls.data) | v.V17_REVIEWED.keys()}
+        with fixture_tree(v.V16, {**cls.data, **cls.front}):
+            cls.old = v.snapshot(cls.OLD, v.V16)
+            cls.pin = v.token(cls.old)
+
+    def test_exact_scope_and_preserved_predecessor(self):
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "71ad81f2d9a5b49af390abc53031206a238aa9d7afb633a6baac91e8081fb4b5")
+        self.assertLess(v.V16_FILES.items(), v.FILES.items())
+        self.assertEqual(v.FILES.keys() - v.V16_FILES.keys(),
+                         {v.CLIENT + "/duties/result-contracts/66.json", v.CLIENT + "/bnpc-models-moogle.json"})
+        self.assertEqual(set(v.ABSENT) - set(v.V16_ABSENT), {
+            v.CLIENT + "/spawns/" + pre + suffix for pre in ("", "encounters/")
+            for suffix in ("1067.json", "1067.hp.json")})
+        self.assertLess(set(v.V16_ABSENT), set(v.ABSENT))
+        self.assertEqual(set(self.front), {f"{v.FRONT}/{name}" for name in (
+            "content_profile.ps1", "bridge_front.py", "content_profiles.py", "duty_finder.py",
+            "event_flow.py", "msq_runtime.py", "quest_trial.py")})
+        self.assertEqual(set(self.data), {v.MSQ_PACKS, v.CLIENT + "/quests/trial/66726.json",
+                                         v.CLIENT + "/quests/trial/scenes/66726.json",
+                                         *[f"{v.MSQ_BATCH}/{n}.json" for n in ("index", "2x", "3x", "4x", "5x", "6x", "7x")]})
+        self.assertEqual(len(self.current), 12)
+        with fixture_tree(v.PROFILE, self.current):
+            candidate = v.upgrade_from_v16(self.OLD, self.pin, RELEASE, self.front, self.data)
+            self.assertEqual(candidate, v.snapshot(RELEASE))
+            changed = {p for p, r in self.old["files"].items() if candidate["files"][p] != r}
+            self.assertEqual(changed, self.data.keys() | self.front.keys())
+            self.assertEqual(v.read_reference(io.BytesIO(v.encoded(self.old).encode()),
+                                              self.OLD, self.pin, v.V16), self.old)
+            with self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(v.encoded(self.old).encode()), self.OLD, self.pin)
+
+    def test_reject_unlisted_sources_before_read(self):
+        invalid = [(None, {}), ({}, []), ({v.MSQ_PACKS: b"x"}, {}), ({}, {v.MIGRATION_STARTUP: b"x"}),
+                   ({v.MIGRATION_STARTUP: b""}, {}), ({}, {v.MSQ_PACKS: b"x" * (v.DELTA_LIMIT + 1)}),
+                   ({}, {v.MSQ_PACKS: bytearray(b"x")})]
+        invalid.extend(({v.FRONT + "/" + n: b"x"}, {}) for n in
+                       ("station_flow.py", "range_flow.py", "qb_prompt.py", "../event_flow.py"))
+        invalid.extend(({}, {n: b"x"}) for n in
+                       (v.SCH_STARTER, v.CLIENT + "/bnpc-models.json", v.CLIENT + "/bnpc-models-moogle.json",
+                        v.CLIENT + "/quests/scenes/66726.json", v.CLIENT + "/travel/flight.json",
+                        v.INTEGRATION + "/flight-progress/main.json", v.MSQ_BATCH + "/../msq-batch/2x.json"))
+        with patch.object(v, "snapshot", side_effect=AssertionError):
+            for helpers, data in invalid:
+                with self.assertRaises(v.CheckError):
+                    v.upgrade_from_v16(self.OLD, self.pin, RELEASE, helpers, data)
+            with self.assertRaisesRegex(v.CheckError, "distinct release"):
+                v.upgrade_from_v16(RELEASE, self.pin, RELEASE, self.front, self.data)
+            with patch.dict(v.V16_FILES, {v.MSQ_PACKS: "bridge"}), self.assertRaises(v.CheckError):
+                v.upgrade_from_v16(self.OLD, self.pin, RELEASE, self.front, self.data)
+
+    def test_unchanged_inputs_and_old_digest_cannot_be_replaced(self):
+        with fixture_tree(v.PROFILE, self.current):
+            for digest, front, data in (("a" * 64, self.front, self.data), (self.pin, {}, self.data),
+                                        (self.pin, self.front, {}), (self.pin, self.front, {**self.data, v.MSQ_PACKS: b"bad"})):
+                with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                    v.upgrade_from_v16(self.OLD, digest, RELEASE, front, data)
+        with fixture_tree(v.PROFILE, {**self.current, v.CLIENT + "/travel/flight.json": b"unapproved"}):
+            with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                v.upgrade_from_v16(self.OLD, self.pin, RELEASE, self.front, self.data)
+
+    def test_reviewed_payloads_cannot_be_mixed_or_changed(self):
+        # Only the conditional migration can accept changed inputs. Even with
+        # valid predecessor data, an unreviewed current version must fail.
+        for path in (v.MSQ_PACKS, v.CLIENT + "/quests/trial/66726.json",
+                     v.CLIENT + "/bnpc-models-moogle.json", v.MSQ_BATCH + "/index.json", v.MSQ_BATCH + "/7x.json"):
+            with self.subTest(path=path), fixture_tree(v.PROFILE, {**self.current, path: b"{}\n"}):
+                with self.assertRaisesRegex(v.CheckError, "Unexpected v17"):
+                    v.upgrade_from_v16(self.OLD, self.pin, RELEASE, self.front, self.data)
+        with fixture_tree(v.PROFILE, self.current):
+            doc = v.snapshot(RELEASE)
+            doc["files"][v.MSQ_PACKS]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(v.CheckError, "Changed table during upgrade"):
+                v._check_v17_data(doc)
 
 
 class Index(unittest.TestCase):

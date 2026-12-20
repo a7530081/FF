@@ -49,7 +49,7 @@ public sealed partial class QuestRules
                 {Seq:2,Type:"enter-area"}, {Seq:3,Type:"talk",TargetNpcs:[1008276]},
                 {Seq:4,Type:"escort",TargetNpcs:[1008276],TargetEobjs:[2003347]},
                 {Seq:5,Type:"talk",TargetNpcs:[1008277]}, {Seq:6,Type:"interact-eobj",TargetEobjs:[2003046]},
-                {Seq:7,Type:"instance-entry",DutyClearCfcId:null}, {Seq:8,Type:"instance-entry"},
+                {Seq:7,Type:"instance-entry",DutyClearCfcId:null or 66}, {Seq:8,Type:"instance-entry",DutyClearCfcId:null},
                 {Seq:255,Type:"report",TargetNpcs:[1007862]}]} &&
         q.Steps.All(s=>s.Kills.Count==0 && s.QuestBattleId==0 &&
             (s.Seq is 4 or 6 || s.TargetEobjs.Count==0)) &&
@@ -86,6 +86,7 @@ public sealed partial class RunService
             ("interact",4,0,152,0,2003347,4550125) => AtMoogleDestination(Feet),
             ("talk",5,20,152,1008277,0,4491865) => Vector3.DistanceSquared(Feet,new(-317.6576f,12.2303f,-37.3028f))<=36,
             ("interact",6,25,152,0,2003046,4516242) => Vector3.DistanceSquared(Feet,new(-318.6237f,12.2529f,-35.05f))<=36,
+            ("complete",255,35,153,1007862,0,4307834) => Vector3.DistanceSquared(Feet,new(-140.032f,8.6655f,280.8728f))<=36,
             _ => false
         };
     }

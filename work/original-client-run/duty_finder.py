@@ -129,6 +129,13 @@ def _reset(b, why):
         _log(b, 'state %s -> idle (%s)' % (was, why))
 
 
+def _finder_binding(s):
+    # Bind only the opted-in CFC 66 reply to the accepted server registration.
+    if s.get('cfc') == 66 and type(s.get('instance')) is int and s['instance'] > 0:
+        return dict(cfc=66, instance=s['instance'])
+    return {}
+
+
 def _withdraw(b, why, tell_client=True):
     """Rules withdraw of an open registration; only from registering / ready-pending. Resets the local state at once."""
     s = _st(b); was = s.get('state', IDLE)
@@ -138,7 +145,7 @@ def _withdraw(b, why, tell_client=True):
     _reset(b, why)
     link = getattr(b, 'link', None)
     if link is not None:
-        link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='withdraw')
+        link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='withdraw', **_finder_binding(s))
     _log(b, 'withdraw -> rules (registration of cfc %s ended: %s)' % (cfc, why))
     if tell_client:
         try:
@@ -154,7 +161,7 @@ def _commence(b, why):
         return False
     _cancel_timer(b)
     s['state'] = COMMENCING
-    b.link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='commence')
+    b.link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='commence', **_finder_binding(s))
     _log(b, 'commence -> rules (%s)' % why)
     return True
 
@@ -171,9 +178,12 @@ def on_client(b, op, p, tk):
 def _allowed_selection(tk, choices):
     """A follow-up probe accepts one matching choice only. Leave ordinary queues unchanged."""
     limits = [t for t in tk if t.startswith('finder-only-')]
+    selected = [c for c in choices if c]
+    if 66 in selected:
+        return (selected == [66] and not limits and 'finder' in tk and 'finder-929' in tk
+                and 'finder-auto' not in tk and 'finder-797' not in tk)
     if not limits:
         return True
-    selected = [c for c in choices if c]
     if selected == [77]:
         from quest_trial import thunder_enabled
         return (limits == ['finder-only-77'] and thunder_enabled() and 'finder' in tk
@@ -208,6 +218,12 @@ def _can_receive(b):
             and getattr(b, 'in_world', True) and not getattr(b, 'zoning', False))
 
 
+def _moogle_ready(b, tk):
+    flow = getattr(b, 'evflow', None)
+    return (flow is not None and getattr(flow, 'station_front', None) is b
+            and _can_receive(b) and _allowed_selection(tk, (66,)) and flow.moogle_registration())
+
+
 def _on_client(b, op, p, tk):
     act = 'finder' in tk
     if op == C_QUEUE_DUTIES:
@@ -220,6 +236,9 @@ def _on_client(b, op, p, tk):
             return False
         if not _allowed_selection(tk, q['cfcs']):
             _log(b, '330 ignored: expected one matching follow-up duty')
+            return False
+        if q['first'] == 66 and not _moogle_ready(b, tk):
+            _log(b, '330 ignored: CFC 66 requires the ward stage in territory 152')
             return False
         if q['first'] == 77 and 'finder-only-77' in tk:
             flow = getattr(b, 'evflow', None)
@@ -253,6 +272,8 @@ def _on_client(b, op, p, tk):
             return False
         if p[0] == 1:
             return _withdraw(b, 'client 929 decline')
+        if _st(b).get('cfc') == 66 and not _moogle_ready(b, tk):
+            return _withdraw(b, 'CFC 66 stage changed before commence')
         return _commence(b, 'client 929 accept')
     if op == C_QUEUE_ROULETTE:
         _log(b, 'client 635 QueueRoulette len %d %s (not modelled: no rules op)' % (len(p), parse_roulette(p)))
@@ -267,9 +288,17 @@ def _timeout(b, token):
 
 
 def on_result(b, m, tk):
-    """duty-result hook (bridge lock held). True = a Duty Finder result, consumed. The `enter` result is never consumed: the existing
-    path zones in. An accepted `enter` from any ctx takes over the active registration."""
+    """Consume Finder messages while holding the bridge lock. Valid enters go to the
+    existing zone path. The CFC 66 trial also binds its ready and enter messages."""
     if m.get('action') == 'enter' and m.get('accepted', True):
+        s = _st(b)
+        if m.get('cfc') == 66 or s.get('cfc') == 66 and m.get('ctx') == FINDER_CTX:
+            if (m.get('ctx') != FINDER_CTX or m.get('op') != 'commence' or m.get('accepted') is not True
+                    or s.get('state') != COMMENCING or s.get('cfc') != 66 or m.get('cfc') != 66
+                    or m.get('territory') != 1067 or type(m.get('instance')) is not int
+                    or s.get('instance') != m.get('instance') or not _moogle_ready(b, tk)):
+                _log(b, 'ignored unpaired CFC 66 destination')
+                return True
         # The bridge queues _duty_zone_in on a worker. Until on_zone takes over,
         # an IDLE state could withdraw this party on a duplicate ready.
         if m.get('territory') is None:
@@ -283,18 +312,32 @@ def on_result(b, m, tk):
     op, ok = m.get('op'), bool(m.get('accepted', True))
     if op == 'register':
         s = _st(b)
+        owner = getattr(b, 'rules_player', None)
+        previous, sequence = getattr(b, '_last_moogle_ready', (None, 0))
+        if (ok and m.get('action') == 'ready' and m.get('cfc') == 66 and type(m.get('instance')) is int
+                and owner == previous and 0 < m['instance'] <= sequence):
+            _log(b, 'ignored repeated CFC 66 registration')
+            return True
         if s.get('state') != REGISTERING:
             # Only a genuinely orphaned ready can be released. A repeated result
             # must never withdraw the active prompt or a party already departing.
             if (ok and m.get('action') == 'ready' and state(b) == IDLE
                     and b.__dict__.get('duty_director') is None and _can_receive(b)):
-                b.link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='withdraw')
+                b.link.send(type='duty-op', ctx=FINDER_CTX, op='commence', answer='withdraw', **_finder_binding(m))
                 _log(b, 'stale register result: withdraw -> rules')
             return True
         if not ok or m.get('action') != 'ready':
             _reset(b, 'register refused: %s' % m.get('reason'))
             _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(0), 'register refused (%s): queue state 0 (INFERRED)' % m.get('reason'))
             return True
+        if s['cfc'] == 66:
+            # The instance must agree at ready and enter. Only the host can
+            # register the eight-person trial, and no automatic answer is sent.
+            if (m.get('cfc') != 66 or m.get('accepted') is not True or m.get('territory') != 1067
+                    or type(m.get('instance')) is not int or m['instance'] <= 0 or not _moogle_ready(b, tk)):
+                return _withdraw(b, 'invalid CFC 66 ready registration')
+            b._last_moogle_ready = (owner, m['instance'])
+            s['instance'] = m['instance']
         cfc = int(m.get('cfc') or s.get('cfc') or 0)
         if cfc != s['cfc']:
             _log(b, 'ignored ready for cfc %d while registering cfc %d' % (cfc, s['cfc']))

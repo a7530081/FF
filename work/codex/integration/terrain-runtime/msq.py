@@ -19,7 +19,7 @@ sys.path[:0] = [str(HERE), str(ROOT / 'tools/territory')]
 from stage import CACHE, SOURCES, SUITE, approved_catalog, clean, digest, read, require
 from stage_expansion_geometry import MSQ, MSQ_SIBLINGS, WALL_HASH, WALL_MESH
 
-OLD = {180:'s1f6', 398:'d2f1', 399:'d2f2', 402:'a2f2', 463:'d2e3', 478:'d2t1'}
+OLD = {180:'s1f6', 398:'d2f1', 399:'d2f2', 402:'a2f2', 428:'r2e3', 463:'d2e3', 478:'d2t1'}
 OLD_CACHE = ROOT / 'state/conversion-cache/territories'
 HW = 'data/original-client/e27-xter-hw/served-expected.json'
 MSQ_ROOT = ROOT / 'data/story/msq/quests'
@@ -29,9 +29,67 @@ EXTRA = OLD | MSQ
 STORY_POP = {1161:(9903525,'QST_AktKmk101',70271,70272),
               1254:(11053172,'QST_KinGmg103_002',70782,70783),
               1274:(11557727,'QST_KinGmh106_005',70840,70841)}
-ROOMS = {744:{'mesh-instance':376,'analytic-bgpart':484},
+ROOMS = {428:{'mesh-instance':674},
+         786:{'mesh-instance':584,'collisionbox-shape':2},
+         1220:{'mesh-instance':1356},
+         744:{'mesh-instance':376,'analytic-bgpart':484},
          987:{'mesh-instance':1971,'analytic-bgpart':252,'collisionbox-shape':12}}
-INDEX_HASH = '9677c418ec2cfac33d0866a266fb195da5f24b74e8e98663c8ffee2dcb51d3e2'
+INDEX_HASH = '66063f20c9da8d1a1c2d9337c2b9ee0e0baaed6ca55137567b6f04a5e8d8b485'
+
+
+# At this later batch, eight more rooms appear after acceptance. Only the
+# pinned intermediate or reporting visit and its native, script-bound arrivals
+# can extend the index. An alternate-use model is never treated as a duty.
+VISITS = {
+    428: {67774: (1,)},
+    737: {68508: (5,), 69918: (2,)},
+    738: {68502: (2,4)},
+    786: {68610: (5,)},
+    918: {69305: (255,)},
+    1160: {70274: (2,4)},
+    1206: {70396: (5,)},
+    1220: {70481: (6,)}}
+
+
+def later_sites(sites):
+    folder = ROOT / 'data/original-client/quests/msq-batch'
+    quests = {q['id']:q for f in sorted(folder.glob('?x.json')) for q in read(f)['quests']}
+    for t,visits in VISITS.items():
+        require(t not in sites, 'a later site was also an issuer')
+        for q, seqs in visits.items():
+            story = read(MSQ_ROOT / f'{q}.json')
+            name, = {r['name'] for r in story['territories'] if r['id']==t}
+            for seq in seqs:
+                step, = [s for s in quests[q]['steps'] if s['seq']==seq]
+                require(not step['block'] and step['op']==('complete' if seq==255 else 'talk'),
+                        f'{q}/{seq}: unresolved scene')
+                p, = step['sites']
+                require(p['territory']==t and p['kind']=='npc', 'unexpected place or object')
+                sites[t].append(dict(quest=q,seq=seq,base=p['actor'],id=p['instance'],
+                                     xyz=p['position'],place=name))
+
+
+# Shared-model areas have generic LVD_zone entries for their duty sibling.
+# Prefer event-script arrivals, then only the explicit warps to this territory.
+EVENTS = {1056:(70065,70066,70070,70071), 1089:(70128,70129), 1119:(70210,70211)}
+
+
+def later_arrivals(tid, marks, warps):
+    # A model's town portal, replay or duty spawn cannot stand in for a
+    # scripted destination. Match both the local story row and script define.
+    native = {r['InstanceId']:r for r in marks['popRanges']
+              if not r['effectiveTemporary'] and not r['effectiveFestivalId'] and r['layer'].startswith('QST_')}
+    allowed = set()
+    for q in (EVENTS[tid] if tid in EVENTS else VISITS[tid]):
+        story = read(MSQ_ROOT / f'{q}.json')
+        defs = read(ROOT / f'data/story/scenes/{q}.json')['defines']
+        found = {row['value'] for row in story['questParams']
+                 if row['instruction'].startswith('POPRANGE') and row['value'] in native
+                 and defs[row['instruction']]['value']==row['value']}
+        require(found, f'{q}: no matching arrival')
+        allowed.update(found)
+    explicit = (set(native) & warps[tid]) - allowed if tid in EVENTS else set()
+    return sorted(allowed) + sorted(explicit)
 
 
 def assignments():
@@ -55,6 +113,7 @@ def assignments():
                  (q,p['levelType'],npc['kind']) == (69312,45,'EObj')), f'{q}: wrong issuer')
         sites[p['territoryId']].append(dict(quest=q,base=npc['id'],id=p['levelId'],xyz=p['position'],
                                              place=p['territoryName']))
+    later_sites(sites)
     return sites
 
 
@@ -76,7 +135,7 @@ def terrain(folder, tid, bg, info, sites):
     kind = info['intendedUse']
     require(info['territoryId'] == MSQ_SIBLINGS.get(tid,tid), f'{tid}: terrain identity')
     if tid in MSQ_SIBLINGS:
-        require(kind == 3 and info['siblingUses'][str(tid)] == 15, 'unexpected sibling use')
+        require(kind == {737:29,1220:10}.get(tid,3) and info['siblingUses'][str(tid)] == 15, 'unexpected sibling use')
         kind = 15
     require(tid in doc['territoryTypes'] and tid in src['territoryIds'] and src['bgName'] == bg and
             doc['bg'] == src['bgPath'] == 'bg/' + info['bgPath'] and doc['bg'].endswith('/'+bg), bg)
@@ -130,6 +189,8 @@ def check_sites(tid, bg, marks, sites):
 
 
 def allowed_pops(tid, marks, warps):
+    if tid in VISITS or tid in EVENTS:
+        return later_arrivals(tid,marks,warps)
     story_id = None
     if tid in STORY_POP:
         story_id, layer, prior, current = STORY_POP[tid]
@@ -221,7 +282,7 @@ def main():
         row.update(sites=sites[tid], pops=allowed_pops(tid,marks,warps), exits=[], triggers=[],
                    folder=base.relative_to(ROOT).as_posix())
         rows[tid], triggers[tid] = row, marks['exits']
-    require(sum(len(r['sites']) for r in rows.values()) == 322, 'issuer count changed')
+    require(sum(len(r['sites']) for r in rows.values()) == 333, 'assignment count changed')
 
     # Only include existing public maps with new peers. Do not broaden their
     # arrival selection or grant visits. They are already pinned by packs.json.
@@ -254,7 +315,7 @@ def main():
             row['folder'] = dest.relative_to(ROOT).as_posix()
     with clean(session/'inputs.json').open('x',encoding='utf-8') as out:
         json.dump([rows[t] for t in sorted(rows)],out,ensure_ascii=False)
-    print(f'Validated {len(EXTRA)} local packs, {len(rows)-len(EXTRA)} peers, 322 assignments')
+    print(f'Validated {len(EXTRA)} local packs, {len(rows)-len(EXTRA)} peers, 333 assignments')
 
 
 if __name__=='__main__':

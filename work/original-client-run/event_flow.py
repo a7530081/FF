@@ -1548,7 +1548,7 @@ _PILLARS_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010844,5580789,[3]),255:(14
 _MARSHAL_OFFLINE_ONLY=True
 _MARSHAL_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010045,5041832,[2]),
                2:(147,1010533,5110417,[5]),3:(147,1010046,5041818,[6]),255:(147,1010063,5041822,[11,12])}
-# 66726 is deliberately partial. The two EObjs nearly coincide, so neither
+# 66726 stops at the ward by default. The EObjs nearly coincide, so neither
 # nearest-target selection nor a raw client range event identifies the step.
 # Each row is (actor, instance, op, final scene sent to the host, next seq).
 _MOOGLE_SITES = {
@@ -1560,6 +1560,8 @@ _MOOGLE_SITES = {
     (4, 'eobj'): (2003347, 4550125, 'interact', 0, 5),   # host selects scene 9 or 10
     (5, 'npc'): (1008277, 4491865, 'talk', 20, 6),
     (6, 'eobj'): (2003046, 4516242, 'interact', 25, 7),
+    (8, 'arrival'): (5020000, 1067, 'scene-finished', 32, 255),
+    (255, 'npc'): (1007862, 4307834, 'complete', 35, None),
 }
 
 
@@ -1568,12 +1570,33 @@ def _moogle_enabled(plans):
             and bool((plans.get(66726) or {}).get('trial')))
 
 
+def _moogle_trial_stage(flow, seq):
+    front = getattr(flow, 'station_front', None)
+    enabled = getattr(flow.plans, 'moogle_trial_enabled', None)
+    zone = 153 if seq == 255 else 152
+    active = flow.mirror.active.get(66726) or {}
+    values = active.get('vars')
+    return (seq in (7, 8, 255) and enabled is not None and enabled() and _moogle_enabled(flow.plans)
+            and flow.table.territory == zone and getattr(front, 'evflow', None) is flow
+            and getattr(getattr(front, 'a', None), 'territory', None) == zone
+            and getattr(front, 'in_world', False) and not getattr(front, 'zoning', True)
+            and not getattr(front, 'in_duty_zone', False) and getattr(front, 'duty_director', None) is None
+            and 66725 in flow.mirror.completed and 66726 not in flow.mirror.completed
+            and active.get('seq') == seq and isinstance(values, list) and len(values) == 6
+            and all(type(v) is int and 0 <= v <= 255 for v in values) and not (values[0] & 15))
+
+
 def _moogle_placed(flow, s, closing=False):
     seq, kind = s.ctx['seq'], s.ctx['moogleKind']
     row = _MOOGLE_SITES.get((seq, kind))
     if (not row or not _moogle_enabled(flow.plans) or 66726 in flow.mirror.completed or not flow.scene_docs):
         return False
     actor, site = row[:2]
+    if seq == 8:
+        return (_moogle_trial_stage(flow, seq) and s.target == flow.player_id and s.arg == 152
+                and s.ev_type == ep.EVENT_TYPE['EnterTerritory'])
+    if seq == 255:
+        return _moogle_trial_stage(flow, seq) and _dawn_placed(flow, s, 153, actor, site)
     if kind == 'npc':
         return _dawn_placed(flow, s, 133 if seq < 2 else 152, actor, site)
     front = getattr(flow, 'station_front', None)
@@ -1638,6 +1661,10 @@ def _moogle_request(s):
                    npc=actor if kind == 'npc' else 0, eobj=actor if kind == 'eobj' else 0, instance=site)
     if kind == 'range':
         message.update(levelRow=site, listener=actor, territory=152, source='server-pos')
+    elif kind == 'arrival':
+        message.update(listener=actor, territory=152)
+    elif seq == 255:
+        message.update(territory=153, choice=-1)
     return message
 
 
@@ -1659,8 +1686,12 @@ def _moogle_talk(flow, s, step):
 
 
 def _moogle_return(flow, s, scene, params):
-    if (len(params) < 2 or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params)
-            or list(params[:-2]) != ([1] if scene == 0 else [])):
+    if len(params) < 2 or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params):
+        return False
+    if scene == 35:
+        return (s.ctx['seq'] == 255 and list(params[:-2]) in ([1], [1, 0], [1, 0xffffffff])
+                and _moogle_ready(flow, s))
+    if list(params[:-2]) != ([1] if scene == 0 else []):
         return False
     if scene == 1 or s.ctx['seq'] == 4:
         # The host already decided these. They can only close the current event.
@@ -1673,11 +1704,18 @@ def _moogle_return(flow, s, scene, params):
 
 def _moogle_actions(flow, s, sst):
     run = s.ctx['run']
-    if run.cur in (3, 25):
+    if run.cur in (3, 25, 32):
         s.ctx['moogleFade'] = True
     seq, kind = s.ctx['seq'], s.ctx['moogleKind']
     returned = s.ctx.pop('moogleReturned', None)
-    if sst.rules:
+    if seq == 255:
+        if not run.done:
+            return not sst.rules
+        if (returned != 35 or not sst.finished or not run.outcome.get('rewardTaken')
+                or [r['op'] for r in sst.rules] != ['complete'] or not _moogle_ready(flow, s)):
+            return False
+        sst.rules[:] = [_moogle_request(s)]
+    elif sst.rules:
         if (seq != 0 or run.cur != 1 or run.done or returned != 0 or not run.outcome.get('offerAccepted')
                 or [op['op'] for op in sst.rules] != ['accept'] or not _moogle_ready(flow, s)):
             return False
@@ -1689,10 +1727,27 @@ def _moogle_actions(flow, s, sst):
     return True
 
 
+def _moogle_field_update(flow, msg, entry):
+    # DutyHost can send the single 7 -> 8 journal update inside the instance.
+    # The subsequent fresh quest-state in 152 owns the arrival scene.
+    front = getattr(flow, 'station_front', None)
+    enabled = getattr(flow.plans, 'moogle_trial_enabled', None)
+    active = flow.mirror.active.get(66726) or {}
+    values = entry.get('vars')
+    return (enabled is not None and enabled() and _moogle_enabled(flow.plans)
+            and flow.table.territory == 1067 and getattr(getattr(front, 'a', None), 'territory', None) == 1067
+            and getattr(front, 'in_duty_zone', False) and getattr(getattr(front, 'duty_director', None), 'cfc', None) == 66
+            and active.get('seq') == 7 and entry.get('seq') == 8 and entry.get('quest') == 66726
+            and type(entry.get('slot')) is int and entry['slot'] == active['slot']
+            and isinstance(values, list) and len(values) == 6 and all(type(x) is int and 0 <= x <= 255 for x in values)
+            and not (values[0] & 15) and not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('reward')
+            and msg.get('accepted', True) is True and not msg.get('error'))
+
+
 def _moogle_reply(flow, s, msg):
     if (not s or s.handler != 66726 or s.waiting != 'rules' or type(msg.get('ctx')) is not int
             or msg.get('type') != 'quest-result' or msg.get('questId') != 66726 or type(msg.get('accepted')) is not bool
-            or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward') or msg.get('updated')):
+            or msg.get('updated')):
         return False
     seq = s.ctx['seq']
     row = _MOOGLE_SITES[seq, s.ctx['moogleKind']]
@@ -1700,10 +1755,17 @@ def _moogle_reply(flow, s, msg):
     if (msg.get('op') != row[2] or active.get('seq', 0) != seq or 66726 in flow.mirror.completed):
         return False
     entry = msg.get('entry')
+    if seq in (8, 255) and (not _moogle_trial_stage(flow, seq) or msg.get('slot', -1) not in (-1, active['slot'])):
+        return False
+    if seq == 255 and msg['accepted']:
+        return entry is None and msg.get('cleared') is True and msg.get('completeFlag') is True
+    if msg.get('cleared') or msg.get('completeFlag') or msg.get('reward'):
+        return False
     if not msg['accepted']:
         return entry is None
     values = entry.get('vars') if isinstance(entry, dict) else None
     return (isinstance(values, list) and len(values) == 6 and all(type(v) is int and 0 <= v <= 255 for v in values)
+            and (seq != 8 or not (values[0] & 15))
             and entry.get('quest') == 66726 and type(entry.get('seq')) is int and entry['seq'] == row[4]
             and type(entry.get('slot')) is int and 0 <= entry['slot'] < ep.QUEST_SLOTS
             and msg.get('slot', -1) in (-1, entry['slot']) and (not seq or entry['slot'] == active['slot']))
@@ -4110,6 +4172,10 @@ class EventFlow:
                 return step
         if t == 'quest-update':
             e=msg.get('entry') or {}
+            if (e.get('quest') == 66726 or msg.get('questId') == 66726) and not _moogle_field_update(self, msg, e):
+                step.ignored_reply = True
+                step.notes.append('66726 ignored unsolicited progress outside the registered trial')
+                return step
             lookout=(e.get('quest')==66280 and e.get('seq')==255 and msg.get('accepted',True)
                      and (self.mirror.active.get(66280) or {}).get('seq')==1)
             danced=(e.get('quest')==66251 and e.get('seq')==255 and msg.get('accepted',True)
@@ -6249,6 +6315,24 @@ class EventFlow:
         self._start(s, step)
         s.scenes = [dict(scene=scene if scene is not None else {66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
+        return step
+
+    def moogle_registration(self):
+        return not self.open and self.mirror.level >= 50 and _moogle_trial_stage(self, 7)
+
+    def moogle_arrival(self):
+        # A fresh, synchronized journal at the launch territory is required.
+        # No guide click, ready check, client duty result or ward scene can grant a clear.
+        if self.open or not self.scene_docs or not _moogle_trial_stage(self, 8):
+            return None
+        s = Session('Quest', 66726, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=152)
+        s.ctx.update(quest=66726, seq=8, base=0, moogleKind='arrival')
+        it = _moogle_interaction(self, s, 32)
+        if not it or it['trigger'] != 'duty-entry' or not _moogle_ready(self, s):
+            return None
+        step = Step()
+        self._start(s, step)
+        self._scene_begin(s, step, it, 'moogle-arrival')
         return step
 
     def moogle_range(self, point):

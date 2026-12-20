@@ -83,9 +83,10 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public bool IsTrial { get; init; }
     internal bool CompiledRoute { get; init; }
     internal bool BatchRoute { get; init; }
-    // The legacy replay may exercise CFC 66. The field route stops before it.
+    // The legacy replay is separate from the opt-in field route and its duty registration.
     internal bool OfflineMoogle { get; init; }
     internal bool MoogleStopAtDuty { get; init; }
+    internal bool MoogleHasDuty { get; init; }
     public bool ShipParts { get; init; }
     public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346 or 66463;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
@@ -192,7 +193,7 @@ public sealed partial class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
-        q.Id==66726 && !q.OfflineMoogle && capability=="instance-duty" ? false :
+        q.Id==66726 && !q.OfflineMoogle && capability=="instance-duty" ? QuestRules.MoogleDutyReady(q) :
         q.Id==66726 && !q.OfflineMoogle && capability is "eobj-interact" or "escort" ? QuestRules.MoogleShape(q) :
         q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q) :
         q.Id==67129 && capability=="emote" || q.Id==67122 && capability=="hand-over" ? ExpansionInteractions.Ready(q) :
@@ -466,6 +467,7 @@ public sealed partial class QuestCatalog
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 IsTrial = q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
                 MoogleStopAtDuty = q.GetProperty("questId").GetInt32()==66726 && QuestRules.MoogleMetadata(q,pilot),
+                MoogleHasDuty = q.GetProperty("questId").GetInt32()==66726 && QuestRules.MoogleDutyMetadata(q,pilot),
                 ShipParts = ShipPartsRoute.Read(q,steps),
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
@@ -554,6 +556,12 @@ public sealed class QuestProgress
     internal Guid? EscortAttempt { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool MoogleRoute { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? MoogleRegistration { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int MoogleInstance { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MoogleReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     internal string? TrialRegistration { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -2121,7 +2129,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         var res = new List<(int, QuestEntry)>();
         foreach (var (qid, p) in log.Active)
             if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } step
-                && (qid!=66726 || q.OfflineMoogle && !p.MoogleRoute)
+                && (qid!=66726 || q.OfflineMoogle && !p.MoogleRoute ||
+                    MoogleDutyReady(q) && p.MoogleRoute && p.MoogleRegistration!=null &&
+                    p.MoogleInstance>0 && !p.MoogleReturned && clearedTerritory==1067)
                 && DutyQuestResults.AllowsProjection(q,p.Seq,cfcId,clearedTerritory)
                 // 66897 requires the projected result, never just a CFC notification.
                 && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
@@ -3352,7 +3362,11 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 log.Completed.Contains(q.Id)) return "batch-report-required";
             return MsqBatchEligibility.ReportBlock(q.Id, log);
         }
-        if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute)) return "moogle-duty-unavailable";
+        if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute) &&
+            (!MoogleDutyReady(q) || p is not {MoogleRoute:true,MoogleReturned:true,MoogleInstance:>0,
+                MoogleRegistration:not null,PendingDutyReturn:null,Seq:255} ||
+             npc!=1007862 || !log.Completed.Contains(66725) || log.Completed.Contains(66726)))
+            return "moogle-duty-unavailable";
         if (IsDawnQuest(q.Id) && (DawnRequested || p.DawnRoute) && !DawnReady(q)) return "dawn-unavailable";
         if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q) ||
             npc != QuestContest.Reporter || !QuestContest.Reportable(log, p))) return "contest-return-required";

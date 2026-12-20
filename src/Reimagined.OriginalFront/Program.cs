@@ -308,6 +308,7 @@ public sealed partial class Bridge : IDisposable
             territories.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地");
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
         bool thunderTrial = PrepareThunder(project);
+        bool moogleTrial = PrepareMoogleDuty(project);
         bool archonTrial = PrepareArchon(project);
         if (QuestTrialIds.Contains(70057) && !archonTrial)
             Say("Quest 70057 requires its isolated combat, placement, terrain and return checks.");
@@ -353,6 +354,9 @@ public sealed partial class Bridge : IDisposable
                 () => RoomWarpNow().InCombat,
                 id => fields.QuestMonsters(CharacterId).Any(m => m.Id == id && m.State == "Dead"));
             var batch = MsqBatchCatalog.Attach(jobEvents.Catalog, project, zone => territories.Map(zone) != null, itemData, Say);
+            // The batch includes quest-based currents. The verified table only projects
+            // paid completions. It does not authorize travel or create player records.
+            if (batch.Routes.Count != 0) runs.AttachFlightProgress(project, Say);
             quests = batch.Catalog;
             runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
@@ -568,7 +572,8 @@ public sealed partial class Bridge : IDisposable
                 tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
                 copperbellTrial && quests?.Find(66196)?.IsTrial==true,
                 ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true,
-                thunderCombat:thunderTrial && quests?.Find(69421)?.IsTrial==true);
+                thunderCombat:thunderTrial && quests?.Find(69421)?.IsTrial==true,
+                moogleCombat:moogleTrial && quests?.Find(66726) is {} moogle && QuestRules.MoogleDutyReady(moogle));
             if (DutyCombat) loadedDuties = loadedDuties.BindFieldFinals(dutyData, Console.WriteLine);
             dutyHost = new DutyHost(loadedDuties, runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
@@ -659,6 +664,7 @@ public sealed partial class Bridge : IDisposable
             escortArea.BgName == "f1f2")
             questHost.AttachMoogleEscort(fields.BeginMoogleEscort, fields.MoogleEscortStatus, fields.EndMoogleEscort);
         AttachThunderCombat(project);
+        AttachMoogleDuty(project);
         if (dutyHost is not null && DutyCombat)
         {
             // Inspect the static placements. Later phases need not be alive at registration.
@@ -666,6 +672,11 @@ public sealed partial class Bridge : IDisposable
             var verified = new HashSet<DutyDef>();
             foreach (var d in dutyHost.Catalog.Duties.Values.Where(d => fields.IsField(d.Territory)))
             {
+                if (d.Cfc == 66)
+                {
+                    if (VerifyMoogleField(d)) verified.Add(d);
+                    continue;
+                }
                 if (d.Cfc == 77)
                 {
                     if (VerifyThunderField(d)) verified.Add(d);
@@ -1169,10 +1180,12 @@ public sealed partial class Bridge : IDisposable
                 EmitEntered("entered");
                 break;
             case "city-logout":
+                dutyHost?.CancelPendingMoogle();
                 // Logout to title keeps the rules connection open.
                 FlushCityPosition();
                 break;
             case "select":
+                dutyHost?.CancelPendingMoogle();
                 // Older fronts can reselect without sending a logout.
                 FlushCityPosition();
                 // Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record.
@@ -3179,6 +3192,9 @@ public sealed partial class Bridge : IDisposable
     {
         var s = dutyHost!.Active!;
         if (!HasDutyLanding(s.Duty) || !fields.CanVisitWithJob(Career(), dutyTerritory)) return false;
+        if (s.Duty.Cfc==66 && (!VerifyMoogleField(s.Duty) || s.Launch.Territory!=152 ||
+            dutyTerritory!=1067 || territory!=152 || fields.TerritoryOf(CharacterId)!=152 ||
+            fields.HumanDown(CharacterId) || !runs.MoogleRegistered(Op("moogle-entry"),s))) return false;
         var hadField = fields.Present(CharacterId);
         var hadAllies = wantAllies;
         var lastSync = fields.LevelSync.GetValueOrDefault(dutyTerritory);
@@ -3304,7 +3320,7 @@ public sealed partial class Bridge : IDisposable
         DutyDirectorWatch();
         if (fields.TryTakeDutyWipe(CharacterId))
         {
-            if (dutyHost!.Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "wipe" }, tick) is { } a) DutyAnswer(a);
+            if (dutyHost!.OnFieldWipe(tick) is { } a) DutyAnswer(a);
             var delay = double.TryParse(Environment.GetEnvironmentVariable("OF_DUTY_WIPE_RESTART_S"), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 6;
             dutyRestartAt = tick + (long)(delay * CombatWorld.TicksPerSecond);
             Console.WriteLine($"DUTY WORLD wipe (tick {tick}); restart at the entrance in {delay:F0} s");
@@ -3408,6 +3424,7 @@ public sealed partial class Bridge : IDisposable
     {
         var op = (string?)m["op"] ?? "";
         if (!InDutyWorld) { Console.WriteLine($"DUTY DIRECTOR {op} ignored: not in the duty world"); return; }
+        if (dutyHost?.Active?.Duty.Cfc==66) return; // Only the field can release this encounter's waves.
         switch (op)
         {
             case "guards":
@@ -3471,7 +3488,17 @@ public sealed partial class Bridge : IDisposable
         {
             case "list": H(O("list")); break;
             case "start" when w.Length > 2 && int.TryParse(w[2], out var cfc):
-            { var r = O("register"); r["cfc"] = cfc; H(r, skip: true); var c = O("commence"); c["answer"] = "commence"; H(c); break; }
+            {
+                if (cfc==66 && dutyHost!.Active!=null) break;
+                var r = O("register"); r["cfc"] = cfc; H(r, skip: true);
+                var c = O("commence"); c["answer"] = "commence";
+                if (cfc==66)
+                {
+                    if (dutyHost!.Active is not {Duty.Cfc:66, Phase:DutyPhase.Registered} ticket) break;
+                    c["cfc"] = cfc; c["instance"] = ticket.Instance;
+                }
+                H(c); break;
+            }
             case "clear":
                 if (dutyHost!.Active is { } s) foreach (var b in s.Duty.Bosses) { var e = O("event"); e["kind"] = "boss-down"; e["bnpcName"] = b.BNpcNameId; H(e); }
                 break;
@@ -3494,6 +3521,7 @@ public sealed partial class Bridge : IDisposable
 
     private void ZoneChanged()
     {
+        dutyHost?.CancelPendingMoogle();
         activities.ResetSession();
         questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
@@ -3686,6 +3714,7 @@ public sealed partial class Bridge : IDisposable
     {
         // Only confirmed deaths reach here. Retreats never enter the session receipt window.
         if (dutyHost?.Active == null || spawn.BNpcNameId != nameId) return null;
+        if (dutyHost.Active.Duty.Cfc == 66) return MoogleFieldDefeat(spawn, kill);
         if (dutyHost.Active.Duty.Cfc == 77) return ThunderFieldDefeat(spawn, kill);
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
             trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId))
@@ -4625,6 +4654,7 @@ public sealed partial class Bridge : IDisposable
             outbox.Clear();
             bool stop = a.Seconds <= 0 || dutyHost?.Active is not null || qbInstance?.Current is not null ||
                 contestAttempt is not null || contestVictory is not null;
+            dutyHost?.CancelPendingMoogle();
             DiscardQuestContest();
             return stop;
         }

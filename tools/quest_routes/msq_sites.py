@@ -40,14 +40,20 @@ def _actors(path, territory, size, mtime_ns):
     return actors
 
 
-def _placement(ctx, kind, actor, instance, territory, position):
-    _need(kind in ('npc', 'eobj') and all(_positive(v) for v in (actor, instance, territory)),
-          'site-invalid')
+def _zone_file(ctx, territory):
+    _need(_positive(territory), 'site-invalid')
     path = Path(ctx['root']) / 'data/original-client/npcs' / f'{territory}.json'
     _need(path.is_file() and not path.is_symlink() and path.resolve() == path.absolute(),
           'site-no-zone')
     st = path.stat()
     _need(0 < st.st_size <= 32 * 1024 * 1024, 'site-table-size')
+    return path, st
+
+
+def _placement(ctx, kind, actor, instance, territory, position):
+    _need(kind in ('npc', 'eobj') and all(_positive(v) for v in (actor, instance, territory)),
+          'site-invalid')
+    path, st = _zone_file(ctx, territory)
     entry = _actors(path, territory, st.st_size, st.st_mtime_ns).get((kind, instance))
     _need(entry and _positive(entry[0]) and entry[0] == actor and _point(entry[1]), 'site-instance')
     # Some XDEF tables use four decimals. The source sheet uses three.
@@ -100,6 +106,15 @@ def _check_clip(ctx, number, call):
     else:
         # A layout-linked clip (e.g. 68719) is not a sheet cutscene. Require
         # its exact scene, named constant and ID in the original dispatch.
+        if (ctx['id'], number, key) == (68719, 13, 'LOC_NCUT_03'):
+            # This reviewed continuation is explicitly unassigned. Instead
+            # of treating that as dispatch evidence, cross-check the sheet
+            # parameter, decoder's clip reference and the unused-scene role.
+            _need(ids == [2122] and call.get('cutsceneFiles') == ['data/story/cutscenes/2122.json'] and
+                  [p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids and
+                  [s['role'] for s in ctx['dispatch']['unusedScenes'] if s['scene'] == number] == ['cutscene'],
+                  'site-clip-unbound')
+            return
         _need(key.startswith(('LOC_NCUT_', 'Ncut_')) and
               any(scene['scene'] == number and
                   ({'define': key, 'id': ids[0]} in scene['cutscenes'] or
@@ -164,13 +179,16 @@ def _source(ctx, seq):
     return _exactly_one((s for s in definition['steps'] if s['seq'] == seq), 'site-missing-step')
 
 
-def _location(ctx, issuer, scenes):
+def _location(ctx, issuer, scenes, *, area=None):
     node = ctx['story']['issuer' if issuer else 'target']
     x = ctx['definition']['issuer' if issuer else 'receiver']
     actor = node['id']
     kind = {'ENpcResident': 'npc', 'EObj': 'eobj'}.get(node['kind'])
     _need(kind and x['enpcBaseId'] == actor, 'site-actor')
     point = node.get('placement')
+    if area is not None:
+        _need(not issuer and point is None, 'site-report-area')
+        point = area
     if not point and not issuer:
         # A target can have several placements globally, but only one in the
         # local final objective. Do not use an arbitrary alternative.
@@ -270,21 +288,123 @@ _CINEMATIC = frozenset(('BeginCutScene', 'PlayCutScene', 'EndCutScene', 'PlayBGM
                         'Wait', 'Skip', 'return'))
 
 
-def _after_reward(ctx, handlers, n, site):
+def _finish_actor(ctx, actor):
+    # Match the decoder's literal guard, without executing any script. The
+    # preceding negated sequence comparisons are redundant on SEQ_FINISH.
+    token = _exactly_one((k for k, d in ctx['raw']['defines'].items()
+                          if d.get('value') == actor and re.fullmatch(r'ACTOR[0-9]+', k)),
+                         'site-report-actor')
+    hooks = ctx['raw']['hooks']
+    check = 'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_'
+    expected = check + 'FINISH and p3 == ' + token
+    steps = hooks['IsAcceptEvent']['steps']
+    final = [v for v in steps if 'SEQ_FINISH' in v.get('condition', '')]
+    _need(not any('SEQ_FINISH' in str(v) for v in hooks.get('IsQualified', {}).get('steps', ()))
+          and all(v['method'] == 'return' and v['args'] == [True] for v in final),
+          'site-report-condition')
+    prefix = re.compile(r'^(?:not \(' + re.escape(check) + r'[0-9]+\) and )*')
+    _exactly_one((v for v in final if prefix.sub('', v['condition']) == expected),
+                 'site-report-condition')
+    return token
+
+
+def _area_point(ctx, st, it, calls):
+    # The area is a search hint, not the interaction radius. Require the
+    # sheet's only target, its quest-bound layout, script guard and grant.
+    node = ctx['story']['target']
+    actor = node['id']
+    why = 'site-report-area'
+    _need(node['kind'] == 'ENpcResident' and it['actor']['id'] == actor and
+          it['actor']['condition'] == [0, 0] and it['trigger'] == 'talk' and
+          it['actor']['define'] == _finish_actor(ctx, actor) and
+          not any(i['completesStep'] for i in ctx['dispatch']['interactions'] if i['sequence'] == 255) and
+          not any(c['method'] in ('Menu', 'YesNo', 'SelectString') for c in calls) and
+          it['scenes'][0]['completed'] and not it.get('handsOverItems') and
+          not it.get('startsQuestBattle') and not st['targetEobj'] and not st['kills'] and not st.get('emotes') and
+          st['kinds'] == ['talk'] and not st['alsoTypes'] and len(st['todos']) == 1 and
+          all(v['max'] == 0 for v in st['counters']), why)
+    link = _exactly_one((v for v in st['interactions'] if v['actorId'] == actor), why)
+    _need(link['actorDefine'] == it['actor']['define'] and link['scenes'] == [it['headScene']] and
+          not link['handsOverItems'] and not link.get('startsQuestBattle'), why)
+    todo = _exactly_one((v for v in ctx['story']['objectives']['todos'] if v['completesSeq'] == 255), why)
+    target = _exactly_one(todo['targets'], why)
+    point = _exactly_one(node['placementCandidates'], why)
+    area = _exactly_one(node['finalTodoLevels'], why)
+    z, instance = point['territoryId'], point['levelId']
+    _need(todo['qty'] == 1 and todo['countableNum'] == 255 and not todo['standingBy'] and
+          todo['index'] == st['todos'][0]['index'] and st['todos'][0]['qty'] == 1 and
+          (target['kind'], target['id'], target['role']) == ('ENpcResident', actor, 'area-target') and
+          todo['levelDetails'] == [area] and todo['levels'] == [area['levelId']] and
+          area['levelType'] == 51 and z == area['territoryId'] and
+          _point(area['position']) and _point(point['position']) and
+          math.dist(area['position'], point['position']) < area['radius'] < 100_000, why)
+    table = json.loads(_zone_file(ctx, z)[0].read_bytes())
+    row = _exactly_one((v for v in table['npcs'] if v['enpcBaseId'] == actor), why)
+    _need(row['instanceId'] == instance and ctx['id'] in row['spawn']['questIds'], why)
+    _exactly_one((v for v in row['handlers'] if v['kind'] == 'Quest' and
+                  v['questId'] == v['handlerId'] == ctx['id'] and v['role'] == 'target'), why)
+    return point
+
+
+_SPLIT_CLIPS = {65624: (11, [626]), 67116: (15, [788]), 67195: (15, [882, 911])}
+
+
+def _split_dispatch(it, n, clips):
+    why = 'site-report-split'
+    _need(len(it['scenes']) == len(it['playPlan']) == 2 and it['completesStep'] and
+          it['trigger'] == 'talk' and it['actor']['condition'] == [0, 0], why)
+    first, last = it['scenes']
+    a, b = it['playPlan']
+    _need(first['reward'] and not first['completed'] and last['completed'] and not last['reward'] and
+          last['role'] == 'completed' and last['scene'] == n + 1 and last['isCutscene'] and
+          [v['id'] for v in last['cutscenes']] == clips and
+          not any(s.get('handsOverItems') or s.get('startsQuestBattle') for s in it['scenes']) and
+          a['playAfter'] is None and a['when'] is None and b['playAfter'] == n, why)
+    # Older dispatches say "any". In either case the runtime only continues
+    # after a positive first return and must compare the entire selection.
+    when = b['when']
+    _need((when['returnIndex'], when['op'], when['value']) in ((0, '==', 1), (None, 'any', None)), why)
+
+
+# Local camera and audio setup in two reviewed follow-ups. No menu,
+# inventory operation, area change or arbitrary continuation is accepted.
+_PRESENTATION = frozenset(('ChangeBGMVolume', 'CreateCharacter', 'Direction', 'FadeIn', 'FadeOut',
+                           'FootStep', 'LookAt', 'Orbit', 'PlayActionTimeline', 'PlayCamera', 'Position',
+                           'SideDolly', 'SidePan', 'Talk', 'TurnTo', 'UpdownDolly', 'UpdownPan', 'Visible',
+                           'WaitForFade', 'WaitForOrbit', 'WaitForTurn', 'Zoom'))
+_PRESENTATION_CLIPS = {65965: (14, [749]), 68719: (13, [2122])}
+
+
+def _after_reward(ctx, handlers, n, site, owner=None, split=False):
     # Passing the reward selection unchanged across a cinematic is distinct
     # from a second grant. The front must compare both returns, on one run.
     follow = handlers.get(n + 1, [])
     if not any(call['method'] == 'PlayCutScene' for call in follow):
+        _need(not split, 'site-report-split')
         return site
     _need(ctx['id'] != 70446, 'site-report-private-transition')
     _need(not any(v['scene'] == n + 1 for it in ctx['dispatch'].get('interactions', ())
-                  for v in it['scenes']), 'site-report-clip-owner')
+                  if not (split and it is owner) for v in it['scenes']), 'site-report-clip-owner')
     methods = [v['method'] for v in follow]
+    allowed = _CINEMATIC
+    if split:
+        allowed = allowed | {'QuestCompleted'}
+        _need(not any(v['method'] not in ('Talk', 'TurnTo', 'WaitForTurn', 'PlayActionTimeline',
+                                          'QuestReward', 'Wait', 'return') or v.get('condition')
+                      for v in handlers[n]), 'site-report-split')
+    elif ctx['id'] in _PRESENTATION_CLIPS:
+        _finish_actor(ctx, site['actor'])
+        clips = [v['cutsceneIds'][0] for v in follow if v['method'] == 'PlayCutScene']
+        _need((n + 1, clips) == _PRESENTATION_CLIPS[ctx['id']], 'site-report-clip-plan')
+        allowed = allowed | _PRESENTATION
     _need(_returns(handlers, n + 1) == [([{'expr': '...'}], None), ([], None)] and
-          all(v['method'] in _CINEMATIC and not v.get('condition') for v in follow) and
+          all(v['method'] in allowed and not v.get('condition') for v in follow) and
           methods.count('BeginCutScene') == methods.count('EndCutScene') == 1 and
-          methods.index('BeginCutScene') < methods.index('PlayCutScene') < methods.index('EndCutScene') <
-          methods.index('return') and
+          all(methods.index('BeginCutScene') < i < methods.index('EndCutScene')
+              for i, method in enumerate(methods) if method == 'PlayCutScene') and
+          methods.index('EndCutScene') < methods.index('return') and
+          (not split or methods.index('EndCutScene') < methods.index('QuestCompleted') <
+           methods.index('return')) and
           not any(v['method'] in ('LoadMovePosition', 'ContinueEventBGMUntilWarp') for v in handlers[n]),
           'site-report-continuation')
     result = _location(ctx, False, [n, n + 1])
@@ -301,28 +421,43 @@ def _report(ctx):
     _need(st['type'] == 'report', 'site-report-action')
     n, reward = _calls(handlers, 'QuestReward')
     c, done = _calls(handlers, 'QuestCompleted')
-    _need(n == c, 'site-report-split')
+    split = n != c
     ident = 'ret#' + str(reward['id'])
+    if split:
+        _need(c == n + 1 and not done.get('condition') and done['args'] == [] and
+              done['actor'] == 'quest', 'site-report-split')
+        _finish_actor(ctx, ctx['story']['target']['id'])
+        clips = [v['cutsceneIds'][0] for v in handlers[c] if v['method'] == 'PlayCutScene']
+        _need((n, clips) == _SPLIT_CLIPS.get(ctx['id']), 'site-report-split')
+    else:
+        _need(done['i'] > reward['i'] and done.get('condition') == ident, 'site-reward-return')
     _need(not reward.get('condition') and reward.get('args') == [{'param': 2}, {'param': 1}] and
-          done['i'] > reward['i'] and done.get('condition') == ident and
           _returns(handlers, n) == [([{'result': reward['id']}, {'expr': ident + '[1]'}], None),
                                     ([], None)], 'site-reward-return')
     # The reward click is not evidence that an earlier trade actually succeeded.
     _need(not any(call['method'] in ('CancelNpcTrade', 'OpenNpcTrade', 'NpcTrade')
                   for call in handlers[n]), 'site-report-handover')
-    site = _location(ctx, False, [n])
     dispatch = ctx['dispatch']
+    it, area = None, None
     if dispatch:
         it = _exactly_one((a for a in dispatch['interactions'] if a['sequence'] == 255 and
                            any(v.get('reward') for v in a['scenes'])), 'site-report-dispatch')
-        _need(len(it['scenes']) == 1 and not it['scenes'][0].get('handsOverItems'),
-              'site-report-handover')
+        if split:
+            _split_dispatch(it, n, clips)
+        else:
+            _need(len(it['scenes']) == 1 and not it['scenes'][0].get('handsOverItems'),
+                  'site-report-handover')
+            if (not it['completesStep'] and st.get('kinds') == ['talk'] and
+                    ctx['story']['target'].get('finalTodoLevels')):
+                area = _area_point(ctx, st, it, handlers[n])
+    site = _location(ctx, False, [n], area=area)
+    if it is not None:
         _need(it['actor']['id'] == site['actor'] and
               ctx['raw']['defines'][it['actor']['define']]['value'] == site['actor'] and
-              it['completesStep'] and it['stepType'] == 'report' and
+              (it['completesStep'] or area is not None) and it['stepType'] == 'report' and
               it['confidence'] == 'structure' and it['headScene'] == n and
               it['scenes'][0]['role'] == 'reward' and it['scenes'][0]['scene'] == n and
-              [p['scene'] for p in it['playPlan']] == [n], 'site-report-plan')
+              [p['scene'] for p in it['playPlan']] == ([n, c] if split else [n]), 'site-report-plan')
     else:
         # There is no dispatch on the older hw-3 lane. Require the sheet,
         # the final objective and a single script actor for the same target.
@@ -333,7 +468,7 @@ def _report(ctx):
                      'site-report-actor')
         _need(any(a.get('actorId') == actor for a in st.get('interactions', ())),
               'site-report-target')
-    return _after_reward(ctx, handlers, n, site)
+    return _after_reward(ctx, handlers, n, site, it, split)
 
 
 def make_report(ctx):

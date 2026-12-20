@@ -22,7 +22,11 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     internal Func<DutyDef, string?>? EquipmentRefusal { get; set; }
     internal Func<DutyDef, int>? EquipmentSyncLimit { get; set; }
     public const string FieldRefusal = "duty-field-unavailable";
-    public bool CanEnterField(DutyDef duty) => duty.Cfc==66 && QuestRules.MoogleEnabled ? false : duty.Cfc==77
+    internal Func<bool>? MoogleAtLaunch { get; set; }
+    public bool CanEnterField(DutyDef duty) => duty.Cfc==66
+        ? QuestRules.MoogleTrial && duty.MoogleCombat!=null && MoogleAtLaunch!=null &&
+          EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
+        : duty.Cfc==77
         ? (duty.ThunderObservation!=null ^ duty.ThunderCombat!=null) &&
           EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
         : FieldAvailable?.Invoke(duty) ?? true;
@@ -43,11 +47,21 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     private int nextInstance = 1;
     private DutyDifficultyRegistration? registrationIdentity;
 
+    // The finder may lose its reply during a transition, before it knows the new ticket.
+    internal void CancelPendingMoogle()
+    {
+        if (Active is not {Duty.Cfc:66, Phase:DutyPhase.Registered} pending) return;
+        pending.Leave();
+        Active = null;
+        registrationIdentity = null;
+    }
+
     // Only the bridge can cancel a just-started transition. No gameplay request calls this.
     internal object RefuseArrival(DutySession pending, long ctx)
     {
         if (ReferenceEquals(Active, pending) && pending.Phase == DutyPhase.Entered)
         {
+            if (pending.Duty.Cfc==66) pending.Leave();
             Active = null;
             registrationIdentity = null;
         }
@@ -113,6 +127,19 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     }
 
     // Internal bridge path only. A matching name or placement from a duty-op is insufficient.
+    internal object? OnFieldWipe(long tick) => HandleCore(new JsonObject
+        { ["type"]="duty-op", ["ctx"]=0L, ["op"]="wipe" },tick,false,true);
+
+    internal object? OnMoogleFieldDefeat(DutySession session, Func<bool> verify)
+    {
+        if (!ReferenceEquals(Active,session) || session is not {Phase:DutyPhase.Entered,
+            Duty:{Cfc:66,Territory:1067,InstanceContentRow:20011,TotalPlayers:8,MoogleCombat:not null},Launch.Territory:152} ||
+            !MatchesRegistration(session,new JsonObject()) || !CanEnterField(session.Duty) ||
+            !runs.MoogleRegistered(op("moogle-verify"),session) || !verify() ||
+            !session.MoogleFieldCleared || session.Phase!=DutyPhase.Cleared) return null;
+        return Award(0,"event",session);
+    }
+
     internal object? OnThunderFieldDefeat(DutySession session, Func<bool> verify)
     {
         if (!ReferenceEquals(Active,session) || session.Phase!=DutyPhase.Entered ||
@@ -125,6 +152,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick, long placement=0, int baseId=0)
     {
         if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory) return null;
+        if (session.Duty.Cfc==66) return null; // No generic name or placement can prove all four waves.
         if (session.Duty.Cfc==77)
         {
             // This placement identifies only a candidate. Never send an award, advance
@@ -154,6 +182,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     public static IEnumerable<int> UnlockQuests(QuestSnapshot snapshot) =>
         snapshot.Completed.Concat(snapshot.Active.Where(a => a.Quest switch
         {
+            66726 => a.Seq == 7,
             69421 => a.Seq == 5,
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
@@ -174,6 +203,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     private bool Eligible(DutyDef duty, int level, IReadOnlyCollection<int> quests) =>
         (duty.UnlockQuest == 0 || quests.Contains(duty.UnlockQuest)) && level >= duty.LevelRequired &&
         (duty.Cfc != 830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync")))) &&
+        (duty.MoogleCombat == null || MoogleAtLaunch?.Invoke()==true &&
+            runs.GetQuestSnapshot(op("quest-sync")).Active.Any(q=>q.Quest==66726 && q.Seq==7)) &&
         (duty.Cfc != 77 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(q => q.Quest==69421 && q.Seq==5));
 
     public IEnumerable<int> Unlocked()
@@ -257,7 +288,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
                     if (InOpening is not null && InOpening()) return Result(ctx, name, false, OpeningRefusal);   // E26-duty
                     var w = who();
-                    if ((!skipUnlock || d.ThunderCombat!=null) && !Eligible(d, w.Level, w.QuestsSeen)) return Result(ctx, name, false, "duty-locked");
+                    if ((!skipUnlock || d.ThunderCombat!=null || d.MoogleCombat!=null) && !Eligible(d, w.Level, w.QuestsSeen)) return Result(ctx, name, false, "duty-locked");
                     // Test aids may skip quest eligibility, never the field or party identity.
                     if (!CanEnterField(d)) return Result(ctx, name, false, FieldRefusal);
                     if (EquipmentRefusal?.Invoke(d) is { } equipment)
@@ -266,6 +297,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var registration = new DutySession(d, nextInstance++, plan, w.Here);
                     if (DutyDifficultyRegistration.Capture(registration) is not { } identity)
                         return Result(ctx, name, false, "invalid-duty-registration");
+                    if (d.Cfc==66 && (w.Here.Territory!=152 || !runs.RegisterMoogle(op("moogle-registration"),registration)))
+                        return Result(ctx,name,false,"moogle-registration-required");
                     if (d.Cfc==77 && ((d.ThunderObservation==null && d.ThunderCombat==null) ||
                         !runs.RegisterThunder(op("thunder-registration"),registration)))
                         return Result(ctx, name, false, "thunder-registration-required");
@@ -279,10 +312,17 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "commence":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-registered");
-                    if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
+                    if (!MatchesRegistration(s, m) || s.Duty.Cfc==66 && (!m.ContainsKey("instance") || !m.ContainsKey("cfc") ||
+                        m["answer"] is not JsonValue reply || !reply.TryGetValue<string>(out var answer) || answer is not ("commence" or "withdraw")))
+                        return Result(ctx, name, false, "duty-registration-mismatch");
                     // A delayed withdrawal must not discard a party that has already zoned in.
                     if (s.Phase != DutyPhase.Registered) return Result(ctx, name, false, "not-registered");
-                    if ((string?)m["answer"] == "withdraw") { Active = null; registrationIdentity = null; return Result(ctx, name, true, null, "none"); }
+                    if ((string?)m["answer"] == "withdraw")
+                    {
+                        if (s.Duty.Cfc==66) CancelPendingMoogle();
+                        else { Active = null; registrationIdentity = null; }
+                        return Result(ctx, name, true, null, "none");
+                    }
                     if (InQuestBattle?.Invoke() == true) return Result(ctx, name, false, "quest-battle-busy");
                     if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
                     // A field can become unavailable after recruitment. Retain the queue for withdrawal.
@@ -291,6 +331,9 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (EquipmentRefusal?.Invoke(s.Duty) is { } equipment)
                         return Result(ctx, name, false, equipment);
                     var leader = who();
+                    if (s.Duty.Cfc==66 && (s.Launch.Territory!=152 || leader.Here.Territory!=152 ||
+                        !Eligible(s.Duty,leader.Level,leader.QuestsSeen) || !runs.MoogleRegistered(op("moogle-confirm"),s)))
+                        return Result(ctx,name,false,"moogle-registration-required");
                     if (s.Duty.Cfc==77 && (leader.Here.Territory!=s.Launch.Territory ||
                         !Eligible(s.Duty,leader.Level,leader.QuestsSeen)))
                         return Result(ctx,name,false,"thunder-registration-required");
@@ -308,7 +351,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
                     if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
-                    if (!fieldDeath && s.Duty.FieldFinalOnly) return Result(ctx,name,false,"duty-field-event-required");
+                    if (s.Duty.Cfc==66 || !fieldDeath && s.Duty.FieldFinalOnly) return Result(ctx,name,false,"duty-field-event-required");
                     if (s.TotoBound && !fieldDeath) return Result(ctx,name,false,"toto-placement-required");
                     if (s.Duty.Cfc is 2 or 3 or 4 && !fieldDeath && s.Duty.Bosses.Any(b=>b.RequiredSpawn!=null))
                         return Result(ctx,name,false,s.Duty.Cfc switch { 2=>"tam-tara-placement-required", 3=>"copperbell-placement-required", _=>"sastasha-placement-required" });
@@ -356,6 +399,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
                     if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
+                    if (s.Duty.Cfc==66 && !fieldDeath) return Result(ctx,name,false,"duty-field-event-required");
                     return s.Wipe() is { } why ? Result(ctx, name, false, why) : Result(ctx, name, true, null, "state", new { wipes = s.Wipes });
                 }
                 case "leave" or "abandon":

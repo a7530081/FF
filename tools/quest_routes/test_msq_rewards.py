@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msq_batch import ROOT, context
@@ -110,6 +111,86 @@ class RewardChecks(unittest.TestCase):
                 c = fixture(65624)
                 c["story"]["rewards"]["items"][0]["count"] = qty
                 self.blocked(c, "reward-item-count")
+
+    def test_current_needs_no_synthetic_item(self):
+        # Only the completion+payment join is creditable, never an extra inventory item.
+        for qid, gil in ((67144, 867), (67153, 5000), (67204, 705), (70424, 970)):
+            with self.subTest(qid=qid):
+                c = fixture(qid)
+                self.assertEqual(make_rewards(c), {
+                    "gil": gil, "expFactor": 400, "items": [], "optional": [], "block": ""})
+                self.assertEqual(c["story"]["rewards"]["otherReward"]["id"], 2)
+                self.assertEqual(len(c["story"]["rewards"]["unlocks"]), 1)
+
+    def test_current_keeps_fixed_and_optional_inventory(self):
+        c = fixture(68069)
+        self.assertEqual(make_rewards(c), {
+            "gil": 802, "expFactor": 400, "items": [{"id": 19817, "count": 1, "hq": False}],
+            "optional": [{"id": 18562, "count": 1, "hq": True},
+                         {"id": 18563, "count": 1, "hq": True},
+                         {"id": 5678, "count": 3, "hq": False}], "block": ""})
+        del c["items"][18563]
+        self.blocked(c, "reward-item-unavailable")
+
+    def test_current_requires_exact_quest_and_source_route(self):
+        c = fixture(67144)
+        c["story"]["expansion"]["id"] = True
+        self.blocked(c, "reward-current-route")
+        c = fixture(67144)
+        c["id"] = c["story"]["id"] = c["definition"]["questId"] = 67133
+        self.blocked(c, "reward-current-route")
+        c = fixture(70424)
+        c["lane"] = "hw-1"
+        self.blocked(c, "reward-current-route")
+        c = fixture(67144)
+        read = Path.read_bytes
+        for target in ("main.json", "flight.json"):
+            with self.subTest(source=target):
+                def corrupt(path):
+                    return read(path) + (b" " if path.name == target else b"")
+                with patch.object(Path, "read_bytes", corrupt):
+                    self.blocked(c, "reward-current-source")
+        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError):
+            self.blocked(c, "reward-current-source")
+
+    def test_current_rejects_ambiguous_special_columns(self):
+        for key, value in (("id", 2.0), ("name", ""), ("extra", 1)):
+            with self.subTest(column=key):
+                c = fixture(67144)
+                c["story"]["rewards"]["otherReward"][key] = value
+                self.blocked(c, "reward-otherReward")
+        c = fixture(67153)
+        c["definition"]["rewards"]["sheetSpecialColumns"]["Extra"] = 1
+        self.blocked(c, "reward-extra-columns")
+        c = fixture(67153)
+        del c["definition"]["rewards"]["otherReward"]
+        self.blocked(c, "reward-otherReward")
+        c = fixture(67153)
+        c["definition"]["rewards"]["unlocks"] = []
+        self.blocked(c, "reward-unlocks")
+        c = fixture(67153)
+        c["definition"]["rewards"]["systemRewards"] = [1]
+        self.blocked(c, "reward-systemRewards")
+        c = fixture(67153)
+        c["story"]["rewards"]["gcTypeReward"] = 1
+        self.blocked(c, "reward-gcTypeReward")
+        c = fixture(67153)
+        c["story"]["questParams"].append({"instruction": "UNLOCK_NEW", "value": 1})
+        self.blocked(c, "reward-unlocks")
+
+    def test_separate_duty_compass_emote_and_attunement_stay_closed(self):
+        for qid in (66726, 66897, 65611, 65620, 65902, 65905, 67183, 67196, 68043, 68816):
+            with self.subTest(qid=qid):
+                self.blocked(fixture(qid), "reward-unlocks")
+        self.blocked(fixture(67133), "reward-otherReward")
+        for qid in (67775, 67777, 68016, 68498, 68558, 68612, 68684, 69602):
+            with self.subTest(qid=qid):
+                self.blocked(fixture(qid), "reward-emote")
+
+    def test_missing_optional_rewards_are_never_skipped(self):
+        for qid in (67773, 67774, 67776, 70282):
+            with self.subTest(qid=qid):
+                self.blocked(fixture(qid), "reward-item-unavailable")
 
     def test_metadata_is_not_a_paid_reward(self):
         self.blocked(fixture(67133), "reward-otherReward")

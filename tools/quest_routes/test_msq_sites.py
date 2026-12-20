@@ -1,10 +1,15 @@
 """Regression tests for the local numeric journal/scene projection, without a host."""
 from collections import Counter
 from pathlib import Path
+import re
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+if not (HERE / 'msq_batch.py').is_file():
+    # Isolated review copy: resolve compiler imports from this project only.
+    sys.path.insert(0, str(HERE.parents[3] / 'tools/quest_routes'))
+sys.path.insert(0, str(HERE))
 import msq_batch as batch
 import msq_sites as sites
 
@@ -59,7 +64,7 @@ class SiteTests(unittest.TestCase):
                         self.assertEqual(site['clips'], [scenes[0] + 1])
                     plans[seq, len(scenes)] += 1
         self.assertEqual(plans, {(0, 0): 1, (0, 1): 2, (0, 2): 698, (0, 3): 23,
-                                 (255, 0): 119, (255, 1): 585, (255, 2): 20})
+                                 (255, 0): 105, (255, 1): 594, (255, 2): 25})
 
     def test_reserved_escort_never_shadows_dedicated_path(self):
         for make in (sites.make_offer, sites.make_report):
@@ -163,14 +168,14 @@ class SiteTests(unittest.TestCase):
             sites.validate_site(ctx, *args)
 
     def test_distinct_completion_trade_effect_and_unowned_clips_stay_closed(self):
-        for why, quests in [('split', (65624, 67116, 67195)), ('handover', (65962, 67144)),
+        for why, quests in [('handover', (65962, 67144)),
                             ('effect', (69946, 69959, 70837)), ('action', (67189,)),
                             ('clip-owner', (68685,)), ('private-transition', (70446,)),
-                            ('continuation', (68719,)), ('plan', (67177,))]:
+                            ('continuation', (68721,)), ('plan', (67177,))]:
             for q in quests:
                 with self.subTest(q=q):
                     self.closed(sites.make_report(context(q)), 'site-report-' + why)
-        self.closed(sites.make_report(context(67782)), 'site-ambiguous-receiver')
+        self.closed(sites.make_report(context(67146)), 'site-ambiguous-receiver')
 
     def test_reward_must_return_own_selection_and_complete_on_success(self):
         for method, key, value in [('QuestCompleted', 'condition', None), ('return', 'args', [1, 0])]:
@@ -187,6 +192,99 @@ class SiteTests(unittest.TestCase):
         ctx = context(67139)
         instruction(ctx, 12, 'Wait')['method'] = 'LoadMovePosition'
         self.closed(sites.make_report(ctx), 'site-report-continuation')
+
+    def test_split_report_after_positive_selection_and_all_cinematics(self):
+        for q, receiver, n in ((65624, 1010063, 11), (67116, 1012313, 15), (67195, 1012423, 15)):
+            ctx = context(q)
+            report = self.checked(sites.make_report(ctx))
+            self.assertEqual((report['actor'], report['scenes'], report['clips']),
+                             (receiver, [n, n + 1], [n + 1]))
+            instruction(ctx, n + 1, 'return')['args'] = []
+            self.closed(sites.make_report(ctx), 'site-report-continuation')
+            ctx = context(q)
+            instruction(ctx, n + 1, 'QuestCompleted')['condition'] = 'ret#0'
+            self.closed(sites.make_report(ctx), 'site-report-split')
+
+    def test_split_requires_matching_dispatch_and_every_clip(self):
+        ctx = context(65624)
+        it = next(v for v in ctx['dispatch']['interactions'] if v['headScene'] == 11)
+        it['playPlan'][1]['when']['value'] = 0
+        self.closed(sites.make_report(ctx), 'site-report-split')
+        ctx = context(67116)
+        it = next(v for v in ctx['dispatch']['interactions'] if v['headScene'] == 15)
+        it['scenes'][1]['handsOverItems'] = True
+        self.closed(sites.make_report(ctx), 'site-report-split')
+        ctx = context(67195)
+        scene = next(s for s in ctx['raw']['scenes'] if s['scene'] == 16)
+        scene['steps'].remove(instruction(ctx, 16, 'PlayCutScene'))
+        self.closed(sites.make_report(ctx), 'site-report-split')
+
+    def test_search_area_resolves_only_the_actual_quest_actor(self):
+        ctx = context(67782)
+        report = self.checked(sites.make_report(ctx))
+        self.assertEqual(binding(report)[:4], ['npc', 1012380, 5853388, 418])
+        self.assertEqual(report['scenes'], [6])
+        self.assertNotEqual(report['position'], ctx['story']['target']['finalTodoLevels'][0]['position'])
+        ctx['story']['target']['placementCandidates'] *= 2
+        self.closed(sites.make_report(ctx), 'site-report-area')
+        ctx = context(67782)
+        todo = ctx['story']['objectives']['todos'][-1]
+        todo['targets'][0]['id'] += 1
+        self.closed(sites.make_report(ctx), 'site-report-area')
+        ctx = context(67782)
+        ctx['story']['target']['finalTodoLevels'][0]['radius'] = 1.0
+        ctx['story']['objectives']['todos'][-1]['levelDetails'][0]['radius'] = 1.0
+        self.closed(sites.make_report(ctx), 'site-report-area')
+
+    def test_missing_finish_gate_cannot_be_replaced_by_a_reward_flag(self):
+        for q in (65624, 67116, 67195, 67782, 68014, 69143, 69151, 69156, 69916, 69958, 69978, 70208):
+            ctx = context(q)
+            self.checked(sites.make_report(ctx))
+            hook = ctx['raw']['hooks']['IsAcceptEvent']
+            hook['steps'] = [s for s in hook['steps'] if 'SEQ_FINISH' not in s.get('condition', '')]
+            self.closed(sites.make_report(ctx), 'site-report-condition')
+
+    def test_reviewed_audio_camera_tails_cannot_move_the_player_or_force_a_choice(self):
+        for q, first, second, method in ((65965, 13, 14, 'PlayCamera'), (68719, 12, 13, 'FootStep')):
+            ctx = context(q)
+            report = self.checked(sites.make_report(ctx))
+            self.assertEqual((report['scenes'], report['clips'], report['fade']), ([first, second], [second], True))
+            for bad in ('LoadMovePosition', 'Menu', 'NpcTrade'):
+                instruction(ctx, second, method)['method'] = bad
+                self.closed(sites.make_report(ctx), 'site-report-continuation')
+                ctx = context(q)
+        ctx = context(68719)
+        param = next(t for t in ctx['story']['questParams'] if t['instruction'] == 'LOC_NCUT_03')
+        param['value'] += 1
+        self.closed(sites.make_report(ctx), 'site-clip-unbound')
+
+    def test_trade_inventory_count_is_not_the_number_of_slots(self):
+        # Check only decoded records. Never evaluate a game expression or
+        # treat the final journal click as satisfying the exchange.
+        expected = {
+            65962: (19, 20, [(2001545, 1)]), 67130: (28, 29, [(2001574, 1)]),
+            67141: (15, 16, [(2001578, 3)]), 67144: (7, 9, [(2001584, 2)]),
+            67148: (6, 7, [(2001580, 3)]), 67156: (9, 10, [(2001581, 3)]),
+            67158: (17, 18, [(2001583, 1)]), 67529: (6, 7, [(2001591, 1)]),
+            67189: (11, 12, [(2001798, 1), (2001799, 1)]), 67196: (25, 26, [(2001575, 1)]),
+        }
+        for q, (trade, reward, required) in expected.items():
+            ctx = context(q)
+            self.assertEqual(sites.make_report(ctx)['op'], 'blocked')
+            self.assertEqual(instruction(ctx, trade, 'NpcTrade')['args'][-1], len(required))
+            self.assertEqual(instruction(ctx, reward, 'QuestReward')['actor'], 'quest')
+            raw = ctx['raw']
+            rows = raw['hooks']['getNpcTradeItemInfo']['steps']
+            row, = [s for s in rows if 'SEQ_FINISH' in s.get('condition', '') and s['args']]
+            receiver = row['condition'].split('p3 == ')[-1]
+            self.assertEqual(raw['defines'][receiver]['value'], ctx['story']['target']['id'])
+            pairs = re.findall(r'1=(ITEM\d+), 2=(\d+),', row['args'][0]['expr'])
+            self.assertEqual([(raw['defines'][key]['value'], int(n)) for key, n in pairs], required)
+
+    def test_unresolved_targets_choices_and_competing_scene_owners_stay_closed(self):
+        for q in (67146, 67151, 67177, 67202, 67204, 67695, 67886, 68721, 68848, 69213, 69932, 69996):
+            with self.subTest(q=q):
+                self.assertEqual(sites.make_report(context(q))['op'], 'blocked')
 
 
 if __name__ == '__main__':

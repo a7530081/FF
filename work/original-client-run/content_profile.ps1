@@ -14,9 +14,10 @@ function Assert-ProjectStoryRoute {
         }
         if ($env:OF_THUNDER_REPLAY -eq '1' -or $Overlay.ContainsKey('OF_THUNDER_REPLAY') -or
             $Overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Mixed Thunder profile.' }
-    } elseif ($Selector -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort)$') {
+    } elseif ($Selector -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort|crown)$') {
         $first = @{uldah='66207'; gridania='65981'; limsa='65643'}[$Matches[1]]
-        $escort = $Matches[2] -ceq 'escort'
+        $crown = $Matches[2] -ceq 'crown'
+        $escort = $crown -or $Matches[2] -ceq 'escort'
         $dawn = $escort -or $Matches[2] -ceq 'dawn'
         $finale = $dawn -or $Matches[2] -ceq 'finale'
         $tail = if ($finale) { ',66058,70057,69408,69409,70058' } else { ',66058,70057' }
@@ -39,6 +40,13 @@ function Assert-ProjectStoryRoute {
         if ($dawn) {
             $required += @{OF_DAWN='1'; OF_CHASE='1'; OF_QUEST_ALLOW_HANDOVER='1'; OF_QUEST_EVENT_ENEMIES='1'
                            OF_QUEST_RANGE='1'; OF_QUEST_RANGE_FALLBACK='1'; OF_QUEST_VARS_SEED='1'}
+        }
+        if ($crown) {
+            $required['OF_DUTY_MOOGLE_TRIAL'] = '1'
+            $required['OF_EXPANSION_TERRAIN'] = '1'
+            $required['OF_DUTY_WIRE'] = 'spawnid,acs-late,finder,finder-929'
+        } elseif ($Overlay.ContainsKey('OF_DUTY_MOOGLE_TRIAL')) {
+            throw 'Unexpected Moogle duty trial.'
         }
         if ($escort) {
             $required['OF_MOOGLE_ESCORT'] = '1'
@@ -74,6 +82,7 @@ function Assert-ProjectChapterBatch {
 # Called once before startup. No services or player data are opened here.
 function Get-ProjectContentOverlay {
     param([Parameter(Mandatory)][string]$Python)
+    if (Test-Path -LiteralPath 'Env:OF_DUTY_MOOGLE_TRIAL') { throw 'Use the named Moogle duty profile.' }
     if (Test-Path -LiteralPath 'Env:OF_MSQ_BATCH') { throw 'Use the named chapter profile for the batch.' }
     if (-not $env:OF_ARR_PROFILE -and -not $env:OF_CONTENT_PROFILE -and -not $env:OF_QB59_CONTEST) { return @{} }
 
@@ -89,7 +98,7 @@ function Get-ProjectContentOverlay {
         $condition = if ($env:OF_ARR_PROFILE.EndsWith('-tamtara-check')) { 2 } else { 3 }
         $specific = @{OF_CITY_FLIGHT='1'; OF_CITY_FLIGHT_CONFIRM='1'; OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929,finder-only-$condition"}
     }
-    $story = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort)$'
+    $story = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort|crown)$'
     $thunder = $env:OF_ARR_PROFILE -cin 'thunder-check','thunder-phases-check'
     if ($thunder) {
         $specific = @{OF_QUEST_TRIAL='69421'; OF_DUTY_THUNDER_TRIAL='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929,finder-only-77'}
@@ -97,9 +106,12 @@ function Get-ProjectContentOverlay {
     }
     if ($story) {
         $specific = @{OF_QB5060='1'}
-        if ($env:OF_ARR_PROFILE.EndsWith('-escort')) { $specific['OF_MOOGLE_ESCORT'] = '1' }
-        if ($env:OF_ARR_PROFILE -cmatch '-(dawn|escort)$') { $specific += @{OF_DAWN='1'; OF_CHASE='1'} }
-        if ($env:OF_ARR_PROFILE -cmatch '-(finale|dawn|escort)$') {
+        if ($env:OF_ARR_PROFILE.EndsWith('-crown')) {
+            $specific += @{OF_DUTY_MOOGLE_TRIAL='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929'}
+        }
+        if ($env:OF_ARR_PROFILE -cmatch '-(escort|crown)$') { $specific['OF_MOOGLE_ESCORT'] = '1' }
+        if ($env:OF_ARR_PROFILE -cmatch '-(dawn|escort|crown)$') { $specific += @{OF_DAWN='1'; OF_CHASE='1'} }
+        if ($env:OF_ARR_PROFILE -cmatch '-(finale|dawn|escort|crown)$') {
             $specific += @{OF_DUTY_CASTRUM_TRIAL='1'; OF_DUTY_PRAETORIUM_TRIAL='1'; OF_DUTY_ULTIMA_TRIAL='1'; OF_QB5061='1'}
         }
     }
@@ -110,7 +122,7 @@ function Get-ProjectContentOverlay {
             $overlay.Add($entry.Name,$entry.Value)
             continue
         }
-        if ($entry.Name -in 'OF_MOOGLE_ESCORT','OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
+        if ($entry.Name -in 'OF_DUTY_MOOGLE_TRIAL','OF_MOOGLE_ESCORT','OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
             'OF_DUTY_ULTIMA_TRIAL','OF_DUTY_THUNDER_TRIAL','OF_THUNDER_PHASES','OF_THUNDER_REPLAY') { throw 'Unexpected story option.' }
         if ($entry.Name -in 'OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_SASTASHA_GATE','OF_SASTASHA_PRESENCE','OF_E27_LOOT_COFFERS','OF_DUTY_EOBJ_HANDLER','OF_DUTY_ENTER_ARG') { throw 'Unexpected duty probe.' }
         if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or

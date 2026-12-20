@@ -582,7 +582,11 @@
    "interactions": [],
    "targetEobj": [],
    "areaRows": [],
-   "journalText": "咕波洛・叩普打開了結界。討伐善王莫古爾・莫古XII世。\n\n※可以透過任務搜尋器參加。"
+   "journalText": "咕波洛・叩普打開了結界。討伐善王莫古爾・莫古XII世。\n\n※可以透過任務搜尋器參加。",
+   "listener": 5010000,
+   "dutyClearCfcId": 66,
+   "territoryId": 1067,
+   "instanceContentRow": 20011
   },
   {
    "seq": 8,
@@ -598,11 +602,41 @@
     }
    ],
    "kills": [],
-   "scenes": [],
-   "interactions": [],
+   "scenes": [
+    {
+     "scene": 32,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "trigger": "duty-entry",
+     "headScene": 32,
+     "confidence": "inferred",
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
    "targetEobj": [],
    "areaRows": [],
-   "journalText": "成功討伐了善王莫古爾・莫古XII世。"
+   "journalText": "成功討伐了善王莫古爾・莫古XII世。",
+   "listener": 5020000,
+   "arrivalTerritory": 152
   },
   {
    "seq": 255,
@@ -631,8 +665,36 @@
     }
    ],
    "kills": [],
-   "scenes": [],
-   "interactions": [],
+   "scenes": [
+    {
+     "scene": 35,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1007862,
+     "actorName": "普庫尼・啪咕",
+     "trigger": "talk",
+     "headScene": 35,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
    "targetEobj": [],
    "areaRows": [],
    "journalText": "向恬靜路營地的普庫尼・啪咕報告。"
@@ -671,7 +733,7 @@
   "Require quest 66725 and both trial switches. Scene 0 needs return[0] == 1 before scene 1.",
   "Use EVENTRANGE0, not the objective marker. Respect the original UI8AL event gates.",
   "Use the bound living escort and exact arrival object. A failed attempt or rebind stays on sequence 4.",
-  "Only the host may advance the ward interaction to sequence 7. No duty clear, hand-in or reward via this trial."
+  "Only the host may advance the ward interaction to sequence 7. Stop there without the separately selected duty continuation."
  ],
  "trial": {
   "order": "INFERRED",
@@ -689,7 +751,10 @@
    "Scenes 8/17 both prepare the escort. First versus retry is inferred from listener rows 6 and 28.",
    "Scene 9 versus 10 depends on the host escort outcome. A scene response cannot prove arrival.",
    "Scene 20 is the candidate conversation after arrival. Scene 26 is a possible repeat, not dispatched.",
-   "Scenes 24/25 are an inferred reaction and unlock pair. CFC 66 entry, completion and reward remain OPEN."
+   "Scenes 24/25 are an inferred reaction and unlock pair.",
+   "Scene 32 is inferred from the local return listener and the reference to the receiver in step 49. Verify arrival, skip and final fade live.",
+   "Scene 35 has the unique QuestReward and conditional QuestCompleted. Verify its response and cancellation live.",
+   "The quest accepts an authenticated host result only. This data does not establish a final actor or grant a victory."
   ],
   "escort": {
    "territoryId": 152,
@@ -710,6 +775,19 @@
    "CFC 66",
    "report",
    "reward"
+  ],
+  "continuation": {
+   "switch": "OF_DUTY_MOOGLE_TRIAL",
+   "fromSequence": 7,
+   "cfcId": 66,
+   "territoryId": 1067,
+   "arrivalTerritory": 152,
+   "reportSequence": 255
+  },
+  "contract": [
+   "The existing stopAt and blocked entries apply unless the escort trial and OF_DUTY_MOOGLE_TRIAL=1 are both selected.",
+   "Only the registered eight-player CFC 66 result in 1067 at sequence 7 can prepare the return to 152. No generic clear or scene response can substitute.",
+   "On the same verified return to 152, play scene 32 once. The report is scene 35 at NPC 1007862 / 4307834 in 153. A canceled reward does not consume the report."
   ]
  }
 }

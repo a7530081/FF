@@ -186,8 +186,73 @@ def moogle_enabled():
             and {69410, 66726}.issubset(ids()))
 
 
+def moogle_trial_enabled():
+    wire = {t.strip().lower() for t in os.environ.get('OF_DUTY_WIRE', '').split(',')}
+    return (os.environ.get('OF_DUTY_MOOGLE_TRIAL') == '1' and moogle_enabled()
+            and os.environ.get('OF_DUTY') == os.environ.get('OF_DUTY_COMBAT') == '1'
+            and os.environ.get('OF_NO_TRAVEL') != '1' and {'finder', 'finder-929'} <= wire
+            and not wire.intersection(('finder-auto', 'finder-797'))
+            and not any(t.startswith('finder-only-') for t in wire))
+
+
+def moogle_models(doc):
+    """Validate only this trial's eight numeric appearance rows. No model aliases."""
+    rows = doc.get('bases') if isinstance(doc, dict) else None
+    if not isinstance(rows, dict) or set(rows) != {str(i) for i in range(14620, 14628)}:
+        raise ValueError('unexpected CFC 66 model set')
+    out = {}
+    for i in range(8):
+        row = rows[str(14620 + i)]
+        expected = dict(modelChara=8, modelType=2, npcEquip=328+i, scale=10.0 if i == 7 else 3.0,
+                        main=0, off=0, gear=[0, 65538 + 65536*i, 65538+i] + [0]*7)
+        if (row != expected or any(type(row[k]) is not int for k in ('modelChara','modelType','npcEquip','main','off'))
+                or any(type(v) is not int for v in row['gear']) or type(row['scale']) not in (int, float)):
+            raise ValueError('unexpected CFC 66 model %s' % (14620+i))
+        out[14620+i] = row
+    return out
+
+
+def _moogle_duty_data(root):
+    def read(*parts):
+        with open(os.path.join(root or TRIAL_DIR, '..', '..', *parts), encoding='utf-8') as f:
+            return json.load(f)
+    actors = moogle_models(read('bnpc-models-moogle.json'))
+    source = read('duties', 'cfc-66.json')
+    duty = source['duty']
+    names = [(r['bnpcBase'], r['bnpcNameId']) for boss in source['bosses'] for r in boss['observedNames']
+             if r['bnpcBase'] in actors]
+    result = read('duties', 'result-contracts', '66.json')
+    return (sorted(names) == [(14620+i, 718+i) for i in range(8)]
+            and (duty['cfc'], duty['territoryType'], duty['instanceContentRow'], duty['totalPlayers']) == (66, 1067, 20011, 8)
+            and (result['quest'], result['cfc'], result['territory'], result['partySize'], result['clearSequence'])
+                == (66726, 66, 1067, 8, [7])
+            and [(r['seq'], r['result'], r['territories'], r['acceptsClear']) for r in result['objectives']]
+                == [(7, 5010000, [1067], True), (8, 5020000, [152], False)])
+
+
+def _moogle_tail(q, interactions):
+    registration, arrival, report = q['steps'][7:]
+    after, reward = interactions[9:]
+    return (q['trial']['continuation'] == dict(switch='OF_DUTY_MOOGLE_TRIAL', fromSequence=7, cfcId=66,
+                                              territoryId=1067, arrivalTerritory=152, reportSequence=255)
+            and [(d['cfcId'], d['territoryId'], d['levelRequired']) for d in q['instances']] == [(66, 1067, 50)]
+            and (registration['type'], registration['listener'], registration['territoryId'],
+                 registration['dutyClearCfcId'], registration['instanceContentRow']) == ('instance-entry', 5010000, 1067, 66, 20011)
+            and not registration['scenes'] and not registration['interactions']
+            and (arrival['type'], arrival['listener'], arrival['arrivalTerritory']) == ('instance-entry', 5020000, 152)
+            and not arrival.get('dutyClearCfcId') and not arrival['targetEnpc']
+            and report['type'] == 'report' and not q['rewards']['optionalItems']
+            and [(n['territoryId'], n['enpcBaseId'], n['levelRow']) for n in report['targetEnpc']] == [(153, 1007862, 4307834)]
+            and after['trigger'] == 'duty-entry' and after['completesStep'] is False
+            and after['scenes'][0]['fadeOutWithoutFadeIn'] is True
+            and reward['trigger'] == 'talk' and reward['scenes'][0]['reward'] is True and reward['scenes'][0]['completed'] is True
+            and all([s['scene'] for s in step['scenes']] == [head] and it['headScene'] == head
+                    and it['playPlan'] == [dict(scene=head, playAfter=None, when=None)]
+                    for step, it, head in ((arrival, after, 32), (report, reward, 35))))
+
+
 def moogle_route(q, root=None):
-    """Only the supplied partial route through the ward. No implied registration or clear."""
+    """The escort profile still stops at the ward. Registration needs its own validated switch."""
     if not moogle_enabled():
         return False
     try:
@@ -198,7 +263,7 @@ def moogle_route(q, root=None):
                 or q['requirements']['previous'] != [66725] or q['trial']['stopAt'] != 7
                 or [s['seq'] for s in st] != [0, 1, 2, 3, 4, 5, 6, 7, 8, 255]
                 or [s['type'] for s in st[:7]] != ['accept', 'talk', 'enter-area', 'talk', 'escort', 'talk', 'interact-eobj']
-                or any(s['interactions'] for s in st[7:]) or st[2]['rangeLevelRow'] != 4500856
+                or st[2]['rangeLevelRow'] != 4500856
                 or [(s['seq'], e['territoryId'], e['eobjId'], e['levelRow']) for s in st for e in s['targetEobj']]
                     != [(4, 152, 2003347, 4550125), (6, 152, 2003046, 4516242)]
                 or [(s['seq'], n['territoryId'], n['enpcBaseId'], n['levelRow']) for s in st[:7] for n in s['targetEnpc']]
@@ -209,14 +274,24 @@ def moogle_route(q, root=None):
                     (4, 2003347, [9]), (4, 2003347, [10]), (4, 1008276, [17]),
                     (5, 1008277, [20]), (6, 2003046, [24, 25])]
         interactions = doc['interactions']
+        fades = [3, 25]
+        if q['trial'].get('continuation'):
+            if not _moogle_tail(q, interactions):
+                return False
+            expected += [(8, 5020000, [32]), (255, 1007862, [35])]
+            fades.append(32)
+            if os.environ.get('OF_DUTY_MOOGLE_TRIAL') == '1' and (not moogle_trial_enabled() or not _moogle_duty_data(root)):
+                return False
+        elif any(s['interactions'] for s in st[7:]) or os.environ.get('OF_DUTY_MOOGLE_TRIAL') == '1':
+            return False
         return (all([(it['sequence'], it['actor']['id'], [r['scene'] for r in it[key]]) for it in interactions]
                     == expected for key in ('scenes', 'playPlan'))
                 and [(s['seq'], i['actorId'], i['headScene']) for s in st for i in s['interactions']]
                     == [(seq, actor, chain[0]) for seq, actor, chain in expected]
                 and [(it['hostBranch'], it['completesStep']) for it in interactions if it['sequence'] == 4]
                     == [('arrived', False), ('waiting-or-lost', False), ('retry', False)]
-                and [sc['scene'] for it in interactions for sc in it['scenes'] if sc.get('terminalFadeOut')] == [3, 25]
-                and [(p['playAfter'], p['when']) for p in interactions[-1]['playPlan']] == [(None, None), (24, None)]
+                and [sc['scene'] for it in interactions for sc in it['scenes'] if sc.get('terminalFadeOut')] == fades
+                and [(p['playAfter'], p['when']) for p in interactions[8]['playPlan']] == [(None, None), (24, None)]
                 and interactions[0]['playPlan'][1]['playAfter'] == 0
                 and interactions[0]['playPlan'][1]['when']['value'] == 1)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
@@ -1211,7 +1286,9 @@ def apply(plans, log=None, root=None):
                 log('TRIAL 66726 needs the escort route, exact targets and separated host outcomes')
                 continue
             plans.moogle_enabled = moogle_enabled
-            # This profile stops at registration. It exposes no duty or reward interaction.
+            if moogle_trial_enabled():
+                plans.moogle_trial_enabled = moogle_trial_enabled
+            # The dedicated routes never use the generic instance handler.
             q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 69421:
             if not thunder_route(q, root):

@@ -53,14 +53,14 @@ EARLY_FLAGS = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1", OF_MOB_SK
                    OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
 EARLY = {f"{city}-{duty}-check": cfc for city in ("uldah", "limsa", "gridania")
          for duty, cfc in (("sastasha", 4), ("tamtara", 2), ("copperbell", 3))}
-LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale", "dawn", "escort")}
+LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale", "dawn", "escort", "crown")}
 DAWN_ROUTE = (69410, 69411, 69412, 69413, 66725)
 THUNDER = "thunder-check"
 THUNDER_PHASES = "thunder-phases-check"
 THUNDER_CHECKS = {THUNDER, THUNDER_PHASES}
 # (territory, InstanceContent row), not the ContentFinderCondition itself.
 DUTIES = {2: (1037, 2), 3: (1038, 3), 4: (1036, 4), 15: (1043, 15),
-          16: (1044, 86), 830: (1048, 20082), 77: (374, 20022)}
+          16: (1044, 86), 830: (1048, 20082), 66: (1067, 20011), 77: (374, 20022)}
 
 
 def build_events(bf, territory):
@@ -192,16 +192,89 @@ def check_dawn(bf):
                  "Dawn hand-over no longer uses exactly one event item")
 
 
-def check_escort(bf, plans, docs):
-    """Replay only the route before CFC 66. No finder entry or quest credit here."""
+def check_moogle_tail(bf, crown):
+    """Replay front requests against fresh, independent journal snapshots. Never fabricate a victory."""
+    qid, site = 66726, 4307834
+    finder, tokens = bf.dwr.dfn, bf.dwr.tokens()
+    need(bf.qtr.moogle_trial_enabled() is crown, "wrong Thornmarch trial selection")
+
+    def snapshot(seq):
+        flow = build_events(bf, 153 if seq == 255 else 152)
+        flow.mirror.level = 50
+        flow.mirror.completed.add(66725)
+        flow.mirror.active[qid] = {"seq": seq, "slot": 0, "vars": [0] * 6}
+        b = flow.station_front
+        b.in_world, b.zoning, b.evflow = True, False, flow
+        if seq == 255:
+            position_at(flow, site)
+        return flow
+
+    flow = snapshot(7)
+    b, sent, messages = flow.station_front, [], []
+    b.lock = RLock()
+    b.c = SimpleNamespace(ipc=lambda name, *a, **kw: messages.append(name))
+    b.link = SimpleNamespace(send=lambda **m: sent.append(m))
+    queue = bytes(26) + (66).to_bytes(2, "little") + bytes(12)
+    with patch.dict(os.environ, {"OF_DUTY_FINDER_TIMEOUT_S": "0"}):
+        finder.on_client(b, finder.C_QUEUE_DUTIES, queue, tokens)
+        need(flow.moogle_registration() is crown and not flow.moogle_arrival(),
+             "improper duty readiness or early arrival")
+        if crown:
+            need(sent == [dict(type="duty-op", ctx=finder.FINDER_CTX, op="register", cfc=66)],
+                 "wrong or repeated registration")
+            ready = dict(type="duty-result", ctx=finder.FINDER_CTX, op="register", accepted=True,
+                         action="ready", cfc=66, territory=1067, instance=123)
+            finder.on_result(b, ready, tokens)
+            need(finder.state(b) == finder.READY and len(messages) == 2 and len(sent) == 1,
+                 "missing finder prompt or automatic start")
+            finder.on_client(b, finder.C_929, bytes(8), tokens)
+            need(len(sent) == 2 and sent[-1] == dict(type="duty-op", ctx=finder.FINDER_CTX, op="commence",
+                 answer="commence", cfc=66, instance=123), "unbound duty confirmation")
+            enter = dict(ready, action="enter", op="commence")
+            need(finder.on_result(b, dict(enter, instance=124), tokens) and
+                 finder.state(b) == finder.COMMENCING and not finder.on_result(b, enter, tokens) and
+                 finder.state(b) == finder.ENTERING and finder.on_result(b, enter, tokens) and
+                 len(sent) == 2 and flow.mirror.active[qid]["seq"] == 7, "wrong instance, repeat or local credit")
+        else:
+            need(not sent and not messages, "escort-only registration leaked")
+
+    if crown:
+        models = {int(k): v for k, v in bf.load_json("bnpc-models.json")["bases"].items()}
+        attached = bf.trial_bnpc_models(models, os.environ, bf.load_json)
+        need(all((attached[14620+i]["modelChara"], attached[14620+i]["npcEquip"]) == (8, 328+i)
+                 for i in range(8)), "wrong Thornmarch enemy models")
+    for seq, scene in ((8, 32), (255, 35)):
+        flow = snapshot(seq)
+        start = flow.moogle_arrival() if seq == 8 else flow.on_talk((1 << 32) | site, qid)
+        if not crown:
+            need(not flow.open and not (start and start.rules), "escort-only arrival or report leaked")
+            continue
+        need(start and not start.rules and qid in flow.open and flow.open[qid].ctx["run"].cur == scene,
+             f"missing or auto-completed Thornmarch scene {scene}")
+        result = flow.on_scene_return(qid, scene, 0, [0, 0] if seq == 8 else [1, 0, 0])
+        need(len(result.rules) == 1 and flow.mirror.active[qid]["seq"] == seq,
+             f"missing, repeated or locally committed scene {scene}")
+        req = result.rules[0]
+        need((req["type"], req["questId"], req["op"], req["seq"], req["scene"], req["instance"]) ==
+             ("quest-op", qid, "scene-finished" if seq == 8 else "complete", seq, scene, 1067 if seq == 8 else site)
+             and (req.get("listener") == 5020000 if seq == 8 else req.get("choice") == -1),
+             f"incorrect Thornmarch handoff at {seq}")
+
+
+def check_escort(bf, plans, docs, crown):
+    """Keep the shared 0–7 route separate from the opt-in trial and report."""
     qid = 66726
     q = plans.get(qid) or {}
     scene = docs.get(qid) or {}
     need(q.get("trial", {}).get("stopAt") == 7 and q["requirements"]["previous"] == [66725]
          and scene.get("questId") == qid and scene.get("interactions") and
-         all(it["sequence"] < 7 for it in scene["interactions"]) and
-         all(s.get("dutyClearCfcId") is None for s in q["steps"]) and bf.qtr.moogle_route(q),
-         "escort release exceeded step seven")
+         bf.qtr.moogle_route(q), "invalid shared escort route")
+    continuation = q["trial"].get("continuation")
+    need((not crown or continuation) and
+         [(it["sequence"], it["headScene"]) for it in scene["interactions"] if it["sequence"] >= 7] ==
+         ([(8, 32), (255, 35)] if continuation else []) and
+         [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId") is not None] ==
+         ([(7, 66)] if continuation else []), "unverified Thornmarch duty or scenes")
     contract = q["trial"]["escort"]
     need((contract["territoryId"], contract["guardLevelRow"], contract["arrivalLevelRow"],
           contract["wardLevelRow"], contract["rangeProgress"]) == (152, 4515258, 4550125, 4516242, False),
@@ -350,9 +423,15 @@ def check_plans(menu, bf, name, initial, result):
             focus = {69421}
             steps = ((69421, 5, "instance-entry", None, None), (69421, 6, "instance-entry", None, None))
         elif name in LATE:
-            escort = name.endswith("-escort")
+            crown = name.endswith("-crown")
+            escort = crown or name.endswith("-escort")
             dawn = escort or name.endswith("-dawn")
-            if escort:
+            if crown:
+                previous = menu.resolve({**initial, menu.SELECTOR: name.removesuffix("-crown") + "-escort"})
+                need(result == {**previous, "OF_DUTY_MOOGLE_TRIAL": "1", "OF_EXPANSION_TERRAIN": "1",
+                                "OF_DUTY_WIRE": "spawnid,acs-late,finder,finder-929"},
+                     name + " crown changed escort, finder or trial prerequisites")
+            elif escort:
                 previous = menu.resolve({**initial, menu.SELECTOR: name.removesuffix("-escort") + "-dawn"})
                 need(result == {**previous, "OF_MOOGLE_ESCORT": "1",
                                 "OF_QUEST_TRIAL": previous["OF_QUEST_TRIAL"] + ",66726"},
@@ -420,7 +499,8 @@ def check_plans(menu, bf, name, initial, result):
             if dawn:
                 check_dawn(bf)
             if escort:
-                check_escort(bf, plans, docs)
+                check_escort(bf, plans, docs, crown)
+                check_moogle_tail(bf, crown)
         elif name in THUNDER_CHECKS:
             check_arrival(bf, "thunder", 69421, 6, 152, 18)
         else:

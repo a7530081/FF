@@ -1,0 +1,268 @@
+"""Join one registered MSQ operation to local, immutable synthetic test receipts. No host launch."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[4]
+TABLE = Path("data/original-client/quests/msq-batch")
+RESULTS = Path("work/e27/suite/results")
+TOOLS = Path("tools/quest_routes")
+HOST = Path("work/codex/integration/msq-host")
+DEFAULT = "msq-host-0ca6661c2d974ee0b49b0339a01eae4f"
+BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def read(rel):
+    p = ROOT / rel
+    check(ROOT in p.parents and p.resolve() == p, "unexpected file location")
+    if not p.is_file():
+        raise FileNotFoundError(rel.as_posix())
+    check(p.stat().st_size < 12_000_000, "oversize evidence")
+    return p.read_bytes()
+
+
+def directory(name):
+    check(re.fullmatch(r"msq-host-[0-9a-f]{32}", name), "invalid result id")
+    return RESULTS / name
+
+
+@lru_cache(None)
+def catalog():
+    raw = read(TABLE / "index.json").replace(b"\r\n", b"\n")
+    index = json.loads(raw)
+    check(index["schema"] == 1 and index["count"] == 724, "unknown catalog")
+    return sha(raw), {r["version"]: r for r in index["versions"]}
+
+
+@lru_cache(None)
+def volume(version):
+    check(re.fullmatch("[2-7]x", version), "unknown version")
+    meta = catalog()[1][version]
+    raw = read(TABLE / (version + ".json")).replace(b"\r\n", b"\n")
+    check(sha(raw) == meta["sha256"], "volume hash mismatch")
+    v = json.loads(raw)
+    rows = {row["id"]: row for row in v["quests"]}
+    check(v["version"] == version and len(rows) == len(v["quests"]) == meta["count"], "bad volume")
+    return rows
+
+
+@lru_cache(None)
+def adapter():
+    path = ROOT / TOOLS
+    check(path.resolve() == path and (path / "msq_batch.py").resolve() == path / "msq_batch.py",
+          "unexpected compiler path")
+    sys.path.insert(0, str(path))
+    try:
+        import msq_batch
+        check(Path(msq_batch.__file__).resolve() == path / "msq_batch.py", "unexpected compiler")
+        return msq_batch, msq_batch.providers()
+    finally:
+        sys.path.pop(0)
+
+
+def unique(rows, qid):
+    found = [r for r in rows if r["id"] == qid]
+    check(len(found) == 1, f"expected one row for {qid}")
+    return found[0]
+
+
+@lru_cache(None)
+def baseline(name, expected=None):
+    b = read(directory(name) / "baseline.json")
+    check(not expected or sha(b) == expected, "baseline digest mismatch")
+    doc = json.loads(b)
+    check(doc["schema"] == 1 and len({r["id"] for r in doc["rows"]}) == len(doc["rows"]) == 723,
+          "incomplete baseline")
+    return doc
+
+
+def receipt(name, qid, expected=None, visited=()):
+    check(name not in visited and len(visited) < 32, "invalid evidence chain")
+    doc = baseline(name, expected)
+    s = unique(doc["rows"], qid)
+    file = directory(BASE.get(name, name)) / ("summary.json" if name in BASE else "delta.json")
+    b = read(file)
+    check(sha(b) == doc["evidenceHash"], "receipt digest mismatch")
+    ev = json.loads(b)
+    check(ev["profile"] == "chapters-batch" and all(ev[k] == doc[k] for k in
+          ("stage", "release", "profileHash", "modules", "catalogHash")), "inconsistent evidence")
+    if name in BASE:
+        row = unique(ev["rows"], qid)
+    else:
+        matches = [r for r in ev["changes"] if r["id"] == qid]
+        if not matches:
+            prior = baseline(ev["baseline"], ev["baselineHash"])
+            check(unique(prior["rows"], qid) == s and prior["evidenceHash"] == ev["priorEvidenceHash"],
+                  "unverified carried result")
+            return receipt(ev["baseline"], qid, ev["baselineHash"], visited + (name,))
+        check(len(matches) == 1, "duplicate delta")
+        row = matches[0]["now"]
+    check(row["id"] == qid and row["fault"] is None and row["stoppedAt"] == s["stop"] and
+          all(row[k] == s[k] for k in ("blocker", "accepted", "paid")), "receipt row mismatch")
+    return file, ev["release"], row, {}
+
+
+def focus(name, qid):
+    file = directory(name) / "focus.json"
+    ev = json.loads(read(file))
+    view = ev["result"]
+    row = ev["steps"]
+    check(ev["catalogHash"] == catalog()[0], "stale focused catalog")
+    check(view["mode"] == "focus" and view["result"] == name and ev["profile"] == "chapters-batch"
+          and ev["liveClient"] is False and view["quest"] == row["id"] == qid, "wrong focused test")
+    check(re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]), "invalid stage")
+    manifest = json.loads(read(RESULTS.parent / view["stage"] / "package/manifest.json"))
+    check(view["release"] == manifest["release"] and len(ev["modules"]) == 5 and
+          all(manifest["sha256"][k] == v for k, v in ev["modules"].items()), "mismatched host")
+    return file, view["release"], row, view
+
+
+def line(file, token):
+    lines = read(file).decode("utf-8-sig").splitlines()
+    n = next((n for n, s in enumerate(lines, 1) if token in s), None)
+    return f"{file.as_posix()}:{n}" if n else None
+
+
+def projection(ctx, modules, seq, reason):
+    """Trace this one compiler call only. Never trace player sessions or invoke a game."""
+    batch, providers = modules
+    paths = {str(Path(m.__file__).resolve()) for m in (batch, *providers)}
+    picked = []
+
+    def trace(fr, event, arg):
+        if fr.f_code.co_filename not in paths:
+            return None
+        # Exception propagation may visit several frames. Preserve the innermost specific check.
+        fn = fr.f_code.co_name
+        at_branch = event == "exception" and str(arg[1]) == reason and fn != "_need"
+        at_return = event == "return" and fn == "unbound_content" and arg == reason
+        if at_return or (at_branch and fr.f_locals.get("seq", seq) == seq):
+            picked.append(f"{Path(fr.f_code.co_filename).relative_to(ROOT).as_posix()}:{fr.f_lineno}")
+        return trace
+
+    previous = sys.gettrace()
+    try:
+        if reason and previous is None:
+            sys.settrace(trace)
+        compiled = batch.compile_row(ctx, providers)
+    finally:
+        sys.settrace(previous)
+    if not picked and reason == "final-objective":
+        picked.append(line(TOOLS / "msq_batch.py", 'blocked(255, "final-objective")'))
+    return compiled, next((v for v in picked if v), None)
+
+
+def source_info(stage, original):
+    sites = [dict(s, origin="compiled") for s in stage["sites"]]
+    if not sites:
+        for k, typ, actor in (("targetEnpc", "npc", "enpcBaseId"), ("targetEobj", "eobj", "eobjId")):
+            for v in original.get(k, []) or []:
+                if not isinstance(v, dict):
+                    continue
+                sites.append(dict(origin="source-only", kind=typ, actor=v.get(actor),
+                    instance=v.get("instanceId") or v.get("levelRow"), territory=v.get("territoryId"),
+                    position=v.get("position"), scenes=[]))
+    scenes = sorted({s["scene"] for s in original.get("scenes", []) or []
+                     if isinstance(s, dict) and isinstance(s.get("scene"), int)})
+    items = sorted({i["id"] for todo in original.get("todos", []) or []
+                    for i in todo.get("textMacros", []) or [] if i.get("sheet") == "EventItem" and i.get("id")})
+    return {"objective": original["type"], "sites": sites, "sourceScenes": scenes, "eventItems": items}
+
+
+def locate(qid, name=DEFAULT, focus_id=None, requested=None):
+    check(type(qid) is int and 65536 <= qid <= 99999, "invalid quest id")
+    check(qid != 66726, "66726 uses the dedicated crown-host probe")
+    batch, providers = adapter()
+    index = batch.inventory(ROOT)
+    check(qid in index, "outside the generic MSQ set")
+    version = batch.VERSIONS[index[qid][0].split("-")[0]]
+    quest = volume(version)[qid]
+    details = {}
+    try:
+        if focus_id:
+            file, release, row, details = focus(focus_id, qid)
+        else:
+            check(baseline(name)["catalogHash"] == catalog()[0], "stale catalog; request fresh evidence")
+            file, release, row, details = receipt(name, qid)
+        origin = file.as_posix()
+    except FileNotFoundError:
+        if focus_id or name != DEFAULT:
+            raise
+        row, release, origin = None, None, None
+    seq = row["stoppedAt"] if row else None
+    if row and row["paid"]:
+        seq = 255
+    if requested is not None:
+        check(any(s["seq"] == requested for s in quest["steps"]), "sequence missing from this quest")
+    if seq is None:
+        seq = requested if requested is not None else next((s["seq"] for s in quest["steps"] if s["block"]), 0)
+    stage = next(s for s in quest["steps"] if s["seq"] == seq)
+    code = row["blocker"] if row else None
+    kind = details.get("source") or ("manifest" if stage["block"] else "placement" if code in
+        {"territory-unavailable", "no-reachable-floor", "no-distant-floor"} else "host" if code else None)
+    ctx = batch.context(ROOT, qid)
+    compiled, branch = projection(ctx, (batch, providers), seq, stage["block"])
+    check(compiled == quest, "source differs from compiled catalog; regenerate before attributing a cause")
+    original = next(s for s in ctx["definition"]["steps"] if s["seq"] == seq)
+    if kind == "placement" and code:
+        branch = line(HOST / "Session.cs", '"' + code.split("/")[-1] + '"')
+    if row and not focus_id and kind == "manifest":
+        check(code == "manifest/" + stage["block"], "observed stop differs from current manifest")
+    progress = row["progress"] if row else []
+    state = details.get("status") or ("catalog-only" if not row else "paid" if row["paid"] else "open")
+    return dict(quest=qid, version=version, status=state, requested=requested, release=release, receipt=origin,
+        accepted=row["accepted"] if row else None, paid=row["paid"] if row else None,
+        requestedCompleted=(None if not row or requested is None else any(s["seq"] == requested for s in progress)),
+        lastSuccess=progress[-1] if progress else None, sequence=seq, source=kind,
+        code=details.get("code") or code or stage["block"] or None, hostCode=details.get("hostCode"),
+        refusalSite=branch, stopCheck=line(HOST / "Actions.cs", 'ev.Blocker="manifest/') if stage["block"] else None,
+        observedInClient=False, **source_info(stage, original))
+
+
+def groups(name, limit):
+    doc = baseline(name)
+    check(doc["catalogHash"] == catalog()[0], "stale catalog")
+    blocks = Counter(row["blocker"] for row in doc["rows"] if row["blocker"])
+    return [dict(blocker=k, count=n, example=next(r["id"] for r in doc["rows"] if r["blocker"] == k))
+            for k, n in blocks.most_common(limit)]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("quest", nargs="?", type=int)
+    parser.add_argument("--seq", type=int, help="desired sequence; an earlier stop takes precedence")
+    src = parser.add_mutually_exclusive_group()
+    src.add_argument("--result", default=DEFAULT, help="relative msq-host run id with a baseline")
+    src.add_argument("--focus", help="relative single-test msq-host run id")
+    parser.add_argument("--top", type=int)
+    args = parser.parse_args()
+    try:
+        if args.top is not None:
+            check(0 < args.top < 101 and args.quest is None and args.seq is None and not args.focus,
+                  "use --top 1..100 without an id, --seq or --focus")
+            result = groups(args.result, args.top)
+        else:
+            result = locate(args.quest, args.result, args.focus, args.seq)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (ValueError, OSError, KeyError, TypeError, StopIteration, IndexError) as exc:
+        parser.error(str(exc) or "incomplete evidence")
+
+
+if __name__ == "__main__":
+    main()

@@ -150,7 +150,253 @@ def _listener_pin(ctx, seq, entry, source):
           "scene-unbound")
 
 
-def _witness(ctx, step, kind, actor, following):
+def _objective_listeners(ctx, seq, entry):
+    actor = entry["actor"]
+    sheet = ctx["story"]["objectives"]["sequences"]
+    listeners = _one((v["listeners"] for v in sheet if v["seq"] == seq), "scene-unbound")
+    target = _one((v for v in ctx["story"]["objectives"]["todos"]
+                   if v["completesSeq"] == seq), "scene-unbound")
+    offset = sum(len(v["listeners"]) for v in sheet if v["seq"] < seq)
+    _need(listeners and listeners[0]["id"] == actor["id"] and
+          listeners[0]["role"] == "target" and listeners[0]["todoIndex"] == target["index"]
+          and listeners[0]["uint8A"] == 1 and actor["listenerRow"] == offset
+          and all(v["role"] == "present" and v["todoIndex"] == 255 for v in listeners[1:]),
+          "scene-unbound")
+    source = _one((s for s in ctx["definition"]["steps"] if s["seq"] == seq), "scene-unbound")
+    count = _one(source["counters"], "scene-unbound")
+    _need(count["todoIndex"] == target["index"] and count["var"] == "UI8AL", "scene-unbound")
+    return listeners
+
+
+def _local_pin(ctx, seq, entry, source):
+    """Prove a bounded run when ambient scenes elsewhere prevent a global fit.
+
+    Only the first objective listener is eligible. The client sheet, decoded
+    hooks and dispatch must agree on it. Both ends must have mapped neighbors,
+    with no room for another nonempty handler to be part of this interaction.
+    """
+    raw, dispatch = ctx["raw"], ctx["dispatch"]
+    cross = dispatch.get("e28", {}).get("crossCheck", {})
+    actor = entry["actor"]
+    _need(entry["confidence"] == "order-dp" and source.get("pinned") is False
+          and source.get("actorDefine") == actor["define"]
+          and cross.get("readable") is True and not cross.get("conflicts")
+          and entry["alignCost"] <= 0
+          and not dispatch.get("override") and not dispatch.get("previousBuildDisagreements")
+          and not any(v["sequence"] == seq for v in cross["violations"])
+          and cross["orderConsistent"] is (not cross["violations"]), "scene-unbound")
+    listeners = _objective_listeners(ctx, seq, entry)
+    offset = actor["listenerRow"]
+    names = [v["actorDefine"] for v in cross["listenerOrder"] if v["sequence"] == seq]
+    ids = [v["id"] for v in listeners]
+    _need(len(set(names)) == len(names) == len(ids) == len(set(ids))
+          and names[0] == actor["define"]
+          and all(raw["defines"][name]["value"] == v["id"]
+                  and raw["defines"][name]["kind"] == v["kind"]
+                  for name, v in zip(names, listeners)), "scene-unbound")
+    _verify_hook(raw, seq, names)
+
+    # Only unrelated, non-progress listeners may lack an assigned handler.
+    omitted = [v["actor"] for v in dispatch.get("noScene", []) if v["sequence"] == seq]
+    missing = [v["define"] for v in omitted]
+    group = sorted((v for v in dispatch["interactions"] if v["sequence"] == seq),
+                   key=lambda v: v["headScene"])
+    _need(group[0] is entry and set(missing) <= set(names[1:])
+          and len(missing) == len(set(missing))
+          and [v["actor"]["define"] for v in group] == [n for n in names if n not in missing]
+          and all(v["id"] == ids[names.index(v["define"])] for v in omitted)
+          and all(v["actor"]["id"] == ids[names.index(v["actor"]["define"])]
+                  and v["actor"]["listenerRow"] == offset + names.index(v["actor"]["define"])
+                  for v in group), "scene-unbound")
+
+    order = [v["seq"] for v in ctx["definition"]["steps"]]
+    left, right = order[order.index(seq) - 1], order[order.index(seq) + 1]
+    calls = [v["scene"] for v in entry["scenes"]]
+    start, end = calls[0], calls[-1]
+    assigned = [(s["scene"], v["sequence"]) for v in dispatch["interactions"] for s in v["scenes"]]
+    _need(calls == list(range(start, end + 1))
+          and all(n < seq for j, n in assigned if j < start)
+          and all(n >= seq for j, n in assigned if j > end), "scene-gap")
+    lo = max((j for j, n in assigned if j < start), default=-1)
+    hi = min((j for j, n in assigned if j > end), default=-1)
+    _need([n for j, n in assigned if j == lo] == [left]
+          and [n for j, n in assigned if j == hi] == [seq if len(group) > 1 else right]
+          and not any(lo <= v["scene"] <= hi for v in cross["violations"]), "scene-gap")
+    # Do not let two adjacent unpinned guesses corroborate a third.
+    anchors = [v for v in dispatch["interactions"] if
+               any(s["scene"] in (lo, hi) for s in v["scenes"])]
+    _need(any(v["confidence"] in ("structure", "join", "order-exact") for v in anchors),
+          "scene-gap")
+    for i in range(lo, hi + 1):
+        scene = _one((v for v in raw["scenes"] if v["scene"] == i), "scene-gap")
+        _need(scene["handler"] == f"OnScene{i:05d}", "scene-gap")
+        if i in (lo, hi) or i in calls:
+            _need(any(v["method"] != "return" for v in scene["steps"]), "scene-gap")
+            continue
+        unused = _one((v for v in dispatch["unusedScenes"] if v["scene"] == i), "scene-gap")
+        _need(unused["role"] == "empty-handler" and len(scene["steps"]) == 1
+              and scene["steps"][0]["method"] == "return" and scene["steps"][0]["args"] == []
+              and not scene["steps"][0].get("condition"), "scene-gap")
+
+
+def _verify_hook(raw, seq, names):
+    # A false branch on the objective counter prevents duplicate credit.
+    # No other check on this sequence can be discarded.
+    terms = []
+    for op in raw["hooks"]["IsAcceptEvent"]["steps"]:
+        condition = _NEGATED.sub("", op.get("condition") or "")
+        if str(seq) not in _SEQUENCES.findall(condition):
+            continue
+        expr = [v for v in condition.split(" and ") if v]
+        _need(expr and _SEQUENCES.fullmatch(expr[0]) and op["method"] == "return"
+              and len(op["args"]) == 1 and type(op["args"][0]) is bool, "scene-unbound")
+        terms.append((op["args"][0], expr[1:]))
+    expected = [(False, ["p3 == " + names[0], "1 <= p1:GetQuestUI8AL(p0:GetQuestId())"])]
+    for i, name in enumerate(names):
+        expected.append((True, [f"not (p3 == {prior})" for prior in names[:i]] + ["p3 == " + name]))
+    _need(terms == expected, "scene-unbound")
+
+def _hw_order(raw):
+    # The original HW sheet predates dispatch. Count only explicitly decoded
+    # positive actor branches. A combat notification is not a dialogue slot.
+    order = []
+    for call in raw["hooks"]["IsAcceptEvent"]["steps"]:
+        if call.get("method") != "return" or call.get("args") != [True]:
+            continue
+        expr = _NEGATED.sub("", call.get("condition") or "")
+        label = _one(_SEQUENCES.findall(expr), "scene-index")
+        if label == "FINISH":
+            continue
+        _need(label.isdigit(), "scene-index")
+        terms = [t for t in expr.split(" and ") if t]
+        if re.fullmatch(r"p4 == ENEMY\d+", terms[-1]):
+            continue
+        name = _one((t[6:] for t in terms if re.fullmatch(r"p3 == \w+", t)), "scene-index")
+        if (label, name) != ("0", "ACTOR0"):
+            order.append((int(label), name))
+    _need(order == sorted(order, key=lambda row: row[0]) and len(order) == len(set(order)),
+          "scene-index")
+    return order
+
+
+def _hw_speaks(raw, scene, name):
+    lines = [v for v in scene["steps"] if v["kind"] == "talk" and v.get("actor") == "target"]
+    return bool(lines) and all(
+        v.get("speaker") == name and raw["speakers"].get(v.get("speakerKey"), {}).get("name") == name
+        and v.get("speakerBasis", "").startswith(("global-consistent ", "R3 "))
+        for v in lines)
+
+
+def _hw_scene(ctx, step, actor):
+    """Bind a named target only when the next incidental speaker confirms it.
+
+    Older XDEF rows assign several possible scenes to a speaker, including
+    ambient dialogue at other stages. The sheet and actor hook give bounds,
+    not scene IDs. Select only an existing, explicitly assigned script.
+    """
+    raw, definition, seq = ctx["raw"], ctx["definition"], step["seq"]
+    _need(ctx["lane"] == "hw-3" and step["type"] == "talk" and not step.get("standingBy")
+          and seq not in definition["sceneDispatch"]["openSteps"], "scene-index")
+    group = _one((v["listeners"] for v in ctx["story"]["objectives"]["sequences"]
+                  if v["seq"] == seq), "scene-index")
+    tid = step["todos"][0]["index"]
+    _need(len(group) >= 2 and group[0]["role"] == "target" and group[0]["id"] == actor
+          and group[0]["todoIndex"] == tid and group[0]["uint8A"] == 1
+          and all(v["role"] == "present" and v["todoIndex"] == 255 for v in group[1:])
+          and all(v["kind"] == "ENpcResident" for v in group[:2]), "scene-index")
+    order = _hw_order(raw)
+    names = [k for j, k in order if j == seq]
+    _need(len(names) == len(group) and all(
+        raw["defines"][k]["value"] == v["id"] and raw["defines"][k]["kind"] == v["kind"]
+        for k, v in zip(names, group)), "scene-index")
+    _verify_hook(raw, seq, names)
+    first, second = group[0]["name"], group[1]["name"]
+    _need(first and second and first != second and all(
+        raw["defines"][k]["name"] == v["name"] for k, v in zip(names, group[:2])), "scene-index")
+
+    by_number = {h["scene"]: h for h in raw["scenes"]}
+    _need(len(by_number) == len(raw["scenes"]), "scene-index")
+    def journal(method):
+        return _one((n for n, h in by_number.items() for v in h["steps"]
+                     if v["method"] == method), "scene-index")
+    accept, report = journal("QuestAccepted"), journal("QuestReward")
+    _need(accept == definition["steps"][0]["scenes"][-1]["scene"]
+          and report == definition["turnIn"]["rewardScene"], "scene-index")
+    window = [i for i in sorted(by_number) if accept < i < report]
+    _need(len(window) >= len(order) and len(window) == report - accept - 1, "scene-index")
+    lower = window[sum(j < seq for j, _ in order)]
+    upper = window[-sum(j >= seq for j, _ in order)]
+    candidate = _one((n for n in window if lower <= n <= upper and
+                      _hw_speaks(raw, by_number[n], first)), "scene-index")
+    _need(candidate in (lower, upper) and candidate + 1 < report
+          and _hw_speaks(raw, by_number[candidate + 1], second), "scene-index")
+    binding = _one((v for v in step["interactions"] if v["role"] == "target"), "scene-index")
+    evidence = _one((v for v in binding["candidateScenes"] if v["scene"] == candidate),
+                    "scene-index")
+    assignment = _one((v for v in step["scenes"] if v["scene"] == candidate), "scene-index")
+    _need(binding["actorId"] == assignment["actor"]["id"] == actor
+          and binding["todoIndex"] == assignment["todoIndex"] == tid
+          and binding["name"] == assignment["actor"]["name"] == first
+          and assignment["confidence"] == "speaker-join" and assignment["role"] == "step"
+          and evidence["assignedHere"] is True and evidence["match"] == "name-join"
+          and evidence["textKeyNumbers"] == definition["scenes"][str(candidate)]["textKeyNumbers"]
+          and not any(v["scene"] == candidate for s in definition["steps"] if s is not step
+                      for v in s.get("scenes", [])), "scene-index")
+    dispatch = definition["sceneDispatch"]
+    _need(candidate not in dispatch["warpScenes"] and not any(
+        candidate in (v["laterTextInEarlierSeq"]["scene"], v["earlierTextInLaterSeq"]["scene"])
+        for v in dispatch["textOrderViolations"]) and not any(
+        v["scene"] == candidate for v in definition["questBattleEntryScenes"]), "scene-index")
+    return [candidate]
+
+
+def _uses_result(value, index):
+    if isinstance(value, dict):
+        return value.get("result") == index or any(_uses_result(v, index) for v in value.values())
+    return isinstance(value, list) and any(_uses_result(v, index) for v in value)
+
+
+def _cosmetic_menu(ctx, calls):
+    """A client-local line choice cannot supply a server action or result."""
+    menu = _one((op for op in calls if op["kind"] == "menu"), "scene-choice")
+    i = menu.get("id")
+    _need(type(i) is int and i >= 0 and menu["method"] == "Menu"
+          and menu.get("actor") == "quest" and not menu.get("condition"), "scene-choice")
+    keys = menu.get("textKeys", [])
+    texts = menu.get("texts", [])
+    prefix = "TEXT_" + ctx["raw"]["nativeId"].upper() + "_"
+    _need(len(keys) in (3, 4) and len(keys) == len(texts) == len(set(keys))
+          and all(isinstance(t, str) and t.strip() for t in texts)
+          and menu["args"] == [{"define": k} for k in keys]
+          and all(k.startswith(prefix + ("Q" if n == 0 else "A")) for n, k in enumerate(keys)),
+          "scene-choice")
+    # Dialog choices stay inside this scene. Only presentation may refer to
+    # the local result. Do not treat a returned choice, cancel or retry as OK.
+    before = True
+    used = set()
+    for op in calls:
+        if op is menu:
+            before = False
+            continue
+        condition = op.get("condition") or ""
+        if "ret#" in condition:
+            _need(not before and op["kind"] in {
+                "animation", "camera", "turn", "wait", "talk", "visibility", "sound",
+            }, "scene-choice")
+            for term in re.split(" and | or ", condition):
+                if term.startswith("not (") and term.endswith(")"):
+                    term = term[5:-1]
+                elif term.startswith("not "):
+                    term = term[4:]
+                _need(term in (f"ret#{i} == 1", f"ret#{i} == 2") and
+                      int(term[-1]) < len(keys) - 1, "scene-choice")
+                used.add(int(term[-1]))
+        _need(not _uses_result(op.get("args"), i),
+              "scene-choice")
+    _need(used == set(range(1, len(keys) - 1)), "scene-choice")
+
+
+def _witness(ctx, step, kind, actor, following, *, local=False):
     seq, dispatch = step["seq"], ctx["dispatch"]
     _need(dispatch, "scene-index")
     entry = _one((v for v in dispatch["interactions"] if v["sequence"] == seq
@@ -192,11 +438,12 @@ def _witness(ctx, step, kind, actor, following):
           "scene-reply")
     _need(source.get("confidence") == entry["confidence"], "scene-evidence")
     if source.get("pinned") is not True and entry["confidence"] not in ("join", "order-exact", "speaker-pair"):
-        _listener_pin(ctx, seq, entry, source)
+        pin = _local_pin if local else _listener_pin
+        pin(ctx, seq, entry, source)
     return scenes
 
 
-def _script(ctx, scenes):
+def _script(ctx, scenes, *, local=False):
     for n in scenes:
         script = _one((h for h in ctx["raw"]["scenes"] if h["scene"] == n), "scene-id")
         calls = script["steps"]
@@ -206,10 +453,41 @@ def _script(ctx, scenes):
               "scene-reply")
         for op in calls:
             kind = op["kind"]
+            if local and kind == "menu":
+                _need(len(scenes) == 1, "scene-choice")
+                _cosmetic_menu(ctx, calls)
+                continue
             _need(kind in _PRESENTATION, _STOPS.get(kind, "scene-action"))
             _need(op["method"] not in ("LoadMovePosition", "ContinueEventBGMUntilWarp"),
                   "scene-movement")
         _need(any(v["kind"] in ("talk", "system_talk", "cutscene") for v in calls), "scene-empty")
+
+
+def _resolve_site(ctx, step, following, kind, target, *, retry=None):
+    actor, instance, zone, pos = target
+    if retry == "scene-index":
+        scenes = _hw_scene(ctx, step, actor)
+        _script(ctx, scenes, local=True)
+        return validate_site(ctx, kind, actor, instance, zone, pos, scenes)
+    scenes = _witness(ctx, step, kind, actor, following, local=retry in ("scene-gap", "scene-unbound"))
+    _script(ctx, scenes, local=retry is not None)
+    if retry:
+        # Do not infer travel, a reward scene or NPC identity from ordering.
+        entry = _one((v for v in ctx["dispatch"]["interactions"]
+                      if v["sequence"] == step["seq"] and v.get("completesStep") is True), retry)
+        if retry == "scene-choice":
+            _objective_listeners(ctx, step["seq"], entry)
+        _need(not any(v.get("needsFadeOrZoneMove") for v in step["interactions"] if v.get("completesStep"))
+              and not entry.get("needsFadeOrZoneMove")
+              and not any(s.get(k) for s in entry["scenes"]
+                          for k in ("offer", "accepted", "reward", "completed")), retry)
+        if kind == "npc":
+            name = entry["actor"]["name"]
+            _need(name and all(v["speaker"] == name for s in ctx["raw"]["scenes"]
+                               if s["scene"] in scenes for v in s["steps"]
+                               if v.get("actor") == "target" and v["kind"] == "talk"
+                               and v.get("speaker")), retry)
+    return validate_site(ctx, kind, actor, instance, zone, pos, scenes)
 
 
 def _compile(ctx, step, following):
@@ -236,10 +514,17 @@ def _compile(ctx, step, following):
               "eventActionId", "actionIds", "emoteIds", "tradeItems", "questBattleId",
               "eventItem", "dutyClearCfcId", "special")), "special-objective")
     kind, op = ("npc", "talk") if typ == "talk" else ("eobj", "interact")
-    actor, instance, zone, pos = _target(ctx, step, kind)
-    scenes = _witness(ctx, step, kind, actor, following)
-    _script(ctx, scenes)
-    site = validate_site(ctx, kind, actor, instance, zone, pos, scenes)
+    target = _target(ctx, step, kind)
+    try:
+        site = _resolve_site(ctx, step, following, kind, target)
+    except _Stop as original:
+        # A failed alternative retains the original refusal and release data.
+        if str(original) not in ("scene-gap", "scene-unbound", "scene-choice", "scene-index"):
+            raise
+        try:
+            site = _resolve_site(ctx, step, following, kind, target, retry=str(original))
+        except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
+            raise original from None
     return dict(seq=seq, op=op, sites=[site], block="")
 
 

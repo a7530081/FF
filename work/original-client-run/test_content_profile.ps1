@@ -1,5 +1,5 @@
 # Offline only. Do not invoke the launcher. Run as a standalone PowerShell script.
-param([switch]$BatchOnly)
+param([switch]$BatchOnly, [switch]$CrownOnly)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/content_profile.ps1"
 $py = "$PSScriptRoot/../original-client-study/venv/Scripts/python.exe"
@@ -27,6 +27,57 @@ $batch = 'chapters-batch'
 $batchLine = 'Selected chapter profile chapters-batch'
 $done = 'PASS preflight only. No host or client started.'
 $nl = [Environment]::NewLine
+if ($CrownOnly -and $BatchOnly) { throw 'Choose one focused check.' }
+if (-not $BatchOnly) {
+    foreach ($routeName in 'uldah-crown','gridania-crown','limsa-crown') {
+        foreach ($chapterName in '',$batch) {
+            $arguments = @{Session='live-00000000'; Route=$routeName}
+            if ($chapterName) { $arguments.ContentProfile = $chapterName }
+            if ((& $bind @arguments) -cne $routeName) { throw 'Crown preflight route mismatch.' }
+            $inputs = @{OF_CONTENT_PROFILE=$chapterName; OF_ARR_PROFILE=$routeName; OF_LOCAL_SERVICES='systems'
+                        OF_DUTY_WIRE='spawnid,acs-late'; OF_SCENES_NEW='1'}
+            Invoke-WithProjectContent $inputs {
+                $report = @(Get-ProjectContentOverlay $py 6>&1)
+                $settings = $report[-1]
+                $messages = @($report | Where-Object { $_ -is [Management.Automation.InformationRecord] })
+                $text = ($messages -join $nl) + $nl + $done
+                if (-not (& $checkResult $routeName $text 0 $chapterName) -or
+                    (& $checkResult ($routeName -replace 'crown$', 'escort') $text 0 $chapterName)) {
+                    throw 'Incorrect crown preflight selection.'
+                }
+                if ($settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929' -or
+                    $settings.OF_DUTY_MOOGLE_TRIAL -cne '1' -or $settings.OF_MOOGLE_ESCORT -cne '1' -or
+                    $settings.OF_EXPANSION_TERRAIN -cne '1' -or $settings.ContainsKey('OF_MSQ_BATCH') -ne [bool]$chapterName -or
+                    -not $settings.OF_QUEST_TRIAL.EndsWith(',69410,66726')) { throw 'Incomplete crown trial.' }
+                foreach ($bad in 'OF_DUTY_MOOGLE_TRIAL','OF_DUTY_WIRE','OF_MOOGLE_ESCORT','OF_EXPANSION_TERRAIN') {
+                    $wrong = $settings.Clone()
+                    $wrong[$bad] = if ($bad -ceq 'OF_DUTY_WIRE') { $settings.OF_DUTY_WIRE + ',finder-auto' } else { '0' }
+                    $refused = $false
+                    try { Assert-ProjectStoryRoute $routeName $wrong } catch { $refused = $true }
+                    if (-not $refused) { throw "Crown preflight accepted incorrect $bad" }
+                }
+                $wrong = $settings.Clone()
+                $wrong['OF_DUTY_WIRE'] = 'spawnid,acs-late'
+                $refused = $false
+                try { Assert-ProjectStoryRoute ($routeName -replace 'crown$', 'escort') $wrong } catch { $refused = $true }
+                if (-not $refused) { throw 'Crown trial leaked into escort.' }
+                foreach ($side in 'rules','front') {
+                    Invoke-WithProjectContent $settings {
+                        if ($env:OF_DUTY_MOOGLE_TRIAL -cne '1' -or $env:OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929' -or
+                            $env:OF_DUTY_COMBAT -cne '1' -or $env:OF_EXPANSION_TERRAIN -cne '1') {
+                            throw "Incomplete crown overlay for $side"
+                        }
+                    }
+                    if ($env:OF_DUTY_WIRE -cne 'spawnid,acs-late' -or (Test-Path -LiteralPath 'Env:OF_DUTY_MOOGLE_TRIAL')) {
+                        throw 'Crown trial survived launch scope.'
+                    }
+                }
+            }
+        }
+    }
+    'PASS three crown selections with and without the chapter batch, manual finder and restoration'
+    if ($CrownOnly) { return }
+}
 foreach ($bad in (@{ContentProfile='chapters'}, @{ContentProfile='CHAPTERS-BATCH'},
                    @{ContentProfile=$batch;City='uldah'}, @{ContentProfile=$batch;Duty='tamtara'},
                    @{ContentProfile=$batch;Route='thunder-check'})) {
@@ -81,7 +132,7 @@ foreach ($routeName in '','uldah-escort','gridania-escort','limsa-escort') {
 }
 'PASS chapter batch selection, all escort combinations, markers, refusal and restoration'
 if ($BatchOnly) { return }
-$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','uldah-escort','gridania-escort','limsa-escort','thunder-check','thunder-phases-check'
+$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','uldah-escort','gridania-escort','limsa-escort','uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check'
 foreach ($session in 'live-65781004','live-ced46277') {
     foreach ($routeName in $routes) {
         if ((& $bind -Session $session -Route $routeName) -cne $routeName) { throw 'Bad explicit route binding.' }
@@ -125,7 +176,7 @@ if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selecte
 $cityStages = @(
     'sastasha','tamtara','copperbell','camp','ifrit','companies','sylph','sylph-rescue','wine','toto',
     'wilred','manor','coast','contest','banquet','titan','aftermath','highlands','vigil','return',
-    'campfire','wind','breakout','council','archon','finale','dawn','escort','sastasha-check','tamtara-check','copperbell-check'
+    'campfire','wind','breakout','council','archon','finale','dawn','escort','crown','sastasha-check','tamtara-check','copperbell-check'
 )
 $profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check','thunder-phases-check')
 foreach ($city in 'uldah','gridania','limsa') {
@@ -134,7 +185,7 @@ foreach ($city in 'uldah','gridania','limsa') {
 $listed = & $py -I -S -B -X utf8 "$PSScriptRoot/content_profiles.py" --list
 if ($LASTEXITCODE -ne 0 -or -not $listed) { throw 'Preset list unavailable.' }
 $actual = $listed | ConvertFrom-Json
-if ($profiles.Count -ne 98 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
+if ($profiles.Count -ne 101 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
     throw 'Unreviewed preset list.'
 }
 foreach ($name in $profiles) {
@@ -147,8 +198,8 @@ foreach ($name in $profiles) {
             throw "Missing or incorrect selection line for $name"
         }
     } elseif ($messages.Count) { throw 'Unexpected preflight marker.' }
-    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort)$')) { throw 'Unexpected contest selection.' }
-    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort)$')) { throw 'Unexpected Titan selection.' }
+    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort|crown)$')) { throw 'Unexpected contest selection.' }
+    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort|crown)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
     if ($name -match '-(tamtara|copperbell)-check$') {
@@ -162,8 +213,10 @@ foreach ($name in $profiles) {
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
             $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
     }
-    $archon = $name -cmatch '-(archon|finale|dawn|escort)$'
-    $escort = $name.EndsWith('-escort')
+    $archon = $name -cmatch '-(archon|finale|dawn|escort|crown)$'
+    $crown = $name.EndsWith('-crown')
+    $escort = $crown -or $name.EndsWith('-escort')
+    if ($settings.ContainsKey('OF_DUTY_MOOGLE_TRIAL') -ne $crown) { throw 'Crown setting missing or leaked.' }
     $dawn = $escort -or $name.EndsWith('-dawn')
     if (($settings.OF_MOOGLE_ESCORT -ceq '1') -ne $escort -or
         @($settings.OF_QUEST_TRIAL.Split(',') | Where-Object { $_ -ceq '66726' }).Count -ne [int]$escort) {
@@ -207,7 +260,7 @@ foreach ($name in $profiles) {
         }
     }
     if (($settings.OF_DUTY_THUNDER_TRIAL -ceq '1') -ne $thunder -or
-        ($settings.OF_EXPANSION_TERRAIN -ceq '1') -ne $thunder) { throw 'Unexpected Thunder selection.' }
+        ($settings.OF_EXPANSION_TERRAIN -ceq '1') -ne ($thunder -or $crown)) { throw 'Unexpected Thunder selection.' }
     if ($thunder -and ($settings.OF_QUEST_TRIAL -cne '69421' -or $settings.OF_QUEST_RANGE -cne '1' -or
         $settings.OF_QUEST_RANGE_FALLBACK -cne '1' -or $settings.OF_DUTY_COMBAT -cne '1' -or
         $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929,finder-only-77' -or
@@ -245,7 +298,7 @@ foreach ($name in $profiles) {
 }
 if (Test-Path Env:OF_THUNDER_PHASES) { throw 'Thunder phase setting leaked.' }
 'PASS preflight parameter binding for both sessions and exact no-start markers (no wrapper invoked)'
-"PASS $($profiles.Count) paired profiles including Archon, finale, Dawn, escort and Thunder"
+"PASS $($profiles.Count) paired profiles including Archon, finale, Dawn, escort, crown and Thunder"
 foreach ($city in $null,'limsa-banquet') {
     $env:OF_ARR_PROFILE = $city
     foreach ($profile in 'chapters','chapters-scenes') {

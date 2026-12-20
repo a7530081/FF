@@ -15,7 +15,10 @@
    "data/original-client/quests/e27-gap-data-1/66726.json",
    "data/original-client/quests/msq-arr.json",
    "data/original-client/quests/range-triggers.json",
-   "data/original-client/quests/quest-vars.json"
+   "data/original-client/quests/quest-vars.json",
+   "data/original-client/duties/cfc-66.json",
+   "data/original-client/duties/result-contracts/66.json",
+   "data/original-client/npcs/153.json"
   ]
  },
  "sequences": [
@@ -688,6 +691,140 @@
    "tradeItems": [],
    "startsQuestBattle": null,
    "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 8,
+   "actor": {
+    "id": 5020000,
+    "define": null,
+    "name": null,
+    "listenerKind": "duty",
+    "listenerRow": 39,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "duty-entry",
+   "stepType": "instance-entry",
+   "headScene": 32,
+   "scenes": [
+    {
+     "scene": 32,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": true,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KUPLOKOPP"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "terminalFadeOut": true
+    }
+   ],
+   "confidence": "inferred",
+   "basis": [
+    "IsAcceptEvent step 42 and equivalent listener rows 39/42 require the return to TERRITORYTYPE0 (152). The duty result belongs to sequence 7 only.",
+    "Scene 32 step 0 uses LOC_POS_ACTOR1000 (8450755). Step 49 uniquely names the receiver. FadeOut at step 60 precedes an empty return. Pairing INFERRED."
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 32,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1007862,
+    "define": "ACTOR9",
+    "name": "普庫尼・啪咕",
+    "listenerKind": "npc",
+    "listenerRow": 41,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 35,
+   "scenes": [
+    {
+     "scene": 35,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 5}, {\"expr\": \"ret#5[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KUPCHAKUPA"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "Equivalent listener rows 41/44 match ACTOR9 in 153. Scene 35 alone invokes QuestReward and calls QuestCompleted only when ret#5 is true."
+   ],
+   "alignCost": null,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 35,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
   }
  ],
  "noScene": [
@@ -1161,7 +1298,7 @@
     "id": 5010000,
     "define": null,
     "name": null,
-    "listenerKind": "unmapped",
+    "listenerKind": "duty",
     "listenerRow": 36,
     "condition": [
      0,
@@ -1169,7 +1306,7 @@
     ]
    },
    "stepType": "instance-entry",
-   "reason": "Not dispatched by this trial."
+   "reason": "Host duty result only. No scene or automatic credit at sequence 7."
   },
   {
    "sequence": 7,
@@ -1206,59 +1343,11 @@
   {
    "sequence": 8,
    "actor": {
-    "id": 5020000,
-    "define": null,
-    "name": null,
-    "listenerKind": "unmapped",
-    "listenerRow": 39,
-    "condition": [
-     0,
-     0
-    ]
-   },
-   "stepType": "instance-entry",
-   "reason": "Not dispatched by this trial."
-  },
-  {
-   "sequence": 8,
-   "actor": {
     "id": 2003057,
     "define": null,
     "name": null,
     "listenerKind": "unmapped",
     "listenerRow": 40,
-    "condition": [
-     0,
-     0
-    ]
-   },
-   "stepType": "instance-entry",
-   "reason": "Not dispatched by this trial."
-  },
-  {
-   "sequence": 255,
-   "actor": {
-    "id": 1007862,
-    "define": null,
-    "name": null,
-    "listenerKind": "unmapped",
-    "listenerRow": 41,
-    "condition": [
-     0,
-     0
-    ]
-   },
-   "stepType": "report",
-   "reason": "Not dispatched by this trial."
-  },
-  {
-   "sequence": 8,
-   "actor": {
-    "id": 5020000,
-    "define": null,
-    "name": null,
-    "listenerKind": "unmapped",
-    "listenerRow": 42,
     "condition": [
      0,
      0
@@ -1281,22 +1370,6 @@
     ]
    },
    "stepType": "instance-entry",
-   "reason": "Not dispatched by this trial."
-  },
-  {
-   "sequence": 255,
-   "actor": {
-    "id": 1007862,
-    "define": null,
-    "name": null,
-    "listenerKind": "unmapped",
-    "listenerRow": 44,
-    "condition": [
-     0,
-     0
-    ]
-   },
-   "stepType": "report",
    "reason": "Not dispatched by this trial."
   },
   {
@@ -1410,29 +1483,17 @@
    "role": "empty-handler"
   },
   {
-   "scene": 32,
-   "role": "talk",
-   "reason": "OPEN. Not dispatched in the escort trial."
-  },
-  {
    "scene": 33,
    "role": "empty-handler"
   },
   {
    "scene": 34,
    "role": "empty-handler"
-  },
-  {
-   "scene": 35,
-   "role": "reward",
-   "reason": "OPEN. Not dispatched in the escort trial."
   }
  ],
  "readiness": {
   "stepsWithoutMapping": [
-   7,
-   8,
-   255
+   7
   ],
   "stepsWithOrderDpOnly": [],
   "mappedForPlay": false,
@@ -1441,7 +1502,7 @@
  "alignCost": null,
  "previousBuildDisagreements": [],
  "override": {
-  "method": "Trial only. Mutually exclusive scene 9 or 10 requires a host decision. Stop at sequence 7.",
+  "method": "Trial only. The host selects either 9 or 10. Stop at 7 unless the separate CFC 66 continuation is selected.",
   "scope": "66726",
   "unverified": [
    "Scene 2 and the travel boundary to EVENTRANGE0. The journal marker is not the trigger.",
@@ -1449,7 +1510,10 @@
    "Scenes 8/17 both prepare the escort. First versus retry is inferred from listener rows 6 and 28.",
    "Scene 9 versus 10 depends on the host escort outcome. A scene response cannot prove arrival.",
    "Scene 20 is the candidate conversation after arrival. Scene 26 is a possible repeat, not dispatched.",
-   "Scenes 24/25 are an inferred reaction and unlock pair. CFC 66 entry, completion and reward remain OPEN."
+   "Scenes 24/25 are an inferred reaction and unlock pair.",
+   "Scene 32 is inferred from the local return listener and the reference to the receiver in step 49. Verify arrival, skip and final fade live.",
+   "Scene 35 has the unique QuestReward and conditional QuestCompleted. Verify its response and cancellation live.",
+   "The quest accepts an authenticated host result only. This data does not establish a final actor or grant a victory."
   ]
  },
  "sapphireReferenceChain": null,

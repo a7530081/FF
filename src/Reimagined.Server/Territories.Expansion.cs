@@ -54,7 +54,7 @@ public sealed partial class TerritoryCatalog
         OverflowException or ArgumentException or IndexOutOfRangeException;
 
     internal const string MsqIndex = "work/codex/integration/terrain-runtime/msq-packs.json";
-    private const string MsqHash = "9677c418ec2cfac33d0866a266fb195da5f24b74e8e98663c8ffee2dcb51d3e2";
+    private const string MsqHash = "66063f20c9da8d1a1c2d9337c2b9ee0e0baaed6ca55137567b6f04a5e8d8b485";
 
     // Keep the additional maps separate from the 27 previously approved packs.
     // If this optional index is missing or altered those packs still work.
@@ -72,7 +72,7 @@ public sealed partial class TerritoryCatalog
             var doc=parsed.RootElement;
             if (doc.GetProperty("schema").GetInt32()!=1) throw new InvalidDataException();
             var extra=doc.GetProperty("packs").EnumerateArray().Select(r=>r.Clone()).ToArray();
-            if (extra.Length!=43 || extra.Any(r=>r.TryGetProperty("cfc",out _))) throw new InvalidDataException();
+            if (extra.Length!=51 || extra.Any(r=>r.TryGetProperty("cfc",out _))) throw new InvalidDataException();
             var peers=doc.GetProperty("peers").EnumerateArray().ToDictionary(
                 r=>r.GetProperty("territoryId").GetInt32(), r=>r.GetProperty("exits").Clone());
             return (extra,peers);
@@ -156,7 +156,7 @@ public sealed partial class TerritoryCatalog
         if (row.TryGetProperty("cache",out var cache))
             root=cache.GetString() switch
             {
-                "existing" when id is 180 or 398 or 399 or 402 or 463 or 478 => "state/conversion-cache/territories",
+                "existing" when id is 180 or 398 or 399 or 402 or 428 or 463 or 478 => "state/conversion-cache/territories",
                 "expansion" => ExpansionCache,
                 _ => throw new InvalidDataException()
             };

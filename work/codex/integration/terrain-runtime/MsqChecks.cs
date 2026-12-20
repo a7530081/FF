@@ -38,8 +38,8 @@ internal static class MsqChecks
         Console.WriteLine($"MSQ {packs.Length} packs, {packs.Sum(r=>r["pops"]!.AsArray().Count)} arrivals, "+
                           $"{positions.Length-bad.Length}/{positions.Length} grounded assignments, "+
                           $"{rows.Sum(r=>r["exits"]!.AsArray().Count)} directed links, {peers.Length} peers.");
-        if (packs.Length!=43 || packs.Count(r=>(string?)r["cache"]=="existing")!=6 ||
-            positions.Length!=322 || positions.Select(p=>(int)p["site"]!["quest"]!).Distinct().Count()!=322 ||
+        if (packs.Length!=51 || packs.Count(r=>(string?)r["cache"]=="existing")!=7 ||
+            positions.Length!=333 || positions.Select(p=>((int)p["site"]!["quest"]!, (int?)p["site"]!["seq"]??0)).Distinct().Count()!=333 ||
             // Ruby Sea 68023 is a submerged handoff. It is deliberately not certified as walkable.
             !bad.SequenceEqual(new[]{68023}) || missing.Length>0)
             throw new InvalidDataException($"Ungrounded issuers [{string.Join(",",bad)}], no arrivals [{string.Join(",",missing)}]");
@@ -87,9 +87,9 @@ internal static class MsqChecks
                 links++;
             }
         }
-        foreach (var id in new[]{1050,1070,1097,1242})
+        foreach (var id in new[]{403,898,1050,1070,1097,1200,1201,1242})
             if (active.Map(id)!=null) throw new InvalidDataException("Duty alias exposed");
-        if (active.AllMaps.Count()!=expansion.AllMaps.Count()+43) throw new InvalidDataException("Host count");
+        if (active.AllMaps.Count()!=expansion.AllMaps.Count()+51) throw new InvalidDataException("Host count");
         _=active.Map(180)!.Collision;
         _=active.Map(1191)!.Collision;
         if (active.CollisionsLoaded!=2) throw new InvalidDataException("Eager load detected");

@@ -62,6 +62,7 @@ _EXTENSIONS = {
     "dawn": (((69410, "trial-scene"), (69411, "base"), (69412, "base"), (69413, "base"),
               (66725, "base")), ("DAWN", "CHASE")),
     "escort": (((66726, "trial-scene"),), ("MOOGLE_ESCORT",)),
+    "crown": ((), ("DUTY_MOOGLE_TRIAL",)),
 }
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
                  for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", *_EXTENSIONS) for city in continuation.CITIES}
@@ -99,7 +100,7 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _SEGMENTS[_stage] = _SEGMENTS[_previous] + _quests
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
-_LATE_FLAGS = _STAGE_FLAGS["escort"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
+_LATE_FLAGS = _STAGE_FLAGS["crown"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
 _THUNDER = ("thunder-check", "thunder-phases-check")
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
@@ -139,6 +140,8 @@ _INPUTS = KEYS.union(_OFF_ONLY, local_services.SYSTEMS, {local_services.SELECTOR
 def _options(env):
     # Look at names only until a profile has been requested. Never read or echo
     # values from unrelated keys, including unknown names in guarded namespaces.
+    if any(key.upper() == "OF_DUTY_MOOGLE_TRIAL" for key in env):
+        raise ValueError("The Moogle duty switch requires a named profile")
     if any(key.upper() == _CONTEST for key in env):
         raise ValueError("The contest switch must come from a named profile")
     names = [key for key in env if key.upper() == SELECTOR]
@@ -164,7 +167,7 @@ def _options(env):
                 raise ValueError("Conflicting content setting")
             options[key] = value
         elif (key.startswith(arr_profile._SCOPED) or key in arr_profile._OTHER
-              or key in continuation._EXTRAS or name.endswith("-escort") and key.startswith("OF_MOOGLE_")):
+              or key in continuation._EXTRAS or name.endswith(("-escort", "-crown")) and key.startswith("OF_MOOGLE_")):
             raise ValueError("Unsupported content setting")
     return options
 
@@ -429,8 +432,73 @@ def _check_dawn(q, scene):
         raise ValueError("Missing Dawn chase enemy")
 
 
-def _check_escort(q, scene):
-    """Only the approach to CFC 66 is selected. There is no duty result or reward path."""
+def _check_crown_tail(q, scene, steps):
+    # The shared data can describe the continuation without authorizing it.
+    # Entry, return and report each need a different server confirmation.
+    if (q["trial"]["continuation"] != {
+            "switch": "OF_DUTY_MOOGLE_TRIAL", "fromSequence": 7, "cfcId": 66,
+            "territoryId": 1067, "arrivalTerritory": 152, "reportSequence": 255}
+            or (steps[7]["listener"], steps[7]["territoryId"], steps[7]["instanceContentRow"],
+                steps[8]["listener"]) != (5010000, 1067, 20011, 5020000)
+            or any(s.get("dutyClearCfcId") != (66 if s["seq"] == 7 else None)
+                   or s.get("arrivalTerritory") != (152 if s["seq"] == 8 else None) for s in q["steps"])
+            or steps[7]["interactions"] or steps[7]["scenes"]
+            or any(steps[i]["targetEnpc"] for i in (7, 8))
+            or [r["sequence"] for r in scene["interactions"] if r["sequence"] not in range(7)] != [8, 255]):
+        raise ValueError("Invalid Moogle entry or return gate")
+    for seq, actor, trigger, head in ((8, 5020000, "duty-entry", 32), (255, 1007862, "talk", 35)):
+        actions = steps[seq]["interactions"]
+        mapped = [r for r in scene["interactions"] if r["sequence"] == seq]
+        if (len(actions) != 1 or len(mapped) != 1 or actions[0].get("actorId") != actor
+                or mapped[0]["actor"]["id"] != actor or mapped[0].get("nextSequenceOnComplete") is not None
+                or _scene_rows(scene, (seq,)) != [(seq, actor, [head])]
+                or [(s.get("scene"), s.get("reward"), s.get("completed")) for s in steps[seq]["scenes"]]
+                != [(head, seq == 255, seq == 255)]
+                or any(r.get("trigger") != trigger or r.get("headScene") != head
+                       or r.get("completesStep") is not (seq == 255)
+                       or [p["scene"] for p in r.get("playPlan", ())] != [head] for r in actions + mapped)):
+            raise ValueError("Unexpected Moogle arrival or report action")
+    people = [q["receiver"], *steps[255]["targetEnpc"]]
+    if (len(people) != 2 or any((r["territoryId"], r["enpcBaseId"], r["levelRow"]) != (153, 1007862, 4307834)
+                                for r in people)):
+        raise ValueError("Unexpected Moogle report actor")
+
+
+def _check_crown_sources():
+    # CFC 66 already has an index entry, unlike the earlier unlisted trials.
+    index = json.loads(_dependency("duties/index.json", 256*1024))
+    entries = [(d["territoryType"], d["totalPlayers"], d["file"]) for d in index["duties"] if d["cfc"] == 66]
+    doc = json.loads(_dependency("duties/cfc-66.json", 1024*1024))
+    duty = doc["duty"]
+    if (entries != [(1067, 8, "cfc-66.json")] or _exists("spawns/1067.json")
+            or _exists("spawns/encounters/1067.json") or not _exists("monster-hp-v3.json")
+            or (duty["cfc"], duty["territoryType"], duty["instanceContentRow"], duty["bg"],
+                duty["unlock"]["msqQuest"]["id"], duty["totalPlayers"], duty["levelRequired"],
+                duty["levelSync"], duty["timeLimitMin"]) != (66, 1067, 20011, "f1fa", 66726, 8, 50, 50, 60)):
+        raise ValueError("Invalid Moogle duty or conflicting encounter")
+    result = json.loads(_dependency("duties/result-contracts/66.json", 8192))
+    if ((result["cfc"], result["territory"], result["quest"], result["partySize"],
+         result["clearSequence"]) != (66, 1067, 66726, 8, [7])
+            or result["registered"] is not False or result["finalDeathBinding"] is not None
+            or result["objectives"] != [
+                {"seq": 7, "result": 5010000, "territories": [1067], "acceptsClear": True},
+                {"seq": 8, "result": 5020000, "territories": [152], "acceptsClear": False}]):
+        raise ValueError("Invalid Moogle result contract")
+    actors = {row["base"] for boss in doc["bosses"] for row in boss["bossMod"]["actors"].values()}
+    observed = {(r["bnpcBase"], r["bnpcNameId"]) for r in doc["observedOnlyNames"] if r["rows"] > 0}
+    bases = json.loads(_dependency("bnpc-models-moogle.json", 64*1024))["bases"]
+    digest = hashlib.sha256(json.dumps(bases, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
+    if (any(14620 + i not in actors or (14620 + i, 718 + i) not in observed for i in range(8))
+            or digest != "327e928deeb7dce5e6fd41c1e7ba36e061ab3fcabe308a4f9ef6351071e7b400"):
+        raise ValueError("Unverified Moogle party or model")
+    npc = json.loads(_dependency("npcs/153.json", 1024*1024))
+    if (npc["territory"] != 153 or
+            [(r["enpcBaseId"], r["instanceId"]) for r in npc["npcs"]].count((1007862, 4307834)) != 1):
+        raise ValueError("Missing or ambiguous Moogle report placement")
+
+
+def _check_escort(q, scene, *, crown=False):
+    """The ordinary escort stops at 7 even when the shared tail is installed."""
     trial = q["trial"]
     steps = {step["seq"]: step for step in q["steps"]}
     tail = (7, 8, 255)
@@ -441,17 +509,23 @@ def _check_escort(q, scene):
             or [s["seq"] for s in q["steps"]] != [*range(9), 255]
             or [s["type"] for s in q["steps"]] != ["accept", "talk", "enter-area", "talk", "escort",
                                                        "talk", "interact-eobj", "instance-entry", "instance-entry", "report"]
-            or any(s.get("dutyClearCfcId") is not None or s.get("arrivalTerritory") is not None for s in q["steps"])
-            or any(steps[seq]["scenes"] or steps[seq]["interactions"] for seq in tail)
-            or any(i["sequence"] not in range(7) for i in scene["interactions"])):
+            or q["instances"][0]["levelRequired"] != 50):
         raise ValueError("Invalid escort boundary before CFC 66")
+    if "continuation" in trial:
+        _check_crown_tail(q, scene, steps)
+    elif (crown or any(s.get("dutyClearCfcId") is not None or s.get("arrivalTerritory") is not None for s in q["steps"])
+          or any(steps[seq]["scenes"] or steps[seq]["interactions"] for seq in tail)
+          or any(i["sequence"] not in range(7) for i in scene["interactions"])):
+        raise ValueError("Unreviewed escort continuation")
+    if crown:
+        _check_crown_sources()
     # The three host responses at step four cannot be chained into a win.
     expected = [(0, 1000692, [0, 1], None), (1, 1008275, [2], None), (2, 5000000, [3], None),
                 (3, 1008276, [8], None), (4, 2003347, [9], "arrived"),
                 (4, 2003347, [10], "waiting-or-lost"), (4, 1008276, [17], "retry"),
                 (5, 1008277, [20], None), (6, 2003046, [24, 25], None)]
-    actions = [(s["seq"], i["actorId"], i) for s in q["steps"] for i in s["interactions"]]
-    mapped = [(i["sequence"], i["actor"]["id"], i) for i in scene["interactions"]]
+    actions = [(s["seq"], i["actorId"], i) for s in q["steps"] if s["seq"] < 7 for i in s["interactions"]]
+    mapped = [(i["sequence"], i["actor"]["id"], i) for i in scene["interactions"] if i["sequence"] < 7]
     for rows in (actions, mapped):
         if ([(seq, actor, [a["scene"] for a in row["playPlan"]], row.get("hostBranch"))
              for seq, actor, row in rows] != expected or
@@ -483,7 +557,7 @@ def _check_escort(q, scene):
             (2, "eventrange", 4500856, "UI8AL"), (4, "eobj", 2003347, "UI8AL"),
             (5, "enpc", 1008277, "UI8AL"), (6, "eobj", 2003046, "UI8AL")]):
         raise ValueError("Mismatched escort counters")
-    # The report actor in 153 is metadata only. Bind live interactions to
+    # The optional report actor in 153 is checked separately. Bind the approach to
     # their exact placements in 133 and 152, including the retry at step 4.
     people = [(s["seq"], t["territoryId"], t["enpcBaseId"], t["levelRow"])
               for s in q["steps"] if s["seq"] != 255 for t in s["targetEnpc"]]
@@ -502,7 +576,7 @@ def _check_escort(q, scene):
             raise ValueError(f"Missing or ambiguous escort placement in {zone}")
 
 
-def _check_extension(q, scene):
+def _check_extension(q, scene, *, crown=False):
     qid = q["questId"]
     battles = [(s["seq"], s["questBattleId"]) for s in q["steps"] if s.get("questBattleId")]
     if qid in _FINAL_BATTLES:
@@ -519,7 +593,7 @@ def _check_extension(q, scene):
     if qid in _DAWN_TARGETS:
         _check_dawn(q, scene)
     if qid == 66726:
-        _check_escort(q, scene)
+        _check_escort(q, scene, crown=crown)
     if qid != 66055:
         return
     doc = json.loads(_dependency("duties/cfc-58.json", 1024*1024))
@@ -603,7 +677,7 @@ def _check_recovery_targets(quest, scene):
             raise ValueError(f"Missing 66412 handover at {seq}")
 
 
-def _checked_trials(base, segment, previous):
+def _checked_trials(base, segment, previous, *, crown=False):
     additions = []
     for qid, source in segment:
         trial = f"quests/trial/{qid}.json"
@@ -626,7 +700,8 @@ def _checked_trials(base, segment, previous):
             raise ValueError(f"Broken prerequisite for {qid}")
         duties = [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId")]
         if duties != {66368: [(3, 8)], 66393: [(2, 57)], 66488: [(3, 11)], 66055: [(2, 58)],
-                      69409: [(2, 15)], 70058: [(2, 16), (4, 830)]}.get(qid, []):
+                      69409: [(2, 15)], 70058: [(2, 16), (4, 830)],
+                      66726: [(7, 66)] if qid == 66726 and "continuation" in q["trial"] else []}.get(qid, []):
             raise ValueError(f"Unexpected duty requirement for {qid}")
         expected = ("data/original-client/" + override) if source == "trial-scene" else scene
         if qid in (69410, 69421):
@@ -639,7 +714,7 @@ def _checked_trials(base, segment, previous):
                     or doc["schema"] != "original-client-quest-scenes/1" or not doc["interactions"]):
                 raise ValueError(f"Mismatched scene for {qid}")
         if qid in _EXTENSION_IDS:
-            _check_extension(q, doc)
+            _check_extension(q, doc, crown=crown)
         if qid == 69421:
             _check_thunder(q, doc)
         if qid == 66412:
@@ -651,10 +726,10 @@ def _checked_trials(base, segment, previous):
 def _banquet_trials(base, phase):
     """Check the entire next stage before adding any trial to the requested list."""
     try:
-        additions = _checked_trials(base, _SEGMENTS[phase], 66347)
-        if phase in ("finale", "dawn", "escort"):
+        additions = _checked_trials(base, _SEGMENTS[phase], 66347, crown=phase == "crown")
+        if phase in ("finale", "dawn", "escort", "crown"):
             _check_late_duties(15, 16, 830)
-        if phase in ("dawn", "escort"):
+        if phase in ("dawn", "escort", "crown"):
             _check_dawn_placements()
         _check_bray()
         if phase != "banquet":
@@ -823,15 +898,22 @@ def _arr(env):
                 overlay[_TITAN] = "1"
             if phase in _STAGE_FLAGS:
                 overlay.update(dict.fromkeys(_STAGE_FLAGS[phase], "1"))
-            if phase in ("dawn", "escort"):
+            if phase in ("dawn", "escort", "crown"):
                 required = ("OF_SCENES_NEW", "OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_EVENT_ENEMIES",
                             "OF_QUEST_VARS", "OF_QUEST_VARS_SEED", "OF_QUEST_RANGE", "OF_QUEST_RANGE_FALLBACK")
                 if any(merged.get(key) != "1" for key in required):
                     raise ValueError("Incomplete Dawn route")
-                if phase == "escort" and (merged.get("OF_QUEST_EOBJ") != "1" or
+                if phase in ("escort", "crown") and (merged.get("OF_QUEST_EOBJ") != "1" or
                                           merged.get("OF_QUEST_EOBJ_SPAWN") != "1" or
                                           merged.get("OF_DUTY_WIRE") != "spawnid,acs-late"):
                     raise ValueError("Incomplete escort route or unexpected duty selection")
+                if phase == "crown":
+                    if (merged.get("OF_DUTY") != "1" or merged.get("OF_DUTY_COMBAT") != "1"
+                            or options.get("OF_EXPANSION_TERRAIN", "1") != "1"
+                            or overlay[continuation.IDS].split(",").count("66726") != 1):
+                        raise ValueError("Incomplete Moogle duty selection")
+                    overlay["OF_EXPANSION_TERRAIN"] = "1"
+                    overlay["OF_DUTY_WIRE"] = "spawnid,acs-late,finder,finder-929"
     if not overlay.keys() <= KEYS:
         raise ValueError("Unapproved ARR setting")
     overlay[_LOCK] = "0"
