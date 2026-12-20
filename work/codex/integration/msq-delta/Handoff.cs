@@ -62,6 +62,12 @@ internal static partial class Probe
             void Step(Row q, Evidence ev, int i)
             {
                 var s=q.Steps[i];
+                if(s.Op=="kill")
+                {
+                    var issue=Fight(q,s,q.Steps[i+1].Seq,ev);
+                    Require(issue==null,$"handoff {q.Id}/{s.Seq} combat failed {issue}");
+                    return;
+                }
                 var site=s.Sites.Single();
                 if(s.Departure!=null)
                 {

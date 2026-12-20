@@ -45,6 +45,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     /// <summary>E24: EObj targets of an interact-eobj / wait-at-location / investigate / enter-area step (playable.json "targetEobj", optional;
     /// EObj base ids from the class quest records, client-sheet ToDo Level rows).</summary>
     public IReadOnlyList<int> TargetEobjs { get; init; } = [];
+    internal IReadOnlyList<MsqBatchSite>? BatchEnemies { get; init; }
     public IReadOnlySet<(int Base, int LevelRow)> TargetEobjPlacements { get; init; } = new HashSet<(int, int)>();
 
     /// <summary>E25-B: the step's ToDo quantity (largest Quest-sheet ToDo qty of the step; 0/1 = one objective) and the UI8 counter of that ToDo.

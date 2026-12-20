@@ -80,6 +80,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         CheckPending();
         var challenge = pending;
         Reset();
+        if (action == "kill") return No("batch-stage-blocked");
         if (action == "abandon") return runs.QuestAbandon(op("quest-abandon"),id);
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route)) return No("batch-disabled");
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||

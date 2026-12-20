@@ -11,6 +11,7 @@ from msq_sites import _zone_file, validate_site
 import msq_area_evidence
 import msq_arrival
 import msq_delivery
+import msq_hunt
 import msq_multi
 import msq_dialogue_evidence
 import msq_wait_evidence
@@ -693,6 +694,10 @@ def make_steps(ctx):
         try:
             result.append(_compile(ctx, step, following))
         except _Stop as exc:
+            if str(exc) == "kill" and not any(s["block"] for s in result):
+                hunt = msq_hunt.resolve(ctx, step, following)
+                result.append(hunt or _blocked(step["seq"], "kill"))
+                continue
             if str(exc) == "deliver-item" and not any(s["block"] for s in result):
                 delivery = msq_delivery.resolve(ctx, step, following)
                 result.append(delivery or _blocked(step["seq"], "deliver-item"))

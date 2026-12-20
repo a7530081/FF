@@ -160,6 +160,33 @@ def report(name, folder):
                       (st["op"] == "arrival" or gate["fade"] and len(st["sites"][0]["scenes"]) == 1 and
                        gate["scenes"][0] > st["sites"][0]["scenes"][0]), f"{qid}: invalid departure")
                 steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))
+            if st["op"] == "kill":
+                available = {s["instance"]: s for s in st["sites"]}
+                check(len(available) == len(st["sites"]) > 0 and not st["block"], f"{qid}: invalid encounter")
+                seen = []
+                meters = Counter()
+                while len(steps) < len(progress) and available:
+                    hit = progress[len(steps)]
+                    proof = hit.get("kill")
+                    site = available.pop(hit["instance"], None)
+                    check(site and site["kind"] == "enemy" and proof, f"{qid}: missing field proof")
+                    enemy = site["enemy"]
+                    check(all(proof[k] == enemy[k] for k in ("nameId", "range", "wave", "counter"))
+                          and proof["base"] == site["actor"] and proof["generation"] >= 0
+                          and 0 < proof["deathTick"] <= proof["updateTick"] <= proof["deathTick"] + 1
+                          and proof["monster"].startswith(f'qq{qid}.{st["seq"]}.{site["instance"]}.')
+                          and all(other["enemy"]["wave"] >= enemy["wave"] for other in available.values()
+                                  if other["enemy"]["range"] == enemy["range"]),
+                          f"{qid}: wrong monster, encounter order or tick")
+                    seen.append(site["instance"])
+                    if enemy["counter"]:
+                        meters[enemy["counter"]] += 1
+                    expected = [meters["UI8AL"], meters["UI8BH"] << 4, 0, 0, 0, 0] if available else [0]*6
+                    check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if available else []),
+                          f"{qid}: inconsistent kill progress")
+                    steps.append(dict(st, sites=[site]))
+                steps.extend(dict(st, sites=[site]) for site in available.values())
+                continue
             if len(st["sites"]) <= 1:
                 steps.append(st)
                 continue
@@ -183,6 +210,7 @@ def report(name, folder):
             key = z, site["actor"], instance
             if i < done:
                 hit = progress[i]
+                check(("kill" in hit) == (st["op"] == "kill"), f"{qid}: misplaced field proof")
                 check((hit["seq"], hit["op"], hit["zone"], hit["instance"], hit["scenes"]) ==
                       (st["seq"], st["op"], z, instance, site["scenes"]) and
                       hit["next"] == (steps[i+1]["seq"] if i+1 < len(steps) else None),

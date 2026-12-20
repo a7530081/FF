@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Reimagined.Runs;
 
@@ -94,7 +95,16 @@ public sealed record StoryQuestSpawn(int QuestId, int TodoIndex, long LayoutInst
     int TerritoryId, double X, double Y, double Z, double Yaw, string? ModelPath, string Label)
 {
     public string Key => $"q{QuestId}.{TodoIndex}.{LayoutInstanceId}";
+    /// <summary>Optional Level 49 trigger in world coordinates. The ENEMY layout still determines the monster's home.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public QuestTriggerCenter? TriggerPosition { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public float TriggerRadius { get; init; }
 }
+// SaveStore detaches operation results through JSON. Vector3 has fields rather
+// than properties, which would silently deserialize every center to (0,0,0).
+public readonly record struct QuestTriggerCenter(float X, float Y, float Z);
+
 public sealed record StoryItem(int ItemId, string Name, int Count);
 public sealed record StoryCutscene(string Instruction, int CutsceneId, string? Path);
 public sealed record StoryLine(string Key, string Text);

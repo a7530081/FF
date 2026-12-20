@@ -378,11 +378,18 @@ internal static partial class Probe
                 {
                     var s=q.Steps[i];
                     ev.StoppedAt=s.Seq;
-                    ev.StoppedZone=s.Sites.SingleOrDefault()?.Territory;
+                    ev.StoppedZone=s.Sites.FirstOrDefault()?.Territory;
                     if(s.Op=="blocked")
                     {
                         ev.Blocker="manifest/"+s.Block;
                         return ev;
+                    }
+                    if(s.Op=="kill")
+                    {
+                        Require(i>0 && ev.Accepted && i+1<q.Steps.Length,"field without acceptance or next step");
+                        ev.Blocker=Fight(q,s,q.Steps[i+1].Seq,ev);
+                        if(ev.Blocker!=null) return ev;
+                        continue;
                     }
                     var site=s.Sites.Single();
                     if(i==0)

@@ -203,6 +203,33 @@ def _validate_move(move, seq):
 def validate_stage(source, stage, script, *, verified_delivery=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
+    if stage.get("op") == "kill":
+        sites = stage["sites"]
+        require(set(stage) == fields and stage["block"] == "" and stage["seq"] == seq
+                and 1 <= seq < 255 and source["type"] == "kill"
+                and type(sites) is list and 0 < len(sites) == len(source["kills"]) <= 8,
+                "invalid encounter stage")
+        available = {k["levelRow"]: k for k in source["kills"]}
+        require(len(available) == len(sites), "ambiguous encounter placement")
+        for site in sites:
+            k = available.pop(site.get("instance"), None)
+            require(k and set(site) == {"kind", "actor", "instance", "territory", "position",
+                                        "scenes", "clips", "fade", "enemy"} and site["kind"] == "enemy"
+                    and all(integer(site[key]) for key in ("actor", "instance", "territory"))
+                    and site["actor"] == k["bnpcBaseId"] and site["territory"] == k["territoryId"]
+                    and site["position"] == k["position"] and site["scenes"] == site["clips"] == []
+                    and site["fade"] is False, "invalid encounter placement")
+            e = site["enemy"]
+            require(set(e) == {"nameId", "name", "model", "scale", "yaw", "range", "center", "radius",
+                               "counter", "scene", "wave"} and isinstance(e["name"], str) and e["name"].strip()
+                    and all(integer(e[key]) for key in ("nameId", "model", "range", "scene", "wave"))
+                    and e["counter"] in ("", "UI8AL", "UI8BH") and e["wave"] <= 8
+                    and len(e["center"]) == len(site["position"]) == 3
+                    and all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100000
+                            for v in (*e["center"], *site["position"], e["radius"], e["scale"], e["yaw"]))
+                    and 0 < e["radius"] <= 100 and 0 < e["scale"] <= 10 and abs(e["yaw"]) <= math.tau,
+                    "invalid encounter identity")
+        return
     if "counter" in stage:
         sites = stage["sites"]
         require(set(stage) == fields | {"counter"} and type(sites) is list and
@@ -280,6 +307,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site)
                 and integer(reward, 2, 65535) and (pair or
+                    site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
                     site["scenes"] == [reward - 2, reward - 1, reward] and site["clips"] == [reward - 1]),
                 "invalid report prelude")
         if "eventItem" in site:
@@ -407,6 +435,8 @@ def compile_row(ctx, adapters):
                 candidate = middle.msq_dialogue_evidence.bind_movie_tail(ctx, candidate) or candidate
             if unbound_content(ctx, candidate) == "unbound-clip":
                 candidate = middle.msq_sequence_film.bind_remaining(ctx, candidate) or candidate
+            if unbound_content(ctx, candidate) == "unbound-clip" and candidate[-2]["op"] == "kill":
+                candidate = middle.msq_hunt.bind_report(ctx, candidate) or candidate
             if not unbound_content(ctx, candidate):
                 stages = candidate
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
@@ -424,7 +454,7 @@ def compile_row(ctx, adapters):
     if stages[-1]["sites"] and "heldFrom" in stages[-1]["sites"][0]:
         start = stages[-1]["sites"][0]["heldFrom"]
         require(start in seqs and all(s["op"] not in ("blocked", "deliver") and
-                (s["seq"] < start or ("counter" not in s and "departure" not in s))
+                (s["seq"] < start or ("counter" not in s and "departure" not in s and s["op"] != "kill"))
                 for s in stages), "ambiguous inventory during handover")
     if all(not s["block"] for s in stages):
         reason = unbound_content(ctx, stages)

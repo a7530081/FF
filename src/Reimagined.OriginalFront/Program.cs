@@ -3932,6 +3932,8 @@ public sealed partial class Bridge : IDisposable
             foreach (var death in confirmed)
             {
                 var (kill,spawn) = death;
+                if (dutyInstance==null && spawn.Id.StartsWith("qq",StringComparison.Ordinal) &&
+                    questHost.OnBatchDefeat(CharacterId,death) is {} journal) Emit(journal);
                 if (kill.TerritoryId is 397 or 401 &&
                     ExpansionFieldBridge.Credit(questHost,CharacterId,death,dutyInstance) is {} progress) Emit(progress);
                 using var witness = jobEvents?.Observe(kill, spawn, CharacterId, dutyInstance);

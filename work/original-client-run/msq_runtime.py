@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'ef86c8ae81d0881e8959663f4c9df0ba3200d5abcecd6cd66649e83d23bbece6'
+INDEX_SHA256 = '31047ce749e8e1263bb4d08cb48a48b4637b2ab27f70f8be9f101c76ad0eb69a'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -58,6 +58,32 @@ def _source(path, expected):
     return json.loads(raw.decode('utf-8'))
 
 
+def _validate_hunt(sites):
+    _require(1 <= len(sites) <= 8, 'invalid MSQ encounter size')
+    groups = {}
+    for s in sites:
+        _require(_keys(s, 'kind actor instance territory position scenes clips fade enemy')
+                 and s['kind'] == 'enemy' and s['scenes'] == s['clips'] == [] and s['fade'] is False
+                 and all(_ident(s[k]) for k in ('actor', 'instance', 'territory')) and s['actor'] < 1000000
+                 and _point(s['position']) and s['territory'] == sites[0]['territory'], 'invalid MSQ enemy')
+        e = s['enemy']
+        _require(_keys(e, 'nameId name model scale yaw range center radius counter scene wave')
+                 and all(_ident(e[k]) for k in ('nameId', 'model', 'range', 'scene', 'wave'))
+                 and e['scene'] <= 65535 and e['wave'] <= 8 and _point(e['center'])
+                 and isinstance(e['name'], str) and e['name'].strip() and len(e['name']) <= 128
+                 and e['counter'] in ('', 'UI8AL', 'UI8BH')
+                 and all(abs(v) < 100000 for v in (*e['center'], *s['position']))
+                 and all(type(e[k]) in (int, float) for k in ('scale', 'yaw', 'radius'))
+                 and abs(e['yaw']) <= math.tau and 0 < e['radius'] <= 100 and 0 < e['scale'] <= 10,
+                 'invalid MSQ enemy metadata')
+        groups.setdefault(e['range'], []).append(e)
+    _require(_ids([s['instance'] for s in sites]), 'ambiguous MSQ enemy layout')
+    for group in groups.values():
+        _require(all(v[k] == group[0][k] for k in ('counter', 'scene', 'center', 'radius') for v in group)
+                 and {v['wave'] for v in group} == set(range(1, max(v['wave'] for v in group)+1)),
+                 'invalid MSQ enemy waves')
+
+
 def _validate_stage(qid, stage):
     multi = _keys(stage, 'seq op sites block counter')
     passage = _keys(stage, 'seq op sites block departure')
@@ -66,6 +92,10 @@ def _validate_stage(qid, stage):
              and isinstance(stage['block'], str), 'invalid MSQ stage')
     op, seq, sites = stage['op'], stage['seq'], stage['sites']
     _require(not passage or op in ('arrival', 'talk', 'complete'), 'unexpected MSQ departure')
+    if op == 'kill':
+        _require(not (multi or passage or stage['block']) and 0 < seq < 255, 'invalid MSQ encounter stage')
+        _validate_hunt(sites)
+        return
     if op == 'blocked':
         _require(not multi and stage['block'] and not sites, 'open action on blocked stage')
         return
@@ -172,7 +202,8 @@ def _validate_site(qid, op, site):
                  or op == 'complete' and 'rewardScene' in site and movie, 'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']
-        _require(scenes == [reward-1, reward] and clips in ([], [reward])
+        _require(scenes == [reward-1, reward] and (clips in ([], [reward]) or
+                 'eventItem' not in site and 'prompt' not in site and not site['fade'] and clips == [reward-1])
                  or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
                  and clips == [reward-1], 'invalid MSQ report prelude')
     elif op == 'complete':
@@ -206,7 +237,7 @@ def _validate_row(row):
     if items and 'heldFrom' in items[0]:
         start = items[0]['heldFrom']
         _require(start in seqs and all(st['op'] != 'blocked' and
-                 (st['seq'] < start or 'counter' not in st and 'departure' not in st)
+                 (st['seq'] < start or 'counter' not in st and 'departure' not in st and st['op'] != 'kill')
                  for st in steps), 'ambiguous MSQ possession')
     _require(_keys(pay, 'gil expFactor items optional block')
              and all(type(pay[k]) is int and pay[k] >= 0 for k in ('gil', 'expFactor'))
@@ -253,6 +284,28 @@ def reserved_ids():
     return _reserved(DIRECTORY, INDEX_SHA256) if enabled() else frozenset()
 
 
+@lru_cache(maxsize=1)
+def _hunt_models(directory, digest):
+    # Do not modify the global base table. The same base may have unrelated
+    # ambient names. Only the full territory/base/name triple is projected.
+    result = {}
+    for row in load_manifest(directory).values():
+        for stage in row['steps']:
+            if stage['op'] != 'kill':
+                continue
+            for site in stage['sites']:
+                e = site['enemy']
+                key = site['territory'], site['actor'], e['nameId']
+                model = e['model'], e['scale']
+                _require(result.setdefault(key, model) == model, 'ambiguous MSQ enemy model')
+    return result
+
+
+def hunt_model(territory, base, name):
+    item = _hunt_models(DIRECTORY, INDEX_SHA256).get((territory, base, name)) if enabled() else None
+    return dict(modelChara=item[0], modelType=3, scale=item[1]) if item else {}
+
+
 def _plan(row):
     """Expose this same plan to journal, NPC visibility and the event-object resolver."""
     steps = []
@@ -264,6 +317,9 @@ def _plan(row):
             s['counter'] = st['counter']
         for site in st['sites']:
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
+            if site['kind'] == 'enemy':
+                # Host-only. Never turn a monster into a clickable objective.
+                continue
             if site['kind'] == 'npc':
                 s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
                 if 'eventItem' in site:
@@ -400,6 +456,11 @@ def _valid_slot(slot):
     return type(slot) is int and 0 <= slot < 30
 
 
+def _wave_ready(sites, enemy, seen):
+    return all(s['instance'] in seen for s in sites if s['enemy']['range'] == enemy['range']
+               and s['enemy']['wave'] < enemy['wave'])
+
+
 def _progress(stage, entry, *, reply=False):
     """Return the exact credited instances, or None for inconsistent journal state."""
     values = entry.get('vars')
@@ -412,6 +473,26 @@ def _progress(stage, entry, *, reply=False):
         if not isinstance(counters, dict):
             return None
         held = counters.get('UI8BH', 0)
+    if stage and stage['op'] == 'kill':
+        sites = stage['sites']
+        seen = entry.get('batchSeen', [])
+        if (not _ids(seen) or seen != sorted(seen) or len(seen) >= len(sites)
+                or not set(seen) <= {s['instance'] for s in sites}):
+            return None
+        expected = {}
+        for s in sites:
+            if s['instance'] in seen:
+                enemy = s['enemy']
+                if not _wave_ready(sites, enemy, seen):
+                    return None
+                key = enemy['counter']
+                if key:
+                    expected[key] = expected.get(key, 0) + 1
+        al, bh = expected.get('UI8AL', 0), expected.get('UI8BH', 0)
+        if (type(held) is not int or held != bh or values != [al, bh << 4, 0, 0, 0, 0]
+                or reply and (counters != expected or any(type(v) is not int for v in counters.values()))):
+            return None
+        return tuple(seen)
     seen, packed = (), 0
     if 'batchSeen' in entry:
         seen = entry['batchSeen']
@@ -516,6 +597,30 @@ class MsqRuntime:
         stage = self.stages.get((q, seq))
         return stage if stage and _progress(stage, a) is not None else None
 
+    def hunt_update(self, flow, message, entry):
+        """Only a fresh field death can change an active encounter in the mirror."""
+        q, row = entry.get('quest'), message.get('hunt')
+        if (q not in self or not _ident(row) or message.get('reward') or message.get('cleared')
+                or message.get('completeFlag') or message.get('accepted', True) is not True
+                or message.get('questId', q) != q):
+            return False
+        current = self._current(flow, q)
+        active = flow.mirror.active.get(q)
+        if (not active or not current or current['op'] != 'kill' or not _valid_slot(entry.get('slot'))
+                or entry['slot'] != active['slot'] or not _ident(entry.get('seq'))):
+            return False
+        seen = _progress(current, active)
+        sites = current['sites']
+        site = next((s for s in sites if s['instance'] == row), None)
+        if (not site or flow.table.territory != site['territory'] or row in seen
+                or not _wave_ready(sites, site['enemy'], seen)):
+            return False
+        if len(seen)+1 < len(sites):
+            return (entry['seq'] == current['seq'] and
+                    _progress(current, entry, reply=True) == tuple(sorted((*seen, row))))
+        nxt = self.stages.get((q, flow.plans.next_seq(q, current['seq'])))
+        return bool(nxt and nxt['seq'] == entry['seq'] and _progress(nxt, entry, reply=True) == ())
+
     def _arrival_candidate(self, flow):
         """A level row marks the map. Only the territory selects an entry event."""
         match = None
@@ -547,7 +652,7 @@ class MsqRuntime:
 
     def _site(self, flow, s, stage):
         q, table = s.handler, flow.table
-        if (not stage or stage['op'] == 'blocked' or len(flow.open) != 1 or flow.open.get(q) is not s
+        if (not stage or stage['op'] in ('blocked', 'kill') or len(flow.open) != 1 or flow.open.get(q) is not s
                 or stage['seq'] != s.ctx.get('seq')
                 or s.ctx.get('slot') != flow.mirror.active.get(q, {}).get('slot')):
             return None
@@ -769,6 +874,9 @@ class MsqRuntime:
 
     def matches_reply(self, flow, msg):
         ctx, entry = msg.get('ctx'), msg.get('entry')
+        if 'hunt' in msg:
+            return (msg.get('type') == 'quest-update' and ctx is None and not msg.get('updated')
+                    and isinstance(entry, dict) and self.hunt_update(flow, msg, entry))
         s = next((v for v in flow.open.values() if v.handler in self and v.waiting == 'rules'
                   and v.pending_ctx == ctx), None)
         if not s:

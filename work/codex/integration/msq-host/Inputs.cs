@@ -37,11 +37,16 @@ internal static partial class Probe
         Site? Departure=null);
     sealed record Landing(int Territory, int Pop, float[] Position, float Yaw);
 
-    // Reverse multi-target groups to verify that the manifest is a set, not a required order.
-    // A repeated sequence records a real accepted intermediate operation.
-    static Row Visits(Row q) => q.Steps.All(s=>s.Sites.Length<=1) ? q :
-        q with { Steps=q.Steps.SelectMany(s=>s.Sites.Length<=1 ? new[]{s} :
+    // Reverse multi-contact groups. A field stage stays intact because a single
+    // combat tick may defeat several members of the same wave in any order.
+    static Row Visits(Row q) => q.Steps.All(s=>s.Sites.Length<=1 || s.Op=="kill") ? q :
+        q with { Steps=q.Steps.SelectMany(s=>s.Sites.Length<=1 || s.Op=="kill" ? new[]{s} :
             s.Sites.Reverse().Select(site=>s with {Sites=[site]})).ToArray() };
+    sealed record EnemySpec(int NameId,string Name,int Model,float Scale,float Yaw,int Range,
+        float[] Center,float Radius,string Counter,int Scene,int Wave)
+    {
+        internal Vector3 Origin => new(Center[0],Center[1],Center[2]);
+    }
     sealed record Site(string Kind, int Actor, int Instance, int Territory, float[] Position,
         int[] Scenes, int[] Clips, bool Fade,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -55,7 +60,9 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int RewardScene=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        string? Prompt=null)
+        string? Prompt=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        EnemySpec? Enemy=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
     }
@@ -169,7 +176,8 @@ internal static partial class Probe
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
                     Require(step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 :
-                        step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3}) &&
+                        step.Op=="kill" ? CombatStage(q.Id,step) :
+                        step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3,Enemy:null}) &&
                         (step.Counter==null ? step.Sites.Length==1 : step.Counter is "UI8AL" or "UI8AH" &&
                          step.Op is "talk" or "interact" or "deliver" && step.Sites.Length is >=2 and <=5 &&
                          step.Sites.Select(v=>v.Instance).Distinct().Count()==step.Sites.Length),

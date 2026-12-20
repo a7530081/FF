@@ -11,7 +11,10 @@ using Reimagined.Server;
 internal static partial class Probe
 {
     sealed record Rejection(string Test, int Seq, string Reason, double? Distance);
-    sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet, double WalkMetres=0);
+    sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet,
+        double WalkMetres=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Defeat? Kill=null);
     sealed record Passage(int Seq,string Operation,int From,int To,int Pop,string Message,double FloorOffset);
     sealed class Evidence
     {

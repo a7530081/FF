@@ -200,6 +200,70 @@ class MsqBatchTests(unittest.TestCase):
     def test_pinned_placements_and_actions(self):
         self.assertEqual(self._replay(), Counter(accept=723, talk=1018, interact=57, complete=600, wait=14, arrival=22, deliver=12))
 
+    def test_field_encounters(self):
+        import field_model_lookup
+        model = field_model_lookup.FieldModelLookup()
+        ids = {67157, 67161, 67162, 67164}
+        self.assertEqual(self._replay(only=ids), Counter(accept=4, talk=1, complete=4))
+        total = 0
+        for (q, seq), stage in self.batch.stages.items():
+            if q not in ids or stage['op'] != 'kill':
+                continue
+            sites = stage['sites']
+            for reverse in (False, True):
+                flow = stage_flow(self.plans, placement(400), q, seq)
+                seen = []
+                for site in sorted(sites[::-1] if reverse else sites, key=lambda s: s['enemy']['wave']):
+                    self.assertIs(self.batch._current(flow, q), stage)
+                    row, e = site['instance'], site['enemy']
+                    projected = model.lookup({}, 400, site['actor'], e['nameId'])
+                    self.assertEqual(projected, dict(modelChara=e['model'], modelType=3, scale=e['scale']))
+                    self.assertFalse(model.lookup({}, 400, site['actor'], 3668))
+                    self.assertFalse(model.lookup({site['actor']: {}}, 400, site['actor'], e['nameId']))
+                    self.assertFalse(model.lookup({}, 401, site['actor'], e['nameId']))
+                    seen.append(row)
+                    total += 1
+                    following = len(seen) == len(sites)
+                    after = self.plans.next_seq(q, seq) if following else seq
+                    entry = stage_entry(self.plans, q, after)
+                    if not following:
+                        counts = Counter(s['enemy']['counter'] for s in sites
+                                         if s['instance'] in seen and s['enemy']['counter'])
+                        entry.update(batchSeen=sorted(seen), counters=dict(counts), vars=list(ev.quest_vars(counts)))
+                    message = dict(type='quest-update', hunt=row, entry=entry)
+                    before = dict(flow.mirror.active[q])
+                    for bad in (dict(message, hunt=0), dict(message, reward={1: 1}),
+                                dict(message, entry=dict(entry, vars=[0,0,0,0,0,1]))):
+                        self.assertTrue(flow.on_rules(bad).ignored_reply)
+                        self.assertEqual(before, flow.mirror.active[q])
+                    self.assertFalse(flow.on_rules(message).ignored_reply)
+                    self.assertTrue(flow.on_rules(message).ignored_reply)
+                    self.assertEqual(after, flow.mirror.active[q]['seq'])
+                    # A fresh mirror reconstructed from the server entry must make the same decision.
+                    fresh = stage_flow(self.plans, placement(400), q, after)
+                    fresh.mirror.apply_entry(entry)
+                    self.assertEqual(flow.mirror.active[q], fresh.mirror.active[q])
+                    self.assertIs(self.batch._current(fresh, q), self.batch.stages[q, after])
+        self.assertEqual(total, 34)
+
+    def test_hunt_rejects_skip_and_bad_range(self):
+        stage = self.batch.stages[67157, 1]
+        first, other, last = stage['sites']
+        flow = stage_flow(self.plans, placement(400), 67157, 1)
+        entry = dict(stage_entry(self.plans, 67157, 1), batchSeen=[last['instance']])
+        self.assertTrue(flow.on_rules(dict(type='quest-update', hunt=last['instance'], entry=entry)).ignored_reply)
+        self.assertIsNone(rt._progress(stage, entry))
+        for bad in (dict(first, enemy=dict(first['enemy'], radius=0)), first,
+                    dict(last, enemy=dict(last['enemy'], wave=3)), dict(last, scenes=[1])):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(67157, dict(stage, sites=[first, other, bad]))
+        for q in (67162, 67164):
+            flow, site = self.start(q, 255)
+            click(flow, q, site)
+            skipped = flow.on_scene_return(q, site['rewardScene'], 0, [1, 0, 0, 0])
+            self.assertFalse(skipped.rules)
+            self.assertNotIn(q, flow.mirror.completed)
+
     def test_gate_scene_paths(self):
         ids = {67155, 67169, 67769, 67882, 67886, 68054, 68062, 68504, 68606, 68685, 68717,
                68826, 68835, 69209, 69217, 70207, 70214, 70413, 70454, 70786, 70901, 70906}
@@ -357,6 +421,9 @@ class MsqBatchTests(unittest.TestCase):
         zones, stats = defaultdict(list), Counter()
         for (q, seq), st in self.batch.stages.items():
             if only is not None and q not in only:
+                continue
+            if st['op'] == 'kill':
+                # Verified by host combat and test_field_encounters, never via click().
                 continue
             if st['op'] == 'blocked':
                 self.assertTrue(st['block'])

@@ -56,7 +56,7 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.TryGetValue(character, out var s) || !ReferenceEquals(s.World, expected)) return [];
         var deaths = s.Defeats.Take(character, expected, tick);
-        if (deaths.Length != 0 && s.Territory.Map.TerritoryId is 397 or 401)
+        if (deaths.Length != 0 && (s.Territory.Map.TerritoryId is 397 or 401 || s.QuestTriggers is { ActiveCount: > 0 }))
             MarkExpansionDeaths(s,deaths);
         return deaths;
     }

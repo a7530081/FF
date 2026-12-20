@@ -83,6 +83,12 @@ class FieldModelLookup:
             return {}
         row = _ROWS.get((territory, base, name))
         if row is None:
+            if os.environ.get('OF_MSQ_BATCH') == '1':
+                try:
+                    import msq_runtime
+                    return msq_runtime.hunt_model(territory, base, name)
+                except (ImportError, OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+                    pass
             return {}
         qid, switch, model, kind, equip = row
         flags = (switch, 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS', 'OF_QUEST_VARS')

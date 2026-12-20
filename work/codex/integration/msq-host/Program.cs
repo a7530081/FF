@@ -125,7 +125,7 @@ internal static partial class Probe
         foreach(var (ev,q) in all.Zip(rows.Select(Visits)))
         {
             if(ev.Fault!=null) continue;
-            var actions=q.Steps.SelectMany(s=>s.Departure==null
+            var actions=q.Steps.SelectMany(s=>s.Op=="kill" ? Enumerable.Repeat((s.Seq,s.Op),s.Sites.Length) : s.Departure==null
                 ? new[]{(s.Seq,s.Op)} : new[]{(s.Seq,Op:"depart"),(s.Seq,s.Op)}).ToArray();
             var done=ev.Progress.Count;
             Require(ev.Registered && (ev.Paid==(ev.Blocker==null)) && ev.ClaimReplayRejected==ev.Paid &&
@@ -133,6 +133,8 @@ internal static partial class Probe
                 ev.Refusals.Any(t=>t.Test=="outside-range") && ev.Refusals.Any(t=>t.Test=="missing-prerequisite"))) &&
                 !ev.Seeded.Contains(ev.Id) && ev.Progress.Select(p=>(p.Seq,p.Op)).SequenceEqual(actions.Take(done)) &&
                 ev.Progress.All(p=>p.Op!="depart" || p.Next==p.Seq) &&
+                ev.Progress.All(p=>(p.Op=="kill")==(p.Kill!=null)) &&
+                q.Steps.Where(s=>s.Op=="kill").All(s=>ValidDefeats(s,ev)) &&
                 (ev.Paid ? done==actions.Length : done<actions.Length && ev.StoppedAt==actions[done].Seq),
                 "inconsistent outcome "+ev.Id);
         }

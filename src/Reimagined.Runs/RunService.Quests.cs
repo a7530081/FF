@@ -335,9 +335,10 @@ public sealed partial class RunService
     public List<StoryQuestSpawn> QuestFieldSpawns(Operation operation) => store.Mutate(operation,
         new { kind = "quest-field-spawns", operation.CharacterId }, state =>
     {
-        var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
+        var rules = QRules(); var career = Own(state, operation); var log = LogOf(career); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
         ExpansionField.AddPending(rules.Catalog,log,result);
+        AddBatchHunts(career,result);
         if (log.Active.GetValueOrDefault(66728) is {Seq:>=3 and <=6} trail &&
             rules.Catalog.Find(66728) is {} trailQuest && WhiteTrailReady(trailQuest))
             AddTrailEnemies(WhiteRoute,trail,result);

@@ -332,6 +332,7 @@ public sealed partial class FieldWorlds
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
         public readonly Dictionary<string, Monster> QuestMonsters = new(StringComparer.Ordinal);
+        public QuestSpawnTriggers? QuestTriggers;
         public List<Companion> Companions = [];
         public bool AwaitingDutyParty;
         public DutyRevival Revival;

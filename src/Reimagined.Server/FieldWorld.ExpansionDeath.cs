@@ -1,3 +1,5 @@
+using Reimagined.Runs;
+
 namespace Reimagined.Server;
 
 public sealed partial class FieldWorlds
@@ -33,6 +35,16 @@ public sealed partial class FieldWorlds
         if (kill.TerritoryId != session.Territory.Map.TerritoryId || kill.MonsterId != spawn.Id ||
             kill.BNpcNameId != spawn.BNpcNameId || kill.Level != spawn.Level || kill.Name != spawn.Name ||
             kill.Generation < 0 || kill.Tick <= 0) return false;
+
+        // A trigger binds the exact host-created actor for the life of its quest step.
+        // Check both on issue and on consumption. Never accept a retired placement.
+        if (session.QuestTriggers is { } triggers && triggers.Placed.TryGetValue(spawn, out var active))
+            return active.Original && session.Battle is null && session.Territory.Map.Kind == "field" &&
+                session.ById.TryGetValue(spawn.Id, out var placed) && ReferenceEquals(active.Actor, placed) &&
+                ReferenceEquals(placed.Spawn, spawn) && placed.QuestKey is { } key &&
+                session.QuestMonsters.TryGetValue(key, out var current) && ReferenceEquals(current, placed) &&
+                placed.Generation == kill.Generation && placed.State == MonsterState.Dead && placed.Health == 0;
+
         bool supply = kill.TerritoryId == 397 && IsConfirmedSupplyDeath(death);
         bool patrol = kill.TerritoryId == 401 && spawn.BNpcBaseId is 4380 or 4381 or 4382 &&
             spawn.GroupId == "quest.67128" && spawn.Id.StartsWith("qq67128.2.",StringComparison.Ordinal);
@@ -53,6 +65,15 @@ public sealed partial class FieldWorlds
             if (ExpansionCandidate(visit,death))
                 deaths[i] = new FieldDeath(death,new ExpansionClaim(this,visit,death));
         }
+    }
+
+    internal static QuestOutcome? TakeBatchDefeat(RunService runs, Operation op, FieldDeath death, int id, int seq, int row)
+    {
+        var (kill,spawn)=death;
+        if (spawn.InstanceId!=row || spawn.GroupId!=$"quest.{id}" ||
+            !spawn.Id.StartsWith($"qq{id}.{seq}.{row}.",StringComparison.Ordinal) ||
+            !TryTakeExpansionDeath(op.CharacterId,death,out var receipt)) return null;
+        return runs.BatchDefeat(op,id,seq,kill.TerritoryId,row,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level,receipt);
     }
 
     // Copies of a genuine value share the one-use claim. Rebuilding a value from the two

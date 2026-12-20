@@ -154,7 +154,7 @@ public sealed partial class RunService
                 return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
             });
         }
-        if (step is not { Block:"", Sites.Count:>0 } || step.Op != action)
+        if (action == "kill" || step is not { Block:"", Sites.Count:>0 } || step.Op != action)
             return Refuse(action,id,"batch-stage-blocked");
         if (step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site)
             return Refuse(action,id,"batch-wrong-target");

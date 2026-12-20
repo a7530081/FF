@@ -2505,11 +2505,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     public void RefreshSpawns()
     {
-        if ((!EventEnemiesOn && !ExpansionPatrol) || setQuestSpawns is null) return;
+        if ((!EventEnemiesOn && !ExpansionPatrol && Batch==null) || setQuestSpawns is null) return;
         try
         {
             var rows = runs.QuestFieldSpawns(op("quest-field-spawns"));
-            if (!EventEnemiesOn) rows.RemoveAll(row=>row.QuestId!=67128);
+            if (!EventEnemiesOn) rows.RemoveAll(row=>row.QuestId!=67128 &&
+                !(row.TriggerPosition.HasValue && Batch?.Contains(row.QuestId)==true));
             setQuestSpawns(JobEvents?.Filter(rows) ?? rows);
         }
         catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
@@ -3269,6 +3270,22 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return null;
     }
 
+    internal object? OnBatchDefeat(string characterId, Reimagined.Server.FieldWorlds.FieldDeath death)
+    {
+        if (Batch==null || CurrentTerritory?.Invoke()!=death.Kill.TerritoryId ||
+            !TryEventIdentity(death.Spawn.Id,out int id,out int seq,out int row) || !Batch.Contains(id)) return null;
+        try
+        {
+            var operation=op("batch-defeat");
+            if (operation.CharacterId!=characterId ||
+                Reimagined.Server.FieldWorlds.TakeBatchDefeat(runs,operation,death,id,seq,row)
+                    is not {Accepted:true,Entry:{} e}) return null;
+            RefreshSpawns();
+            return new { type="quest-update", hunt=row, entry=Entry(e) };
+        }
+        catch (Exception ex) { say("quests: batch defeat failed: " + Code(ex)); return null; }
+    }
+
     internal object? OnExpansionDefeat(string characterId,int zone,long row,int basis,int name,Func<string?> take)
     {
         if (CurrentTerritory?.Invoke()!=zone || ExpansionGate==null ||
@@ -3307,7 +3324,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             foreach (var e in entries) res.Add(new { type = "quest-update", entry = Entry(e) });
         }
         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
-        if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row) && quest!=67128)
+        if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row) && quest!=67128 && Batch?.Contains(quest)!=true)
         {
             try
             {
