@@ -43,7 +43,7 @@ internal static class Reinforcements
         }
     }
 
-    public static void Check(string root, string file, RunService runs, Career career, FieldWorlds fields, List<FieldSpawn> spawns)
+    public static void Check(string root, string file, RunService runs, Career career, FieldWorlds fields, List<FieldSpawn> spawns, Action<string> selectSeed)
     {
         CheckSource(file);
         using var data = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "data/original-client/duties/director-4.json")));
@@ -345,5 +345,141 @@ internal static class Reinforcements
         Need(Credit(Denn) == 1 && Guards.All(Hidden) && Guards.Sum(Credit) == 1 &&
             !Guards.Any(Fighting) && Wave(Guards) == 0, "no additions or rewards after clear");
         Console.WriteLine("PASS guard subset, duplicate, rearm, one credit per site, reset and clear");
+
+        // Probe every normal, immediately present placement from open ground.
+        // No player target, attack, relative movement injection, or companion.
+        // The first server tick also includes the ordinary link-group rules.
+        var notices = typeof(FieldWorlds).GetMethod("Notices", Flags)!;
+        var naturalRows = roster.RootElement.GetProperty("ambient").EnumerateArray()
+            .SelectMany(g => g.GetProperty("points").EnumerateArray())
+            .Where(p => p.GetProperty("nonpopRaw").GetInt32()==0 &&
+                p.GetProperty("aggroRaw").GetProperty("activeType").GetInt32()==0)
+            .Select(p => (Id:p.GetProperty("instanceId").GetInt64(),
+                Sense:p.GetProperty("aggroRaw").GetProperty("sense")[0].GetInt32(),
+                Group:p.GetProperty("linkRaw").GetProperty("linkGroup").GetInt32()))
+            .OrderBy(r=>r.Id).ToArray();
+        Need(naturalRows.Length==59 && naturalRows.Select(r=>r.Id).Distinct().Count()==59 &&
+            !held.Intersect(naturalRows.Select(r=>r.Id)).Any(), "review ordinary population");
+
+        Vector3? OpenFloor(FieldSpawn mob, float r, int angle)
+        {
+            double facing = mob.Facing + angle * Math.PI / 180;
+            var delta = new Vector3((float)Math.Sin(facing), 0, (float)Math.Cos(facing)) * r;
+            var a = mob.Home;
+            if (FieldTerritory.Stand(collision, a + delta, 2, 3) is not {} b ||
+                Math.Abs(b.X - a.X - delta.X) > .01f || Math.Abs(b.Z - a.Z - delta.Z) > .01f ||
+                !collision.World.HasLineOfSight(a + eye, b + eye)) return null;
+            var reach = collision.Mover.Move(a, b - a);
+            if (reach.Blocked || reach.Dropped || !reach.Grounded || Vector3.Distance(reach.Position, b) > .45f)
+                return null;
+            return b;
+        }
+
+        (Vector3? Feet, string Mode) Approach(FieldSpawn mob)
+        {
+            // Search the ordinary alert volume first. If the starting facing has
+            // no open route, measure short-range perception as a separate case.
+            var side = Enumerable.Range(0, 37).SelectMany(i => i == 0 || i == 36 ? new[] {i*5} : new[] {i*5, -i*5}).ToArray();
+            double radius = (mob.Aggro == "vision" ? mob.SightRange : mob.HearingRange) *
+                FieldWorlds.DetectionScale(19, mob.Level, fields.LevelSync[1036]);
+            foreach (float r in new[] {5.5f,4f,3f,2.3f,1.75f,6.5f,6f,5f,4.5f,3.75f,3.5f,3.25f,2.75f,2.5f,2f,1.6f,1.4f,1.2f,1f})
+            foreach (int angle in side)
+            {
+                if (r > radius || (mob.Aggro == "vision" && r > 1.5 && Math.Abs(angle) > FieldWorlds.VisionHalfAngleDegrees)) continue;
+                if (OpenFloor(mob, r, angle) is {} b)
+                    return (b, r <= 1.5 ? "contact" : "range");
+            }
+            return (null, "blocked");
+        }
+
+        (object Local, object Monster) Observe(long id, Vector3 feet, string? mode = "1")
+        {
+            Start(feet, mode);
+            var local = ((IDictionary)typeof(FieldWorlds).GetField("sessions", Flags)!.GetValue(fields)!)[player]!;
+            var monster = ((IDictionary)local.GetType().GetField("ById", Flags)!.GetValue(local)!)[Key(id)]!;
+            local.GetType().GetField("Level", Flags)!.SetValue(local, 19);
+            local.GetType().GetField("LevelReadAt", Flags)!.SetValue(local, local.GetType().GetField("Ticks", Flags)!.GetValue(local));
+            Need(fields.LevelSync[1036] == 18 && combat.EnemyCount == 0 && !Hidden(id), "initial state " + id);
+            return (local, monster);
+        }
+        int noticed=0, triggered=0, attacks=0, contact=0;
+        var failed=new List<string>();
+        var activeGroups = new HashSet<int>();
+        foreach (var row in naturalRows)
+        {
+            var id=row.Id;
+            var spawn=spawns.SingleOrDefault(f=>f.InstanceId==id);
+            if (spawn is null) { failed.Add($"missing {id}"); continue; }
+            Need((row.Sense,spawn.Aggro) is (1,"vision") or (2,"hearing") or (3,"presence"),
+                "unexpected sensor "+id);
+            var test=Approach(spawn);
+            if (test.Feet is not {} probePoint) { failed.Add($"no clear approach {id} {spawn.Home}"); continue; }
+            if (test.Mode=="contact") contact++;
+            var (local, monster) = Observe(id, probePoint);
+            bool direct=(bool)notices.Invoke(fields,[local,monster,tick+1])!;
+            fields.Tick(++tick);
+            bool attacked=Fighting(id);
+            if (direct) noticed++;
+            if (attacked) triggered++;
+            Console.WriteLine($"approach {id} group={row.Group} level={spawn.Level} {spawn.Aggro} mode={test.Mode} at={probePoint} direct={direct} engaged={attacked}");
+            if (!direct || !attacked) { failed.Add($"notice {id} {direct}/{attacked}"); continue; }
+            try
+            {
+                ProofOfHit([id],20);
+                attacks++;
+                if (row.Group is 150 or 153 or 156 or 158 or 159 or 161 or 162 or 163 or 164 or >=200 and <=204)
+                    activeGroups.Add(row.Group);
+            }
+            catch (InvalidDataException e) { failed.Add($"attack {id} {e.Message}"); }
+        }
+        foreach(var issue in failed) Console.WriteLine("OPEN "+issue);
+        Console.WriteLine($"Natural approach: {naturalRows.Length} rows {noticed} own sensing {triggered} engaged {attacks} inflicted damage, covering {activeGroups.Count} linked groups, {contact} near-contact");
+        Need(failed.Count==0 && activeGroups.Count==14 && attacks==59 && contact<=4,
+            $"review approach results: {failed.Count} unresolved and {contact} near-contact");
+
+        // These are reproducible patrol directions, not samples of the rate
+        // of detection. Use the same observer position before and after a turn.
+        void CheckTurn(long id, int angle, int seed, string? mode = "1")
+        {
+            var spawn = spawns.Single(f => f.InstanceId == id);
+            Need(spawn.Aggro == "vision" && spawn.WanderRange > 0, "patrol " + id);
+            var feet = OpenFloor(spawn, 3, angle) ?? throw new InvalidDataException("patrol floor " + id);
+            selectSeed($"{id:x6}{(angle+180):x3}3{seed:x2}");
+            var (local, monster) = Observe(id, feet, mode);
+            bool Seen() => (bool)notices.Invoke(fields, [local, monster, tick])!;
+            Vector3 Position() => (Vector3)monster.GetType().GetField("Position", Flags)!.GetValue(monster)!;
+            Need(!Seen(), "inside initial cone " + id);
+            fields.Tick(++tick); // Choose a roam goal. No movement yet.
+            var from = Position();
+            Need(!Fighting(id) && !Seen() && from == spawn.Home, "early alert " + id);
+            fields.Tick(++tick);
+            var now = Position();
+            var range = new Vector2(now.X - feet.X, now.Z - feet.Z).Length();
+            Need(Vector3.DistanceSquared(from, now) > .000001f && range is > 2.9f and < 3.1f &&
+                 Seen() && Fighting(id), "no alert after a step " + id);
+            Console.WriteLine($"PASS patrol turn {id} seed={seed} angle={angle} range={range:F2}m assist={mode == "1"}");
+            ProofOfHit([id], 20);
+        }
+
+        // In group 156 the dog reaches the sight patrol first via Assist.
+        // Confirm that both hit. Then isolate the turn by disabling Assist
+        // for one new session on the already loaded territory.
+        var paired = spawns.Single(f => f.InstanceId == 4106354);
+        var sideFeet = OpenFloor(paired, 3, 120) ?? throw new InvalidDataException("pair floor");
+        selectSeed("000000f56001");
+        var (pairSession, lookout) = Observe(4106354, sideFeet);
+        var pairMobs = (IDictionary)pairSession.GetType().GetField("ById", Flags)!.GetValue(pairSession)!;
+        var dog = pairMobs[Key(4106641)]!;
+        bool Detects(object member) => (bool)notices.Invoke(fields, [pairSession, member, tick + 1])!;
+        Need(!Detects(lookout) && Detects(dog), "expected the dog to notice first");
+        fields.Tick(++tick);
+        Need(!Detects(lookout) && Fighting(4106354) && Fighting(4106641), "missing group response");
+        Console.WriteLine("PASS patrol pair 4106641 noticed, 4106354 assisted at 3m");
+        ProofOfHit([4106354, 4106641], 20);
+
+        CheckTurn(3978783, 60, 1);
+        CheckTurn(3978792, 90, 5);
+        CheckTurn(4056188, 90, 11);
+        CheckTurn(4106354, 120, 2, null);
     }
 }

@@ -117,14 +117,21 @@ var skills=JobData.LoadManifest(Path.Combine(root,"data/jobs"));
 using var runs=new RunService(skills,Path.Combine(scratch,"fixture.json"),CombatCapabilities.Supports);
 var career=runs.CreateCharacter(new Operation("fixture","owner","test"),"THM","測試").Career;
 var travel=new FieldTravel([],new RideBook([],0),"",[],FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+int visit = 0;
+var turnSeeds = new Queue<string>();
 var world=new FieldWorlds(catalog,runs,skills,travel,new Dictionary<string,EquipmentDefinition>(),[],id=>id==1036?file:null)
-    { ClientLoadingHold=false,EngageSameGround=true };
+{
+    ClientLoadingHold = false,
+    EngageSameGround = true,
+    NonceSource = () => turnSeeds.TryDequeue(out var seed) ? seed : (++visit).ToString("x12")
+};
 world.LevelSync[1036]=18;
 world.EnterAt(career,1036,chosen[0].Home,0,1);
 var flags=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
 object Get(object o,string key)=>o.GetType().GetField(key,flags)!.GetValue(o)!;
 void Put(object o,string key,object value)=>o.GetType().GetField(key,flags)!.SetValue(o,value);
 var s=((IDictionary)Get(world,"sessions"))[career.CharacterId]!;
+SlideHeading.Check(world,career.CharacterId);
 var notices=typeof(FieldWorlds).GetMethod("Notices",flags)!;
 int behind=0,wall=0,vertical=0,inside=0,outside=0;
 foreach(var spawn in chosen)
@@ -200,7 +207,12 @@ void CheckObservation(long id, Vector3 lastMove, double facing, Vector3 player,
     try
     {
         bool before=Test(off.Single(x=>x.InstanceId==id)), after=Test(original);
-        Console.WriteLine($"isolation {id} distance={Vector3.Distance(lastMove,player):F2} default={before} probe={after}");
+        var d = player - lastMove;
+        var range = new Vector2(d.X, d.Z).Length();
+        var angleOffset = Math.Abs(Math.IEEERemainder(Math.Atan2(d.X, d.Z) - facing, Math.Tau)) * 180 / Math.PI;
+        var radius = (original.Aggro == "vision" ? original.SightRange : original.HearingRange) *
+                     FieldWorlds.DetectionScale(18, original.Level, 18);
+        Console.WriteLine($"isolation {id} {original.Aggro} planar={range:F3} radius={radius:F2} offset={angleOffset:F2}deg default={before} probe={after}");
         Need(before==expectedBefore && after==expectedAfter,"unexpected sample "+id);
     }
     finally
@@ -221,5 +233,6 @@ world.Tick(2);
 var first=((IDictionary)Get(s,"ById"))[chosen[0].Id]!;
 Need(Get(first,"State").ToString()=="Engaged","idle monster did not initiate combat");
 Console.WriteLine("PASS offline-only Sastasha presence and unprompted engagement");
-Reinforcements.Check(root, file, runs, career, world, on);
+Reinforcements.Check(root, file, runs, career, world, on, turnSeeds.Enqueue);
+Need(turnSeeds.Count == 0, "unused patrol seed");
 }

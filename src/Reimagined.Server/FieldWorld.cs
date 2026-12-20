@@ -1567,7 +1567,9 @@ public sealed partial class FieldWorlds
         var moved = mover.Move(m.Position, new Vector3(dx / distance * step, 0, dz / distance * step));
         var progressed = MathF.Abs(moved.Position.X - m.Position.X) + MathF.Abs(moved.Position.Z - m.Position.Z) > 1e-5f;
         if (!progressed) { m.Moving = false; return true; }
-        m.Facing = Math.Atan2(dx, dz);
+        // Collision can slide a patrol along a wall. Notices uses this heading
+        // on the same tick, so face the displacement just as in combat movement.
+        m.Facing = Math.Atan2(moved.Position.X - m.Position.X, moved.Position.Z - m.Position.Z);
         m.Position = moved.Position;
         m.Moving = true;
         return false;
