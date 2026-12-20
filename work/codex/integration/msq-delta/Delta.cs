@@ -127,6 +127,7 @@ internal static partial class Probe
                     "senses"=>Senses(stage,catalog),
                     "fieldactions"=>FieldActions(stage),
                     "landing"=>LandingTerrain(stage,catalog,args[3]),
+                    "rewardgear"=>RewardGear(stage,catalog),
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
                     "rubydive"=>RubyDive(stage,catalog),

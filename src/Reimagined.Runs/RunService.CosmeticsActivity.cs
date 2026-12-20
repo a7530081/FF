@@ -53,7 +53,7 @@ public sealed class CosmeticsCatalog
     {
         var directory = Path.Combine(project, "data/original-client");
         using var equipment = JsonDocument.Parse(Read(Path.Combine(directory, "e27-sys-glamour/glamour-items.json"),
-            "f61f2650051335bced8521d9f8919b2d03e43b2ef16b48b1718a1339573a483e"));
+            "e5281d559f6c09b9f9fed30f1f7365b918b8b1b0bb8712716973753b923af20e"));
         using var palette = JsonDocument.Parse(Read(Path.Combine(directory, "e27-open-dye/dye-table.json"),
             "09a068a4adbc48dd6491e7178b2b6150bb0f385c1020bf5b60106a7785dc0f43"));
         using var evidence = JsonDocument.Parse(Read(Path.Combine(directory, "e27-open-glamour/glamour-dossier.json"),

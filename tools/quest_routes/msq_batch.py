@@ -358,7 +358,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                  len(site["scenes"]) == 1 and contact["scenes"][0] > site["scenes"][0] and
                  (((contact["fade"] is True or op == "talk" and contact["fade"] is False
                      and contact["scenes"][0] >= site["scenes"][0] + 2) and "move" not in site) or
-                  (contact["scenes"][0] == site["scenes"][0] + 1 and site["clips"] == site["scenes"] and
+                  (contact["scenes"][0] == site["scenes"][0] + 1 and
+                   (site["clips"] == site["scenes"] or op == "talk" and verified_contact == stage and
+                    site["fade"] and not site["clips"]) and
                    (op == "complete" and "move" not in site or op == "talk" and
                     site.get("move", {}).get("territory") == contact["territory"])))),
                 "invalid departure contact")
@@ -381,7 +383,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 or (op == "wait" and normal and site.get("eventAction") == 12 and site["fade"] and
                     len(order) in (2, 3) and order == sorted(order) and site["clips"] in ([], order[-1:]))
                 or (op == "complete" and normal and "rewardScene" in site and
-                    (movie or site["fade"] and "move" in site and len(order) == 3 and site["clips"] == order[1:2])),
+                    (movie or site["fade"] and ("move" in site or verified_contact == stage) and len(order) == 3 and site["clips"] == order[1:2])),
                 "invalid prompt and movie")
     if "rewardScene" in site:
         fields.add("rewardScene")
@@ -558,7 +560,8 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_rescue_wait.bind(ctx, candidate) or candidate
         candidate = middle.msq_sight.resolve(ctx, candidate) or candidate
         reviewed = (middle.msq_item_select.bind(ctx, stages) or middle.msq_hunt_sequence.bind(ctx, stages)
-                    or middle.msq_scene_routes.bind(ctx, candidate))
+                    or middle.msq_reviewed_passages.bind(ctx, stages) or middle.msq_reviewed_contacts.bind(ctx, stages)
+                    or middle.msq_courier_film.bind(ctx, stages) or middle.msq_scene_routes.bind(ctx, candidate))
         if reviewed is not None:
             candidate = reviewed
         # Keep the hunt, its optional opening and its inventory-aware

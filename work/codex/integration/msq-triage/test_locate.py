@@ -56,11 +56,14 @@ class Locator(unittest.TestCase):
 
     @unittest.skipUnless((m.ROOT / m.directory(m.DEFAULT) / "baseline.json").is_file(), "archived host evidence absent")
     def test_receipts(self):
-        trade = m.locate(67774, requested=255)
-        self.assertEqual((trade["lastSuccess"]["seq"], trade["sequence"], trade["source"]), (3, 4, "manifest"))
+        letter = m.locate(67774, requested=255)
+        self.assertTrue(letter["paid"] and letter["requestedCompleted"])
+        self.assertEqual(letter["lastSuccess"]["seq"], 255)
+        trade = m.locate(68825, requested=255)
+        self.assertEqual((trade["lastSuccess"]["seq"], trade["sequence"], trade["source"]), (1, 2, "manifest"))
         self.assertFalse(trade["requestedCompleted"])
         self.assertIsNone(trade["hostCode"])
-        self.assertIn(2001945, trade["eventItems"])
+        self.assertEqual(trade["eventItems"], [2002576, 2002577])
         self.assertIn("msq_steps.py:", trade["refusalSite"])
         water = m.locate(68023)
         self.assertEqual((water["source"], water["sites"][0]["territory"]), ("placement", 613))

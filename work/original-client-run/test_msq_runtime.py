@@ -212,8 +212,16 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1076, interact=68, complete=617, wait=47, arrival=25, deliver=13))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1078, interact=69, complete=622, wait=48, arrival=25, deliver=14))
 
+
+    def test_gear_deliveries(self):
+        ids = {67773, 67774, 67775, 67776, 68864, 70282}
+        self.assertEqual(self._replay(only=ids), Counter(
+            accept=6, talk=15, interact=1, wait=1, deliver=1, complete=6))
+        self.assertEqual({(q, seq) for (q, seq), st in self.batch.stages.items()
+                          if q in ids and st['op'] == 'blocked'},
+                         {(67775, 2), (67775, 3), (70282, 1), (70282, 2), (70282, 5)})
     def test_rescue_purchase_and_event_object_reports(self):
         ids = {65965, 67204, 68074, 68821, 68828, 68851, 69143, 69156, 69600, 70446}
         self.assertEqual(self._replay(only=ids), Counter(accept=10, talk=11, interact=2, complete=10, wait=13))
@@ -439,7 +447,7 @@ class MsqBatchTests(unittest.TestCase):
         # remain blocked upstream. A single-stage replay cannot prove payout.
         ids = {65957, 67154, 67177, 67775, 67777, 67887, 67995, 68016,
                68498, 68558, 68612, 68684, 69602, 70134}
-        self.assertEqual(self._replay(only=ids), Counter(accept=14, talk=20, complete=12, wait=7))
+        self.assertEqual(self._replay(only=ids), Counter(accept=14, talk=20, complete=13, wait=7))
         self._guide_checks(((67177, 255), (68684, 3)))
 
     def test_timed_site_cannot_be_swapped(self):

@@ -46,6 +46,9 @@ import msq_sight
 import msq_scene_routes
 import msq_item_select
 import msq_hunt_sequence
+import msq_reviewed_contacts
+import msq_reviewed_passages
+import msq_courier_film
 
 
 def recover_single(ctx, stages):

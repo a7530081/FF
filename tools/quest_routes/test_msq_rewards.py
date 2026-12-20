@@ -214,8 +214,10 @@ class RewardChecks(unittest.TestCase):
                     "gil": gil, "expFactor": factor, "items": [], "optional": expected, "block": ""})
                 del c["items"][ids[0]]
                 self.blocked(c, "reward-item-unavailable")
-        # 67775 has the verified emote but lacks four selectable weapons.
-        self.blocked(fixture(67775), "reward-item-unavailable")
+        c = fixture(67775)
+        self.assertFalse(make_rewards(c)["block"])
+        del c["items"][make_rewards(c)["optional"][0]["id"]]
+        self.blocked(c, "reward-item-unavailable")
 
     def test_emote_requires_exact_route_and_both_views(self):
         c = fixture(68498)
@@ -291,9 +293,17 @@ class RewardChecks(unittest.TestCase):
             self.blocked(c)
 
     def test_missing_optional_rewards_are_never_skipped(self):
-        for qid in (67773, 67774, 67776, 70282):
-            with self.subTest(qid=qid):
-                self.blocked(fixture(qid), "reward-item-unavailable")
+        for qid in (67773, 67774, 67775, 67776, 70282):
+            c = fixture(qid)
+            expected = c["story"]["rewards"]["optionalItems"]
+            self.assertEqual(len(expected), 5)
+            self.assertEqual(make_rewards(c)["optional"], [
+                dict(id=t["itemId"], count=t["count"], hq=t["hq"]) for t in expected])
+            for option in expected:
+                item = option["itemId"]
+                with self.subTest(qid=qid, item=item):
+                    self.blocked(dict(c, items={k: v for k, v in c["items"].items() if k != item}),
+                                 "reward-item-unavailable")
 
     def test_metadata_is_not_a_paid_reward(self):
         self.blocked(fixture(67133), "reward-otherReward")

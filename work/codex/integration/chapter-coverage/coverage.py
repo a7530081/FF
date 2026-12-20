@@ -222,6 +222,11 @@ def report(name, folder):
                 gate = st["departure"]
                 to = st["sites"][0]
                 gap = gate["scenes"][0] - to["scenes"][0]
+                fade_return = (qid == 67774 and st["op"] == "talk" and to["fade"] and not to["clips"]
+                               and to["scenes"] == [4] and to["actor"] == 1013183 and to["instance"] == 5861241
+                               and to["territory"] == 428 and to.get("move", {}).get("pop") == 5827491
+                               and gate["actor"] == 1011223 and gate["instance"] == 5820725
+                               and gate["territory"] == 418 and gate["move"]["pop"] == 5821838)
                 check(st["op"] in ("arrival", "talk", "complete") and len(st["sites"]) == 1 and
                       gate["kind"] == "npc" and len(gate["scenes"]) == 1 and not gate["clips"] and
                       gate["move"]["territory"] == st["sites"][0]["territory"] != gate["territory"] and
@@ -233,7 +238,7 @@ def report(name, folder):
                        and to["clips"] == to["scenes"][:1] and to["move"]["territory"] == gate["territory"]
                        or len(to["scenes"]) == 1 and gap > 0 and
                        ("move" not in to and (gate["fade"] or st["op"] == "talk" and gap >= 2)
-                        or gap == 1 and to["clips"] == to["scenes"] and
+                        or gap == 1 and (to["clips"] == to["scenes"] or fade_return) and
                         (st["op"] == "complete" and "move" not in to or st["op"] == "talk" and
                          to.get("move", {}).get("territory") == gate["territory"]))), f"{qid}: invalid departure")
                 steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))

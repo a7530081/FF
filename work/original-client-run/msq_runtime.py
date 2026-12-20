@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'df10984d45763d995af68e987fec42ef9f1a8c440401d63bfde20a4be546efa7'
+INDEX_SHA256 = '42054315a01632dbef347330e1cc0f8f86fb9d869276ded57cec0512075695e5'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -235,7 +235,11 @@ def _validate_stage(qid, stage):
                      and arrival.get('move', {}).get('territory') == departure['territory'] or
                      len(arrival['scenes']) == 1 and gap > 0 and (
                      'move' not in arrival and (departure['fade'] or op == 'talk' and gap >= 2)
-                     or gap == 1 and arrival['clips'] == arrival['scenes'] and (
+                     or gap == 1 and (arrival['clips'] == arrival['scenes'] or
+                         qid == 67774 and op == 'talk' and arrival['fade'] and not arrival['clips']
+                         and arrival['instance'] == 5861241 and arrival['scenes'] == [4]
+                         and departure['instance'] == 5820725 and departure['move']['pop'] == 5821838
+                         and arrival.get('move', {}).get('pop') == 5827491) and (
                          op == 'complete' and 'move' not in arrival or op == 'talk' and
                          arrival.get('move', {}).get('territory') == departure['territory'])),
                      'invalid MSQ return trip')
@@ -379,7 +383,8 @@ def _validate_site(qid, op, site, departure=None):
                       scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
                  or op == 'wait' and site['eventAction'] == 12 and site['fade'] and len(scenes) in (2, 3)
                  and scenes == sorted(scenes) and clips in ([], scenes[-1:])
-                 or op == 'complete' and 'rewardScene' in site and (movie or travel and clips == scenes[1:2]),
+                 or op == 'complete' and 'rewardScene' in site and (movie or site['fade'] and
+                     scenes == list(range(scenes[0], scenes[0]+3)) and clips == scenes[1:2]),
                  'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']

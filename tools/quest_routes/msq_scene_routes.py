@@ -142,10 +142,48 @@ def _bind(ctx, route):
     return out
 
 
+def _festival(ctx, route):
+    # The receiver and the opening question share a speaker. The parallel
+    # order-only NPC assignments for 25/26 disagree with the target and text.
+    _need(landing._digest([ctx[k] for k in ("raw", "story", "definition", "dispatch")] + [route]) ==
+          "b58ffed30189ab1f26efac9db99d18469757b0a27fe697816eff3b588df2ad4c")
+    calls = {s["scene"]: s["steps"] for s in ctx["raw"]["scenes"]}
+    offer, = route[0]["sites"]
+    report, = route[-1]["sites"]
+    following, = route[1]["sites"]
+    who, = ctx["definition"]["steps"][-1]["targetEnpc"]
+    _need((who["enpcBaseId"], who["levelRow"], who["territoryId"]) ==
+          (report["actor"], report["instance"], report["territory"]) == (1016590, 6185329, 397))
+    for scene in (25, 27):
+        _need({v["speaker"] for v in calls[scene] if v["method"] == "Talk"} == {who["name"]})
+    _need([v["condition"] for v in calls[25] if v["method"] == "CancelEventScene"] == ["not ret#4 == 1"]
+          and calls[25][4]["method"] == "Menu"
+          and [v["cutsceneIds"] for v in calls[26] if v["method"] == "PlayCutScene"] == [[1170], [1153]]
+          and [v["method"] for v in calls[27] if v["method"].startswith("Quest")] ==
+          ["QuestReward", "QuestCompleted"])
+    # The only player landing is at the next NPC after the introduction,
+    # not the two LOC_MARKERs used for actors during the final celebration.
+    (pop, r), = landing.review_pops(ctx).items()
+    zone, anchor, layer, pos, yaw = r["pin"]
+    _need((zone, anchor, layer) == (418, 6197372, "QST_HeaVnc110")
+          and r["terrain"][-1] == "bb2f455db2dbd56e34f005df5f89d5d7642fa4ca73d6736b44c60e533f1f7783"
+          and pop == anchor == ctx["raw"]["defines"]["POPRANGE0"]["value"]
+          and offer["territory"] == 155 and offer["clips"] == [2] and offer["fade"]
+          and following["territory"] == zone and math.dist(pos, following["position"]) < 4)
+    move = dict(territory=zone, pop=pop, position=list(pos), yaw=yaw)
+    out = list(route)
+    out[0] = dict(route[0], sites=[dict(offer, move=move)])
+    out[-1] = dict(route[-1], sites=[dict(report, scenes=[25,26,27], clips=[26],
+                                           prompt="normal", rewardScene=27)])
+    return out
+
+
 def bind(ctx, route):
-    if ctx.get("id") not in _RECIPES:
+    if ctx.get("id") not in _RECIPES and ctx.get("id") != 67776:
         return None
     try:
+        if ctx["id"] == 67776:
+            return _festival(ctx, route)
         return _bind(ctx, route)
     except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
         return None

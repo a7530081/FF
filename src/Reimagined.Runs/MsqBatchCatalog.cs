@@ -45,7 +45,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "df10984d45763d995af68e987fec42ef9f1a8c440401d63bfde20a4be546efa7";
+    public const string IndexHash = "42054315a01632dbef347330e1cc0f8f86fb9d869276ded57cec0512075695e5";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -317,7 +317,11 @@ public sealed partial class MsqBatchCatalog
                     from.Scenes[0] > to.Scenes[^1] && to.Move?.Territory == from.Territory ||
                   to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
                     (to.Move == null && (from.Fade || op == "talk" && from.Scenes[0] >= to.Scenes[0] + 2) ||
-                     from.Scenes[0] == to.Scenes[0] + 1 && to.Clips.SequenceEqual(to.Scenes) &&
+                     from.Scenes[0] == to.Scenes[0] + 1 &&
+                     (to.Clips.SequenceEqual(to.Scenes) || op=="talk" && to is
+                        {Fade:true, Clips:[], Actor:1013183, Instance:5861241, Territory:428, Scenes:[4],
+                         Move:{Territory:418, Pop:5827491}} && from is {Actor:1011223, Instance:5820725,
+                         Move:{Pop:5821838}}) &&
                         (op == "complete" && to.Move == null || op == "talk" && to.Move?.Territory == from.Territory))),
                 "departure and arrival disagree");
         }
@@ -483,7 +487,8 @@ public sealed partial class MsqBatchCatalog
                           (scenes is [> 0] && move != null || pair && move == null)),
                 "wait" => normal && eventAction == 12 && site.Fade && scenes.Length is 2 or 3 &&
                           scenes.SequenceEqual(scenes.Order()) && (clips.Length == 0 || lastFilm),
-                "complete" => normal && prelude && (pair && lastFilm || reportTravel),
+                "complete" => normal && prelude && (pair && lastFilm || reportTravel ||
+                    three && site.Fade && move==null && clips.Length==1 && clips[0]==scenes[1]),
                 _ => false
             }, "invalid scene confirmation");
         }

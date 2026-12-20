@@ -2666,6 +2666,31 @@ class QualificationUpgrade(unittest.TestCase):
                     v.upgrade_from_v18(self.OLD, pin, RELEASE, prior)
 
 
+    def test_gear_refresh_requires_both_exact_catalogs(self):
+        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH + v.AMBIENT_INPUTS)
+        names.add(f"{v.MSQ_BATCH}/2x.json")
+        current = {n: BindingChecks().read(n) for n in names}
+        prior = {n: b"prior:" + n.encode() for n in v.MSQ_REFRESH}
+        index = hashlib.sha256(prior[f"{v.MSQ_BATCH}/index.json"]).hexdigest()
+        keys = list(v._QUEST_GEAR_TRANSITION)
+        self.assertEqual(len(keys), 2)
+        before = {k: b"old-" + k.encode() for k in keys}
+        after = {k: b"new-" + k.encode() for k in keys}
+        signature = lambda b: (len(b), hashlib.sha256(b).hexdigest())
+        pins = {k: (signature(before[k]), signature(after[k])) for k in keys}
+        with fixture_tree(v.PROFILE, {**current, **prior, **before}):
+            digest = v.token(v.snapshot(self.OLD))
+        with patch.object(v, "MSQ_PREVIOUS_INDEX", index), patch.object(v, "_QUEST_GEAR_TRANSITION", pins):
+            with fixture_tree(v.PROFILE, {**current, **after}):
+                proposed = v.refresh_chapters(self.OLD, digest, RELEASE, prior, reward_gear=True)
+                self.assertEqual(proposed, v.snapshot(RELEASE))
+                with self.assertRaisesRegex(v.CheckError, "Unverified chapter inputs"):
+                    v.refresh_chapters(self.OLD, digest, RELEASE, prior)
+            for bad in keys:
+                with fixture_tree(v.PROFILE, {**current, **after, bad: before[bad]}):
+                    with self.assertRaisesRegex(v.CheckError, "Unexpected quest gear"):
+                        v.refresh_chapters(self.OLD, digest, RELEASE, prior, reward_gear=True)
+
     def test_same_profile_refresh(self):
         names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.MSQ_REFRESH + v.AMBIENT_INPUTS)
         names.add(f"{v.MSQ_BATCH}/2x.json")
