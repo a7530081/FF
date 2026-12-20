@@ -383,7 +383,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         expected["enter-area"] = "talk"
     mixed_range = (source["type"] == "talk" and source.get("kinds") == ["kill", "talk"]
                    and source.get("kills") == [] and len(stage["sites"]) == 1 and "halfHeight" in stage["sites"][0])
-    if (source["type"] == "enter-area" or mixed_range) and op == "arrival" and stage == verified_contact:
+    ride_range = (source["type"] == "talk" and source.get("kinds") == ["reach-target", "talk"]
+                  and source.get("kills") == [] and len(stage["sites"]) == 1 and "halfHeight" in stage["sites"][0])
+    if (source["type"] == "enter-area" or mixed_range or ride_range) and op == "arrival" and stage == verified_contact:
         expected[source["type"]] = "arrival"
     if source["type"] == "investigate" and op == "wait" and verified_contact == stage:
         expected["investigate"] = "wait"
@@ -419,10 +421,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
     cylinder = "halfHeight" in site
     if cylinder:
         fields.update(("radius", "halfHeight"))
-        require(op == "arrival" and stage == verified_contact and "departure" not in stage
-                and (source["type"] == "enter-area" or mixed_range)
-                and site.get("move", {}).get("territory") == site["territory"]
-                and integer(site["radius"], 1, 145) and integer(site["halfHeight"], 1, 100), "invalid event cylinder")
+        if ride_range:
+            require(op == "arrival" and stage == verified_contact and "departure" not in stage and "move" not in site
+                    and all(type(site[k]) in (int, float) and math.isfinite(site[k]) and 1 <= site[k] <= limit
+                            for k, limit in (("radius", 145), ("halfHeight", 100))), "invalid riding zone")
+        else:
+            require(op == "arrival" and stage == verified_contact and "departure" not in stage
+                    and (source["type"] == "enter-area" or mixed_range)
+                    and site.get("move", {}).get("territory") == site["territory"]
+                    and integer(site["radius"], 1, 145) and integer(site["halfHeight"], 1, 100), "invalid event cylinder")
     if "move" in site:
         require(cylinder or timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
                 and (site["clips"] == site["scenes"][-1:] or op == "deliver" and site.get("tradeCount") and
@@ -649,7 +656,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
         if cylinder:
-            require(len(scenes) == 1 and (site["fade"] and not clips if mixed_range else
+            require(len(scenes) == 1 and (not site["fade"] and not clips if ride_range else
+                    site["fade"] and not clips if mixed_range else
                     not site["fade"] and scenes == clips), "invalid range scene")
         elif "departure" not in stage and "move" not in site and len(scenes) == 2:
             require(verified_contact == stage and site["fade"] and scenes[1] == scenes[0]+1
@@ -762,6 +770,7 @@ def compile_row(ctx, adapters):
                 stages = candidate
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
+    riding = middle.msq_amaro_loan.loan(ctx, stages) if stages is reviewed and q == 68840 else None
     for pos, (original, stage) in enumerate(zip(source, stages, strict=True)):
         trade = None
         trial_trade = stage["op"] == "deliver" and stages is reviewed and middle.msq_arr_investigations.matches(ctx, stage)
@@ -816,6 +825,8 @@ def compile_row(ctx, adapters):
             require(stages is reviewed and middle.msq_hw_entry.matches(ctx, stage) and pos > 0 and
                     stages[pos-1]["sites"][0]["move"]["pop"] == stage["sites"][0]["instance"],
                     "unverified gateway arrival")
+        if stage["op"] == "arrival" and original.get("kinds") == ["reach-target", "talk"]:
+            require(riding is not None, "unverified riding zone")
         if stage["op"] == "arrival" and original["type"] == "enter-area":
             require(stages is reviewed and (middle.msq_hinterlands_entry.matches(ctx, stage)
                     or middle.msq_reviewed_passages.matches_range(ctx, stage)), "unverified area activation")

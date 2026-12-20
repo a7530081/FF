@@ -20,8 +20,8 @@ from coverage import DATA, ROOT, check, directory, maps, read, sha
 
 FRONT = ROOT / "work/original-client-run"
 sys.path.insert(0, str(FRONT))
-BASELINE = "msq-host-7de5b98b3ef3442fb55dced1b1ecbe63"
-BASELINE_SHA = "67b34585bed27e2efd2473fe6788bfe421cd646c0b70b3a2a8cb680061493c0c"
+BASELINE = "msq-host-7de6ca5db7de406cbd8616b1b5b67be5"
+BASELINE_SHA = "db906e2518c7adaeed3baa4401973c5d1f0540e11f2a16edf8a9a1b556b6bd85"
 TALKS = ("DefaultTalk", "SwitchTalk")
 
 
@@ -183,7 +183,7 @@ def decline_offer(flow, npc, q):
     return False
 
 
-def territory(zone, plans, scenes, gated_only=False, gated_quests=()):
+def territory(zone, plans, scenes, gated_only=False, gated_quests=(), contacts=None):
     import event_flow as ev
     count = Counter(maps=1)
     path = DATA / f"npcs/{zone}.json"
@@ -207,6 +207,8 @@ def territory(zone, plans, scenes, gated_only=False, gated_quests=()):
         key = npc["enpcBaseId"], npc["instanceId"]
         check(key not in seen and 0 < key[1] <= 0xffffffff, "invalid placement")
         seen.add(key)
+        if contacts is not None and key not in contacts:
+            continue
         count["positions"] += 1
         links = [h for h in npc["handlers"] if h["kind"] in TALKS]
         if not links:
@@ -256,6 +258,8 @@ def territory(zone, plans, scenes, gated_only=False, gated_quests=()):
             count[route] += 1
         count["fallback" if any(r in ("noBranch", "noData") for r in routes) else "passed"] += 1
     count["passedMaps"] = int(bool(count["passed"]))
+    if contacts is not None:
+        check(enabled is not None and not contacts.difference(seen), f"missing delta NPC in zone {zone}")
     if gated_only:
         count["gatedMaps"] = int(bool(count["gated"]))
         count["offerMaps"] = int(bool(count["offer"]))
@@ -270,8 +274,29 @@ def territory(zone, plans, scenes, gated_only=False, gated_quests=()):
     return count
 
 
-def audit(gated_only=False, baseline=BASELINE, digest=BASELINE_SHA, gated_quests=()):
+def delta_contacts(doc, raw, stages):
+    """Group just this receipt's NPCs, including auxiliary lenders and departures."""
+    check(sha(raw) == doc["evidenceHash"], "delta receipt does not match the baseline")
+    delta = json.loads(raw)
+    check(delta["mode"] == "delta" and not delta["liveClient"] and
+          all(delta[k] == doc[k] for k in ("stage", "release", "profileHash", "catalogHash", "modules")),
+          "different delta build")
+    selected = {v["id"] for v in delta["changes"]}
+    check(len(selected) == len(delta["changes"]) and selected == set(delta["executed"] + delta["carried"])
+          and selected.issubset(q for q, _ in stages), "different delta selection")
+    result = {}
+    for (q, _), stage in stages.items():
+        if q not in selected:
+            continue
+        for site in (*stage["sites"], *stage.get("triggers", ()), stage.get("departure"), stage.get("remount")):
+            if site and site["kind"] == "npc":
+                result.setdefault(site["territory"], set()).add((site["actor"], site["instance"]))
+    return result
+
+
+def audit(gated_only=False, baseline=BASELINE, digest=BASELINE_SHA, gated_quests=(), delta_sites=False):
     check(not gated_quests or gated_only, "quest filter needs gated-only")
+    check(not delta_sites or gated_only and not gated_quests, "delta sites require gated-only without quest filters")
     raw = read(directory(baseline) / "baseline.json")
     check(sha(raw) == digest.lower(), "unexpected mounted map receipt")
     doc = json.loads(raw)
@@ -292,6 +317,17 @@ def audit(gated_only=False, baseline=BASELINE, digest=BASELINE_SHA, gated_quests
             station_flow.apply(plans, ev.served_capabilities())
         scenes = quest_trial.scene_docs(ev.sf.SceneDocs(str(ROOT / DATA / "quests/scenes")))
         check(set(plans.msq_runtime.routes) == {r["id"] for r in doc["rows"]}, "different batch quest set")
+        if delta_sites:
+            sites = delta_contacts(doc, read(directory(baseline) / "delta.json"), plans.msq_runtime.stages)
+            check(not sites.keys() - zones.keys(), "delta contacts outside mounted territories")
+            rows = {z: (zones[z], territory(z, plans, scenes, True, contacts=contacts))
+                    for z, contacts in sites.items()}
+            count = sum(c["positions"] for _, c in rows.values())
+            check(count == sum(map(len, sites.values())), "incomplete delta placement inventory")
+            print(f"核對 {count} 個任務站位，讀取 {len(rows)} 張 NPC 表，略過 {len(zones)-len(rows)} 張。")
+            if not any(c["gated"] for _, c in rows.values()):
+                print("無適用的隱藏一般對話，不列為通過。")
+            return rows
         return {z: (era, territory(z, plans, scenes, gated_only, gated_quests)) for z, era in zones.items()}
 
 
@@ -336,6 +372,8 @@ def arguments(argv=None, *, scoped=True):
     parser.add_argument("--baseline", help="msq-host-<32 hex digits>")
     parser.add_argument("--baseline-sha256", dest="digest", help="expected SHA-256 of baseline.json")
     if scoped:
+        parser.add_argument("--delta-sites", action="store_true",
+                            help="limit the gated audit to distinct NPC contacts on delta rows")
         parser.add_argument("--gated-quest", dest="gated_quests", type=int, action="append",
                             help="restrict to hidden placements referencing this quest, repeatable")
     args = parser.parse_args(argv)

@@ -220,7 +220,7 @@ public sealed partial class RunService
         if (action == "complete" && seq == 255)
             return QuestCompleteCore(operation,id,def.ReceiverNpc,choice,false,batch:route,
                 batchWait:site.EventAction>0 ? (catalog,ticket) : null);
-        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival" or "deliver" or "say" or "probe")))
+        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait" or "arrival" or "deliver" or "say" or "probe" or "remount")))
             return Refuse(action,id,"batch-stage-invalid");
         return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action, instance }, state =>
         {
@@ -246,6 +246,12 @@ public sealed partial class RunService
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];
+            if (step.Ride is {} ride)
+            {
+                bool retry=action=="remount";
+                if (ApplyRide(career,current,ride,retry) is {} issue) return Refuse(action,id,issue);
+                if (retry) return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
+            }
             if (step.Op == "kill")
             {
                 if (!ValidHunt(step,current)) return Refuse(action,id,"batch-stage-invalid");
@@ -290,6 +296,7 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (!log.Active.TryGetValue(q.Id,out var p) || p.BatchVersion != 1 || p.Seq != seq ||
             log.Completed.Contains(q.Id) || !q.Previous.All(log.Completed.Contains)) return "batch-stage-invalid";
+        if (q.Id==MsqRide.Delivery && seq>=4 && p.BatchRideLeg!=3) return "batch-ride-history";
         var job = career.SelectedJobId;
         if (QuestCatalog.ClassJobIds.GetValueOrDefault(job) <= 0 || !ItemRules().Items.CategoryAllows(142,job))
             return "class";

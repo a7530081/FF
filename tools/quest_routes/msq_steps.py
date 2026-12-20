@@ -9,6 +9,7 @@ import re
 import json
 from msq_sites import _zone_file, validate_site
 import msq_area_evidence
+import msq_amaro_loan
 import msq_arrival
 import msq_delivery
 import msq_grouped_flags
@@ -90,7 +91,7 @@ ENCOUNTER_BINDERS = (msq_sin_hunt, msq_contact_hunt, msq_repeated_hunts,
                      msq_arr_station_hunts)
 REVIEWED_BINDERS = (
     *(module.bind for module in ENCOUNTER_BINDERS), msq_arr_investigations.bind,
-    msq_location_visits.bind, msq_steppe_contacts.bind, msq_survey_contacts.bind, msq_gate_contacts.bind,
+    msq_location_visits.bind, msq_steppe_contacts.bind, msq_survey_contacts.bind, msq_amaro_loan.bind, msq_gate_contacts.bind,
     msq_hinterlands_entry.bind, msq_hw_entry.bind, msq_reviewed_passages.bind_range,
     msq_verified_visits.say_route, msq_reviewed_contacts.say_route,
     msq_mine_contacts.bind, msq_dt_hunt.bind,

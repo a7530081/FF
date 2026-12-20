@@ -1138,6 +1138,7 @@ class BridgeConn(e3.E3):
         flow.equipped_item = lambda slot: (getattr(getattr(self, 'inv_mirror', None), 'slots', {})
                                            .get((1000, slot), {}).get('item', 0))
         flow.unlock_inventory = lambda: getattr(self, 'inv_mirror', None)
+        flow.current_mount = lambda: getattr(self, 'ride_mount', 0)
         self.L('EVENTS flow for territory %d: %d placed NPCs, %d shops; SCENES mode %s; SceneRun %s; hand-over %s' % (
             terr, len(flow.table.npcs), len(shops), flow.plans.mode, 'on' if flow.scene_docs is not None else 'off', 'on' if evf.handover_allowed() else 'off'))
         if getattr(evf, 'sft', None) is not None and evf.sft.mode():      # E26-cutflags: per-scene flag table (OF_QUEST_SCENE_FLAGS=1/2, default off)

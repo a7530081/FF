@@ -13,12 +13,23 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '238b5d93cc5625cd885683387d2f37fa81b91f0daedeadef5a3773a8a15e4e25'
+INDEX_SHA256 = '4ae171cf467c9bd03cf49b41ff3cdbb62bcb17aeb55a40e2ca84efa1a65291db'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
+# The two on-foot NPC interactions only restore the loan. Neither is a
+# substitute for reaching the corresponding marker on the host's mount.
+_LOAN_QUEST = 68840
+_RIDE_MARKERS = {
+    2: dict(kind='arrival', actor=5000000, instance=7943934, territory=813,
+            position=[-163.4014, 7.447375, -84.8719], radius=7.284936, halfHeight=2.206862,
+            scenes=[4], clips=[], fade=False),
+    3: dict(kind='arrival', actor=5000000, instance=7943955, territory=813,
+            position=[-621.7007, 58.40327, -151.4481], radius=6.215533, halfHeight=2.449314,
+            scenes=[11], clips=[], fade=False),
+}
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
 WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 20: 1, 21: 2, 22: 5, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 56: 5, 60: 5, 68: 2, 72: 5, 100: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
@@ -49,6 +60,29 @@ def _ids(v):
 def _point(p):
     return (isinstance(p, (list, tuple)) and len(p) == 3
             and all(type(x) in (float, int) and math.isfinite(x) for x in p))
+
+
+def _loan_guides(row):
+    if row['id'] != _LOAN_QUEST:
+        return {}
+    steps = row['steps']
+    if not any(st['op'] == 'arrival' for st in steps):
+        return {}
+    _require([s['seq'] for s in steps] == [0, 1, 2, 3, 4, 255]
+             and steps[1]['op'] == 'talk' and steps[1]['sites'] == [
+                 dict(kind='npc', actor=1028945, instance=7921382, territory=813,
+                      position=[588.581, 9.167, 342.758], scenes=[2], clips=[], fade=False)]
+             and all(steps[i]['op'] == 'arrival' and steps[i]['sites'] == [marker]
+                     for i, marker in _RIDE_MARKERS.items()), 'invalid MSQ ride sequence')
+    return {2: dict(steps[1]['sites'][0], scenes=[5]),
+            3: dict(kind='npc', actor=1028946, instance=7921384, territory=813,
+                    position=[-165.09, 5.762, -80.53], scenes=[12], clips=[], fade=False)}
+
+
+def _on_mount(flow, expected):
+    current = getattr(flow, 'current_mount', None)
+    value = current() if callable(current) else None
+    return type(value) is int and value == expected
 
 
 def _source(path, expected):
@@ -336,6 +370,8 @@ def _validate_stage(qid, stage):
                      'invalid MSQ return trip')
     elif op == 'arrival':
         site, = sites
+        if qid == _LOAN_QUEST:
+            _require(site == _RIDE_MARKERS.get(seq), 'wrong MSQ ride marker')
         _require('move' not in site or 'halfHeight' in site or
                  len(site['scenes']) == 1 and stage['seq'] == 1 and site['fade']
                  and site['move']['territory'] != site['territory'], 'missing MSQ departure')
@@ -469,11 +505,14 @@ def _validate_site(qid, op, site, departure=None):
     cylinder = op == 'arrival' and 'halfHeight' in site
     if cylinder:
         keys += ' radius halfHeight'
-        _require(departure is None and _ident(site.get('radius')) and site['radius'] <= 145
-                 and _ident(site.get('halfHeight')) and site['halfHeight'] <= 100
-                 and site.get('move', {}).get('territory') == site['territory']
-                 and len(site.get('scenes', [])) == 1
-                 and site.get('clips') == ([] if site.get('fade') else site.get('scenes')), 'invalid MSQ cylinder')
+        if qid == _LOAN_QUEST:
+            _require(departure is None and site in _RIDE_MARKERS.values(), 'invalid MSQ ride cylinder')
+        else:
+            _require(departure is None and _ident(site.get('radius')) and site['radius'] <= 145
+                     and _ident(site.get('halfHeight')) and site['halfHeight'] <= 100
+                     and site.get('move', {}).get('territory') == site['territory']
+                     and len(site.get('scenes', [])) == 1
+                     and site.get('clips') == ([] if site.get('fade') else site.get('scenes')), 'invalid MSQ cylinder')
     _require(_keys(site, keys + {'wait': ' eventAction', 'deliver': ' eventItem'}.get(op, ''))
              and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
              and site['kind'] in ('npc', 'eobj', 'arrival') and _point(site['position'])
@@ -617,6 +656,8 @@ def _validate_row(row):
     _require(isinstance(steps, list) and len(steps) >= 2, 'missing MSQ steps')
     for stage in steps:
         _validate_stage(qid, stage)
+    if qid == _LOAN_QUEST:
+        _loan_guides(row)
     if qid == ESCORT:
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
     seqs = [s['seq'] for s in steps]
@@ -765,6 +806,7 @@ def hunt_model(territory, base, name):
 def _plan(row):
     """Expose this same plan to journal, NPC visibility and the event-object resolver."""
     steps = []
+    remount = _loan_guides(row)
     for st in row['steps']:
         typ = {'complete': 'report', 'interact': 'interact-eobj', 'wait': 'wait-at-location', 'mixed': 'batch-mixed',
                'deliver': 'deliver-item'}.get(st['op'], st['op'])
@@ -797,9 +839,9 @@ def _plan(row):
             else:
                 s['targetEobj'].append(dict(target, eobjId=site['actor']))
             s['scenes'].extend(site['scenes'])
-        if 'departure' in st:
-            # Re-entry from another map shares the current slot, never the completion scene.
-            guide = st['departure']
+        guide = st.get('departure') or remount.get(st['seq'])
+        if guide:
+            # The guide shares the current slot, never the completion scene.
             s['targetEnpc'].append(dict(territoryId=guide['territory'], levelRow=guide['instance'],
                                         position=guide['position'], enpcBaseId=guide['actor']))
         steps.append(s)
@@ -897,6 +939,8 @@ def _target(table, s, site):
 
 
 def _action(stage, site):
+    if site is stage.get('remount'):
+        return 'remount'
     if 'triggers' in stage:
         return 'talk' if site['kind'] == 'npc' else 'interact'
     if stage['op'] == 'mixed':
@@ -1073,7 +1117,7 @@ def _progress(stage, entry, *, reply=False):
 
 
 def _unchanged_arrival(stage, old, entry):
-    """Depart only echoes the current journal slot. Arrival earns the next sequence."""
+    """Depart and remount only echo the current journal slot. Arrival earns the next sequence."""
     return (entry['seq'] == stage['seq'] and _progress(stage, old) == ()
             and _progress(stage, entry, reply=True) == ()
             and entry.get('counters', {}) == ({'UI8BH': 0} if 'batchHeld' in old else {})
@@ -1092,6 +1136,8 @@ class MsqRuntime:
                                      for s in st['sites'] if 'halfHeight' in s)
         # Keep derived journal state out of the signed route and the player's regular inventory.
         for q, row in routes.items():
+            for seq, guide in _loan_guides(row).items():
+                self.stages[q, seq] = dict(self.stages[q, seq], remount=guide)
             if any('tradeCounter' in t for st in row['steps'] for t in st['sites']):
                 for seq, balance in _delivery_balances(row['steps']).items():
                     self.stages[q, seq] = dict(self.stages[q, seq], batchDelivery=balance)
@@ -1253,7 +1299,7 @@ class MsqRuntime:
                 continue
             if within:
                 point = getattr(flow, 'attune_position', None)
-                if not _point(point):
+                if not _point(point) or 'remount' in stage and not _on_mount(flow, 198):
                     continue
                 dx, dy, dz = (a-b for a,b in zip(point, site['position']))
                 if abs(dy) > site['halfHeight'] or dx*dx+dz*dz > site['radius']**2:
@@ -1359,7 +1405,10 @@ class MsqRuntime:
                     and _ident(flow.player_id) and s.target == flow.player_id and s.arg == arg
                     and self._arrival_candidate(flow, within=within) == (q, stage)):
                 return site
-            site = stage.get('departure')
+            site = stage.get('departure') or stage.get('remount')
+            # The travel result can reach the front before the journal echo.
+            if 'remount' in stage and s.waiting != 'rules' and not _on_mount(flow, 0):
+                return None
             if (not site or s.ev_type != EVENT_TYPE['Talk'] or s.arg != 0
                     or getattr(flow, 'msq_departed', None) is stage or not _target(table, s, site)):
                 return None
@@ -1637,9 +1686,9 @@ class MsqRuntime:
                 or msg.get('questId') not in self or msg['questId'] != q or msg.get('op') != req['op']
                 or type(msg.get('accepted')) is not bool or msg.get('updated') or q in flow.mirror.completed):
             return False
-        departing = req['op'] == 'depart'
-        origin = stage.get('departure') if departing else stage['sites'][0]
-        if not origin or flow.table.territory != origin['territory'] or departing and 'tradeDone' in msg:
+        guide = {'depart': 'departure', 'remount': 'remount'}.get(req['op'])
+        origin = stage.get(guide) if guide else stage['sites'][0]
+        if not origin or flow.table.territory != origin['territory'] or guide and 'tradeDone' in msg:
             return False
         if not msg['accepted']:
             return not (entry is not None or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward'))
@@ -1661,10 +1710,12 @@ class MsqRuntime:
                 or not _ident(entry.get('quest')) or entry['quest'] != q or not _valid_slot(entry.get('slot'))
                 or entry['slot'] != slot or not _ident(entry.get('seq'))):
             return False
-        if departing:
+        if guide:
             if (self._current(flow, q) is not stage or self._site(flow, s, stage) is not origin
                     or not _unchanged_arrival(stage, old, entry)):
                 return False
+            if guide == 'remount':
+                return True
             # A successful transfer leaves the source flow alive until zone teardown.
             # Prevent a second dispatch in this gap without crediting the arrival.
             flow.msq_departed = stage

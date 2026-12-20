@@ -1,6 +1,7 @@
 """Run the real offline ambient audit once, sharing it across the regression checks."""
 from collections import Counter
 from pathlib import Path
+import json
 import sys
 import unittest
 
@@ -9,6 +10,31 @@ import ambient
 
 BASELINE = ambient.BASELINE
 DIGEST = ambient.BASELINE_SHA
+
+
+class DeltaSites(unittest.TestCase):
+    @staticmethod
+    def fixture():
+        common = dict(stage="stage", release="version", modules={"Q": "digest"}, catalogHash="rows", profileHash="p")
+        data = dict(common, mode="delta", liveClient=False, executed=[1], carried=[2], changes=[{"id":1}, {"id":2}])
+        raw = json.dumps(data).encode()
+        return dict(common, evidenceHash=ambient.sha(raw)), raw
+
+    def test_collect_once_including_remount_gate_and_triggers(self):
+        def npc(i):
+            return dict(kind="npc", territory=813, actor=5, instance=i)
+        stages = {(1,0): dict(sites=[npc(1)], triggers=[npc(2)]),
+                  (1,1): dict(sites=[{"kind":"arrival"}], remount=npc(3)),
+                  (2,1): dict(sites=[npc(3)], departure=npc(4)),
+                  (3,1): dict(sites=[npc(5)])}
+        self.assertEqual(ambient.delta_contacts(*self.fixture(), stages), {813: {(5,1), (5,2), (5,3), (5,4)}})
+
+    def test_reject_wrong_digest_build_and_unknown_quest(self):
+        d, raw = self.fixture()
+        stages = {(1,0): dict(sites=[]), (2,0): dict(sites=[])}
+        for doc, data, routes in ((d, raw + b" ", stages), (dict(d, stage="other"), raw, stages), (d, raw, {})):
+            with self.assertRaises(ValueError):
+                ambient.delta_contacts(doc, data, routes)
 
 
 class AmbientAudit(unittest.TestCase):

@@ -293,7 +293,7 @@ internal static partial class Probe
         // TerritoryMap is a reference type with a fixed collision source and pop table.
         // Cache only geometry in this Session, never a character, reply or quest state.
         readonly record struct PlacementKey(TerritoryMap Map,int Territory,string Kind,int Actor,int Instance,
-            Vector3 Point,int EventAction,int Radius,float SayRadius,int HalfHeight,bool Far);
+            Vector3 Point,int EventAction,float Radius,float SayRadius,float HalfHeight,bool Far);
         const int PlacementLimit=512;
         readonly Dictionary<PlacementKey,(Vector3 Floor,Vector3? End)> placements=[];
         int approachHits,groundHits,placementSearches,placementHighWater;

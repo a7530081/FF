@@ -41,6 +41,7 @@ public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSit
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
     public IReadOnlyList<MsqWildTarget>? Objectives { get; init; }
+    internal MsqRide? Ride { get; init; }
     internal bool NeedsSubdueItem => Op=="kill" && Sites.Any(s=>s.Enemy!.SubdueItem>0);
     // Starting a timed report must not enable the ordinary wait action at 255.
     public IReadOnlyList<MsqBatchSite>? WaitTargets() =>
@@ -48,7 +49,7 @@ public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSit
         Op=="complete" && Seq==255 && Sites is [{EventAction:>0}] ? Sites : ActionTargets("wait");
     // A client can interact with a trigger. Only the field simulation may credit an enemy.
     public IReadOnlyList<MsqBatchSite>? ActionTargets(string action) =>
-        Op switch
+        action=="remount" ? Ride?.Lender is {} npc ? [npc] : null : Op switch
         {
             "kill" => action == (Triggers is [{Kind:"npc"}] ? "talk" : "interact") ? Triggers : null,
             "mixed" when action is "wait" or "talk" => Sites.Where(t=>(t.EventAction>0)==(action=="wait")).ToArray(),
@@ -72,7 +73,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "238b5d93cc5625cd885683387d2f37fa81b91f0daedeadef5a3773a8a15e4e25";
+    public const string IndexHash = "4ae171cf467c9bd03cf49b41ff3cdbb62bcb17aeb55a40e2ca84efa1a65291db";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -196,6 +197,7 @@ public sealed partial class MsqBatchCatalog
         int n = entries.GetArrayLength();
         Need(n is >= 2 and <= 256, $"stage count {id}");
         var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i)).ToArray();
+        MsqRide.Attach(id,stages);
         foreach (var step in stages.Where(s=>s.Op=="arrival" && s.Departure==null && s.Sites[0].Move!=null && s.Sites[0].Signal==null))
             Need(step.Seq==1 && stages[0].Sites.SingleOrDefault()?.Territory==step.Sites[0].Move!.Territory,
                 "entry must return to the origin");
@@ -627,7 +629,7 @@ public sealed partial class MsqBatchCatalog
         if (cylinder)
         {
             keys=[..keys,"radius","halfHeight"];
-            signal=new(Number(valueSite,"radius"),HalfHeight:Number(valueSite,"halfHeight"));
+            signal=new(valueSite.GetProperty("radius").GetSingle(),HalfHeight:valueSite.GetProperty("halfHeight").GetSingle());
             Need(!passage && signal.Radius is >=1 and <=145 && signal.HalfHeight is >=1 and <=100,
                 "invalid event cylinder");
         }
@@ -758,8 +760,10 @@ public sealed partial class MsqBatchCatalog
                 (scenes.Length == 2 ? clips.Length == 0 || !site.Fade && lastFilm :
                     !site.Fade && scenes[2] == scenes[1] + 1 && lastFilm), "invalid handover");
         if (cylinder)
-            Need(scenes is [>0] && (site.Fade ? clips.Length==0 : clips.SequenceEqual(scenes)) &&
-                move?.Territory==territory, "invalid event range scene");
+            Need(scenes is [>0] && (move==null
+                ? !site.Fade && clips.Length==0
+                : move.Territory==territory && (site.Fade ? clips.Length==0 : clips.SequenceEqual(scenes))),
+                "invalid event range scene");
         else if (op == "arrival")
             Need(scenes is [> 0] && (site.Fade ? clips.Length == 0 : move == null && clips.SequenceEqual(scenes)) ||
                 pair && site.Fade && move == null && clips.Length == 1 && clips[0] == scenes[0], "invalid arrival");

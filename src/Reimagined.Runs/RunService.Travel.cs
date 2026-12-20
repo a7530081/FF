@@ -73,7 +73,7 @@ public sealed partial class RunService
     {
         var released = new List<string>();
         st.Swimming = st.Diving = false;
-        if (st.Mounted != 0 && (st.Mounted == 14 || !cat.Territories.TryGetValue(dest, out var t) || !t.MountAllowed))
+        if (st.Mounted != 0 && (st.Mounted is 14 or MsqRide.Amaro || !cat.Territories.TryGetValue(dest, out var t) || !t.MountAllowed))
         {
             released.AddRange(st.Passengers.Keys); st.Passengers.Clear(); st.CompanionMounts.Clear(); st.Mounted = 0; st.Flying = false;
             notes.Add("dismounted: mount unavailable at destination");

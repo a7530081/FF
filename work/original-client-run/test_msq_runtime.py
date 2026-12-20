@@ -1,7 +1,9 @@
 """No sockets or saves. Exercise the installed event path with independent journal mirrors."""
 from collections import Counter, defaultdict
+from copy import deepcopy
 import os
 from pathlib import Path
+import struct
 import sys
 from types import SimpleNamespace
 import unittest
@@ -273,7 +275,162 @@ class MsqBatchTests(unittest.TestCase):
 
     def test_pinned_placements_and_actions(self):
         self.assertEqual(self._replay(), Counter(accept=723, talk=1180, interact=64, complete=634, wait=101,
-                                                 arrival=43, deliver=24, say=7, probe=1))
+                                                 arrival=45, deliver=24, say=7, probe=1))
+
+    def test_amaro_ride_requires_both_pinned_cylinders(self):
+        q = 68840
+        self.assertEqual(self._replay(only={q}), Counter(accept=1, talk=2, arrival=2, complete=1))
+        row = self.batch.routes[q]
+        for seq in (2, 3):
+            stage = row['steps'][seq]
+            self.assertNotIn('remount', stage)
+            site, = stage['sites']
+            self.assertNotIn('move', site)
+            for bad in (dict(radius=7), dict(halfHeight=0), dict(radius=float('nan')),
+                        dict(move=self.batch.stages[68018, 3]['sites'][0]['move']),
+                        dict(fade=True), dict(clips=site['scenes']), dict(actor=5020000),
+                        dict(instance=site['instance']+1), dict(position=[0, 0, 0])):
+                with self.subTest(seq=seq, bad=bad), self.assertRaises(ValueError):
+                    rt._validate_stage(q, dict(stage, sites=[dict(site, **bad)]))
+            with self.assertRaises(ValueError):
+                rt._validate_stage(q, dict(stage, seq=5-seq))
+            with self.assertRaises(ValueError):
+                rt._validate_stage(68018, stage)
+            changed = deepcopy(row)
+            changed['steps'][seq] = dict(seq=seq, op='blocked', sites=[], block='qualification-mount')
+            with self.assertRaises(ValueError):
+                rt._validate_row(changed)
+        changed = deepcopy(row)
+        changed['steps'][1]['sites'][0]['instance'] += 1
+        with self.assertRaises(ValueError):
+            rt._validate_row(changed)
+
+    def test_amaro_arrival_checks_position_and_live_mount_twice(self):
+        q = 68840
+        for seq in (2, 3):
+            flow, site = self.start(q, seq)
+            flow.player_id = 0x10000001
+            self.assertIsNone(self.batch.arrival(flow, within=True))
+            flow.current_mount = lambda: mount
+            for mount in (None, 0, 197, 198.0, '198', True):
+                self.assertIsNone(self.batch.arrival(flow, within=True))
+            mount = 198
+            self.assertIsNone(self.batch.arrival(flow))
+            x, y, z = site['position']
+            r, h = site['radius'], site['halfHeight']
+            outside = (x+r+.001, y, z)
+            for pos in (outside, (x, y-h-.001, z), (x, y+h+.001, z), (x+.8*r, y, z-.8*r)):
+                flow.attune_position = pos
+                self.assertIsNone(self.batch.arrival(flow, within=True))
+            for reason in ('dismount', 'outside', 'cancel', 'refused'):
+                flow.attune_position = outside
+                self.assertIsNone(self.batch.arrival(flow, within=True))
+                flow.attune_position = (x+r-.001, y+h-.001, z)
+                mount = 198
+                self.assertIsNotNone(self.batch.arrival(flow, within=True))
+                if reason == 'dismount':
+                    mount = 0
+                if reason == 'outside':
+                    flow.attune_position = outside
+                out = flow.on_scene_return(q, site['scenes'][0], int(reason == 'cancel'), [0, 0])
+                if reason == 'refused':
+                    req, = out.rules
+                    out = flow.on_rules(dict(answered(flow, req), accepted=False, entry=None))
+                self.assertFalse(out.rules or flow.open)
+                self.assertEqual(flow.mirror.active[q]['seq'], seq)
+                self.assertIsNone(self.batch.arrival(flow, within=True))
+
+    def test_amaro_remount_echo_does_not_advance_or_reward(self):
+        q = 68840
+        for seq, npc, instance, scene in ((2, 1028945, 7921382, 5), (3, 1028946, 7921384, 12)):
+            flow, marker = self.start(q, seq)
+            guide = self.batch.stages[q, seq]['remount']
+            self.assertEqual(self.plans.step(q, seq)['scenes'], marker['scenes'])
+            self.assertEqual(self.plans.step(q, seq)['targetEnpc'], [
+                dict(territoryId=813, levelRow=instance, enpcBaseId=npc, position=guide['position'])])
+            self.assertIn(flow.table.by_instance[instance], flow.table.visible(flow.mirror, self.plans))
+            old = deepcopy(flow.mirror.active)
+            flow.current_mount = lambda: mount
+            mount = 0
+            self.assertFalse(click(flow, q, guide).rules or flow.open)
+            flow.attune_position = tuple(guide['position'])
+            for mount in (198, 42, None, False):
+                self.assertFalse(click(flow, q, guide).rules or flow.open)
+            mount = 0
+            self.assertFalse(click(flow, q, self.batch.stages[q, 5-seq]['remount']).rules or flow.open)
+            for reason in ('dismount-race', 'cancel', 'wrong-scene'):
+                click(flow, q, guide)
+                mount = 198 if reason == 'dismount-race' else 0
+                out = flow.on_scene_return(q, scene + int(reason == 'wrong-scene'), int(reason == 'cancel'), [0, 0])
+                self.assertFalse(out.rules or flow.open)
+                self.assertEqual(flow.mirror.active, old)
+                mount = 0
+            for ctx in (1, 2):
+                req = self.play(flow, q, guide, 'remount', ctx=ctx)
+                self.assertEqual(req, dict(type='quest-op', ctx=ctx, op='remount', questId=q, seq=seq, npc=npc,
+                                           instance=instance, scene=scene, scenes=[scene], result=1))
+                self.assertFalse(click(flow, q, guide).packets)
+                echo = dict(answered(flow, req), entry=dict(old[q], quest=q, counters={}))
+                if ctx == 1:
+                    result = flow.on_rules(dict(echo, accepted=False, entry=None))
+                else:
+                    for invalid in (answered(flow, req), dict(echo, reward={'mount': 198}),
+                                    dict(echo, entry=dict(echo['entry'], flags=1)), dict(echo, op='arrival'),
+                                    dict(echo, cleared=True), dict(echo, completeFlag=True), dict(echo, ctx=1)):
+                        self.assertTrue(flow.on_rules(invalid).ignored_reply)
+                    if seq == 2:
+                        mount = 198  # travel-result may arrive before the quest echo
+                    result = flow.on_rules(echo)
+                    self.assertEqual([p[0] for p in result.packets], ['UpdateQuest', 'QuestTracker', 'EventFinish'])
+                self.assertEqual(result.finished, [q])
+                self.assertEqual(flow.mirror.active, old)
+                self.assertNotIn(q, flow.mirror.completed)
+                self.assertTrue(flow.on_rules(echo).ignored_reply)
+
+    def test_amaro_bridge_forwards_position_and_preserves_the_open_scene(self):
+        from bridge_front import BridgeConn
+        q = 68840
+        b = object.__new__(BridgeConn)
+        b.a, b.player = SimpleNamespace(territory=813), 0x10000001
+        b.evmirror = self.start(q, 1)[0].mirror
+        b.actors, b.in_world, b.zoning, b.last_pos_sent = {}, True, False, 0
+        b.L, b._tsteps, b._duty_exit_proximity = mock.Mock(), mock.Mock(), mock.Mock()
+        sent = []
+        b.link, b._events_apply = SimpleNamespace(send=lambda **frame: sent.append(frame)), sent.append
+        plans = ev.QuestPlans(dict(quests=[rt._plan(self.batch.routes[q])]), scenes_new=True)
+        plans.msq_runtime = self.batch
+        with (mock.patch.object(ev.QuestPlans, 'load', return_value=plans),
+              mock.patch.object(ev, 'load_shops', return_value={}),
+              mock.patch.object(quest_trial, 'enabled', return_value=False),
+              mock.patch.object(station_flow, 'any_on', return_value=False)):
+            b.evflow = flow = b._events_build()
+        self.assertEqual(flow.current_mount(), 0)
+        lender, = self.batch.stages[q, 1]['sites']
+        flow.attune_position = tuple(lender['position'])
+        self._replay_site(flow, q, 1, 'talk', lender, 1)
+        b.r_travel_result(dict(type='travel-result', op='mount', accepted=True, mounted=198))
+        self.assertEqual(flow.current_mount(), 198)
+        self.assertEqual(b._tsteps.call_args.args[0][0].name, 'Mount')
+        for seq, marker, scene in ((2, 7943934, 4), (3, 7943955, 11)):
+            pos = self.batch.stages[q, seq]['sites'][0]['position']
+            sent.clear()
+            b._forward_pos(dict(pos=pos, src='move', rot=0), 100+seq)
+            movement, start = sent
+            self.assertEqual(movement, dict(type='pos', x=pos[0], y=pos[1], z=pos[2], rot=0))
+            self.assertEqual(start.packets[0][1:], ev.ep.event_start(b.player, q, 10, 0, marker))
+            self.assertEqual(ev.ep.decode_event_play(start.packets[1][2])['scene'], scene)
+            for op in (434, 364):
+                duplicate = flow.on_client(op, struct.pack('<II3f4x', marker, q, *pos))
+                self.assertFalse(duplicate.packets or duplicate.rules)
+                self.assertIn(q, flow.open)
+            req, = flow.on_client(710, struct.pack('<IHBBII', q, scene, 0, 2, 0, 0)).rules
+            self.assertEqual(req, dict(type='quest-op', ctx=seq, op='arrival', seq=seq, questId=q, npc=0,
+                                       arrival=5000000, instance=marker, scene=scene, scenes=[scene], result=1))
+            self.assertEqual(flow.on_rules(answered(flow, req)).finished, [q])
+            self.assertEqual(flow.mirror.active[q]['seq'], seq+1)
+        b.r_travel_update(dict(type='travel-update', mounted=0))
+        self.assertEqual(flow.current_mount(), 0)
+        self.assertEqual(b._tsteps.call_args.args[0][0].name, 'ActorControl')
 
     def test_gateway_hinterlands_and_ruby_route(self):
         self.assertEqual(self._replay(only={67116,67119,67191,68018}),
@@ -1380,6 +1537,8 @@ class MsqBatchTests(unittest.TestCase):
             for q, seq, op, sites in cases:
                 with self.subTest(q=q, seq=seq, zone=zone):
                     flow = stage_flow(self.plans, table, q, seq)
+                    if q == 68840 and seq in (2, 3):
+                        flow.current_mount = lambda: 198
                     ctx = 1
                     for i, site in enumerate(sites, 1):
                         flow.attune_position = tuple(site['position'])

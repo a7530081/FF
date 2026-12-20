@@ -1367,6 +1367,8 @@ public sealed partial class Bridge : IDisposable
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
                 var wasWorkshopRide = type=="quest-op" && (int?)m["questId"]==66541 &&
                     (string?)m["op"] is "range" or "abandon" && Career().ClientTravel?.Mounted==14;
+                var rideAction=type=="quest-op" && (int?)m["questId"]==68840 && questHost?.Batch?.Contains(68840)==true;
+                int rideBefore=rideAction ? Career().ClientTravel?.Mounted ?? 0 : 0;
                 if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
                 {
                     if (questHost?.Batch?.TakeTravel(m) is {} trip)
@@ -1374,6 +1376,13 @@ public sealed partial class Bridge : IDisposable
                     else Emit(questAnswer);
                     if (wasWorkshopRide && Career().ClientTravel?.Mounted==0)
                         Emit(new {type="travel-update",reason="workshop",mounted=0,released=Array.Empty<string>()});
+                    if (rideAction && (Career().ClientTravel?.Mounted ?? 0)!=rideBefore)
+                    {
+                        if (rideBefore==198)
+                            Emit(new {type="travel-update",reason="quest-ride",mounted=0,released=Array.Empty<string>()});
+                        else if (runs.QuestRideSnapshot(Op("quest-ride")) is {} loan)
+                            Emit(TravelHost.Result(0,loan));
+                    }
                     if (type == "quest-op" && e27Tribes?.AfterQuest(m, questAnswer, DateTimeOffset.UtcNow) is { } tribeResult) Emit(tribeResult);   // E27 c5-sys-beast-tribes: ledger after the quest host
                     // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
                     if (openingOn && type == "quest-op" && (string?)m["op"] == "accept") OpeningExitOnAccept(m, questAnswer);

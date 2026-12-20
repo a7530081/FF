@@ -603,6 +603,9 @@ public sealed class QuestProgress
     public int ForkObjectRow { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool OathWitnessed { get; set; }
+    // Kept across logout so only the lender for the current leg can renew the ride.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int BatchRideLeg { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FlowersTrial { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -3413,6 +3416,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 p.Seq != 255 || npc != q.ReceiverNpc || q.Step(255) is not { Type:"report" } ||
                 log.Completed.Contains(q.Id)) return "batch-report-required";
             if (q.Id==65965 && !p.OathWitnessed) return "oath-report-required";
+            if (q.Id==MsqRide.Delivery && p.BatchRideLeg!=3) return "batch-ride-history";
             return MsqBatchEligibility.ReportBlock(q.Id, log);
         }
         if (q.Id==66897 && (!q.OfflineLeviathan || p.LeviathanRoute) &&

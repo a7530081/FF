@@ -18,7 +18,8 @@ internal static partial class Probe
 
         static string Ledger(Career c)=>Hash(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            c.SelectedJobId,c.Progress,c.Gil,c.ClientInventory,Log=c.ClientQuests??new ClientQuestLog(),c.RewardedQuestIds,c.FirstDutyClears
+            c.SelectedJobId,c.Progress,c.Gil,c.ClientInventory,Log=c.ClientQuests??new ClientQuestLog(),c.RewardedQuestIds,c.FirstDutyClears,
+            Mounted=c.ClientTravel?.Mounted??0, OwnedMounts=c.ClientTravel?.Mounts
         }));
 
         // Send only the same keys used by event_flow. No player coordinates,
@@ -292,6 +293,9 @@ internal static partial class Probe
             var expected=test switch
             {
                 "missing-prerequisite" => "prerequisite",
+                "ride-required" => "batch-ride-required",
+                "already-mounted" => "batch-already-mounted",
+                "forged-ride" => "batch-invalid-frame",
                 "missing-clear" => "pillars-clears-required",
                 "missing-extra-66236" => "personal-chocobo-required",
                 "missing-extra-66031" => "crystal-tower-required",
@@ -782,6 +786,7 @@ internal static partial class Probe
                     // A gate must actually be used. Test the shared issuer only from
                     // the position verified after travel; never stage an early arrival.
                     if(claiming && s.Departure!=null) beforeClaim!(ev);
+                    if(q.Id==68840 && s.Seq is 2 or 3) CheckLender(q,s,ev);
                     if(s.Op=="arrival")
                     {
                         if (site.HalfHeight>0)
@@ -941,6 +946,7 @@ internal static partial class Probe
                         ev.Blocker="host/"+Reason(result);
                         return ev;
                     }
+                    if(q.Id==68840) AfterLoan(s);
                     if(site.Move!=null) VerifyLanding(s,ev);
                     if(i==0) ev.Accepted=true;
                     int? next=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;

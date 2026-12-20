@@ -6440,6 +6440,11 @@ class EventFlow:
                 return step
             if d['emote']!=11 and _contact_feedback(self,step,6,d['emote']):
                 return step
+        # A second native range notification may follow the position update that
+        # opened the same scene. Its completion belongs to the ongoing event.
+        if (k in ('WithinRange?', 'OutsideRange?') and d.get('handler') in self.open and
+                (self.open[d['handler']].ctx.get('msq_stage') or {}).get('op') == 'arrival'):
+            return Step()
         if (d.get('handler') in (66726, 66897, 69421) and d['handler'] in self.open and
                 k in ('WithinRange?', 'OutsideRange?', 'EnterTerritory?')):
             return Step()  # The matching server-initiated scene already owns this event and its finish.
