@@ -1,6 +1,30 @@
 # 候選版本的外部檔案核對
 
-`integration-external-v17` 比對 Codex 專案中 1,316 份靜態輸入，另查 151 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+`integration-external-v18` 比對 Codex 專案中 1,348 份靜態輸入，另查 155 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+
+## v18 新增輸入與診斷
+
+兩組選項都預設關閉。這一版保留 v17 的 1,316 個輸入、151 個禁止路徑及原六冊主線批次。另核對 2 支前端模組、24 份交接任務資料與 6 份利維坦資料，以及 281 區的四個禁止路徑。外部資料一致只能確認選用的輸入。場地、戰鬥和通關需要另行驗證。
+
+### 交接任務
+
+`arr-handoff` 以獨立設定載入 65900、65901、65904、65965、65954、65956、65957、65958、65959、65960、65962、65963。保留原有前置條件，65957 與 65959 都要求 65956。依來源順序串接任務、場景兩兩一組，總計 24 份。核對時移除 UTF-8 開頭記號，將 CRLF 轉為 LF，比對 `arr_handoff.py` 的摘要與 `arr_events.py` 的場景次序。外部索引仍使用各檔原始位元組。
+
+十二個任務含 71 段、63 組互動與 83 次場景引用。12 區的 54 筆 NPC 及 13 筆物件位置須符合當區資料。9 個戰鬥點有 34 筆任務敵人，觸發條件與擊殺結果分開驗證。65959 第 7 段的 5607530、5607531 沒有通用生成區域，僅依任務放置資料核對 153 區、基底 130、名稱 3342 與觸發物件 5607529。
+
+### 利維坦
+
+`tidal-check` 僅接受 66896 之後的 66897。135 區的 1008693 對應場景 0、1。CFC 72 在 281 區單獨載入，原有一般副本清單不得重複登記。沿用八人編制、50 級同步與 60 分鐘時限。只由 5010000 在第 1 段提供通關結果。129 區的守衛 1001029 對應場景 17，無通關或回報權限。198 區的 1002694 對應場景 15，才是回報對象。既有 `travel/room-warps.json` 的 131123 是離開 198 區的紀錄，不能據此判定進門成功。
+
+核對頭尾模型 2663、2694、八人副本規則、專用場景和回報資料。原始 `duties/cfc-72.json` 保持 v17 摘要，對照用的同名候選表不取代它。禁止 `spawns/` 及其 `encounters/` 下的 `281.json` 和 `281.hp.json`。一般進度表與飛行條件不接受覆寫。
+
+### 從 v17 核對候選
+
+`verify.upgrade_from_v17(old_release, expected_old_sha256, new_release, prior_helpers)` 回傳核對後的索引。若需要診斷，可用相同參數呼叫 `verify.review_v17_upgrade`，一次取得 `(candidate, report)`。兩個入口只在記憶體內處理，不修改原始版本或版本鎖。
+
+- 舊版摘要必須取自可信的 v17 記錄，主機代號不得相同。重驗 v17 原目錄使用 `--profile integration-external-v17`，v16 的升級入口仍只回傳 v17 候選。
+- `prior_helpers` 僅接受 `work/original-client-run/` 下已變動腳本的完整相對路徑與舊位元組。範圍為 `content_profile.ps1`、`content_profiles.py`、`bridge_front.py`、`duty_finder.py`、`event_flow.py`、`quest_trial.py`、`range_flow.py`、`station_flow.py`。新增的 `arr_handoff.py` 與 `arr_events.py` 不屬於舊檔。
+- 通過後的診斷列出新舊版本、摘要、檔數、應不存在的來源數量，以及 `changed`、`unchanged`、`added`、`forbidden`。其中 `unchanged` 是數量，其他三項為相對路徑。失敗時不回傳候選或成功記錄。
 
 ## v17 增量與升級檢查
 
@@ -88,7 +112,7 @@ v7 納入共用啟動設定、66347 競賽、後續宴會任務、金碟機台�
 ```powershell
 $py = 'work/original-client-study/venv/Scripts/python.exe'
 $check = 'work/codex/integration/dependencies/verify.py'
-$profile = 'integration-external-v17'
+$profile = 'integration-external-v18'
 $release = 'v2-0123456789abcdef'  # 範例，請替換為受測版本
 & $py -I -S -B work/codex/integration/dependencies/test_verify.py
 if ($LASTEXITCODE) { throw '靜態測試未通過' }
@@ -117,7 +141,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 
 ### 核對已封存的 v5
 
-新版的 `test_verify.py` 以記憶體中的測試檔案核對各版路徑、摘要及升版結果，再於現行目錄中實際掃描 v17 兩次，並驗證此目錄因 70057 專用場景而拒絕 v1 至 v13。歷史測試資料只驗證檢查程式的行為，實際核版仍需原始摘要與來源。要在原始隔離資料中單獨複驗 v5，請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
+新版的 `test_verify.py` 以記憶體中的測試檔案核對各版路徑、摘要及升版結果，再於現行目錄中實際掃描 v18 兩次，並驗證此目錄因 70057 專用場景而拒絕 v1 至 v13。歷史測試資料只驗證檢查程式的行為，實際核版仍需原始摘要與來源。要在原始隔離資料中單獨複驗 v5，請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
 
 ```powershell
 $index | & $py -I -S -B $check --profile integration-external-v5 --release $release --expect $digest --compare
@@ -139,7 +163,7 @@ v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共�
 | 分組 | 檔案數 | 取用依據與限制 |
 |---|---:|---|
 | startup | 2 | `Play-Original.ps1` 和 `content_profile.ps1`，僅這兩個固定路徑 |
-| bridge | 53 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含 `content_profiles`、`qb_prompt`、`compiled_routes`、`duty_finder`、`msq_runtime` |
+| bridge | 55 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含 `content_profiles`、`qb_prompt`、`compiled_routes`、`duty_finder`、`msq_runtime`、`arr_handoff`、`arr_events` |
 | expansion-routes | 77 | 共用路線索引和 19 筆任務各自的定義、場景對應、主線資料與原始場景 |
 | banquet | 27 | 16 份任務場景、9 份試驗定義、66391 的優先場景與 1041 的戰鬥場地 |
 | terrain | 2 | 27 區既有索引及 51 區補充索引，保留 SHA-256 及位元組數，地形檔由主機另驗 |
@@ -178,6 +202,8 @@ v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共�
 | dawn | 7 | 69410 試驗任務與專用場景、69410 至 66725 的五份原場景 |
 | escort | 3 | 66726 試驗任務、專用場景及原始場景 |
 | crown | 2 | CFC 66 結果契約及專用的八個莫古力模型 |
+| arr-handoff | 24 | 12 份獨立任務定義及 12 份專用場景 |
+| tidal | 6 | 66897 任務、原始及試驗場景、CFC 72 頭尾證據、結果契約及專用模型 |
 | expansion-quests | 56 | 16 個主線試驗的定義、場景、主線表，另含計畫、經驗表及 67121、67122、67128、67129、67149、67778 原始場景 |
 | expansion-fields | 4 | 野外互動點清單、敵人對照表、397 區觀察位置與 401 區位置核對用表 |
 | scene-proof | 3 | 69546、69550 的原始場景與 `scene-review-5x/clips.json`。兩份任務定義、派送表與主線表列在 expansion-quests |

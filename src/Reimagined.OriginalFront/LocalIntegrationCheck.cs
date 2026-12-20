@@ -167,7 +167,7 @@ internal static class LocalIntegrationCheck
                 terrain398 = host.IntegrationTerrain398, contest = host.IntegrationContest,
                 archonBound = host.IntegrationArchon, archonReturn = host.IntegrationArchonReturn,
                 dawnRoute = host.IntegrationDawnRoute(), moogleEscort = host.IntegrationMoogleEscort(),
-                msqBatch = host.IntegrationMsqBatch,
+                msqBatch = host.IntegrationMsqBatch, arrHandoff = host.IntegrationArrHandoff,
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -191,6 +191,14 @@ public sealed partial class Bridge
         qbInstance is { ArchonDestination.Territory:140, TakeArchonReceipt:not null } && archonDestination==qbInstance.ArchonDestination;
     internal object? IntegrationArchonReturn => IntegrationArchon
         ? new { territory = archonDestination!.Territory, pop = ArchonReturnPop } : null;
+
+    // These callbacks are installed only after the selected plans, terrain and encounters resolve.
+    internal bool IntegrationArrHandoff =>
+        questHost is { StationEventEnemies:true, TownPosition:not null, FieldPosition:not null,
+            MarketTrial:true, CrateTrial:true, InterceptTrial:true, OathTrial:true, CrossroadsTrial:true,
+            Search65956Trial:true, ForkTrial:true, BanquetTrial:true, MarketCorpses:not null,
+            InterceptCorpses:not null, CrossroadsCorpses:not null, ForkCorpses:not null } &&
+        quests != null && ArrHandoff.Complete(quests);
 
     internal object? IntegrationMsqBatch => questHost?.Batch?.Report();
     internal object? IntegrationMoogleEscort()
@@ -248,11 +256,17 @@ public sealed partial class Bridge
             if (!fields.Territories.TryGetValue(d.Territory, out var field)) continue;
             var seen = field.Spawns;
             var moogle = d.Cfc == 66 && VerifyMoogleField(d);
+            var tidal = d.Cfc == 72 && dutyHost.CanEnterField(d) && VerifyLeviathanField(d) && HasDutyLanding(d) &&
+                questHost?.LeviathanAt != null && RoomWarpHost.SwitchOn && roomWarps?.AdmiralRouteAvailable(territories) == true;
             var thunder = d.Cfc==77 && VerifyThunderField(d)
                 ? seen.SingleOrDefault(s=>s is { InstanceId:4712010,BNpcBaseId:2987,BNpcNameId:2832 }) : null;
             rows.Add(new
             {
                 cfc = d.Cfc, territory = d.Territory, placements = seen.Count,
+                tidalBound = tidal,
+                tidalRoster = tidal ? seen.Select(s => new { site = s.InstanceId, baseId = s.BNpcBaseId,
+                    nameId = s.BNpcNameId, hp = s.Template.MaxHealth, boss = s.Template.IsBoss,
+                    actions = s.Template.Attacks?.Select(a => a.ActionId).ToArray() }).ToArray() : null,
                 moogleBound = moogle,
                 moogleRoster = moogle ? seen.Select(s => new { site = s.InstanceId, baseId = s.BNpcBaseId,
                     nameId = s.BNpcNameId, hp = s.Template.MaxHealth,

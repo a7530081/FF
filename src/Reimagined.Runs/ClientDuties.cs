@@ -24,6 +24,8 @@ public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlaye
     public DutyTargetObservation? ThunderObservation { get; internal init; }
     public DutyTargetObservation? ThunderCombat { get; internal init; }
     public DutyTargetObservation? MoogleCombat { get; internal init; }
+    public DutyTargetObservation? LeviathanCombat { get; internal init; }
+    public DutyTargetObservation? LeviathanTail { get; internal init; }
     // A map-backed target restricts combat credit without activating any optional
     // story route, station registration, extra reward or quest-specific receipt.
     public bool FieldFinalOnly { get; internal init; }
@@ -217,12 +219,13 @@ public sealed partial class DutyCatalog
         return new(4712010,2987,2832,position[0],position[1],position[2]);
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false, bool thunderTrial=false, bool thunderCombat=false, bool moogleCombat=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false, bool thunderTrial=false, bool thunderCombat=false, bool moogleCombat=false, bool leviathanCombat=false)
     {
         if (thunderTrial && thunderCombat) throw new InvalidDataException("CFC 77 observation and combat are mutually exclusive");
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (leviathanCombat && !files.Contains("cfc-72.json")) files.Add("cfc-72.json");
         if (moogleCombat && !files.Contains("cfc-66.json")) throw new InvalidDataException("CFC 66 missing in duty index");
         if (totoTrial && !files.Contains("cfc-1.json")) throw new InvalidDataException("CFC 1 missing in duty index");
         if (ifritTrial && !files.Contains("cfc-56.json")) throw new InvalidDataException("CFC 56 missing in duty index");
@@ -356,6 +359,11 @@ public sealed partial class DutyCatalog
                     || I(duty,"instanceContentRow")!=20082 || def.Bosses.Count!=0 || def.Entrance!=null)
                     throw new InvalidDataException("CFC 830 trial data changed");
                 def=def with {Bosses=TrialTargets(dir,830,1048,"w1d5"),Entrance=[-753.5865,-400.1316,-600.0217]};
+            }
+            if (file=="cfc-72.json")
+            {
+                if (!leviathanCombat) throw new InvalidDataException("CFC 72 requires the field trial");
+                def=LeviathanTargets(dir,r,def);
             }
             if (moogleCombat && file=="cfc-66.json")
                 def=def with { MoogleCombat=MoogleTarget(r,def), FieldFinalOnly=true };
@@ -494,7 +502,7 @@ public sealed partial class DutySession
     public bool DirectorCleared(int instance, int territory, int content)
     {
         // Review sessions must not turn a test director call into a reward.
-        if (Duty.ThunderObservation != null || Duty.ThunderCombat != null || Duty.MoogleCombat != null) return false;
+        if (Duty.ThunderObservation != null || Duty.ThunderCombat != null || Duty.MoogleCombat != null || Duty.LeviathanCombat != null) return false;
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
             (Duty.InstanceContentRow != 0 && Duty.InstanceContentRow != content) ||
             Duty.TotalPlayers!=(Duty.Cfc is 66 or 72 or 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
@@ -544,6 +552,7 @@ public sealed partial class DutySession
     {
         if (Phase != DutyPhase.Registered) return "not-registered";
         if (DutyDifficultyCatalog.IsCandidate(Duty.Cfc)) return "difficulty-binding-required";
+        if (Duty.LeviathanCombat!=null && !LeviathanPartyCurrent) return "leviathan-registration-required";
         if (Duty.MoogleCombat!=null && !MooglePartyCurrent) return "moogle-registration-required";
         Phase = DutyPhase.Entered; StartedTick = tick; return null;
     }
@@ -555,7 +564,7 @@ public sealed partial class DutySession
         if (Duty.Cfc==15) return "castrum-result-required";
         // Only the observation-based field review lacks a final. An independent
         // 69421 result contract can supply its own authoritative encounter.
-        if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null || Duty.ThunderCombat is not null || Duty.MoogleCombat is not null) return "director-result-required";
+        if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null || Duty.ThunderCombat is not null || Duty.MoogleCombat is not null || Duty.LeviathanCombat is not null) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc is 1 or 2 or 3 or 4 or 56 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
             b.RequiredSpawn is {} source && source!=(placement,baseId)))

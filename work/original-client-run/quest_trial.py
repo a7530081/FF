@@ -298,6 +298,86 @@ def moogle_route(q, root=None):
         return False
 
 
+LEVIATHAN_SITES = {
+    (0, 135): (135, 1008693, 4629181, [0, 1]),
+    (255, 129): (129, 1001029, 4054953, [17]),
+    (255, 198): (198, 1002694, 4087076, [15]),
+}
+
+
+def leviathan_enabled(env=None):
+    env = os.environ if env is None else env
+    tags = {t.strip() for t in env.get('OF_DUTY_WIRE', '').split(',')}
+    return (env.get(SWITCH, '').strip() == '66897'
+            and env.get('OF_MSQ_BATCH') != '1' and env.get('OF_NO_TRAVEL') != '1'
+            and all(env.get(k) == '1' for k in ('OF_DUTY_LEVIATHAN_TRIAL', 'OF_EXPANSION_TERRAIN',
+                    'OF_DUTY', 'OF_DUTY_COMBAT', 'OF_SCENES_NEW', 'OF_ROOM_WARP'))
+            and {'finder', 'finder-929'} <= tags and not tags & {'finder-auto', 'finder-797'}
+            and not any(t.startswith('finder-only-') for t in tags))
+
+
+def leviathan_models(doc):
+    # Head and tail use different non-humanoid models. Never match by name.
+    rows = doc['bases']
+    if (set(rows) != {'2663', '2694'} or any(
+            rows[k] != dict(modelChara=model, scale=4.5, modelType=3)
+            or type(rows[k]['modelChara']) is not int or type(rows[k]['modelType']) is not int
+            for k, model in (('2663', 305), ('2694', 642)))):
+        raise ValueError('invalid CFC 72 head or tail')
+    return {int(k): v for k, v in rows.items()}
+
+
+def leviathan_route(q, root=None):
+    """CFC 72 has a clear listener only. Room entry and the actual report are separate talks."""
+    def read(*parts):
+        with open(os.path.join(root or TRIAL_DIR, *parts), encoding='utf-8') as src:
+            return json.load(src)
+
+    try:
+        if (not leviathan_enabled() or not q or q['questId'] != 66897 or q['level'] != 50
+                or q['trial']['switch'] != 'OF_DUTY_LEVIATHAN_TRIAL' or q['questBattles']
+                or q['requirements']['previous'] != [66896] or q['requirements']['categoryId'] != 142
+                or q['capabilities'] != ['instance-duty']
+                or [(i['cfcId'], i['territoryId'], i['instanceContentRow']) for i in q['instances']] != [(72, 281, 20017)]
+                or [(s['seq'], s['type']) for s in q['steps']] != [(0, 'accept'), (1, 'instance-entry'), (255, 'report')]):
+            return False
+        start, duty_step, report = q['steps']
+        if ((duty_step['listener'], duty_step['territoryId'], duty_step['instanceContentRow']) != (5010000, 281, 20017)
+                or any(duty_step[k] for k in ('targetEnpc', 'targetEobj', 'scenes', 'interactions', 'kills'))):
+            return False
+        for st, zone in ((start, 135), (report, 198)):
+            expected = LEVIATHAN_SITES[st['seq'], zone][:3]
+            if [(r['territoryId'], r['enpcBaseId'], r['levelRow']) for r in st['targetEnpc']] != [expected]:
+                return False
+        doc = read('scenes', '66897.json')
+        if doc['questId'] != 66897 or len(doc['interactions']) != len(LEVIATHAN_SITES):
+            return False
+        for (seq, zone), (_, npc, _, scenes) in LEVIATHAN_SITES.items():
+            it, = [i for i in doc['interactions'] if i['sequence'] == seq and i['actor']['id'] == npc]
+            if (it['completesStep'] is not (zone != 129) or it['headScene'] != scenes[0]
+                    or any([p['scene'] for p in it[k]] != scenes for k in ('scenes', 'playPlan'))
+                    or any(bool(sc.get('terminalFadeOut')) != (sc['scene'] in (1, 15)) for sc in it['scenes'])):
+                return False
+            if seq == 0:
+                tail = it['playPlan'][1]
+                gate = tail['when']
+                if (tail['playAfter'], gate['returnIndex'], gate['op'], gate['value']) != (0, 0, '==', 1):
+                    return False
+        leviathan_models(read('..', '..', 'bnpc-models-leviathan.json'))
+        sheet = read('..', '..', 'duties', 'cfc-72.json')
+        duty = sheet['duty']
+        result = read('..', '..', 'duties', 'result-contracts', '72.json')
+        return ((duty['cfc'], duty['territoryType'], duty['instanceContentRow'], duty['totalPlayers']) == (72, 281, 20017, 8)
+                and sheet['entrance']['marker']['instanceId'] == 4600249
+                and any((o['instanceId'], o['eobjBase']) == (4600461, 2000139) for o in sheet['eventObjects'])
+                and (result['quest'], result['cfc'], result['territory'], result['partySize'], result['clearSequence'])
+                    == (66897, 72, 281, 8, [1])
+                and [(r['seq'], r['result'], r['territories'], r['acceptsClear']) for r in result['objectives']]
+                    == [(1, 5010000, [281], True)])
+    except (OSError, KeyError, IndexError, TypeError, ValueError):
+        return False
+
+
 THUNDER_NPCS = {
     0: (152, 1009097, 4841613, [0, 1]),
     1: (152, 1009098, 4867981, [2]),
@@ -401,6 +481,9 @@ def cookie_route(q, doc):
 def apply(plans, log=None, root=None):
     """Add the trial quests to an already loaded QuestPlans (in memory only). Returns the ids added."""
     log = log or (lambda s: None)
+    if os.environ.get('OF_DUTY_LEVIATHAN_TRIAL') == os.environ.get('OF_MSQ_BATCH') == '1':
+        log('TRIAL 66897 conflicts with OF_MSQ_BATCH')
+        return []
     added = expansion_quests.apply(plans, log) if root is None else []
     if root is None:
         added.extend(unlock_routes.apply(plans, log))
@@ -1290,6 +1373,13 @@ def apply(plans, log=None, root=None):
                 plans.moogle_trial_enabled = moogle_trial_enabled
             # The dedicated routes never use the generic instance handler.
             q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
+        if qid == 66897:
+            if not leviathan_route(q, root):
+                log('TRIAL 66897 requires standalone CFC 72, both actors, travel and room 198')
+                continue
+            plans.leviathan_enabled = leviathan_enabled
+            plans.leviathan_sites = LEVIATHAN_SITES
+            q['capabilities'] = []  # Host-only clear. No general NPC grants this step.
         if qid == 69421:
             if not thunder_route(q, root):
                 log('TRIAL 69421 requires enabled travel, EVENTRANGE0, trial actor 2987, CFC 77 and a distinct return to 152')
@@ -1408,7 +1498,7 @@ def apply(plans, log=None, root=None):
                 continue  # The field host confirms the kill. Neither warning nor denial is a receipt.
             if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
                 continue  # Range and recovery, gate, duty and return are not NPC dialogue.
-            if qid == 66726:
+            if qid in (66726, 66897):
                 continue  # Dedicated map, including mutually exclusive waiting and success branches.
             if qid == 69421 and st['seq'] in (4, 5, 6):
                 continue  # Server-position entry, real duty clear and return are not NPC interactions.
@@ -1515,6 +1605,9 @@ def scene_docs(base_docs, root=None):
         def get(self, quest_id):
             if quest_id == 66726 and (not moogle_enabled() or (quest_id not in self._cache
                     and not moogle_route(load(quest_id, root), root))):
+                return None
+            if quest_id == 66897 and quest_id in ids() and (not leviathan_enabled() or (
+                    quest_id not in self._cache and not leviathan_route(load(quest_id, root), root))):
                 return None
             if quest_id == 69421 and (not thunder_enabled() or (quest_id not in self._cache
                     and (quest_id not in ids() or not thunder_route(load(quest_id, root), root)))):

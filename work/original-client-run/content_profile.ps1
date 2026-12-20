@@ -3,7 +3,13 @@
 function Assert-ProjectStoryRoute {
     param([Parameter(Mandatory)][string]$Selector, [Parameter(Mandatory)][hashtable]$Overlay)
     $required = @{OF_QUEST_LOCK_INTERIM='0'; OF_SCENES_NEW='1'; OF_DUTY='1'; OF_DUTY_COMBAT='1'}
-    if ($Selector -cin 'thunder-check','thunder-phases-check') {
+    if ($Selector -ceq 'tidal-check') {
+        $required += @{OF_QUEST_TRIAL='66897'; OF_DUTY_LEVIATHAN_TRIAL='1'; OF_EXPANSION_TERRAIN='1'
+                       OF_ROOM_WARP='1'; OF_QUEST_VARS='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929'}
+        if ($env:OF_CONTENT_PROFILE -or $env:OF_MSQ_BATCH -or $Overlay.ContainsKey('OF_MSQ_BATCH') -or
+            $Overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL') -or $Overlay.ContainsKey('OF_DUTY_MOOGLE_TRIAL') -or
+            $Overlay.ContainsKey('OF_DUTY_THUNDER_TRIAL')) { throw 'Mixed Leviathan selection.' }
+    } elseif ($Selector -cin 'thunder-check','thunder-phases-check') {
         $required += @{OF_QUEST_TRIAL='69421'; OF_DUTY_THUNDER_TRIAL='1'; OF_QUEST_RANGE='1'
                        OF_QUEST_RANGE_FALLBACK='1'; OF_EXPANSION_TERRAIN='1'
                        OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929,finder-only-77'}
@@ -79,9 +85,35 @@ function Assert-ProjectChapterBatch {
     }
 }
 
+# Standalone ARR handoff. Check the exact effective switches in both children.
+function Assert-ProjectArrHandoff {
+    param([Parameter(Mandatory)][hashtable]$Overlay)
+    if ($env:OF_ARR_PROFILE -cne 'arr-handoff' -or $env:OF_CONTENT_PROFILE -or
+        $env:OF_MSQ_BATCH -or $env:OF_EXPANSION_QUEST_TRIAL -or $env:OF_QUEST_VARS_COMPLETE -or
+        ($env:OF_QUEST_BATTLE -and $env:OF_QUEST_BATTLE -cne 'instance')) { throw 'Mixed ARR handoff.' }
+    $required = @{
+        OF_QUEST_TRIAL='65900,65901,65904,65965,65954,65956,65957,65958,65959,65960,65962,65963'
+        OF_QUEST_LOCK_INTERIM='0'; OF_QUEST_CUTSCENE_FLAGS='0'
+        OF_MARKET='1'; OF_CRATE='1'; OF_INTERCEPT='1'; OF_OATH='1'; OF_CROSSROADS='1'
+        OF_SEARCH65956='1'; OF_FORK65956='1'; OF_BANQUET='1'; OF_SCENES_NEW='1'
+        OF_QUEST_VARS='1'; OF_QUEST_VARS_SEED='1'; OF_QUEST_SCENE_FLAGS='1'
+        OF_QUEST_RANGE='1'; OF_QUEST_RANGE_FALLBACK='1'; OF_QUEST_EVENT_ENEMIES='1'
+        OF_QUEST_EOBJ='1'; OF_QUEST_EOBJ_SPAWN='1'; OF_QUEST_ALLOW_HANDOVER='1'; OF_QUEST_REPORT_TRADE='1'
+    }
+    foreach ($key in $Overlay.Keys) {
+        if (-not $required.ContainsKey($key)) { throw 'Unexpected ARR handoff option.' }
+    }
+    foreach ($key in $required.Keys) {
+        $effective = if ($Overlay.ContainsKey($key)) { $Overlay[$key] }
+                     else { [Environment]::GetEnvironmentVariable($key,'Process') }
+        if ($effective -cne $required[$key]) { throw "Incomplete ARR handoff option: $key" }
+    }
+}
+
 # Called once before startup. No services or player data are opened here.
 function Get-ProjectContentOverlay {
     param([Parameter(Mandatory)][string]$Python)
+    if (Test-Path -LiteralPath 'Env:OF_DUTY_LEVIATHAN_TRIAL') { throw 'Use the named Leviathan duty profile.' }
     if (Test-Path -LiteralPath 'Env:OF_DUTY_MOOGLE_TRIAL') { throw 'Use the named Moogle duty profile.' }
     if (Test-Path -LiteralPath 'Env:OF_MSQ_BATCH') { throw 'Use the named chapter profile for the batch.' }
     if (-not $env:OF_ARR_PROFILE -and -not $env:OF_CONTENT_PROFILE -and -not $env:OF_QB59_CONTEST) { return @{} }
@@ -99,6 +131,10 @@ function Get-ProjectContentOverlay {
         $specific = @{OF_CITY_FLIGHT='1'; OF_CITY_FLIGHT_CONFIRM='1'; OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929,finder-only-$condition"}
     }
     $story = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort|crown)$'
+    $tidal = $env:OF_ARR_PROFILE -ceq 'tidal-check'
+    if ($tidal) {
+        $specific = @{OF_QUEST_TRIAL='66897'; OF_DUTY_LEVIATHAN_TRIAL='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929'}
+    }
     $thunder = $env:OF_ARR_PROFILE -cin 'thunder-check','thunder-phases-check'
     if ($thunder) {
         $specific = @{OF_QUEST_TRIAL='69421'; OF_DUTY_THUNDER_TRIAL='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929,finder-only-77'}
@@ -116,13 +152,13 @@ function Get-ProjectContentOverlay {
         }
     }
     foreach ($entry in $settings.PSObject.Properties) {
-        if (($observation -or $followup -or $thunder -or $story) -and $specific.ContainsKey($entry.Name)) {
+        if (($observation -or $followup -or $thunder -or $tidal -or $story) -and $specific.ContainsKey($entry.Name)) {
             if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
                 $entry.Value -cne $specific[$entry.Name]) { throw 'Unexpected duty option.' }
             $overlay.Add($entry.Name,$entry.Value)
             continue
         }
-        if ($entry.Name -in 'OF_DUTY_MOOGLE_TRIAL','OF_MOOGLE_ESCORT','OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
+        if ($entry.Name -in 'OF_DUTY_LEVIATHAN_TRIAL','OF_DUTY_MOOGLE_TRIAL','OF_MOOGLE_ESCORT','OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
             'OF_DUTY_ULTIMA_TRIAL','OF_DUTY_THUNDER_TRIAL','OF_THUNDER_PHASES','OF_THUNDER_REPLAY') { throw 'Unexpected story option.' }
         if ($entry.Name -in 'OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_SASTASHA_GATE','OF_SASTASHA_PRESENCE','OF_E27_LOOT_COFFERS','OF_DUTY_EOBJ_HANDLER','OF_DUTY_ENTER_ARG') { throw 'Unexpected duty probe.' }
         if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
@@ -133,11 +169,12 @@ function Get-ProjectContentOverlay {
     }
     if ($env:OF_CONTENT_PROFILE -and -not $overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Missing chapter selection.' }
     if ($env:OF_ARR_PROFILE -and -not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
-    if ($observation -or $followup -or $thunder -or $story) {
+    if ($env:OF_ARR_PROFILE -ceq 'arr-handoff') { Assert-ProjectArrHandoff -Overlay $overlay }
+    if ($observation -or $followup -or $thunder -or $tidal -or $story) {
         foreach ($key in $specific.Keys) {
             if ($overlay[$key] -cne $specific[$key]) { throw 'Incomplete duty selection.' }
         }
-        if ($thunder -or $story) {
+        if ($thunder -or $tidal -or $story) {
             Assert-ProjectStoryRoute -Selector $env:OF_ARR_PROFILE -Overlay $overlay
             Write-Host "Selected ARR route $($env:OF_ARR_PROFILE)"
         }

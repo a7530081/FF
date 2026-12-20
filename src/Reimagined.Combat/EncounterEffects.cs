@@ -59,6 +59,7 @@ public sealed partial class CombatWorld
                 target.DamageTakenMultiplier = effect.DamageTakenMultiplier;
                 if (effect.StunSeconds > 0)
                 {
+                    castTrace?.Capture(this,target,"interrupt","linked-stun");
                     target.Telegraph = null; target.PendingAttack = null;
                     target.NextAttackAt = Math.Max(target.NextAttackAt, target.FrozenUntil);
                 }
@@ -74,6 +75,7 @@ public sealed partial class CombatWorld
         foreach (var child in enemies.Values.Where(child => child.Health > 0 && child.Definition.DespawnWithParent &&
                      child.Definition.ParentEnemyId == parentId).ToArray())
         {
+            castTrace?.Capture(this,child,"removed","parent-defeated");
             child.Health = 0; child.Telegraph = null; child.PendingAttack = null; child.Dots.Clear();
             Emit("enemy-despawned", parentId, child.Definition.Id, null, 0, 0, null, "parent-defeated");
             DespawnDependants(child.Definition.Id);

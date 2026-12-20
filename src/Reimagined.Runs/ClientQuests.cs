@@ -84,6 +84,8 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     internal bool CompiledRoute { get; init; }
     internal bool BatchRoute { get; init; }
     // The legacy replay is separate from the opt-in field route and its duty registration.
+    internal bool OfflineLeviathan { get; init; }
+    internal bool LeviathanHasDuty { get; init; }
     internal bool OfflineMoogle { get; init; }
     internal bool MoogleStopAtDuty { get; init; }
     internal bool MoogleHasDuty { get; init; }
@@ -193,6 +195,7 @@ public sealed partial class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        q.Id==66897 && !q.OfflineLeviathan && !q.BatchRoute && capability=="instance-duty" ? QuestRules.LeviathanDutyReady(q) :
         q.Id==66726 && !q.OfflineMoogle && capability=="instance-duty" ? QuestRules.MoogleDutyReady(q) :
         q.Id==66726 && !q.OfflineMoogle && capability is "eobj-interact" or "escort" ? QuestRules.MoogleShape(q) :
         q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q) :
@@ -466,6 +469,7 @@ public sealed partial class QuestCatalog
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 IsTrial = q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
+                LeviathanHasDuty = q.GetProperty("questId").GetInt32()==66897 && QuestRules.LeviathanMetadata(q,pilot),
                 MoogleStopAtDuty = q.GetProperty("questId").GetInt32()==66726 && QuestRules.MoogleMetadata(q,pilot),
                 MoogleHasDuty = q.GetProperty("questId").GetInt32()==66726 && QuestRules.MoogleDutyMetadata(q,pilot),
                 ShipParts = ShipPartsRoute.Read(q,steps),
@@ -562,6 +566,16 @@ public sealed class QuestProgress
     public int MoogleInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool MoogleReturned { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeviathanRoute { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? LeviathanRegistration { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int LeviathanInstance { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeviathanCleared { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeviathanReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     internal string? TrialRegistration { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -1336,7 +1350,10 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         {
             PatrolMask = questId==67128 ? p.FieldProof?.Sites ?? 0 : 0,
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = questId==69412 && DawnEnabled && p.Seq==255 &&
+            ReportTradeConfirmed = questId==65962 && BanquetEnabled(questId) && p.Seq==255 &&
+                p.BanquetObjects==3 && p.ReportTradeConfirmed==1001353 &&
+                p.Counters.TryGetValue("UI8BH", out var bottle) && bottle==0
+                ? 1001353 : questId==69412 && DawnEnabled && p.Seq==255 &&
                 p.ReportTradeConfirmed==1006530 && p.VerifiedReportItem==2002997 && p.Counters.GetValueOrDefault("UI8BH")==1
                 ? 1006530 : questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
                 ? 1002631 : questId==65938 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1003244)==true
@@ -1367,6 +1384,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (q.BatchRoute) return MsqBatchCatalog.Enabled ? MsqBatchEligibility.Block(q, log, jobAbbr, level) : "batch-disabled";
+        if (q.Id==66897 && !q.OfflineLeviathan &&
+            (!LeviathanDutyReady(q) || !log.Completed.Contains(66896) || jobAbbr=="BLU")) return "leviathan-unavailable";
         if (q.Id==66726 && !q.OfflineMoogle)
         {
             if (!MoogleReady(q)) return "moogle-unavailable";
@@ -2135,7 +2154,10 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 && DutyQuestResults.AllowsProjection(q,p.Seq,cfcId,clearedTerritory)
                 // 66897 requires the projected result, never just a CFC notification.
                 && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
-                    && step.DutyClearCfcId == 72 && q.NextSeq(1) == 255 && q.Step(255)?.Type == "report"))
+                    && step.DutyClearCfcId == 72 && q.NextSeq(1) == 255 && q.Step(255)?.Type == "report"
+                    && (q.OfflineLeviathan && !p.LeviathanRoute || q.LeviathanHasDuty && LeviathanTrial &&
+                        p is { LeviathanRoute:true,LeviathanRegistration:not null,LeviathanInstance:>0,
+                            LeviathanCleared:false,LeviathanReturned:false })))
                 && q.InstanceCfcIds.Contains(cfcId) && (step.DutyClearCfcId is null || step.DutyClearCfcId == cfcId))
             {
                 Advance(q, p);
@@ -2156,6 +2178,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             log.Active.Add(q.Id, p);
             return (p, View(q.Id, p));
         }
+        if (q.Id==66897 && !q.OfflineLeviathan) p.LeviathanRoute=true;
         if (q.Id==66726 && !q.OfflineMoogle) p.MoogleRoute=true;
         if (DawnRequested && IsDawnQuest(q.Id)) p.DawnRoute=true;
         if (q.Id == QuestContest.Quest) p.Contest = new(Guid.NewGuid());
@@ -3362,6 +3385,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 log.Completed.Contains(q.Id)) return "batch-report-required";
             return MsqBatchEligibility.ReportBlock(q.Id, log);
         }
+        if (q.Id==66897 && (!q.OfflineLeviathan || p.LeviathanRoute) &&
+            (!LeviathanDutyReady(q) || !LeviathanWon(p) || !p.LeviathanReturned || npc!=1002694 ||
+             !log.Completed.Contains(66896) || log.Completed.Contains(66897))) return "leviathan-return-required";
         if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute) &&
             (!MoogleDutyReady(q) || p is not {MoogleRoute:true,MoogleReturned:true,MoogleInstance:>0,
                 MoogleRegistration:not null,PendingDutyReturn:null,Seq:255} ||

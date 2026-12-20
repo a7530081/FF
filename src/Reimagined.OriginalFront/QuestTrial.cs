@@ -161,6 +161,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69409 needs Castrum combat and scenes");
                 continue;
             }
+            if (id==66897 && (!QuestRules.LeviathanTrial || Environment.GetEnvironmentVariable("OF_ROOM_WARP")!="1" ||
+                Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66897.json"))))
+            {
+                say("QUEST TRIAL: 66897 needs its field trial, scenes, travel and admiral's room");
+                continue;
+            }
             if (id is 70057 or 69421 && (Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/trial/scenes",id+".json")) ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/bnpc-models-trials.json")) ||

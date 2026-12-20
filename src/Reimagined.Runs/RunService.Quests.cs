@@ -527,7 +527,11 @@ public sealed partial class RunService
         q.Step(5) is {Type:"deliver-item"} oranges && oranges.TargetNpcs.SequenceEqual([1002630]) &&
         q.Step(255) is {Type:"report",ReportTradeNpc:1002626};
 
-    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
+    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
+        QuestAcceptCore(operation,questId,npc,false);
+
+    private QuestOutcome QuestAcceptCore(Operation operation,int questId,int npc,bool leviathanSite) =>
+        store.Mutate(operation,new { kind=leviathanSite ? "leviathan-accept" : "quest-accept",operation.CharacterId,questId,npc },state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
@@ -535,6 +539,8 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("accept", questId, "unknown-quest");
         if (q.BatchRoute) return Refuse("accept", questId, "batch-site-required");
         var log = LogOf(career);
+        if (questId==66897 && (leviathanSite || !q.OfflineLeviathan) &&
+            (!leviathanSite || !LeviathanRouteReady)) return Refuse("accept",questId,"leviathan-site-required");
         if (questId==66726 && !q.OfflineMoogle && !MoogleRouteReady)
             return Refuse("accept",questId,"moogle-unavailable");
         if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
@@ -1124,7 +1130,8 @@ public sealed partial class RunService
 
     private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
         IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null,
-        MsqBatchRoute? batch=null,bool moogleReport=false) => store.Mutate(operation,
+        MsqBatchRoute? batch=null,bool moogleReport=false,bool leviathanReport=false) => store.Mutate(operation,
+        leviathanReport ? (object)new { kind = "leviathan-report", operation.CharacterId, questId, npc, choice } :
         moogleReport ? (object)new { kind = "moogle-report", operation.CharacterId, questId, npc, choice } :
         batch != null ? (object)new { kind = "batch-complete", operation.CharacterId, questId, npc, choice } :
         parcel != null ? (object)new { kind = "expansion-parcel", operation.CharacterId, questId, npc, choice, parcel } :
@@ -1150,6 +1157,10 @@ public sealed partial class RunService
         }
         if (q.Id==ExpansionField.Supply && parcel is not { Seq:255, Item:2001572, Quantity:3 })
             return Refuse("complete",questId,"expansion-parcel-required");
+        if (q.Id==66897 && (leviathanReport || !q.OfflineLeviathan && !q.BatchRoute ||
+                log.Active.GetValueOrDefault(66897)?.LeviathanRoute==true) &&
+            (!leviathanReport || !LeviathanRouteReady || choice!=-1 || career.RewardedQuestIds.Contains(66897)))
+            return Refuse("complete",66897,"leviathan-report-required");
         if (q.Id==66726 && (moogleReport || !q.OfflineMoogle || log.Active.GetValueOrDefault(66726)?.MoogleRoute==true) &&
             (!moogleReport || !MoogleRouteReady || !MoogleDuty.Configured(moogleResults) || choice!=-1))
             return Refuse("complete",66726,"moogle-scene-required");
@@ -1286,6 +1297,8 @@ public sealed partial class RunService
     {
         var career = Own(state, operation);
         var log = LogOf(career);
+        if (questIds.Contains(66897) && (questRules?.Catalog.Find(66897) is {OfflineLeviathan:false,BatchRoute:false} ||
+            log.Active.GetValueOrDefault(66897)?.LeviathanRoute==true)) return Snap(career);
         if (questIds.Contains(66726) && (questRules?.Catalog.Find(66726) is {OfflineMoogle:false} ||
             log.Active.GetValueOrDefault(66726)?.MoogleRoute==true)) return Snap(career);
         foreach (var id in questIds) { log.Completed.Add(id); log.Active.Remove(id); }

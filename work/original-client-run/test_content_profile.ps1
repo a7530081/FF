@@ -1,5 +1,5 @@
 # Offline only. Do not invoke the launcher. Run as a standalone PowerShell script.
-param([switch]$BatchOnly, [switch]$CrownOnly)
+param([switch]$BatchOnly, [switch]$CrownOnly, [switch]$TidalOnly)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/content_profile.ps1"
 $py = "$PSScriptRoot/../original-client-study/venv/Scripts/python.exe"
@@ -27,7 +27,43 @@ $batch = 'chapters-batch'
 $batchLine = 'Selected chapter profile chapters-batch'
 $done = 'PASS preflight only. No host or client started.'
 $nl = [Environment]::NewLine
-if ($CrownOnly -and $BatchOnly) { throw 'Choose one focused check.' }
+if (($CrownOnly -and $BatchOnly) -or ($TidalOnly -and ($CrownOnly -or $BatchOnly))) { throw 'Choose one focused check.' }
+if (-not ($BatchOnly -or $CrownOnly)) {
+    $routeName = 'tidal-check'
+    if ((& $bind -Session live-00000000 -Route $routeName) -cne $routeName) { throw 'Wrong tidal selection.' }
+    try {
+        $null = & $bind -Session live-00000000 -Route $routeName -ContentProfile $batch
+        throw 'Mixed Leviathan and chapter selection accepted.'
+    } catch { if ($_.Exception.Message -cnotlike 'Only the dedicated escort*') { throw } }
+    $inputs = @{OF_CONTENT_PROFILE=''; OF_ARR_PROFILE=$routeName; OF_DUTY_WIRE='spawnid,acs-late'; OF_SCENES_NEW='1'}
+    Invoke-WithProjectContent $inputs {
+        $report = @(Get-ProjectContentOverlay $py 6>&1)
+        $settings = $report[-1]
+        $messages = @($report | Where-Object { $_ -is [Management.Automation.InformationRecord] })
+        if ($messages.Count -ne 1 -or -not (& $checkResult $routeName "$($messages[0])$nl$done" 0)) {
+            throw 'Missing tidal selection marker.'
+        }
+        foreach ($key in 'OF_QUEST_TRIAL','OF_DUTY_WIRE','OF_DUTY_LEVIATHAN_TRIAL','OF_ROOM_WARP','OF_MSQ_BATCH') {
+            $invalid = $settings.Clone()
+            $invalid[$key] = if ($key -ceq 'OF_MSQ_BATCH') { '1' } else { '0' }
+            $refused = $false
+            try { Assert-ProjectStoryRoute $routeName $invalid } catch { $refused = $true }
+            if (-not $refused) { throw "Accepted incorrect Leviathan option $key" }
+        }
+        foreach ($side in 'rules','front') {
+            Invoke-WithProjectContent $settings {
+                if ($env:OF_DUTY_LEVIATHAN_TRIAL -cne '1' -or $env:OF_QUEST_TRIAL -cne '66897' -or
+                    $env:OF_ROOM_WARP -cne '1' -or $env:OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929' -or
+                    $env:OF_EXPANSION_TERRAIN -cne '1' -or $env:OF_MSQ_BATCH) { throw "Incomplete tidal selection for $side" }
+            }
+            if ($env:OF_DUTY_WIRE -cne 'spawnid,acs-late' -or (Test-Path -LiteralPath 'Env:OF_DUTY_LEVIATHAN_TRIAL')) {
+                throw 'Leviathan option survived launch scope.'
+            }
+        }
+    }
+    'PASS tidal route, independent profile, manual finder, room and restoration'
+    if ($TidalOnly) { return }
+}
 if (-not $BatchOnly) {
     foreach ($routeName in 'uldah-crown','gridania-crown','limsa-crown') {
         foreach ($chapterName in '',$batch) {
@@ -132,7 +168,7 @@ foreach ($routeName in '','uldah-escort','gridania-escort','limsa-escort') {
 }
 'PASS chapter batch selection, all escort combinations, markers, refusal and restoration'
 if ($BatchOnly) { return }
-$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','uldah-escort','gridania-escort','limsa-escort','uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check'
+$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','uldah-escort','gridania-escort','limsa-escort','uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check','tidal-check'
 foreach ($session in 'live-65781004','live-ced46277') {
     foreach ($routeName in $routes) {
         if ((& $bind -Session $session -Route $routeName) -cne $routeName) { throw 'Bad explicit route binding.' }
@@ -178,14 +214,14 @@ $cityStages = @(
     'wilred','manor','coast','contest','banquet','titan','aftermath','highlands','vigil','return',
     'campfire','wind','breakout','council','archon','finale','dawn','escort','crown','sastasha-check','tamtara-check','copperbell-check'
 )
-$profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check','thunder-phases-check')
+$profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check','thunder-phases-check','tidal-check','arr-handoff')
 foreach ($city in 'uldah','gridania','limsa') {
     foreach ($stage in $cityStages) { $profiles += "$city-$stage" }
 }
 $listed = & $py -I -S -B -X utf8 "$PSScriptRoot/content_profiles.py" --list
 if ($LASTEXITCODE -ne 0 -or -not $listed) { throw 'Preset list unavailable.' }
 $actual = $listed | ConvertFrom-Json
-if ($profiles.Count -ne 101 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
+if ($profiles.Count -ne 103 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
     throw 'Unreviewed preset list.'
 }
 foreach ($name in $profiles) {
@@ -198,6 +234,16 @@ foreach ($name in $profiles) {
             throw "Missing or incorrect selection line for $name"
         }
     } elseif ($messages.Count) { throw 'Unexpected preflight marker.' }
+    if ($name -ceq 'arr-handoff') {
+        Assert-ProjectArrHandoff $settings
+        foreach ($key in 'OF_QUEST_TRIAL','OF_MARKET','OF_QUEST_RANGE','OF_QUEST_REPORT_TRADE','OF_QUEST_EOBJ_SPAWN','OF_QUEST_VARS_SEED') {
+            $changed = $settings.Clone()
+            $changed[$key] = '0'
+            $refused = $false
+            try { Assert-ProjectArrHandoff $changed } catch { $refused = $true }
+            if (-not $refused) { throw "Unverified handoff option accepted: $key" }
+        }
+    }
     if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort|crown)$')) { throw 'Unexpected contest selection.' }
     if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort|crown)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
@@ -226,6 +272,8 @@ foreach ($name in $profiles) {
     if (($settings.OF_DAWN -ceq '1') -ne $dawn -or ($settings.OF_CHASE -ceq '1') -ne $dawn) {
         throw 'Dawn setting missing or leaked.'
     }
+    $tidal = $name -ceq 'tidal-check'
+    if ($settings.ContainsKey('OF_DUTY_LEVIATHAN_TRIAL') -ne $tidal) { throw 'Leviathan flag missing or leaked.' }
     $phases = $name -ceq 'thunder-phases-check'
     $thunder = $phases -or $name -ceq 'thunder-check'
     if ($settings.ContainsKey('OF_THUNDER_PHASES') -ne $phases -or
@@ -260,13 +308,13 @@ foreach ($name in $profiles) {
         }
     }
     if (($settings.OF_DUTY_THUNDER_TRIAL -ceq '1') -ne $thunder -or
-        ($settings.OF_EXPANSION_TERRAIN -ceq '1') -ne ($thunder -or $crown)) { throw 'Unexpected Thunder selection.' }
+        ($settings.OF_EXPANSION_TERRAIN -ceq '1') -ne ($thunder -or $crown -or $tidal)) { throw 'Unexpected trial selection.' }
     if ($thunder -and ($settings.OF_QUEST_TRIAL -cne '69421' -or $settings.OF_QUEST_RANGE -cne '1' -or
         $settings.OF_QUEST_RANGE_FALLBACK -cne '1' -or $settings.OF_DUTY_COMBAT -cne '1' -or
         $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929,finder-only-77' -or
         $settings.ContainsKey('OF_THUNDER_REPLAY'))) { throw 'Incomplete Thunder selection.' }
     if ($name -in $routes) {
-        $key = if ($escort) { 'OF_MOOGLE_ESCORT' } elseif ($dawn) { 'OF_CHASE' } elseif ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
+        $key = if ($tidal) { 'OF_DUTY_LEVIATHAN_TRIAL' } elseif ($escort) { 'OF_MOOGLE_ESCORT' } elseif ($dawn) { 'OF_CHASE' } elseif ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
         foreach ($wrong in ($key,'OF_QUEST_TRIAL','OF_DUTY_WIRE')) {
             $incomplete = $settings.Clone()
             $incomplete[$wrong] = '0'

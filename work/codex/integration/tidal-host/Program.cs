@@ -1,0 +1,99 @@
+using System.Numerics;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.Combat;
+using Reimagined.OriginalFront;
+using Reimagined.Runs;
+using Reimagined.Server;
+
+public static partial class TidalProbe
+{
+    const int Quest=66897,Cfc=72,Arena=281;
+    static readonly string Root=Directory.GetCurrentDirectory();
+    static readonly string Output=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../.."));
+    static readonly TextWriter Status=Console.Out;
+    static readonly List<object> Proof=[];
+    static Bridge host=null!;
+    static RunService runs=null!;
+    static DutyHost duty=null!;
+    static FieldWorlds fields=null!;
+    static string actor="", state="";
+    static int count;
+    static long serial;
+    static int Zone=>Get<int>(host,"territory");
+    static Career Read()=>runs.GetCharacter(Bridge.Owner,actor).Career;
+    static Operation Op()=>new($"tidal-probe-{++serial}",Bridge.Owner,actor);
+    static int Step=>Read().ClientQuests?.Active.GetValueOrDefault(Quest)?.Seq??-1;
+    static T Get<T>(object source,string key)=>(T)(source.GetType().GetField(key,
+        BindingFlags.NonPublic|BindingFlags.Instance)?.GetValue(source)??throw new InvalidDataException(key));
+    static void Must(bool ok,string why){count++;if(!ok)throw new InvalidDataException(why);}
+    static void Record(object data){Proof.Add(data);Status.WriteLine(JsonSerializer.Serialize(data));}
+    static JsonObject[] Act(JsonObject input)
+    {
+        host.Handle(input);
+        return host.Drain().Select(x=>JsonNode.Parse(x)!.AsObject()).ToArray();
+    }
+    static void Ready()=>Act(new JsonObject{["type"]="ready"});
+    static void Position(Vector3 p)=>Act(new JsonObject {["type"]="pos",["x"]=(double)p.X,["y"]=(double)p.Y,
+        ["z"]=(double)p.Z,["rot"]=0.0});
+    static int Main(string[] args)
+    {
+        try
+        {
+            var dir=new DirectoryInfo(Output);
+            const string prefix="tidal-host-";
+            string parent=Path.GetRelativePath(Root,dir.Parent!.FullName).Replace('\\','/');
+            Must(parent=="work/e27/suite/results" &&
+                dir.Name.StartsWith(prefix,StringComparison.Ordinal) && Guid.TryParseExact(dir.Name[prefix.Length..],"N",out _),
+                "unexpected results path");
+            for(var p=dir;p!=null;p=p.Parent)Must(!p.Attributes.HasFlag(FileAttributes.ReparsePoint),"linked output");
+            foreach(var key in Environment.GetEnvironmentVariables().Keys.OfType<string>()
+                .Where(n=>n.StartsWith("OF_",StringComparison.OrdinalIgnoreCase)).ToArray()) Environment.SetEnvironmentVariable(key,null);
+            if(args is ["--stage",var stage,..]){VerifyLoadedPackage(stage);args=args[2..];}
+            Must(args.Length==0,"unknown arguments");
+            ConfigureProfile();
+            state=Path.Combine(Output,"of-selftest-"+Guid.NewGuid().ToString("N"));
+            Must(!Directory.Exists(state) && !Directory.CreateDirectory(state).Attributes.HasFlag(FileAttributes.ReparsePoint),"fresh fixture");
+            using var log=new StreamWriter(File.Open(Path.Combine(Output,profile+".log"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){AutoFlush=true};
+            Console.SetOut(log);
+            try
+            {
+                using(var instance=TidalFixture.Open(Root,state))
+                {
+                    host=instance;
+                    actor=host.CharacterId;
+                    runs=Get<RunService>(host,"runs");
+                    fields=Get<FieldWorlds>(host,"fields");
+                    duty=Get<DutyHost>(host,"dutyHost");
+                    var before=Read();
+                    var inv=runs.GetInventorySnapshot(Op());
+                    Must(Zone==135 && !host.InDuty && !host.InDutyWorld && duty.Active==null &&
+                        !duty.Cleared.Contains(Cfc) && inv is {Job:"THM",Level:50,ItemLevel:115} &&
+                        before.RewardedQuestIds.Count==0 && before.ClientQuests is {} logState &&
+                        logState.Completed.SequenceEqual([66896]) && logState.Active.Count==0 &&
+                        runs.LeviathanRouteReady && Step<0,"unexpected starting state");
+                    var sync=Act(new JsonObject{["type"]="quest-sync"}).Last(x=>(string?)x["type"]=="quest-state");
+                    Must(sync["error"]==null && sync["active"] is JsonArray {Count:0} &&
+                        sync["completed"]!.AsArray().Select(x=>(int)x!).SequenceEqual([66896]),
+                        "unexpected starting quest sync");
+                    Record(new{start=Step,zone=Zone,inv.Job,inv.Level,inv.ItemLevel,initialCompleted=new[]{66896},cleared=false,paid=false});
+                    Complete();
+                    runs.Flush();
+                }
+                VerifyClosed();
+                const string kind="result";
+                using var file=File.Open(Path.Combine(Output,$"{kind}-{profile}.json"),FileMode.CreateNew);
+                JsonSerializer.Serialize(file,new {profile,release,applied,modules=Modules(),checks=count,characterId=actor,
+                    fixture=Path.GetFileName(state),initialSeq=-1,simulatedInput=true,positionAssist=true,
+                    liveClient=false,quest=Quest,cfc=Cfc,milestones=Proof},new JsonSerializerOptions{WriteIndented=true});
+                file.WriteByte((byte)'\n');
+                Status.WriteLine($"PASS {profile} {kind}, {count} checks");
+                return 0;
+            }
+            catch(Exception ex){Console.WriteLine(ex);throw;}
+            finally{Console.SetOut(Status);}
+        }
+        catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
+    }
+}

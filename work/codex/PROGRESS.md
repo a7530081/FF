@@ -1,3 +1,7 @@
+## 2026-12-20 第五批交接與八人副本
+
+[正式主機驗收](integration/host-tidal.md)新增 66897（含副本 72）和 65900 單人交件。12 個既有任務在 `arr-handoff` 接線，另 11 個保留候選測試分級。水下兩個原阻斷點已在獨立探測通過。這些證據不改寫 [舊批次](integration/story-coverage/report.md) 的 31 筆交件。
+
 ## 2026-12-20 副本 66 與單筆定位
 
 [第四批主機驗收](integration/host-crown.md)已完成 66726 第 7 段起的八人副本、回程與交件。通用批次另有 9 筆新交件，累計 31/723。未驗客戶端畫面。排查先使用[既有收據](integration/msq-triage/README.md)，有變更時才[單筆重播](integration/msq-focus/README.md)。

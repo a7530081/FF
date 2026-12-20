@@ -41,8 +41,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 101)
-        self.assertEqual(len(set(profiles.PROFILES)), 101)
+        self.assertEqual(len(profiles.PROFILES), 103)
+        self.assertEqual(len(set(profiles.PROFILES)), 103)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -77,10 +77,53 @@ class ContentProfiles(unittest.TestCase):
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL", "OF_QB5060", "OF_QB5061", "OF_DUTY_CASTRUM_TRIAL",
             "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_DUTY_THUNDER_TRIAL",
-            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_MOOGLE_ESCORT", "OF_DUTY_MOOGLE_TRIAL", "OF_THUNDER_PHASES"}, profiles.KEYS)
+            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_MOOGLE_ESCORT", "OF_DUTY_MOOGLE_TRIAL", "OF_DUTY_LEVIATHAN_TRIAL", "OF_THUNDER_PHASES",
+            "OF_MARKET", "OF_CRATE", "OF_INTERCEPT", "OF_CROSSROADS", "OF_OATH", "OF_SEARCH65956",
+            "OF_FORK65956", "OF_BANQUET"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
+
+    def test_arr_handoff_standalone_source_and_limits(self):
+        handoff = profiles.arr_handoff
+        request = {SELECT: "arr-handoff"}
+        expected = "65900,65901,65904,65965,65954,65956,65957,65958,65959,65960,65962,65963"
+        for extra in ({}, {**SYSTEMS, **DEFAULTS}):
+            initial = Guarded({**request, **extra}, OTHER_PRIVATE="unused")
+            delta = profiles.resolve(initial)
+            self.assertEqual(delta[IDS], expected)
+            self.assertEqual(delta[LOCK], "0")
+            self.assertTrue(delta.keys().isdisjoint(extra))
+            self.assertTrue(handoff.enabled({**initial, **delta}))
+            self.assertFalse(handoff.enabled({**initial, **delta, "OF_QUEST_BATTLE": "aid-win"}))
+            for key in handoff.FLAGS:
+                self.assertFalse(handoff.enabled({**initial, **delta, key: ""}), key)
+        for key, value in ((IDS, expected), ("OF_QUEST_VARS_COMPLETE", "first"),
+                           ("OF_CONTENT_PROFILE", "chapters-batch"), ("OF_QUEST_BATTLE", "aid-win"),
+                           ("OF_MARSHAL", "1"), ("OF_PILLARS", "1"), ("OF_MARKET", "1"),
+                           ("OF_PREGRANT", "1"), ("OF_MSQ_BATCH", "1"), ("OF_QUEST_LOCK_INTERIM", "1")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                profiles.resolve({**request, key: value})
+
+    def test_arr_handoff_rejects_changed_inputs(self):
+        read = profiles._dependency
+        for file, mutate in (
+                ("quests/trial/65959.json", lambda d: d["requirements"].update(previous=[65958])),
+                ("quests/trial/scenes/65962.json", lambda d: d["interactions"].pop()),
+                ("quests/trial/65954.json", lambda d: d["trial"]["eventEnemies"].pop()),
+                ("npcs/145.json", lambda d: d["npcs"].clear()),
+                ("npcs/351.json", lambda d: d.update(bg="wrong")),
+                ("npcs/153.json", lambda d: d["eobjs"].clear()),
+                ("quests/range-triggers.json", lambda d: d["rows"].clear())):
+            def alter(name, limit):
+                raw = read(name, limit)
+                if name != file:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(file=file), patch.object(profiles, "_dependency", alter), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "arr-handoff"})
 
     def test_contest_extends_each_coast_without_faking_prerequisites(self):
         for city in ("limsa", "uldah", "gridania"):
@@ -345,6 +388,58 @@ class ContentProfiles(unittest.TestCase):
         exists = profiles._exists
         with patch.object(profiles, "_exists", lambda key: key == "spawns/1067.json" or exists(key)), self.assertRaises(ValueError):
             check()
+
+    def test_tidal_single_quest_manual_finder_and_room(self):
+        expected = {**profiles.arr_profile._COMMON, IDS: "66897", LOCK: "0",
+                    "OF_DUTY_LEVIATHAN_TRIAL": "1", "OF_DUTY_COMBAT": "1",
+                    "OF_DUTY_WIRE": "spawnid,acs-late,finder,finder-929",
+                    "OF_EXPANSION_TERRAIN": "1", "OF_ROOM_WARP": "1"}
+        self.assertEqual(profiles.PROFILES.count("tidal-check"), 1)
+        for extra in ({}, DEFAULTS, {**SYSTEMS, **DEFAULTS}):
+            request = Guarded({SELECT: "tidal-check", **extra}, OTHER_PRIVATE="unused")
+            delta = profiles.resolve(request)
+            self.assertEqual(delta, {k: v for k, v in expected.items() if extra.get(k) != v})
+            self.assertFalse({"OF_MSQ_BATCH", "OF_DUTY_MOOGLE_TRIAL", "OF_DUTY_THUNDER_TRIAL",
+                              "OF_PREGRANT", "OF_EXPANSION_QUEST_TRIAL"}.intersection(delta))
+
+    def test_tidal_refuses_manual_selection_and_mixed_chapters(self):
+        for key, value in ((profiles.CONTENT, "chapters-batch"), ("OF_MSQ_BATCH", "1"),
+                           ("OF_DUTY_LEVIATHAN_TRIAL", "1"), ("OF_DUTY_THUNDER_TRIAL", "1"),
+                           ("OF_LEVIATHAN_REPLAY", "1"), ("OF_NO_TRAVEL", "1"), ("OF_ROOM_WARP", "0"),
+                           ("OF_NO_QUESTS", "1"), ("OF_QUEST_VARS", "0"), ("OF_SCENES_NEW", "0"),
+                           ("OF_DUTY", "0"), ("OF_DUTY_COMBAT", "0"), ("OF_EXPANSION_TERRAIN", "0"),
+                           ("OF_DUTY_WIRE", "finder-auto"), ("OF_DUTY_WIRE", "finder-only-72"),
+                           ("OF_DUTY_WIRE", "finder-797"), (IDS, "66897"), ("OF_PREGRANT", "1")):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "tidal-check", key: value})
+
+    def test_tidal_rejects_unverified_room_duty_or_report(self):
+        qfile = "quests/trial/66897.json"
+        sfile = "quests/trial/scenes/66897.json"
+        read = profiles._dependency
+        for path, change in (
+                (qfile, lambda d: d["requirements"].update(previous=[])),
+                (qfile, lambda d: d["steps"][1].update(dutyClearCfcId=72)),
+                (qfile, lambda d: d["steps"][1].update(listener=5020000)),
+                (qfile, lambda d: d["steps"][1].update(arrivalTerritory=198)),
+                (qfile, lambda d: d["steps"][-1]["interactions"][-1].update(completesStep=True)),
+                (sfile, lambda d: d["interactions"][0]["playPlan"].reverse()),
+                (sfile, lambda d: d["interactions"][-1].update(headScene=15)),
+                ("npcs/135.json", lambda d: d.update(npcs=[])),
+                ("npcs/129.json", lambda d: d.update(npcs=[])),
+                ("npcs/198.json", lambda d: d.update(npcs=[])),
+                ("travel/room-warps.json", lambda d: d.update(records=[])),
+                ("duties/cfc-72.json", lambda d: d["duty"].update(totalPlayers=4)),
+                ("duties/cfc-72.json", lambda d: d.update(observedOnlyNames=[])),
+                ("duties/result-contracts/72.json", lambda d: d.update(registered=True)),
+                ("duties/blk-duty-bosses/boss-72.json", lambda d: d.update(notSequenced=[])),
+                ("bnpc-models-leviathan.json", lambda d: d["bases"]["2694"].update(modelChara=305))):
+            doc = json.loads(read(path, 1024*1024))
+            change(doc)
+            def changed(key, limit):
+                return json.dumps(doc).encode() if key == path else read(key, limit)
+            with self.subTest(path=path), patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "tidal-check"})
 
     def test_thunder_separate_finder_and_no_replay(self):
         expected = {IDS: "69421", LOCK: "0", "OF_DUTY_THUNDER_TRIAL": "1", "OF_DUTY_COMBAT": "1",

@@ -46,6 +46,7 @@ public sealed partial class QuestCatalog
                 !q.InstanceCfcIds.SequenceEqual(b.Duties) || !q.QuestBattleIds.SequenceEqual(b.Battles) ||
                 q.Step(0)?.Type != "accept" || q.Step(255)?.Type != "report")
                 throw new InvalidDataException($"Unexpected offline contract {b.Id}");
+            if (q.Id==66897) q=q with {OfflineLeviathan=true};
             if (q.Id==66726)
             {
                 if (q.Step(3) is not {TargetNpcs:[1008276]} || q.Step(4) is not {} step ||

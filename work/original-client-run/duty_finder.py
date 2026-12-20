@@ -129,10 +129,13 @@ def _reset(b, why):
         _log(b, 'state %s -> idle (%s)' % (was, why))
 
 
+_HOST_TRIALS = {66: 1067, 72: 281}
+
+
 def _finder_binding(s):
-    # Bind only the opted-in CFC 66 reply to the accepted server registration.
-    if s.get('cfc') == 66 and type(s.get('instance')) is int and s['instance'] > 0:
-        return dict(cfc=66, instance=s['instance'])
+    # Bind the opted-in trial reply to the accepted server registration.
+    if s.get('cfc') in _HOST_TRIALS and type(s.get('instance')) is int and s['instance'] > 0:
+        return dict(cfc=s['cfc'], instance=s['instance'])
     return {}
 
 
@@ -179,8 +182,10 @@ def _allowed_selection(tk, choices):
     """A follow-up probe accepts one matching choice only. Leave ordinary queues unchanged."""
     limits = [t for t in tk if t.startswith('finder-only-')]
     selected = [c for c in choices if c]
-    if 66 in selected:
-        return (selected == [66] and not limits and 'finder' in tk and 'finder-929' in tk
+    if os.environ.get('OF_DUTY_LEVIATHAN_TRIAL') == '1' and selected != [72]:
+        return False
+    if any(c in _HOST_TRIALS for c in selected):
+        return (len(selected) == 1 and not limits and 'finder' in tk and 'finder-929' in tk
                 and 'finder-auto' not in tk and 'finder-797' not in tk)
     if not limits:
         return True
@@ -218,10 +223,11 @@ def _can_receive(b):
             and getattr(b, 'in_world', True) and not getattr(b, 'zoning', False))
 
 
-def _moogle_ready(b, tk):
+def _trial_ready(b, tk, cfc):
     flow = getattr(b, 'evflow', None)
-    return (flow is not None and getattr(flow, 'station_front', None) is b
-            and _can_receive(b) and _allowed_selection(tk, (66,)) and flow.moogle_registration())
+    registration = getattr(flow, 'moogle_registration' if cfc == 66 else 'leviathan_registration', None)
+    return (registration is not None and getattr(flow, 'station_front', None) is b
+            and _can_receive(b) and _allowed_selection(tk, (cfc,)) and registration())
 
 
 def _on_client(b, op, p, tk):
@@ -237,8 +243,8 @@ def _on_client(b, op, p, tk):
         if not _allowed_selection(tk, q['cfcs']):
             _log(b, '330 ignored: expected one matching follow-up duty')
             return False
-        if q['first'] == 66 and not _moogle_ready(b, tk):
-            _log(b, '330 ignored: CFC 66 requires the ward stage in territory 152')
+        if q['first'] in _HOST_TRIALS and not _trial_ready(b, tk, q['first']):
+            _log(b, '330 ignored: CFC %d outside its quest stage or territory' % q['first'])
             return False
         if q['first'] == 77 and 'finder-only-77' in tk:
             flow = getattr(b, 'evflow', None)
@@ -272,8 +278,9 @@ def _on_client(b, op, p, tk):
             return False
         if p[0] == 1:
             return _withdraw(b, 'client 929 decline')
-        if _st(b).get('cfc') == 66 and not _moogle_ready(b, tk):
-            return _withdraw(b, 'CFC 66 stage changed before commence')
+        cfc = _st(b).get('cfc')
+        if cfc in _HOST_TRIALS and not _trial_ready(b, tk, cfc):
+            return _withdraw(b, 'CFC %d stage changed before commence' % cfc)
         return _commence(b, 'client 929 accept')
     if op == C_QUEUE_ROULETTE:
         _log(b, 'client 635 QueueRoulette len %d %s (not modelled: no rules op)' % (len(p), parse_roulette(p)))
@@ -289,15 +296,16 @@ def _timeout(b, token):
 
 def on_result(b, m, tk):
     """Consume Finder messages while holding the bridge lock. Valid enters go to the
-    existing zone path. The CFC 66 trial also binds its ready and enter messages."""
+    existing zone path. Opted-in trials also bind their ready and enter messages."""
     if m.get('action') == 'enter' and m.get('accepted', True):
         s = _st(b)
-        if m.get('cfc') == 66 or s.get('cfc') == 66 and m.get('ctx') == FINDER_CTX:
+        cfc = s.get('cfc')
+        if m.get('cfc') in _HOST_TRIALS or cfc in _HOST_TRIALS and m.get('ctx') == FINDER_CTX:
             if (m.get('ctx') != FINDER_CTX or m.get('op') != 'commence' or m.get('accepted') is not True
-                    or s.get('state') != COMMENCING or s.get('cfc') != 66 or m.get('cfc') != 66
-                    or m.get('territory') != 1067 or type(m.get('instance')) is not int
-                    or s.get('instance') != m.get('instance') or not _moogle_ready(b, tk)):
-                _log(b, 'ignored unpaired CFC 66 destination')
+                    or s.get('state') != COMMENCING or cfc not in _HOST_TRIALS or m.get('cfc') != cfc
+                    or m.get('territory') != _HOST_TRIALS[cfc] or type(m.get('instance')) is not int
+                    or s.get('instance') != m.get('instance') or not _trial_ready(b, tk, cfc)):
+                _log(b, 'ignored unpaired trial destination')
                 return True
         # The bridge queues _duty_zone_in on a worker. Until on_zone takes over,
         # an IDLE state could withdraw this party on a duplicate ready.
@@ -313,10 +321,10 @@ def on_result(b, m, tk):
     if op == 'register':
         s = _st(b)
         owner = getattr(b, 'rules_player', None)
-        previous, sequence = getattr(b, '_last_moogle_ready', (None, 0))
-        if (ok and m.get('action') == 'ready' and m.get('cfc') == 66 and type(m.get('instance')) is int
-                and owner == previous and 0 < m['instance'] <= sequence):
-            _log(b, 'ignored repeated CFC 66 registration')
+        previous, trial, sequence = getattr(b, '_last_trial_ready', (None, 0, 0))
+        if (ok and m.get('action') == 'ready' and m.get('cfc') in _HOST_TRIALS and type(m.get('instance')) is int
+                and owner == previous and m['cfc'] == trial and 0 < m['instance'] <= sequence):
+            _log(b, 'ignored repeated trial registration')
             return True
         if s.get('state') != REGISTERING:
             # Only a genuinely orphaned ready can be released. A repeated result
@@ -330,13 +338,14 @@ def on_result(b, m, tk):
             _reset(b, 'register refused: %s' % m.get('reason'))
             _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(0), 'register refused (%s): queue state 0 (INFERRED)' % m.get('reason'))
             return True
-        if s['cfc'] == 66:
+        if s['cfc'] in _HOST_TRIALS:
             # The instance must agree at ready and enter. Only the host can
             # register the eight-person trial, and no automatic answer is sent.
-            if (m.get('cfc') != 66 or m.get('accepted') is not True or m.get('territory') != 1067
-                    or type(m.get('instance')) is not int or m['instance'] <= 0 or not _moogle_ready(b, tk)):
-                return _withdraw(b, 'invalid CFC 66 ready registration')
-            b._last_moogle_ready = (owner, m['instance'])
+            if (m.get('cfc') != s['cfc'] or m.get('accepted') is not True
+                    or m.get('territory') != _HOST_TRIALS[s['cfc']]
+                    or type(m.get('instance')) is not int or m['instance'] <= 0 or not _trial_ready(b, tk, s['cfc'])):
+                return _withdraw(b, 'invalid CFC %d ready registration' % s['cfc'])
+            b._last_trial_ready = (owner, s['cfc'], m['instance'])
             s['instance'] = m['instance']
         cfc = int(m.get('cfc') or s.get('cfc') or 0)
         if cfc != s['cfc']:

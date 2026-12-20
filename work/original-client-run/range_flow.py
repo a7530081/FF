@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k[0] in (66726, 69421):
+        if k[0] in (66726, 69421) or k[0] in getattr(flow.plans, 'arr_events', ()):
             return  # Never give stage credit for a raw client range event.
         if k[0] in (65589,65610,65613,66728,66883,66895,66995) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
@@ -482,6 +482,10 @@ def _evaluate(bridge, pos, now, table):
     table = table or RangeTable.load()
     territory = int(bridge.a.territory)
     rows = armed(table, flow.mirror, territory)
+    handoff = getattr(flow.plans, 'arr_events', None)
+    if handoff is not None:
+        handoff.position(bridge, rows, pos)
+        rows = [row for row in rows if row['questId'] not in handoff]
     if (territory == 156 and getattr(bridge,'ride_mount',0) == 14 and not flow.open
             and (flow.plans.get(66541) or {}).get('trial')):
         for point in rows:

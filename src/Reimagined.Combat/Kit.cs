@@ -373,6 +373,7 @@ public sealed partial class CombatWorld
             if (Gameplay.Flag(ability, "interrupt"))
             {
                 if (!CastInterruptible(enemy)) return new(false, "nothing-to-interrupt");
+                castTrace?.Capture(this,enemy,"interrupt","interrupt",SourceAction(ability));
                 enemy.Telegraph = null; enemy.PendingAttack = null;
                 enemy.NextAttackAt = Math.Max(enemy.NextAttackAt, Tick + 3 * TicksPerSecond);
             }
@@ -381,6 +382,7 @@ public sealed partial class CombatWorld
                 if (enemy.Definition.IsBoss || enemy.ControlImmuneUntil > Tick) return new(false, "target-control-immune");
                 enemy.FrozenUntil = Math.Max(enemy.FrozenUntil, Tick + Seconds(Gameplay.Number(ability, "stunSeconds")));
                 enemy.ControlImmuneUntil = Tick + 4 * Seconds(Gameplay.Number(ability, "stunSeconds"));
+                castTrace?.Capture(this,enemy,"interrupt","stun",SourceAction(ability));
                 enemy.Telegraph = null; enemy.PendingAttack = null;
             }
             return Done(actor, ability, enemy.Definition.Id);

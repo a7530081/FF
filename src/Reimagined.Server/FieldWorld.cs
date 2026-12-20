@@ -327,6 +327,7 @@ public sealed partial class FieldWorlds
         public SastashaEncounter? Sastasha;
         public ThunderEncounter? Thunder;
         public MoogleDutyEncounter? MoogleDuty;
+        public LeviathanEncounter? Leviathan;
         public MoogleGuard? Guard;
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
@@ -336,6 +337,7 @@ public sealed partial class FieldWorlds
         public DutyRevival Revival;
         public DutySession? FullDutyParty;
         public Vector3 Feet;
+        public RubyVisit? Ruby;
         public double Facing, Dx, Dz, Dy, Altitude;
         public long InputUntil, LastSeen, LastSaveTick, AggroImmuneUntil, DownSince = -1, PeaceSince;
         /// <summary>Client loading hold: until this tick (or territory-ready) the character is not simulated as present.</summary>
@@ -728,6 +730,7 @@ public sealed partial class FieldWorlds
         session.Sastasha = SastashaEncounter.Bind(session);
         session.Thunder = ThunderEncounter.Bind(session);
         session.MoogleDuty = MoogleDutyEncounter.Bind(session);
+        session.Leviathan = LeviathanEncounter.Bind(session);
         var profile = runs.GetCharacter(owner, id);
         AddActor(world, profile, ToCombat(feet), false);
         world.SetAutoCast(id, career.AutoBattle);
@@ -1161,6 +1164,11 @@ public sealed partial class FieldWorlds
         s.Moved = false;
         w.TryGetActor(s.Id, out _, out var humanHealth, out _);
         var humanDown = humanHealth <= 0;
+        if (s.Ruby!=null)
+        {
+            s.Dx=s.Dz=s.Dy=0;
+            if (humanDown) s.Ruby=null;
+        }
         if (s.Mount != 0 && !humanDown)
         {
             // Mounted: the shared mover at the mount's ground speed tier, or the bounded flight model.
@@ -1497,6 +1505,7 @@ public sealed partial class FieldWorlds
         foreach (var m in engaged)
         {
             if (m.Held) continue; // an earlier boss in this tick withdrew its reinforcements
+            if (s.Leviathan != null && m.State != MonsterState.Engaged) continue; // pair already reset or consumed
             if (!s.World.TryGetEnemy(m.Spawn.Id, out var position, out var health, out _)) { Disengage(s, m, tick, "missing"); continue; }
             var next = ToWorld(position);
             m.Moving = Planar(next, m.Position) > 1e-4;
@@ -1657,6 +1666,7 @@ public sealed partial class FieldWorlds
     private void Engage(Session s, Monster m, string actorId, long tick)
     {
         if (m.State != MonsterState.Idle) return;
+        if (s.Leviathan is {} pair) { pair.Engage(this, s, m, actorId, tick); return; }
         EngageSingle(s, m, actorId, tick);
         if (m.State == MonsterState.Engaged) s.Sastasha?.Assist(this, s, m, actorId, tick);
     }
@@ -1689,6 +1699,7 @@ public sealed partial class FieldWorlds
 
     private void Disengage(Session s, Monster m, long tick, string reason)
     {
+        if (s.Leviathan is {} pair) { pair.Reset(s, m, tick, reason); return; }
         s.World.RemoveEnemy(m.Spawn.Id, reason);
         s.Engaged.Remove(m);
         if (m.State == MonsterState.Engaged) { m.State = MonsterState.Returning; m.Health = m.Spawn.Template.MaxHealth; }
@@ -1726,6 +1737,7 @@ public sealed partial class FieldWorlds
         if (!sessions.TryGetValue(characterId, out var s)) return 0;
         if (s.Thunder != null) return 0; // This wave can only begin at the protected HP threshold.
         if (s.MoogleDuty != null) return 0; // The observed roster has its own local release order.
+        if (s.Leviathan != null) return 0; // the linked targets always activate together
         var ids = instanceIds.ToHashSet();
         if (s.Sastasha?.DirectorRelease(this, s, ids, tick) is int joined) return joined;
         var n = 0;
@@ -1761,6 +1773,7 @@ public sealed partial class FieldWorlds
     private void Kill(Session s, Monster m, long tick, string reason = "defeated")
     {
         if (s.MoogleDuty is { } wave && !wave.AcceptDeath(s, m, tick, reason)) return;
+        if (s.Leviathan is {} pair && !pair.TryDefeat(s, ref m, tick, reason)) return;
         s.World.RemoveEnemy(m.Spawn.Id, reason);
         s.Engaged.Remove(m);
         m.State = MonsterState.Dead; m.Health = 0; m.Moving = false;
@@ -2139,6 +2152,8 @@ public sealed partial class FieldWorlds
             health, maxHealth, health <= 0, speed, s.InputUntil, !ArtisanField.Supports(s.JobId) && career.AutoBattle,
             !ArtisanField.Supports(s.JobId) && (career.FieldCompanions || s.FullDutyParty != null), s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
             s.MountCall is { } call ? new FieldMountCallView(s.Id, call.MountId, call.StartedAt, call.CompletesAt, s.Companions.Select(c => c.Id).Prepend(s.Id).ToArray()) : null);
+        if (s.Ruby!=null && ValidDive(s,career))
+            self=self with {Movement="dive",Speed=TravelCatalog.DiveSpeed,Moving=w.IsClientWalking(s.Id)};
         var (companions,monsters) = VisibleActors(s);
         var exits = s.Territory.Map.Exits.Select(exit =>
         {
@@ -2225,6 +2240,7 @@ public sealed partial class FieldWorlds
     {
         var s = sessions[characterId];
         RemoveMoogle(s);
+        s.Ruby=null;
         s.Feet = feet;
         s.World.PlaceActor(s.Id, ToCombat(feet));
         foreach (var companion in s.Companions)
@@ -2242,6 +2258,7 @@ public sealed partial class FieldWorlds
     public bool SyncClientPosition(string characterId, Vector3 feet, double facing)
     {
         if (!sessions.TryGetValue(characterId, out var s)) return false;
+        if (RubyPosition(s,feet,facing,null) is bool result) return result;
         // The client repeats its position (rotation-only turns, idle resends) several times a second. Only a real move
         // relocates the combat actor, because a relocation interrupts a hard cast exactly as walking does in the game.
         var dxz = new Vector2(feet.X - s.Feet.X, feet.Z - s.Feet.Z).Length();
@@ -2320,6 +2337,7 @@ public sealed partial class FieldWorlds
     public bool SyncClientWalk(string characterId, Vector3 feet, double facing, double holdSeconds)
     {
         if (!sessions.TryGetValue(characterId, out var s)) return false;
+        if (RubyPosition(s,feet,facing,holdSeconds) is bool result) return result;
         var dxz = new Vector2(feet.X - s.Feet.X, feet.Z - s.Feet.Z).Length();
         var moved = dxz > 0.15f || Math.Abs(feet.Y - s.Feet.Y) > 0.5f;
         s.Facing = facing; s.Dx = s.Dz = s.Dy = 0;

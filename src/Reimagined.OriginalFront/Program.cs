@@ -309,6 +309,9 @@ public sealed partial class Bridge : IDisposable
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
         bool thunderTrial = PrepareThunder(project);
         bool moogleTrial = PrepareMoogleDuty(project);
+        bool leviathanTrial = PrepareLeviathanDuty(project);
+        if (QuestTrialIds.Contains(66897) && !leviathanTrial)
+            Say("Quest 66897 disabled: check duty trial, 135, 281 and the admiral's room");
         bool archonTrial = PrepareArchon(project);
         if (QuestTrialIds.Contains(70057) && !archonTrial)
             Say("Quest 70057 requires its isolated combat, placement, terrain and return checks.");
@@ -322,16 +325,25 @@ public sealed partial class Bridge : IDisposable
         bool escapeTrial = QuestTrialIds.Contains(66057) && Environment.GetEnvironmentVariable("OF_QB65")=="1" &&
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
+        bool handoff = ArrHandoff.Ready(project, QuestTrialIds, a.SpawnDataset, StationSwitches,
+            zone => territories.Map(zone)?.BgName, Say);
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
             // Offline directors cannot substitute for verified live encounters.
-            QuestTrialIds.Where(id=>(id<67116 || id>67119) && id!=65611 && id!=65620 && id!=65624 && id!=65899 && (id<65957 || id>65960) && id!=65962 && id!=65963 && id!=65956 && id!=65965 && id!=70127 && id!=65905 && id!=65902 && id!=65954 && id!=65904 && id!=65901 && id!=65900 && (id!=66337 || manorTrial) && (id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
+            QuestTrialIds.Where(id=>(id<67116 || id>67119) && id!=65611 && id!=65620 && id!=65624 && id!=65899 && id!=70127 && id!=65905 && id!=65902 &&
+                (!ArrHandoff.Contains(id) || handoff) && (id!=66337 || manorTrial) && (id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
                 (id!=66318 || territories.QuestBattleHost(id,58,306,146)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
-                    territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=69421 || thunderTrial) && (id!=70057 || archonTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+                    territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=69421 || thunderTrial) && (id!=66897 || leviathanTrial) && (id!=70057 || archonTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         string? supplyDataset = null;
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
+            if (handoff && !ArrHandoff.Complete(quests))
+            {
+                Say("ARR handoff disabled: incomplete trial catalogue");
+                quests = QuestCatalog.Load(originalQuestData);
+                handoff = false;
+            }
             if (a.SpawnDataset && ExpansionQuestTrials.RequestsSupply(Environment.GetEnvironmentVariable("OF_EXPANSION_QUEST_TRIAL")) &&
                 territories.FieldMaps.TryGetValue(397,out var supplyMap) && FieldWorlds.ReviewedSupplyDataset(project) is {} source)
             {
@@ -361,11 +373,22 @@ public sealed partial class Bridge : IDisposable
             runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
             if (disguiseTrial) runs.EnableDisguiseTrial();
+            IEnumerable<string> HandoffCorpses() =>
+                fields.QuestMonsters(CharacterId).Where(m => m.State == "Dead").Select(m => m.Id);
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
+                MarketTrial = handoff, MarketCorpses = handoff ? HandoffCorpses : null,
+                CrateTrial = handoff,
+                InterceptTrial = handoff, InterceptCorpses = handoff ? HandoffCorpses : null,
+                CrossroadsTrial = handoff, CrossroadsCorpses = handoff ? HandoffCorpses : null,
+                OathTrial = handoff,
+                Search65956Trial = handoff,
+                ForkTrial = handoff, ForkCorpses = handoff ? HandoffCorpses : null,
+                BanquetTrial = handoff,
                 JobEvents = jobEvents,
                 Batch = batch.Routes.Count == 0 ? null : new MsqBatchBridge(batch, zone => territories.Map(zone) != null,
-                    () => (territory, !clientReady || InDuty || deathReturning || fields.InCombat(CharacterId)
+                    () => (territory, !clientReady || InDuty || deathReturning || fields.InCombat(CharacterId) ||
+                        !fields.RubySiteReady(CharacterId)
                         ? null : StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null))),
                 ExpansionPatrol = quests.Find(67128)?.IsTrial==true,
                 ArtisanHandIns = artisan.CreateHandIns(runs, () => CharacterId, () => territory,
@@ -559,7 +582,8 @@ public sealed partial class Bridge : IDisposable
             }
             runs.AttachTravel(travelCatalog);
             travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty,
-                openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null);   // E26-opening: no way out of an opening territory but the quest move
+                openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null) { RubyWater=(op,mode,release)=>
+                    !clientReady || deathReturning ? TravelOutcome.No("water","ruby-water-unavailable") : fields.RubyWater(op,mode,release) };   // E26-opening: no way out of an opening territory but the quest move
             e27Teleport = E27.TeleportWire.Attach(travelCatalog, Console.WriteLine);   // E27 wire-teleport: null unless OF_E27_TELEPORT=1
         }
         // E16 (lane-duty merge, opt-in OF_DUTY=1): instanced duties (data/original-client/duties). Not attached by default.
@@ -573,7 +597,8 @@ public sealed partial class Bridge : IDisposable
                 copperbellTrial && quests?.Find(66196)?.IsTrial==true,
                 ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true,
                 thunderCombat:thunderTrial && quests?.Find(69421)?.IsTrial==true,
-                moogleCombat:moogleTrial && quests?.Find(66726) is {} moogle && QuestRules.MoogleDutyReady(moogle));
+                moogleCombat:moogleTrial && quests?.Find(66726) is {} moogle && QuestRules.MoogleDutyReady(moogle),
+                leviathanCombat:leviathanTrial && quests?.Find(66897) is {} leviathan && QuestRules.LeviathanDutyReady(leviathan));
             if (DutyCombat) loadedDuties = loadedDuties.BindFieldFinals(dutyData, Console.WriteLine);
             dutyHost = new DutyHost(loadedDuties, runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
@@ -665,6 +690,7 @@ public sealed partial class Bridge : IDisposable
             questHost.AttachMoogleEscort(fields.BeginMoogleEscort, fields.MoogleEscortStatus, fields.EndMoogleEscort);
         AttachThunderCombat(project);
         AttachMoogleDuty(project);
+        AttachLeviathanDuty(project);
         if (dutyHost is not null && DutyCombat)
         {
             // Inspect the static placements. Later phases need not be alive at registration.
@@ -672,6 +698,11 @@ public sealed partial class Bridge : IDisposable
             var verified = new HashSet<DutyDef>();
             foreach (var d in dutyHost.Catalog.Duties.Values.Where(d => fields.IsField(d.Territory)))
             {
+                if (d.Cfc == 72)
+                {
+                    if (VerifyLeviathanField(d)) verified.Add(d);
+                    continue;
+                }
                 if (d.Cfc == 66)
                 {
                     if (VerifyMoogleField(d)) verified.Add(d);
@@ -1180,12 +1211,12 @@ public sealed partial class Bridge : IDisposable
                 EmitEntered("entered");
                 break;
             case "city-logout":
-                dutyHost?.CancelPendingMoogle();
+                dutyHost?.CancelPendingFieldTrial();
                 // Logout to title keeps the rules connection open.
                 FlushCityPosition();
                 break;
             case "select":
-                dutyHost?.CancelPendingMoogle();
+                dutyHost?.CancelPendingFieldTrial();
                 // Older fronts can reselect without sending a logout.
                 FlushCityPosition();
                 // Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record.
@@ -1210,6 +1241,7 @@ public sealed partial class Bridge : IDisposable
             case "ready":
                 // E5: the client finished loading (FinishZoning trigger): auto-engage may start.
                 clientReady = true;
+                ObserveLeviathanReturn();
                 snapSettleUntil = tick + (long)(SnapSettleSeconds * CombatWorld.TicksPerSecond);   // E11: the spawn point ground snap
                 lastStatsKey = "";   // E21: re-emit the stats now the front is in the world (the login emit had no listener; MEASURED e21-ecc batch 7)
                 break;
@@ -1385,14 +1417,16 @@ public sealed partial class Bridge : IDisposable
             case "command-room-entry" when roomWarps is not null:
             {
                 int guideQuest=(int?)m["questId"] ?? 0;
-                if (guideQuest is not (65983 or 65984 or 65985 or 66043 or 66081 or 66082 or 66087) || quests?.Find(guideQuest) is not { } guideDef ||
+                if (guideQuest is not (65983 or 65984 or 65985 or 66043 or 66081 or 66082 or 66087 or 66897) || quests?.Find(guideQuest) is not { } guideDef ||
                     (guideQuest!=65984 && !guideDef.IsTrial) || Career().ClientQuests is not { } guideLog) break;
                 bool active=guideLog.Active.TryGetValue(guideQuest,out var activeGuide);
-                if (active!=(guideQuest is 65983 or 65985 or 66081 or 66087)) break;
+                if (active!=(guideQuest is 65983 or 65985 or 66081 or 66087 or 66897)) break;
+                if (guideQuest==66897 && !LeviathanGuide(m,activeGuide)) break;
                 if (guideQuest==66087 && !quests.Battles.Served(guideQuest)) break;
                 int sequence=activeGuide?.Seq ?? 0, scene=(int?)m["scene"] ?? -1;
                 var decision = guideQuest==66087 ? roomWarps.ShadowEntry(RoomWarpNow(),sequence,scene,territories,
                         (int?)m["npc"] ?? 0,(long?)m["instance"] ?? 0)
+                    : guideQuest==66897 ? roomWarps.LeviathanEntry(RoomWarpNow(),activeGuide,territories)
                     : guideQuest is 66081 or 66082 ? roomWarps.AdmiralEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
                     : guideQuest is 65985 or 66043 ? roomWarps.LotusEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
                     : roomWarps.CommandRoomEntry(RoomWarpNow(),sequence,scene,territories,guideQuest);
@@ -3124,7 +3158,8 @@ public sealed partial class Bridge : IDisposable
         var level = 1; var seen = new HashSet<int>();
         if (questHost is not null)
             try { var q = runs.GetQuestSnapshot(Op("duty-who")); level = q.Level; seen.UnionWith(DutyHost.UnlockQuests(q)); } catch (RuleException) { }
-        var at = fields.Present(CharacterId) && fields.View(c, tick) is { } v ? (territory, v.Self.X, v.Self.Y, v.Self.Z, 0.0)
+        var at = fields.Present(CharacterId) && fields.View(c, tick) is { } v
+            ? (territory, v.Self.X, v.Self.Y, v.Self.Z, leviathanPlan!=null && territory==135 ? v.Self.Facing : 0.0)
             : (territory, c.TownLocation?.X ?? 0, c.TownLocation?.Y ?? 0, c.TownLocation?.Z ?? 0, c.TownLocation?.Facing ?? 0);
         return (c.SelectedJobId, role, level, seen, at);
     }
@@ -3181,7 +3216,10 @@ public sealed partial class Bridge : IDisposable
             Console.WriteLine($"DUTY quests duty-cleared cfc {ccfc.GetInt32()}: {moved.Count} quest entries advanced");
         }
         if (act.GetString() == "return" && e.TryGetProperty("returnTerritory", out var rt))
-            ArriveTravel(rt.GetInt32(), e.GetProperty("x").GetDouble(), e.GetProperty("y").GetDouble(), e.GetProperty("z").GetDouble(), e.GetProperty("rot").GetDouble(), "duty return");
+        {
+            if (ArriveTravel(rt.GetInt32(), e.GetProperty("x").GetDouble(), e.GetProperty("y").GetDouble(), e.GetProperty("z").GetDouble(), e.GetProperty("rot").GetDouble(), "duty return"))
+                ObserveLeviathanReturn();
+        }
     }
 
     /// <summary>E24 duty combat world (duty-instance-map-v1, implementation_choice): the launch field session ends with its location saved at the
@@ -3192,6 +3230,9 @@ public sealed partial class Bridge : IDisposable
     {
         var s = dutyHost!.Active!;
         if (!HasDutyLanding(s.Duty) || !fields.CanVisitWithJob(Career(), dutyTerritory)) return false;
+        if (s.Duty.Cfc==72 && (!VerifyLeviathanField(s.Duty) || s.Launch.Territory!=135 ||
+            dutyTerritory!=281 || territory!=135 || fields.TerritoryOf(CharacterId)!=135 ||
+            fields.HumanDown(CharacterId) || !runs.LeviathanRegistered(Op("leviathan-entry"),s))) return false;
         if (s.Duty.Cfc==66 && (!VerifyMoogleField(s.Duty) || s.Launch.Territory!=152 ||
             dutyTerritory!=1067 || territory!=152 || fields.TerritoryOf(CharacterId)!=152 ||
             fields.HumanDown(CharacterId) || !runs.MoogleRegistered(Op("moogle-entry"),s))) return false;
@@ -3424,7 +3465,7 @@ public sealed partial class Bridge : IDisposable
     {
         var op = (string?)m["op"] ?? "";
         if (!InDutyWorld) { Console.WriteLine($"DUTY DIRECTOR {op} ignored: not in the duty world"); return; }
-        if (dutyHost?.Active?.Duty.Cfc==66) return; // Only the field can release this encounter's waves.
+        if (dutyHost?.Active?.Duty.Cfc is 66 or 72) return; // Only the field can change these encounters.
         switch (op)
         {
             case "guards":
@@ -3489,12 +3530,12 @@ public sealed partial class Bridge : IDisposable
             case "list": H(O("list")); break;
             case "start" when w.Length > 2 && int.TryParse(w[2], out var cfc):
             {
-                if (cfc==66 && dutyHost!.Active!=null) break;
+                if (cfc is (66 or 72) && dutyHost!.Active!=null) break;
                 var r = O("register"); r["cfc"] = cfc; H(r, skip: true);
                 var c = O("commence"); c["answer"] = "commence";
-                if (cfc==66)
+                if (cfc is (66 or 72))
                 {
-                    if (dutyHost!.Active is not {Duty.Cfc:66, Phase:DutyPhase.Registered} ticket) break;
+                    if (dutyHost!.Active is not {Duty.Cfc:66 or 72, Phase:DutyPhase.Registered} ticket) break;
                     c["cfc"] = cfc; c["instance"] = ticket.Instance;
                 }
                 H(c); break;
@@ -3521,7 +3562,7 @@ public sealed partial class Bridge : IDisposable
 
     private void ZoneChanged()
     {
-        dutyHost?.CancelPendingMoogle();
+        dutyHost?.CancelPendingFieldTrial();
         activities.ResetSession();
         questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
@@ -3714,6 +3755,7 @@ public sealed partial class Bridge : IDisposable
     {
         // Only confirmed deaths reach here. Retreats never enter the session receipt window.
         if (dutyHost?.Active == null || spawn.BNpcNameId != nameId) return null;
+        if (dutyHost.Active.Duty.Cfc == 72) return LeviathanFieldDefeat(spawn, kill);
         if (dutyHost.Active.Duty.Cfc == 66) return MoogleFieldDefeat(spawn, kill);
         if (dutyHost.Active.Duty.Cfc == 77) return ThunderFieldDefeat(spawn, kill);
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
@@ -4654,7 +4696,7 @@ public sealed partial class Bridge : IDisposable
             outbox.Clear();
             bool stop = a.Seconds <= 0 || dutyHost?.Active is not null || qbInstance?.Current is not null ||
                 contestAttempt is not null || contestVictory is not null;
-            dutyHost?.CancelPendingMoogle();
+            dutyHost?.CancelPendingFieldTrial();
             DiscardQuestContest();
             return stop;
         }

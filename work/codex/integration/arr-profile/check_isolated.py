@@ -37,7 +37,7 @@ def digest(root, rel):
 def verify_helpers(session):
     pins = json.loads((session / "pin.json").read_bytes())
     helpers = [FRONT / name for name in (
-        "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
+        "content_profiles.py", "content_profile.ps1", "arr_profile.py", "arr_handoff.py", "arr_events.py", "local_services.py",
         "event_flow.py", "quest_trial.py", "station_flow.py", "scene_flow.py", "qb_prompt.py",
         "range_flow.py", "artisan_routes.py", "msq_runtime.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
@@ -60,7 +60,7 @@ THUNDER_PHASES = "thunder-phases-check"
 THUNDER_CHECKS = {THUNDER, THUNDER_PHASES}
 # (territory, InstanceContent row), not the ContentFinderCondition itself.
 DUTIES = {2: (1037, 2), 3: (1038, 3), 4: (1036, 4), 15: (1043, 15),
-          16: (1044, 86), 830: (1048, 20082), 66: (1067, 20011), 77: (374, 20022)}
+          16: (1044, 86), 830: (1048, 20082), 66: (1067, 20011), 72: (281, 20017), 77: (374, 20022)}
 
 
 def build_events(bf, territory):
@@ -380,6 +380,96 @@ def check_escort(bf, plans, docs, crown):
              f"escort accepted wrong object {site} at stage {seq}")
 
 
+def check_arr_handoff(menu, bf, plans, ids):
+    # Use the handoff-specific event handler. Its object interactions are not
+    # offered by the generic capability list. The route itself adds no progress.
+    route = ((65900, 65899), (65901, 65900), (65904, 69424), (65965, 65905),
+             (65954, 65927), (65956, 70127), (65957, 65956), (65958, 65957),
+             (65959, 65956), (65960, 65959), (65962, 65961), (65963, 65962))
+    need(menu.arr_handoff.enabled() and ids == [q for q, _ in route], "invalid ARR handoff settings")
+    for qid, previous in route:
+        row = plans.get(qid)
+        need(row["requirements"]["previous"] == [previous], f"wrong ARR prerequisite {qid}")
+        npc, = row["steps"][0]["targetEnpc"]
+        flow = build_events(bf, npc["territoryId"])
+        mirror = flow.mirror
+        mirror.job_id, mirror.level = 19, 50
+        site = npc["levelRow"]
+        position_at(flow, site)
+        flow.attune_position = flow.station_front.pos
+        need(qid in flow.plans.arr_events and not bf.evf._available(flow.plans, mirror, qid),
+             f"missing ARR handler or unearned offer {qid}")
+        mirror.completed.add(previous)
+        need(bf.evf._available(flow.plans, mirror, qid), f"ARR offer blocked {qid}")
+        with patch.object(flow, "attune_position", None):
+            need(not flow.on_talk((1 << 32) | site, qid).rules and not flow.open, f"unplaced ARR offer {qid}")
+        step = flow.on_talk((1 << 32) | site, qid)
+        need(not step.rules and qid in flow.open and flow.open[qid].ctx["run"].cur == 0,
+             f"ARR introduction unavailable or locally accepted {qid}")
+
+
+def check_tidal(bf):
+    """Check independent host journal states. Only the host can credit a field victory."""
+    qid = 66897
+    need(bf.qtr.leviathan_route(bf.qtr.load(qid)), "missing tidal quest, model or duty dependency")
+    models = {int(k): v for k, v in bf.load_json("bnpc-models.json")["bases"].items()}
+    attached = bf.trial_bnpc_models(models, os.environ, bf.load_json)
+    need((attached[2663]["modelChara"], attached[2694]["modelChara"]) == (305, 642),
+         "missing head or tail model")
+
+    def snapshot(zone, seq):
+        flow = build_events(bf, zone)
+        flow.mirror.level, flow.mirror.job_id = 50, 19
+        flow.mirror.completed.add(66896)
+        if seq:
+            flow.mirror.active[qid] = dict(seq=seq, slot=0, vars=[0]*6)
+        b = flow.station_front
+        b.in_world, b.zoning, b.evflow = True, False, flow
+        return flow
+
+    flow = snapshot(135, 1)
+    finder, tokens = bf.dwr.dfn, bf.dwr.tokens()
+    b, sent = flow.station_front, []
+    b.lock = RLock()
+    b.c = SimpleNamespace(ipc=lambda *a, **kw: None)
+    b.link = SimpleNamespace(send=lambda **m: sent.append(m))
+    queue = bytes(26) + (72).to_bytes(2, "little") + bytes(12)
+    with patch.dict(os.environ, {"OF_DUTY_FINDER_TIMEOUT_S": "0"}):
+        with patch.object(flow.mirror, "completed", set()):
+            finder.on_client(b, finder.C_QUEUE_DUTIES, queue, tokens)
+        need(not sent and finder.state(b) == finder.IDLE, "tidal finder without prerequisite")
+        finder.on_client(b, finder.C_QUEUE_DUTIES, queue, tokens)
+        ready = dict(type="duty-result", ctx=finder.FINDER_CTX, op="register", accepted=True,
+                     action="ready", cfc=72, territory=281, instance=125)
+        finder.on_result(b, ready, tokens)
+        need(sent == [dict(type="duty-op", ctx=finder.FINDER_CTX, op="register", cfc=72)] and
+             finder.state(b) == finder.READY, "wrong or automatic tidal registration")
+        finder.on_client(b, finder.C_929, bytes(8), tokens)
+        enter = dict(ready, action="enter", op="commence")
+        need(len(sent) == 2 and sent[-1] == dict(type="duty-op", ctx=finder.FINDER_CTX, op="commence",
+             answer="commence", cfc=72, instance=125) and finder.on_result(b, dict(enter, instance=126), tokens)
+             and finder.state(b) == finder.COMMENCING and not finder.on_result(b, enter, tokens)
+             and finder.state(b) == finder.ENTERING and flow.mirror.active[qid]["seq"] == 1,
+             "unbound tidal confirmation, wrong instance or early victory")
+    for zone, seq, site, npc, scene, choice, op in (
+            (135, 0, 4629181, 1008693, 0, 1, "accept"),
+            (129, 255, 4054953, 1001029, 17, 4, "command-room-entry"),
+            (198, 255, 4087076, 1002694, 15, 1, "complete")):
+        flow = snapshot(zone, seq)
+        position_at(flow, site)
+        start = flow.on_talk((1 << 32) | site, qid)
+        need(not start.rules and qid in flow.open and flow.open[qid].ctx["run"].cur == scene,
+             f"wrong tidal interaction at {site}")
+        reply = flow.on_scene_return(qid, scene, 0, [choice, 0, 0])
+        if not seq:
+            need(not reply.rules and flow.open[qid].ctx["run"].cur == 1, "premature tidal acceptance")
+            reply = flow.on_scene_return(qid, 1, 0, [0, 0])
+        request, = reply.rules
+        need((request.get("op", request["type"]), request["questId"], request["seq"], request["territory"],
+              request["instance"], request["npc"], request["scene"], request["result"]) ==
+             (op, qid, seq, zone, site, npc, scene or 1, choice), f"wrong tidal request at {site}")
+
+
 def check_plans(menu, bf, name, initial, result):
     """Follow the front's in-memory plan path. Never load a character or create a socket."""
     env = {**initial, **result}
@@ -408,7 +498,15 @@ def check_plans(menu, bf, name, initial, result):
             expected.update(artisan)
         need(actual == expected == set(added) and len(added) == len(actual),
              f"{name} wrong front plans, missing {sorted(expected - actual)} unexpected {sorted(actual - expected)}")
-        if name in THUNDER_CHECKS:
+        if name == "arr-handoff":
+            check_arr_handoff(menu, bf, plans, ids)
+            return sorted(actual)
+        if name == "tidal-check":
+            need(ids == [66897] and bf.qtr.leviathan_enabled() and not env.get("OF_MSQ_BATCH"),
+                 "unavailable or mixed tidal selection")
+            focus = {66897}
+            steps = ((66897, 1, "instance-entry", None, None),)
+        elif name in THUNDER_CHECKS:
             need(env.get("OF_THUNDER_PHASES") == ("1" if name == THUNDER_PHASES else None),
                  name + " wrong thunder mode")
             need(ids == [69421] and env.get("OF_DUTY_THUNDER_TRIAL") == "1" and
@@ -501,6 +599,8 @@ def check_plans(menu, bf, name, initial, result):
             if escort:
                 check_escort(bf, plans, docs, crown)
                 check_moogle_tail(bf, crown)
+        elif name == "tidal-check":
+            check_tidal(bf)
         elif name in THUNDER_CHECKS:
             check_arrival(bf, "thunder", 69421, 6, 152, 18)
         else:
@@ -586,7 +686,7 @@ def catalog(folder, only=None):
     cases = {name: {menu.SELECTOR: name} for name in menu.PROFILES}
     cases.update({name: {menu.CONTENT: name} for name in menu.CHAPTER_PROFILES})
     need(len(cases) == len(menu.PROFILES) + len(menu.CHAPTER_PROFILES), "duplicate profile name")
-    need((EARLY.keys() | LATE | THUNDER_CHECKS | {"chapters-batch"}) <= cases.keys(), "missing named service checks")
+    need((EARLY.keys() | LATE | THUNDER_CHECKS | {"chapters-batch", "arr-handoff", "tidal-check"}) <= cases.keys(), "missing named service checks")
     if only:
         need(set(only) <= cases.keys(), "unknown selected profile")
         cases = {name: cases[name] for name in only}
@@ -616,7 +716,7 @@ def catalog(folder, only=None):
         admitted = None
         if name == "chapters-batch":
             admitted = check_batch(menu, bf, {**defaults, **request}, result)
-        elif name in EARLY or name in LATE or name in THUNDER_CHECKS:
+        elif name in EARLY or name in LATE or name in THUNDER_CHECKS or name in ("arr-handoff", "tidal-check"):
             admitted = check_plans(menu, bf, name, {**defaults, **request}, result)
         observed[name] = hashlib.sha256(json.dumps([result, admitted], sort_keys=True).encode()).hexdigest()
     return observed

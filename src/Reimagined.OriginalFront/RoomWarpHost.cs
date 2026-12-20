@@ -177,6 +177,32 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} PopRange 4146949",false,"entry",[],[]),territories);
     }
 
+    // 66897 POPRANGE1 is in s1e4. Its use after ACTOR10's positive reply is an
+    // inference. Neither the other admiral missions nor the exit point changes.
+    private RoomWarpRecord? LeviathanDoor(TerritoryCatalog territories)
+    {
+        if (!SwitchOn || !QuestRules.LeviathanTrial ||
+            Find(131123,4179320) is not {BaseId:2001835,Territory:198,DestTerritory:129,PopRange:4169071} exit ||
+            !territories.Maps.ContainsKey(129) || !territories.Maps.TryGetValue(198,out var room) ||
+            !room.Pops.TryGetValue(4628787,out var inside) ||
+            !(Vector3.Distance(inside.Position,new Vector3(0,1,7))<=.01f) ||
+            !(Vector3.Distance(exit.Dest,new Vector3(9.848f,20.999f,-11.898f))<=.01f)) return null;
+        return new RoomWarpRecord(0,"ENpc",1001029,"Admiral's Bridge",129,4054953,
+            new Vector3(9.193f,20.981f,-15.184f),[66897],198,4628787,inside.Position,inside.Facing,
+            "66897 scene 17 PopRange 4628787 (INFERRED)",false,"entry",[],[]);
+    }
+
+    internal bool AdmiralRouteAvailable(TerritoryCatalog territories) => LeviathanDoor(territories)!=null;
+
+    internal RoomWarpDecision LeviathanEntry(RoomWarpState s,QuestProgress? progress,TerritoryCatalog territories)
+    {
+        if (progress is not {LeviathanReturned:true} || !QuestRules.LeviathanWon(progress) ||
+            s.CompletedQuests.Contains(66897) || !s.CompletedQuests.Contains(66896) ||
+            LeviathanDoor(territories) is not {} door || !float.IsFinite(Vector3.Distance(door.Position,s.Feet)))
+            return new(false,"leviathan-guide-unavailable",null);
+        return Validate(s,door,territories);
+    }
+
     public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=65985)
     {
         if (!SwitchOn || s.CompletedQuests.Contains(quest) ||

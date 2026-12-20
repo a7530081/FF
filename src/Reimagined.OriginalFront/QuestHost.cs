@@ -113,6 +113,29 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     // 66726 field contact. Only the field tick records arrival. Interaction
     // consumes that observation after rechecking this actor and both positions.
+    internal Func<int,bool>? LeviathanAt { get; set; }
+
+    private QuestOutcome LeviathanAction(string action,JsonObject m)
+    {
+        QuestOutcome Deny(string reason)=>new(action,66897,false,reason,null,false,false,null,[]);
+        int? I(string key)=>m[key] is JsonValue v && v.TryGetValue<int>(out var n) ? n : null;
+        if (action=="abandon") return runs.QuestAbandon(op("quest-abandon"),66897);
+        if (action is not ("accept" or "complete") || LeviathanAt==null || !runs.LeviathanRouteReady)
+            return Deny("leviathan-duty-unavailable");
+        int zone=action=="accept" ? 135 : 198;
+        if (CurrentTerritory?.Invoke()!=zone || !LeviathanAt(zone) ||
+            (zone==135 ? FieldPosition?.Invoke() : TownPosition?.Invoke()) is not {} feet ||
+            I("territory")!=zone || I("eobj")!=0 || I("choice")!=-1 || I("result")!=1 ||
+            I("seq") is not {} seq || I("scene") is not {} scene || I("npc") is not {} npc ||
+            I("instance") is not {} instance ||
+            m.Any(pair=>pair.Key is "won" or "arrived" or "alive" or "approved" or "cleared" or "reward" or "registration" or
+                "cancelled" or "dutyInstance" or "cfcId" or "listener" or "attempt" or "questBattleId"))
+            return Deny("invalid-leviathan-site");
+        var site=new RunService.LeviathanSite(action,seq,scene,zone,npc,instance,feet);
+        return action=="accept" ? runs.LeviathanAccept(op("leviathan-accept"),site)
+            : runs.LeviathanReport(op("leviathan-report"),site,-1);
+    }
+
     internal Func<int,bool>? MoogleDutyAt { get; set; }
     private readonly MoogleEscort moogleEscort=new();
     private MoogleEscort.Attempt? moogleAttempt;
@@ -2512,6 +2535,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         e.Quest==66335 && RunService.JoinEnabled ||
         e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
         e.Quest==66898 && QuestRules.UndergroundOn ||
+        e.Quest==65962 && QuestRules.BanquetEnabled(e.Quest) ||
         e.Quest==66312 && RunService.AmbushEnabled ||
         e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
         e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
@@ -2628,6 +2652,13 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var o = name switch
                     {
                         _ when Batch is {} batch && batch.Contains(q) => batch.Dispatch(runs,op,q,name,m),
+                        _ when q==66897 => LeviathanAction(name,m),
+                        "duty-cleared" when I("cfcId")==72 && runs.LeviathanRouteReady && LeviathanAt!=null &&
+                            CurrentTerritory?.Invoke()==281 && session is {Phase:DutyPhase.Cleared,LeviathanFieldCleared:true,
+                                Duty:{Cfc:72,Territory:281,InstanceContentRow:20017,TotalPlayers:8}} =>
+                            runs.LeviathanClear(op("leviathan-clear"),session,281,session.Instance),
+                        "duty-cleared" when I("cfcId")==72 =>
+                            new QuestOutcome(name,q,false,"leviathan-duty-unavailable",null,false,false,null,[]),
                         _ when q==66726 => MoogleAction(name,m),
                         "duty-cleared" when I("cfcId")==66 && QuestRules.MoogleTrial && MoogleEscortReady &&
                             CurrentTerritory?.Invoke()==1067 && session is {Phase:DutyPhase.Cleared,
@@ -3120,6 +3151,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         ids.Any(id=>id is 70057 or 66573 or 69408 or 69409 or 70058 or 66711) ||
                         runs.ArchonReady && ids.Any(id=>id is 66058 or 66236 or 66237 or 66238) ||
                         QuestRules.ThunderTrial && ids.Any(id=>id is 69421 or 66984) ||
+                        QuestRules.LeviathanTrial && ids.Any(id=>id is 66896 or 66897) ||
                         ids.Contains(QuestContest.Quest) ||
                         ids.Contains(QuestContest.Prerequisite) && runs.QuestContestReady ||
                         Batch is { } batch && ids.Any(batch.Protects) ||

@@ -184,6 +184,8 @@ public sealed partial class CombatWorld
         }
         ResetPartyMechanics(encounter);
         foreach (var actor in actors.Values) CancelCast(actor, "encounter-changed");
+        if (castTrace is {} prior)
+            foreach (var active in enemies.Values) prior.Capture(this,active,"removed","encounter-reset");
         enemies.Clear();
         enemyLinks = null;
         foreach (var actor in actors.Values)
@@ -522,7 +524,11 @@ public sealed partial class CombatWorld
         if (ability.Category != AbilityCategory.Limit) FillLimitFromDamageDealt(enemy, dealt);
         Emit("damage", actor.Id, enemy.Definition.Id, ability.Id, damage, SourceAction(ability), instance,
             castStartedAt: castStartedAt, resolvesAt: resolvesAt);
+        if (castTrace!=null && enemy.Health==0 && fieldPair is {} shared && PairPresent(shared))
+            castTrace.Capture(this,shared.Part,"defeat","shared-health",SourceAction(ability));
+        if (fieldPair is {} pair) enemy=MirrorFieldHealth(pair,enemy);
         if (enemy.Health != 0) { CheckPhases(enemy); return; }
+        castTrace?.Capture(this,enemy,"defeat","damage",SourceAction(ability));
         enemy.Telegraph = null;
         enemy.PendingAttack = null;
         enemy.Dots.Clear();

@@ -11,7 +11,7 @@ param(
                  'uldah-finale','gridania-finale','limsa-finale',
                  'uldah-dawn','gridania-dawn','limsa-dawn',
                  'uldah-escort','gridania-escort','limsa-escort',
-                 'uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check',IgnoreCase=$false)]
+                 'uldah-crown','gridania-crown','limsa-crown','thunder-check','thunder-phases-check','tidal-check','arr-handoff',IgnoreCase=$false)]
     [string]$Route,
     [Parameter(ParameterSetName='Route')]
     [ValidateSet('chapters-batch',IgnoreCase=$false)][string]$ContentProfile

@@ -47,6 +47,14 @@ public sealed class DutyQuestResults
             if (!enabled && File.Exists(Path.Combine(contractDirectory, $"{cfc}.json"))
                 && Path.GetFileName(file) != $"{cfc}.json") continue;
             int returnTo = 0, partySize = 0;
+            if (quest==66897 && cfc==72 && territory==281 && sequences is [1] &&
+                row.GetProperty("objectives").GetArrayLength()==1 &&
+                row.GetProperty("objectives")[0].TryGetProperty("acceptsClear",out var clear) &&
+                clear.ValueKind==JsonValueKind.True && row.TryGetProperty("partySize",out var members) &&
+                members.ValueKind==JsonValueKind.Number && members.TryGetInt32(out var count) && count==8 &&
+                row.TryGetProperty("sourceInstruction",out var instruction) &&
+                instruction.ValueKind==JsonValueKind.String && instruction.GetString()=="INSTANCEDUNGEON0")
+                partySize=8; // 5010000 only: no separate return objective in this contract.
             if (Returns.TryGetValue(quest,out var route))
             {
                 var objectives = row.GetProperty("objectives").EnumerateArray().ToArray();
@@ -73,6 +81,9 @@ public sealed class DutyQuestResults
             contracts.Add((cfc, quest), new Contract(territory, quest, sequences, returnTo, partySize));
         }
     }
+
+    internal bool HasLeviathanRoute => contracts.GetValueOrDefault((72,66897)) is
+        { Territory:281,Quest:66897,Sequences:[1],PartySize:8,ReturnTo:0 };
 
     // Check the exact result contract before offering or registering a trial duty.
     internal bool HasOfflineRoute(int quest,int cfc,int territory,int sequence,int size) =>
@@ -101,6 +112,11 @@ public sealed class DutyQuestResults
                 || (match.ReturnTo!=0 && (source.Type!="instance-entry" || duty.TotalPlayers!=match.PartySize))
                 || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
             if (id is 69421 or 66897 && (duty.UnlockQuest!=id || !session.HasFullParty() || progress.PendingDutyReturn!=null)) continue;
+            if (id==66897 && (!quest.OfflineLeviathan || progress.LeviathanRoute) &&
+                (!HasLeviathanRoute || !QuestRules.LeviathanDutyReady(quest) || !progress.LeviathanRoute ||
+                 progress.LeviathanCleared || progress.LeviathanReturned || progress.LeviathanInstance!=observedInstance ||
+                 progress.LeviathanRegistration!=session.LeviathanRegistration ||
+                 !session.LeviathanPartyCurrent || !session.LeviathanFieldCleared)) continue;
             if (id==66726 && (!quest.OfflineMoogle || progress.MoogleRoute) &&
                 (!QuestRules.MoogleDutyReady(quest) || !progress.MoogleRoute || progress.MoogleReturned ||
                  !session.MoogleFieldCleared || !session.MooglePartyCurrent || progress.PendingDutyReturn!=null ||

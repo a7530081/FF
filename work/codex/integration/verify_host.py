@@ -105,7 +105,9 @@ MIGRATED.update({f"{city}-{phase}": (f"{city}-{phase}", None)
 THUNDER = "thunder-check"
 THUNDER_PHASES = "thunder-phases-check"
 THUNDER_CHECKS = (THUNDER, THUNDER_PHASES)
-NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS, *MIGRATED, *THUNDER_CHECKS)
+HANDOFF, TIDAL = "arr-handoff", "tidal-check"
+HANDOFF_IDS = (65900, 65901, 65904, 65965, 65954, 65956, 65957, 65958, 65959, 65960, 65962, 65963)
+NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS, *MIGRATED, *THUNDER_CHECKS, HANDOFF, TIDAL)
 
 
 def csv(ids):
@@ -113,6 +115,18 @@ def csv(ids):
 
 
 def settings(name):
+    if name in (HANDOFF, TIDAL):
+        base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
+        selected = {**base, **content_profiles.resolve(base)}
+        if name == HANDOFF:
+            route = content_profiles.arr_handoff
+            if route.IDS != HANDOFF_IDS or not route.enabled(selected) or selected != {**base, **route.FLAGS}:
+                raise ValueError("Changed ARR handoff or unrelated features")
+        elif selected != dict(base, OF_QUEST_TRIAL="66897", OF_QUEST_LOCK_INTERIM="0", OF_ROOM_WARP="1",
+                              OF_DUTY_COMBAT="1", OF_DUTY_LEVIATHAN_TRIAL="1", OF_EXPANSION_TERRAIN="1",
+                              OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929"):
+            raise ValueError("Unexpected tidal selection or automatic assistance")
+        return selected
     if name in OBSERVE_NEXT:
         original = name.removesuffix("-check")
         base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
@@ -334,6 +348,9 @@ def validate(name, result):
     require(len(fields) == len(result["battlefields"]), "duplicate field")
     require(all(not b.get("moogleBound") and b.get("moogleRoster") is None
                 for cfc, b in fields.items() if not crown or cfc != 66), "unexpected Moogle field binding")
+    require(result.get("arrHandoff", False) is (name == HANDOFF), "ARR handoff host callbacks or gate")
+    require(all(not row.get("tidalBound") and row.get("tidalRoster") is None
+                for cfc, row in fields.items() if name != TIDAL or cfc != 72), "unexpected tidal field binding")
     if name != BATCH:
         require(result.get("msqBatch") is None, "unexpected MSQ batch activation")
     if name == "disabled":
@@ -344,6 +361,8 @@ def validate(name, result):
             required_fields.update((15, 16, 830))
         if crown:
             required_fields.add(66)
+        if name == TIDAL:
+            required_fields.add(72)
         if name in THUNDER_CHECKS:
             required_fields.add(77)
         if wind:
@@ -389,6 +408,17 @@ def validate(name, result):
                     "Thornmarch terrain, roster size or unexpected generic boss credit")
             require(court.get("moogleBound") is True and court.get("moogleRoster") == roster,
                     "Thornmarch host field, identity, health or action schedule")
+        if name == TIDAL:
+            # Same estimated health on two templates. Runtime sharing needs a combat replay.
+            tidal = fields.get(72, {})
+            require(tidal.get("territory") == 281 and tidal.get("placements") == 2 and
+                    tidal.get("finals") == [] and tidal.get("adjustedFloor") is False and
+                    tidal.get("hpOverrides") == tidal.get("castKits") == 0,
+                    "wrong tidal field or generic victory source")
+            require(tidal.get("tidalBound") is True and tidal.get("tidalRoster") == [
+                dict(site=907202663, baseId=2663, nameId=2550, hp=349520, boss=True, actions=[1853]),
+                dict(site=907202694, baseId=2694, nameId=2551, hp=349520, boss=False, actions=[1857])],
+                "missing tidal pair, quest binding, entry, landing or Admiral room")
         if name in THUNDER_CHECKS:
             thunder = fields.get(77, {})
             phases = name == THUNDER_PHASES
@@ -438,7 +468,7 @@ def validate(name, result):
                 site = 4126276 if cfc == 56 else 3632938
                 require([site] == [f["site"] for f in field.get("finals", ())], "alternate credited as final")
     if name != "disabled":
-        count = 14 if finale else 11 if wind else 10 if vigil else 9 if titan else 8 if banquet else 7 if coast or name in THUNDER_CHECKS else 6
+        count = 14 if finale else 11 if wind else 10 if vigil else 9 if titan else 8 if banquet else 7 if coast or name == TIDAL or name in THUNDER_CHECKS else 6
         require(state["dutyDefinitions"] == count, "unexpected duty registrations")
     if name == "combined" or system_mode:
         require(all(checks[key]["accepted"] is True for key in ("flight", "flight-quest-only", "flight-field"))
@@ -554,7 +584,11 @@ def validate(name, result):
         require(set(state["trialIds"]) <= expected, "unexpected trial ids")
         # Unknown data or missing prerequisites cannot silently make a shorter profile pass.
         require(expected <= set(state["trialIds"]), "missing trials " + csv(sorted(expected - set(state["trialIds"]))))
-        if early or name in THUNDER_CHECKS:
+        if name in (HANDOFF, TIDAL):
+            ids = HANDOFF_IDS if name == HANDOFF else (66897,)
+            require(result["requested"] == list(ids) and set(state["trialIds"]) == set(ids),
+                    "profile order, prerequisite injection or missing attachment")
+        if early or name in THUNDER_CHECKS or name in (HANDOFF, TIDAL):
             require(state["questDefinitions"] == 189 + len(expected) and len(state["trialIds"]) == len(expected)
                     and len(result["requested"]) == len(expected), "unregistered or duplicate duty trials")
             require(not any(state[k] for k in ("housing", "saucer", "store", "market")),

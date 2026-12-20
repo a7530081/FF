@@ -42,6 +42,8 @@ public sealed partial class CombatWorld
     /// <summary>Remove an enemy (defeated, leashed or despawned): targets, pulls, casts and areas that point at it are dropped.</summary>
     public bool RemoveEnemy(string enemyId, string reason)
     {
+        if (castTrace!=null && enemies.TryGetValue(enemyId,out var active))
+            castTrace.Capture(this,active,"removed","field-remove");
         if (!enemies.Remove(enemyId)) return false;
         foreach (var actor in actors.Values)
         {

@@ -38,6 +38,7 @@ def _bootstrap():
 
 _bootstrap()
 import event_packets as ep   # noqa: E402
+import arr_events   # noqa: E402
 import inventory_packets as ip   # noqa: E402
 import e3_exp as e3   # noqa: E402  (stdlib only, no import side effects)
 try:
@@ -322,6 +323,7 @@ class QuestMirror:
                               reportEmoteConfirmed=e.get('reportEmoteConfirmed') is True, flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
+        arr_events.snapshot(q, e, self.active[q])
         if q == 67128:
             self.active[q]['patrolMask'] = e.get('patrolMask', 0 if e.get('seq') == 1 else None)
 
@@ -687,7 +689,7 @@ def unsupported_capabilities(q):
 
 
 def _trial_route(plans, qid):
-    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime'):
+    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
         routes = getattr(plans, name, None)
         if routes is not None and qid in routes:
             return routes
@@ -704,6 +706,9 @@ def _available(plans, mirror, qid):
     # Guild dialogues complete immediately and never consume an active journal slot.
     if len(mirror.active) >= ep.QUEST_SLOTS and not (len(q['steps']) == 1 and q['steps'][0]['type'] == GUILD_JOIN_STEP):
         return False
+    handoff = getattr(plans, 'arr_events', None)
+    if handoff is not None and qid in handoff:
+        return handoff.eligible(mirror, qid)
     batch = getattr(plans, 'msq_runtime', None)
     if batch is not None and qid in batch:
         return batch.eligible(mirror, qid)
@@ -738,6 +743,9 @@ def _available(plans, mirror, qid):
                          or not any(mount in mirror.completed for mount in (66236, 66237, 66238))):
         return False
     if qid == 66347 and not _contest_ready(plans):
+        return False
+    if qid == 66897 and (not getattr(plans, 'leviathan_enabled', None) or not plans.leviathan_enabled()
+                         or not q.get('trial') or 66896 not in mirror.completed):
         return False
     if qid == 69421:
         if not getattr(plans, 'thunder_enabled', None) or not plans.thunder_enabled() or not q.get('trial') or 66985 in mirror.active:
@@ -1705,7 +1713,7 @@ def _moogle_return(flow, s, scene, params):
 def _moogle_actions(flow, s, sst):
     run = s.ctx['run']
     if run.cur in (3, 25, 32):
-        s.ctx['moogleFade'] = True
+        s.ctx['trialFadeZone'] = 152
     seq, kind = s.ctx['seq'], s.ctx['moogleKind']
     returned = s.ctx.pop('moogleReturned', None)
     if seq == 255:
@@ -1727,17 +1735,23 @@ def _moogle_actions(flow, s, sst):
     return True
 
 
-def _moogle_field_update(flow, msg, entry):
-    # DutyHost can send the single 7 -> 8 journal update inside the instance.
-    # The subsequent fresh quest-state in 152 owns the arrival scene.
+def _trial_field_update(flow, msg, entry, qid):
+    # A journal update may reflect the clear only inside its own bound instance.
+    if qid == 66726:
+        cfc, zone, old, new = 66, 1067, 7, 8
+        enabled = getattr(flow.plans, 'moogle_trial_enabled', None)
+        if not _moogle_enabled(flow.plans):
+            return False
+    else:
+        cfc, zone, old, new = 72, 281, 1, 255
+        enabled = getattr(flow.plans, 'leviathan_enabled', None)
     front = getattr(flow, 'station_front', None)
-    enabled = getattr(flow.plans, 'moogle_trial_enabled', None)
-    active = flow.mirror.active.get(66726) or {}
+    active = flow.mirror.active.get(qid) or {}
     values = entry.get('vars')
-    return (enabled is not None and enabled() and _moogle_enabled(flow.plans)
-            and flow.table.territory == 1067 and getattr(getattr(front, 'a', None), 'territory', None) == 1067
-            and getattr(front, 'in_duty_zone', False) and getattr(getattr(front, 'duty_director', None), 'cfc', None) == 66
-            and active.get('seq') == 7 and entry.get('seq') == 8 and entry.get('quest') == 66726
+    return (enabled is not None and enabled() and msg.get('questId', qid) == qid
+            and flow.table.territory == zone and getattr(getattr(front, 'a', None), 'territory', None) == zone
+            and getattr(front, 'in_duty_zone', False) and getattr(getattr(front, 'duty_director', None), 'cfc', None) == cfc
+            and active.get('seq') == old and entry.get('seq') == new and entry.get('quest') == qid
             and type(entry.get('slot')) is int and entry['slot'] == active['slot']
             and isinstance(values, list) and len(values) == 6 and all(type(x) is int and 0 <= x <= 255 for x in values)
             and not (values[0] & 15) and not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('reward')
@@ -1785,17 +1799,55 @@ def _moogle_feedback(flow, s, step, msg):
         flow._finish(s, step, result=0)
 
 
-def _moogle_restore(flow, s, step):
-    # Both exits fade without an in-scene restore. Reuse the existing no-VFX
+def _trial_restore(flow, s, step):
+    # These exits fade without an in-scene restore. Reuse the existing no-VFX
     # finish path after EventFinish; a real zone transition owns its own fade.
-    if not s.ctx.pop('moogleFade', False):
+    zone = s.ctx.pop('trialFadeZone', None)
+    if not zone:
         return
     front = getattr(flow, 'station_front', None)
-    if (flow.table.territory == 152 and getattr(getattr(front, 'a', None), 'territory', None) == 152
+    if (flow.table.territory == zone and getattr(getattr(front, 'a', None), 'territory', None) == zone
             and getattr(front, 'in_world', False) and not getattr(front, 'zoning', True)):
         from travel_flow import after_finish_steps
-        fade, = after_finish_steps('scene', 152, discover=False)
+        fade, = after_finish_steps('scene', zone, discover=False)
         step.packets.append((fade.name, fade.opcode, fade.payload))
+
+
+def _leviathan_ready(flow, seq):
+    front = getattr(flow, 'station_front', None)
+    active = flow.mirror.active.get(66897)
+    zone = flow.table.territory
+    return (bool(getattr(flow.plans, 'leviathan_enabled', None)) and flow.plans.leviathan_enabled()
+            and bool((flow.plans.get(66897) or {}).get('trial'))
+            and 66896 in flow.mirror.completed and 66897 not in flow.mirror.completed
+            and (active is None if seq == 0 else active is not None and active.get('seq') == seq)
+            and (zone in (129, 198) if seq == 255 else seq in (0, 1) and zone == 135 and flow.mirror.level >= 50)
+            and getattr(front, 'evflow', None) is flow and getattr(getattr(front, 'a', None), 'territory', None) == zone
+            and front.in_world and not front.zoning and not getattr(front, 'in_duty_zone', False)
+            and getattr(front, 'duty_director', None) is None)
+
+
+def _leviathan_reply(flow, s, msg):
+    if (not s or s.handler != 66897 or s.waiting != 'rules' or type(msg.get('ctx')) is not int
+            or msg.get('type') != 'quest-result' or msg.get('questId') != 66897
+            or type(msg.get('accepted')) is not bool or msg.get('updated')):
+        return False
+    seq, entry = s.ctx['seq'], msg.get('entry')
+    if (seq not in (0, 255) or not _leviathan_ready(flow, seq)
+            or (msg.get('op'), flow.table.territory) != (('accept', 135) if seq == 0 else ('complete', 198))):
+        return False
+    if seq == 255 and msg['accepted']:
+        return (entry is None and msg.get('cleared') is True and msg.get('completeFlag') is True
+                and msg.get('slot', -1) in (-1, flow.mirror.active[66897]['slot']))
+    if msg.get('cleared') or msg.get('completeFlag') or msg.get('reward'):
+        return False
+    if not msg['accepted']:
+        return entry is None
+    values = entry.get('vars') if isinstance(entry, dict) else None
+    return (isinstance(values, list) and len(values) == 6 and all(type(v) is int and 0 <= v <= 255 for v in values)
+            and entry.get('quest') == 66897 and type(entry.get('seq')) is int and entry['seq'] == 1
+            and type(entry.get('slot')) is int and 0 <= entry['slot'] < 30
+            and all(other.get('slot') != entry['slot'] for other in flow.mirror.active.values()))
 
 
 def _thunder_ready(flow, seq):
@@ -1829,12 +1881,18 @@ def _thunder_reply(s, msg):
             and entry['seq'] == nxt and not msg.get('cleared') and not msg.get('completeFlag'))
 
 
-_TRIAL_DIALOGUES={69421:{},69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS,65899:_PILLARS_NPCS}
+_TRIAL_DIALOGUES={66897:{},69421:{},69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS,65899:_PILLARS_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid == 66897:
+        if not _leviathan_ready(flow, seq):
+            return None
+        row = flow.plans.leviathan_sites.get((seq, flow.table.territory))
+        if not row or not _trial_placed(flow, s, *row[:3]):
+            return None
     if qid == 69421:
         if not _thunder_ready(flow, seq):
             return None
@@ -1903,9 +1961,13 @@ def _dawn_enabled(plans):
 
 
 def _dawn_placed(flow, s, territory, base, site):
+    return _dawn_enabled(flow.plans) and _trial_placed(flow, s, territory, base, site)
+
+
+def _trial_placed(flow, s, territory, base, site):
     front = getattr(flow, 'station_front', None)
     npc = s.ctx.get('npc')
-    if (not _dawn_enabled(flow.plans) or not npc or s.ctx.get('base') != base
+    if (not npc or s.ctx.get('base') != base
             or flow.table.by_instance.get(site) is not npc or (npc.get('enpcBaseId'), npc.get('instanceId')) != (base, site)
             or (s.target != ((1 << 32) | site) and (flow.table.entity_of.get(('npc', site)) != s.target
                 or flow.table.spawned.get(s.target) != ('npc', npc)))
@@ -2542,6 +2604,7 @@ class EventFlow:
         self.scene_docs = scene_docs if (scene_docs is not None and getattr(plans, 'scenes_new', False) and sf is not None) else None
         if self.scene_docs is not None:
             plans.scene_docs = self.scene_docs
+        arr_events.attach(self)
         self.shop_scenes, self.shop_reply, self.talk_scene = shop_scenes, shop_reply, talk_scene
         self.default_scene_kinds = default_scene_kinds
         self.attune_scene = attune_scene
@@ -2561,7 +2624,8 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
-        if s.handler in (65605,65610,65613,65618) and s.waiting=='cast' and s.ctx.get('stationCast'):
+        if (s.waiting == 'cast' and s.ctx.get('stationCast')
+                and (s.handler in (65605,65610,65613,65618) or s.handler in getattr(self.plans, 'arr_events', ()))):
             step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
             result=0
         if s.ctx.pop('attune_pending', None) is not None:
@@ -2572,8 +2636,8 @@ class EventFlow:
             run.done = True       # the SceneRun must never send its own EventFinish after this one
         step.packets.append(pk('EventFinish', ep.event_finish(s.handler, s.ev_type, result, s.arg)))
         step.finished.append(s.handler)
-        if s.handler == 66726:
-            _moogle_restore(self, s, step)
+        if s.handler in (66726, 66897):
+            _trial_restore(self, s, step)
         self.open.pop(s.handler, None)
         parent = s.ctx.get('parent')      # E20: a nested event (SwitchTalk -> DefaultTalk) closes its outer event right after itself
         if parent is not None and self.open.get(parent.handler) is parent:
@@ -2607,16 +2671,18 @@ class EventFlow:
         """Merge a SceneStep. Rules messages are sent one at a time (each with a ctx, like _rules); the packets the run produced after them
         (next EventPlay or its EventFinish) are held until the rules host accepts, so a refusal can still end the event with result 0."""
         run = s.ctx['run']
-        if s.handler == 69421 and s.ctx.get('seq') == 0:
+        if s.handler in (66897, 69421) and s.ctx.get('seq') == 0:
             # Scene 0 is the offer. Commit only after the accepted scene (1) returns.
             if sst.rules:
                 if (run.cur != 1 or run.done or not run.outcome.get('offerAccepted')
                         or [op['op'] for op in sst.rules] != ['accept']):
                     self._finish(s, step, result=0)
                     return
-                s.ctx['thunderOffer'] = sst.rules.pop()
+                s.ctx['trialOffer'] = sst.rules.pop()
+                if s.handler == 66897:
+                    s.ctx['trialFadeZone'] = 135
             elif run.done:
-                offer = s.ctx.pop('thunderOffer', None)
+                offer = s.ctx.pop('trialOffer', None)
                 if not offer or not sst.finished:
                     self._finish(s, step, result=0)
                     return
@@ -3010,6 +3076,8 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if s.handler == 66897:
+                op.update(scene=row[3][-1], territory=row[0], eobj=0, choice=-1)
             if s.handler in (65899, 69421) and seq == 0:
                 op.update(previousScene=0,scene=1)
             if s.handler==65624 and seq==255:
@@ -3427,8 +3495,8 @@ class EventFlow:
         step.packets += packets
         step.finished += finished
         if run.done:
-            if s.handler == 66726:
-                _moogle_restore(self, s, step)
+            if s.handler in (66726, 66897):
+                _trial_restore(self, s, step)
             self.open.pop(s.handler, None)
         else:
             s.waiting = 'return'
@@ -3696,7 +3764,8 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
-        if handler in self.open and handler in getattr(self.plans, 'msq_runtime', ()):
+        if handler in self.open and (handler in getattr(self.plans, 'msq_runtime', ())
+                                     or handler in getattr(self.plans, 'arr_events', ())):
             return step
         if (handler in self.open and _trial_route(self.plans, handler) is not None
                 and self.open[handler].waiting == 'rules'):
@@ -3707,7 +3776,7 @@ class EventFlow:
             return step  # Keep a trade or offer pending through repeated clicks.
         if handler in _FINALE_QUESTS and handler in self.open and self.open[handler].waiting == 'rules':
             return step
-        if handler in (66726, 69421) and handler in self.open:
+        if handler in (66726, 66897, 69421) and handler in self.open:
             return step
         if handler == 70057 and handler in self.open:
             return step  # A second click cannot replace an in-flight prompt or arrival.
@@ -3796,6 +3865,26 @@ class EventFlow:
                     self._finish(s, step, result=0)
                     return step
                 s.ctx['moogleReturned'] = scene
+            if handler == 66897 and getattr(self.plans, 'leviathan_enabled', None):
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or not run or run.cur != scene:
+                    return step
+                row = _trial_dialogue_site(self, s, s.ctx.get('seq'))
+                values = list(params[:-2])
+                if scene == 15 and not status and values[:1] == [1]:
+                    s.ctx['trialFadeZone'] = 198
+                if (status or not row or scene not in row[3] or len(params) < 2
+                        or any(type(v) is not int or not 0 <= v <= 0xffffffff for v in params)):
+                    self._finish(s, step, result=0)
+                    return step
+                if scene == 17:
+                    # This guide returns 4, not the ordinary yes/no value. It never completes a quest.
+                    confirmed = values == [4]
+                    self._finish(s, step, result=int(confirmed))
+                    if confirmed:
+                        step.rules.append(dict(type='command-room-entry', questId=66897, seq=255,
+                            scene=17, territory=row[0], npc=row[1], instance=row[2], result=4))
+                    return step
             if handler == 69421:
                 run = s.ctx.get('run')
                 if s.waiting != 'return' or not run or run.cur != scene:
@@ -4164,7 +4253,7 @@ class EventFlow:
         """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
         step = Step()
         t = msg.get('type')
-        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime'):
+        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
             routes = getattr(self.plans, name, None)
             if routes is not None and not routes.matches_reply(self, msg):
                 step.ignored_reply = True
@@ -4172,9 +4261,12 @@ class EventFlow:
                 return step
         if t == 'quest-update':
             e=msg.get('entry') or {}
-            if (e.get('quest') == 66726 or msg.get('questId') == 66726) and not _moogle_field_update(self, msg, e):
+            qid = e.get('quest') or msg.get('questId')
+            if ((qid == 66726 or msg.get('questId') == 66726 or
+                    (66897 in (qid, msg.get('questId')) and getattr(self.plans, 'leviathan_enabled', None)))
+                    and (qid not in (66726, 66897) or not _trial_field_update(self, msg, e, qid))):
                 step.ignored_reply = True
-                step.notes.append('66726 ignored unsolicited progress outside the registered trial')
+                step.notes.append('%s ignored unsolicited progress outside the registered trial' % qid)
                 return step
             lookout=(e.get('quest')==66280 and e.get('seq')==255 and msg.get('accepted',True)
                      and (self.mirror.active.get(66280) or {}).get('seq')==1)
@@ -4190,6 +4282,13 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        if (getattr(self.plans, 'leviathan_enabled', None) and
+                (s and s.handler == 66897 and s.pending_ctx is not None or t == 'quest-result' and
+                 (msg.get('questId') == 66897 or isinstance(entry, dict) and entry.get('quest') == 66897))
+                and not _leviathan_reply(self, s, msg)):
+            step.ignored_reply = True
+            step.notes.append('66897 stale or inconsistent quest reply ignored')
+            return step
         if ((s and s.handler == 66726 and s.pending_ctx is not None or t == 'quest-result' and
                 (msg.get('questId') == 66726 or isinstance(entry, dict) and entry.get('quest') == 66726)
                 and (entry is not None or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward')
@@ -4441,6 +4540,8 @@ class EventFlow:
                     self._scene_begin(s, step, notice, 'lighthouse-notice')
                 else:
                     self._finish(s, step, result=0)
+            elif t == 'quest-result' and s.handler in getattr(self.plans, 'arr_events', ()):
+                self.plans.arr_events.after_rules(self, s, step, msg)
             elif t == 'quest-result' and s.ctx.get('run') is not None:
                 self._scene_rules_answer(s, step, msg)
                 if opening and msg.get('accepted') and msg['op']=='talk' and s.handler in step.finished:
@@ -4751,6 +4852,16 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid == 66897 and row and self.scene_docs:
+                it = self.scene_docs.interaction(qid, seq, actor_id=base)
+                if row[0] == 129:
+                    if (not it or it.get('completesStep') or it['headScene'] != 17
+                            or any([p['scene'] for p in it[k]] != [17] for k in ('scenes', 'playPlan'))):
+                        self._finish(s, step, result=0)
+                        return
+                    s.ctx.update(quest=qid, seq=seq)
+                    self._scene_begin(s, step, it, 'command-room-entry')
+                    return
             if qid==65899 and seq==0 and it:
                 tail=it['playPlan'][-1] if it['playPlan'] else {}
                 gate=tail.get('when') or {}
@@ -6278,7 +6389,7 @@ class EventFlow:
                 return step
             if d['emote']!=11 and _contact_feedback(self,step,6,d['emote']):
                 return step
-        if (d.get('handler') in (66726, 69421) and d['handler'] in self.open and
+        if (d.get('handler') in (66726, 66897, 69421) and d['handler'] in self.open and
                 k in ('WithinRange?', 'OutsideRange?', 'EnterTerritory?')):
             return Step()  # The matching server-initiated scene already owns this event and its finish.
         if k in ep.CLIENT_START_KINDS:
@@ -6316,6 +6427,9 @@ class EventFlow:
         s.scenes = [dict(scene=scene if scene is not None else {66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
         return step
+
+    def leviathan_registration(self):
+        return not self.open and _leviathan_ready(self, 1)
 
     def moogle_registration(self):
         return not self.open and self.mirror.level >= 50 and _moogle_trial_stage(self, 7)

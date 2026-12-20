@@ -496,6 +496,9 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        handoff = getattr(flow.plans, 'arr_events', None)
+        if handoff is not None:
+            done += handoff.spawn_objects(front, flow, retire)
         batch = getattr(flow.plans, 'msq_runtime', None)
         if batch is not None:
             done += batch.spawn_objects(front, flow, retire)
@@ -1000,6 +1003,10 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('no SceneRun (needs OF_SCENES_NEW=1)')
     if flow.plans.get(qid) is None:
         return stop('quest has no plan (not installed: OF_QUEST_TRIAL)')
+    handoff = getattr(flow.plans, 'arr_events', None)
+    if handoff is not None and qid in handoff:
+        s.ctx.update(eobj=base, eobjInstance=inst)
+        return handoff.route(flow, s, step)
     batch = getattr(flow.plans, 'msq_runtime', None)
     if batch is not None and qid in batch:
         s.ctx.update(eobj=base, eobjInstance=inst)
@@ -1451,6 +1458,8 @@ def cast_finish(flow, s):
     step = evf.Step()
     step.packets.append(cast_packet(c['row'], False))
     try:
+        if s.handler in getattr(flow.plans, 'arr_events', ()):
+            return flow.plans.arr_events.cast_done(flow, s, step, c)
         if s.handler in FIELD_CASTS:
             if not field_cast_ready(flow,s):
                 flow._finish(s,step,result=0)

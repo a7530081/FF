@@ -35,6 +35,7 @@ _DATA = _data_directory(_ROOT)
 sys.path[:0] = [str(_HERE), str(_HERE.parent / "codex/integration/arr-continuation")]
 try:
     import arr_profile
+    import arr_handoff
     import continuation
     import local_services
     import expansion_quests
@@ -100,7 +101,8 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _SEGMENTS[_stage] = _SEGMENTS[_previous] + _quests
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
-_LATE_FLAGS = _STAGE_FLAGS["crown"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
+_LATE_FLAGS = _STAGE_FLAGS["crown"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES", "OF_DUTY_LEVIATHAN_TRIAL"}
+_TIDAL = "tidal-check"
 _THUNDER = ("thunder-check", "thunder-phases-check")
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
@@ -111,7 +113,7 @@ _NEXT_DUTY_CHECK = {f"{city}-{suffix}-check": (f"{city}-{suffix}", cfc, required
                         ("copperbell", 3, ("65781", "66213", "66196")))}
 _PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                 "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
-PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK) + _THUNDER
+PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK) + _THUNDER + (_TIDAL,) + (arr_handoff.PROFILE,)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
@@ -123,7 +125,7 @@ _EARLY_CORE = frozenset(("OF_DUTY_HP_REFERENCE", "OF_DUTY_HP_ESTIMATES",
 _EARLY_COMBAT = _EARLY_CORE | {"OF_DUTY_CAST_TRIAL", "OF_COPPERBELL_ARENA"}
 _EARLY_CAST_FILES = {2: "encounters/e28-arr-d1/cfc2-tam-tara.json",
                      3: "encounters/e28-arr-d1/cfc3-copperbell.json"}
-KEYS = frozenset(_CITY_TRAVEL) | frozenset(_PROBE_FLAGS) | _EARLY_COMBAT | _LATE_FLAGS | frozenset("OF_" + key for key in """
+KEYS = arr_handoff.DEDICATED | frozenset(_CITY_TRAVEL) | frozenset(_PROBE_FLAGS) | _EARLY_COMBAT | _LATE_FLAGS | frozenset("OF_" + key for key in """
 AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_TITAN_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
 E27_GC EXPANSION_TERRAIN FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
@@ -140,6 +142,8 @@ _INPUTS = KEYS.union(_OFF_ONLY, local_services.SYSTEMS, {local_services.SELECTOR
 def _options(env):
     # Look at names only until a profile has been requested. Never read or echo
     # values from unrelated keys, including unknown names in guarded namespaces.
+    if any(key.upper() == "OF_DUTY_LEVIATHAN_TRIAL" for key in env):
+        raise ValueError("The Leviathan duty switch requires a named profile")
     if any(key.upper() == "OF_DUTY_MOOGLE_TRIAL" for key in env):
         raise ValueError("The Moogle duty switch requires a named profile")
     if any(key.upper() == _CONTEST for key in env):
@@ -308,6 +312,7 @@ _LATE_DUTIES = {
     15:  (1043, "w1d4", 15, 69409, 4, 90),
     16:  (1044, "w1d5", 86, 70058, 4, 120),
     830: (1048, "w1d5", 20082, 70058, 4, 60),
+    72:  (281, "o1fa", 20017, 66897, 8, 60),
     77:  (374, "f1fb", 20022, 69421, 8, 60),
 }
 _FINAL_TARGETS = {
@@ -338,9 +343,14 @@ def _check_late_duties(*cfcs):
                 != (cfc, zone, bg, instance, quest, size, 50, 50, minutes, [])):
             raise ValueError(f"Mismatched trial duty {cfc}")
         source = f"spawns/encounters/{zone}.json"
-        if cfc == 77:
+        if cfc in (72, 77):
             if _exists(source):
-                raise ValueError("Ambiguous Thunder encounter source")
+                raise ValueError(f"Ambiguous trial encounter source for {cfc}")
+            if cfc == 72:
+                seen = {(o["bnpcBase"], o["bnpcNameId"]) for o in doc["observedOnlyNames"] if o["rows"] > 0}
+                if (_exists("spawns/281.hp.json") or _exists("spawns/encounters/281.hp.json")
+                        or not {(2663, 2550), (2694, 2551)} <= seen):
+                    raise ValueError("Missing Leviathan head or tail")
             continue
         data = json.loads(_dependency(source, 1024*1024))
         expected = _FINAL_TARGETS[cfc]
@@ -704,7 +714,7 @@ def _checked_trials(base, segment, previous, *, crown=False):
                       66726: [(7, 66)] if qid == 66726 and "continuation" in q["trial"] else []}.get(qid, []):
             raise ValueError(f"Unexpected duty requirement for {qid}")
         expected = ("data/original-client/" + override) if source == "trial-scene" else scene
-        if qid in (69410, 69421):
+        if qid in (66897, 69410, 69421):
             expected = "trial/" + scene
         if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
             raise ValueError(f"Ambiguous scene source for {qid}")
@@ -715,6 +725,8 @@ def _checked_trials(base, segment, previous, *, crown=False):
                 raise ValueError(f"Mismatched scene for {qid}")
         if qid in _EXTENSION_IDS:
             _check_extension(q, doc, crown=crown)
+        if qid == 66897:
+            _check_tidal(q, doc)
         if qid == 69421:
             _check_thunder(q, doc)
         if qid == 66412:
@@ -782,6 +794,102 @@ def _check_thunder(q, scene):
         raise ValueError("Missing Thunder HP reference")
 
 
+def _check_tidal(q, scene):
+    # Only the duty result advances sequence 1. This trial has no arrival
+    # listener. The player must travel to the actual report actor in 198.
+    if (q["nativeId"] != "GaiUse217_01361" or q["level"] != 50 or q["requirements"]["categoryId"] != 142
+            or q["trial"]["switch"] != "OF_DUTY_LEVIATHAN_TRIAL" or q["questBattles"]
+            or [(i["cfcId"], i["territoryId"], i["levelRequired"]) for i in q["instances"]] != [(72, 281, 50)]
+            or [(s["seq"], s["type"]) for s in q["steps"]] != [(0, "accept"), (1, "instance-entry"), (255, "report")]
+            or any(s.get("dutyClearCfcId") is not None or s.get("arrivalTerritory") is not None for s in q["steps"])
+            or q["steps"][1]["interactions"] or q["steps"][1]["scenes"]
+            or q["trial"]["requires"] != "OF_QUEST_TRIAL=66897"
+            or (q["steps"][1]["listener"], q["steps"][1]["territoryId"], q["steps"][1]["instanceContentRow"])
+            != (5010000, 281, 20017)):
+        raise ValueError("Invalid Leviathan quest or result sequence")
+    expected_actions = [(0, 1008693, "talk-issuer", [0, 1], True), (255, 1002694, "talk", [15], True),
+                        (255, 1001029, "talk", [17], False)]
+    actions = [(s["seq"], i["actorId"], i) for s in q["steps"] for i in s["interactions"]]
+    mapped = [(i["sequence"], i["actor"]["id"], i) for i in scene["interactions"]]
+    for rows in (actions, mapped):
+        if (len(rows) != len(expected_actions) or any(
+                (phase, actor, row["trigger"], [p["scene"] for p in row["playPlan"]]) != (seq, npc, trigger, plan)
+                or row["headScene"] != plan[0] or row["completesStep"] is not advances
+                for (phase, actor, row), (seq, npc, trigger, plan, advances) in zip(rows, expected_actions))):
+            raise ValueError("Invalid Leviathan interaction")
+    if _scene_rows(scene, (0, 255)) != [(s, npc, plan) for s, npc, _, plan, _ in expected_actions]:
+        raise ValueError("Invalid Leviathan scene map")
+    # The guard offers entry on explicit agreement. It never completes the quest.
+    guard = json.loads(_dependency("npcs/129.json", 1024*1024))
+    warps = json.loads(_dependency("travel/room-warps.json", 128*1024))
+    exits = [(r["instanceId"], r["baseId"], r["territory"], r["destTerritory"], r["popRange"])
+             for r in warps["records"] if r["warpRow"] == 131123]
+    if (guard["territory"] != 129 or exits != [(4179320, 2001835, 198, 129, 4169071)]
+            or [(r["enpcBaseId"], r["instanceId"]) for r in guard["npcs"]].count((1001029, 4054953)) != 1):
+        raise ValueError("Unverified Admiral's Bridge access")
+    rewards = q["rewards"]
+    if ((rewards["gil"], rewards["expFactor"], rewards["optionalItems"]) != (2908, 20, [])
+            or [(r["itemId"], r["count"]) for r in rewards["items"]] != [(7060, 5)]):
+        raise ValueError("Unexpected Leviathan rewards")
+    expected = [(0, 135, 1008693, 4629181), (255, 198, 1002694, 4087076)]
+    if [(s["seq"], n["territoryId"], n["enpcBaseId"], n["levelRow"])
+            for s in q["steps"] for n in s["targetEnpc"]] != expected:
+        raise ValueError("Unexpected Leviathan quest placements")
+    for seq, zone, actor, instance in expected:
+        doc = json.loads(_dependency(f"npcs/{zone}.json", 1024*1024))
+        found = [n for n in doc["npcs"] if (n["enpcBaseId"], n["instanceId"]) == (actor, instance)]
+        role = "issuer" if seq == 0 else "target"
+        if (doc["territory"] != zone or len(found) != 1
+                or [h.get("role") for h in found[0]["handlers"] if h.get("questId") == 66897] != [role]
+                or (seq == 0 and (found[0]["spawn"]["policy"] != "quest-gated"
+                                  or 66897 not in found[0]["spawn"]["questIds"]))
+                or seq == 255 and found[0]["spawn"]["policy"] != "standing"):
+            raise ValueError("Missing Leviathan quest actor")
+    _check_late_duties(72)
+    result = json.loads(_dependency("duties/result-contracts/72.json", 8192))
+    if ((result["cfc"], result["territory"], result["quest"], result["partySize"],
+         result["clearSequence"]) != (72, 281, 66897, 8, [1])
+            or result["registered"] is not False or result["finalDeathBinding"] is not None
+            or result["objectives"] != [{"seq": 1, "result": 5010000, "territories": [281], "acceptsClear": True}]):
+        raise ValueError("Unexpected Leviathan result contract")
+    bosses = json.loads(_dependency("duties/blk-duty-bosses/boss-72.json", 64*1024))
+    if ((bosses["cfc"], bosses["territoryType"], bosses["instanceContentRow"]) != (72, 281, 20017)
+            or [(b["role"], b["bnpcNameId"]) for b in bosses["bosses"]] != [("final", 2550)]
+            or 2551 not in {b["bnpcNameId"] for b in bosses["notSequenced"]}
+            or (4600253, 2663, 2550) not in {(p["layoutInstanceId"], p["bnpcBase"], p["bnpcNameId"])
+                                            for p in bosses["bosses"][0]["legacyLayoutRows"]}):
+        raise ValueError("Unexpected Leviathan head or tail binding")
+    models = json.loads(_dependency("bnpc-models-leviathan.json", 8192))["bases"]
+    if models != {"2663": {"modelChara": 305, "scale": 4.5, "modelType": 3},
+                  "2694": {"modelChara": 642, "scale": 4.5, "modelType": 3}}:
+        raise ValueError("Missing or unreviewed Leviathan model")
+
+
+def _tidal(env, options):
+    # A standalone selector, with no city chain or synthetic prerequisites.
+    if any(raw.upper().startswith(("OF_MSQ_", "OF_LEVIATHAN_", "OF_MOOGLE_", "OF_HW_"))
+           or raw.upper().startswith("OF_EXPANSION_") and raw.upper() != "OF_EXPANSION_TERRAIN"
+           or raw.upper() == CONTENT and env[raw] for raw in env):
+        raise ValueError("Leviathan requires a separate selection")
+    services = local_services.resolve(options)
+    wanted = dict(arr_profile._COMMON, OF_QUEST_TRIAL="66897", OF_QUEST_LOCK_INTERIM="0",
+                  OF_DUTY_LEVIATHAN_TRIAL="1", OF_DUTY_COMBAT="1", OF_EXPANSION_TERRAIN="1", OF_ROOM_WARP="1")
+    for key, value in options.items():
+        if not value or key in _OFF_ONLY or key in (SELECTOR, local_services.SELECTOR):
+            continue
+        if key == continuation.IDS or value != wanted.get(key, services.get(key)):
+            raise ValueError("Conflicting Leviathan option")
+    try:
+        base = json.loads(_dependency("quests/playable.json", 4*1024*1024))
+        _checked_trials(base["quests"], ((66897, "trial-scene"),), 66896)
+    except (KeyError, TypeError, IndexError, json.JSONDecodeError, UnicodeError) as exc:
+        raise ValueError("Malformed Leviathan trial source") from exc
+    wanted["OF_DUTY_WIRE"] = "spawnid,acs-late,finder,finder-929"
+    if not wanted.keys() <= KEYS or any(wanted.get(k) != "1" for k in ("OF_SCENES_NEW", "OF_QUEST_VARS", "OF_DUTY")):
+        raise ValueError("Incomplete Leviathan settings")
+    return {k: v for k, v in wanted.items() if options.get(k) != v}
+
+
 def _thunder(options):
     # A single post-ARR duty. Never inherit a starting city or grant 66984,
     # the character level, gear or an unlock from a continuation profile.
@@ -815,6 +923,29 @@ def _thunder(options):
     return {k: v for k, v in wanted.items() if options.get(k) != v}
 
 
+def _handoff(env, options):
+    # This is an independent selection, never a chapter extension or a source
+    # of predecessor, inventory, duty or quest battle credit.
+    services = local_services.resolve(options)
+    compatible = {**arr_profile._COMMON, **services, **arr_handoff.FLAGS}
+    for raw in env:
+        key = raw.upper()
+        if (key.startswith(("OF_MSQ_", "OF_EXPANSION_", "OF_HW_", "OF_MOOGLE_"))
+                or key in ("OF_JOB_EVENT_TRIAL", "OF_UNLOCK_ROUTE_TRIAL", "OF_ARTISAN_ROUTE_TRIAL",
+                           "OF_MARSHAL", "OF_PILLARS", "OF_E27_EXPANSION_NPCS")
+                or key == CONTENT and env[raw]):
+            raise ValueError("Handoff requires a separate selection")
+    for key, value in options.items():
+        if key in (SELECTOR, local_services.SELECTOR) or key in _OFF_ONLY:
+            continue
+        if key == continuation.IDS or key in arr_handoff.DEDICATED or value and value != compatible.get(key):
+            raise ValueError("Conflicting handoff option")
+    if not arr_handoff.enabled({**options, **arr_handoff.FLAGS}):
+        raise ValueError("Incomplete handoff settings")
+    arr_handoff.validate(_dependency)
+    return {k: v for k, v in arr_handoff.FLAGS.items() if options.get(k) != v}
+
+
 def _arr(env):
     """Pure overlay relative to the initial environment. Resolve exactly once."""
     options = _options(env)
@@ -834,6 +965,12 @@ def _arr(env):
         raise ValueError("The Brayflox switch must come from a named profile")
     if options.get(_LOCK, "") not in ("", "0"):
         raise ValueError("Temporary skill grants conflict with ARR progression")
+    if selected == arr_handoff.PROFILE:
+        return _handoff(env, options)
+    if arr_handoff.DEDICATED.intersection(options):
+        raise ValueError("Handoff options require the named selection")
+    if selected == _TIDAL:
+        return _tidal(env, options)
     if selected in _THUNDER:
         if any(raw.upper() == CONTENT and env[raw] for raw in env):
             raise ValueError("Thunder requires a separate session")

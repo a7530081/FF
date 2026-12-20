@@ -14,6 +14,7 @@ public sealed partial class RunService
             var log = LogOf(Own(state,op));
             int seq=id==66726 ? 7 : 1;
             if (QRules().Catalog.Find(id) is not {IsTrial:true} q ||
+                id==66897 && (!q.OfflineLeviathan || log.Active.GetValueOrDefault(id)?.LeviathanRoute==true) ||
                 id==66726 && (!q.OfflineMoogle || log.Active.GetValueOrDefault(id)?.MoogleRoute==true) ||
                 !q.InstanceCfcIds.SequenceEqual([session.Duty.Cfc]) ||
                 q.Step(seq)?.Type!="instance-entry" || q.NextSeq(seq)!=(id==66726?8:255) ||
@@ -28,7 +29,7 @@ public sealed partial class RunService
     }
 
     static bool MatchesTrial(DutySession session) => session.Instance>0 && session.HasFullParty() &&
-        session.Duty is {TotalPlayers:8,Bosses.Count:0,ThunderObservation:null} d &&
+        session.Duty is {TotalPlayers:8,Bosses.Count:0,ThunderObservation:null,LeviathanCombat:null} d &&
         (d.Cfc,d.UnlockQuest,d.Territory,d.InstanceContentRow) is (72,66897,281,20017) or (66,66726,1067,20011);
 
     public QuestOutcome ClearOfflineTrial(Operation op, DutySession session, DutyQuestResults results,
@@ -38,7 +39,8 @@ public sealed partial class RunService
             var log=LogOf(Own(state,op));
             var catalog=QRules().Catalog;
             int id=session.Duty.UnlockQuest;
-            if (id==66726 && (catalog.Find(id)?.OfflineMoogle!=true || log.Active.GetValueOrDefault(id)?.MoogleRoute==true) ||
+            if (id==66897 && (catalog.Find(id)?.OfflineLeviathan!=true || log.Active.GetValueOrDefault(id)?.LeviathanRoute==true) ||
+                id==66726 && (catalog.Find(id)?.OfflineMoogle!=true || log.Active.GetValueOrDefault(id)?.MoogleRoute==true) ||
                 !MatchesTrial(session) || session.Phase!=DutyPhase.Cleared || session.Instance!=instance ||
                 territory!=session.Duty.Territory || catalog.Find(id) is not {IsTrial:true} || log.Completed.Contains(id) ||
                 log.Active.GetValueOrDefault(id) is not {TrialRegistration:not null} p || p.Seq!=(id==66726?7:1) ||

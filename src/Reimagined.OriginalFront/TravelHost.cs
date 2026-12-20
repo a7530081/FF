@@ -27,6 +27,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
     public static readonly IReadOnlySet<string> OpeningRefusedOps = new HashSet<string>(StringComparer.Ordinal) { "zone-line", "teleport-query", "teleport-commit", "return", "aethernet" };
     public const string OpeningRefusal = "opening-territory";
 
+    internal Func<Operation,string,bool,TravelOutcome>? RubyWater { get; init; }
     private static string Code(Exception e) => e is RuleException r ? r.Code : "internal-error";
     private TravelCtx Ctx() { var (t, c, i) = ctxOf(); return new TravelCtx(t, c, i); }
 
@@ -130,6 +131,10 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
                 "fly" when inDuty?.Invoke() == true => TravelOutcome.No("fly", "in-duty"),   // E17: never inside a duty (the host's territory is the frozen field one)
                 "fly" => runs.Takeoff(op(what), c),
                 "land" => runs.Land(op(what)),
+                "water" when c.Territory==613 && Environment.GetEnvironmentVariable("OF_DIVE")=="1" =>
+                    inDuty?.Invoke()==true ? TravelOutcome.No(what,"in-duty") :
+                    RubyWater?.Invoke(op(what),(string?)m["mode"]??"",Environment.GetEnvironmentVariable("OF_E27_MOUNTS_MINIONS")=="1")
+                        ?? TravelOutcome.No(what,"ruby-water-unavailable"),
                 "water" => runs.Water(op(what), (string?)m["mode"] ?? "", (bool?)m["diveAllowed"] ?? false, (bool?)m["fromFlight"] ?? false, releasePartyMounts: Environment.GetEnvironmentVariable("OF_E27_MOUNTS_MINIONS") == "1"),   // E17: fromFlight only from an OF_DIVE=1 front
                 "unlock-mount" => runs.UnlockMount(op(what), I("mount")),
                 "unlock-flight" => runs.UnlockFlight(op(what), I("territory")),

@@ -285,6 +285,11 @@ def trial_bnpc_models(models, env, load):
         if models.keys() & extra.keys():
             raise ValueError('conflicting CFC 66 model')
         models = {**models, **extra}
+    if qtr is not None and qtr.leviathan_enabled(env):
+        extra = qtr.leviathan_models(load('bnpc-models-leviathan.json'))
+        if models.keys() & extra.keys():
+            raise ValueError('conflicting CFC 72 model')
+        models = {**models, **extra}
     if not need:
         return models
     rows = load('bnpc-models-trials.json')['bases']
@@ -1127,6 +1132,8 @@ class BridgeConn(e3.E3):
         if stn is not None and stn.any_on():       # E26-stations
             stn.attach(flow, self)
             self.L('EVENTS ' + stn.describe())
+        if getattr(plans, 'leviathan_enabled', None):
+            flow.station_front = self  # Position checks without enabling any station trials.
         if getattr(evf, 'qv', None) is not None and evf.qv.on():   # E28 quest-var-sync (OF_QUEST_VARS=1, default off)
             self.L('EVENTS ' + evf.qv.describe())
         return flow
@@ -1350,7 +1357,7 @@ class BridgeConn(e3.E3):
         if step.ignored_reply:
             return
         if m.get('type') == 'quest-result' and m.get('op') == 'complete' and m.get('accepted') is True:
-            for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime'):
+            for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events'):
                 routes = getattr(self.evflow.plans, prop, None)
                 if routes is not None and m.get('questId') in routes:
                     routes.sync_inventory(self.evflow, m)
@@ -3228,6 +3235,8 @@ class BridgeConn(e3.E3):
                                        time_limit_s=int(z['_timeLimitMin']) * 60 if z.get('_timeLimitMin') is not None else None)
             except (OSError, ValueError, KeyError) as e:
                 self.L('DIRECTOR not started: %r' % e); return
+            if getattr(st, 'cfc', None) == 72:
+                st.host_instance = z.get('_trialInstance')
             self.duty_director = st
             self.L('DIRECTOR begin %s' % st.describe())
             if st.row <= 0:
@@ -3325,7 +3334,8 @@ class BridgeConn(e3.E3):
         g = self.__dict__.get('_duty_gimmick_doc')
         if g is None:
             try:
-                g = json.load(open(os.path.join(ddr.DUTY_DATA, 'eobj-gimmicks.json'), encoding='utf-8'))['eobjs']
+                with open(os.path.join(ddr.DUTY_DATA, 'eobj-gimmicks.json'), encoding='utf-8') as source:
+                    g = json.load(source)['eobjs']
             except (OSError, ValueError, KeyError) as e:
                 self.L('DUTY EOBJ gimmick table missing: %r' % e); g = {}
             self._duty_gimmick_doc = g
@@ -3350,7 +3360,8 @@ class BridgeConn(e3.E3):
             return
         st.eobjs_spawned = True
         try:
-            doc = json.load(open(os.path.join(ddr.DUTY_DATA, 'cfc-%d.json' % st.cfc), encoding='utf-8'))
+            with open(os.path.join(ddr.DUTY_DATA, 'cfc-%d.json' % st.cfc), encoding='utf-8') as source:
+                doc = json.load(source)
         except (OSError, ValueError) as e:
             self.L('DUTY EOBJ no duty file for cfc %d: %r' % (st.cfc, e)); return
         gim = self._duty_gimmicks(); every = os.environ.get('OF_DUTY_EOBJS') == 'all'
@@ -3467,7 +3478,8 @@ class BridgeConn(e3.E3):
         if st is None:
             return None
         try:
-            doc = json.load(open(os.path.join(ddr.DUTY_DATA, 'cfc-%d.json' % st.cfc), encoding='utf-8'))
+            with open(os.path.join(ddr.DUTY_DATA, 'cfc-%d.json' % st.cfc), encoding='utf-8') as source:
+                doc = json.load(source)
         except (OSError, ValueError):
             return None
         o = next((x for x in doc.get('eventObjects') or [] if x['eobjBase'] == base), None)
@@ -3966,6 +3978,14 @@ class BridgeConn(e3.E3):
         if st is None:
             return
         op, act = m.get('op'), m.get('action')
+        if act == 'award' and (getattr(st, 'cfc', None) == 72 or m.get('cfc') == 72):
+            # A delayed clear from another attempt must not reveal this attempt's exit.
+            if (getattr(st, 'cfc', None) != 72 or m.get('cfc') != 72 or m.get('accepted') is not True
+                    or m.get('territory') != 281 or st.territory != 281 or self.a.territory != 281
+                    or m.get('state') != 'cleared' or type(m.get('instance')) is not int
+                    or m['instance'] <= 0 or m['instance'] != getattr(st, 'host_instance', None)):
+                self.L('DIRECTOR ignored unpaired CFC 72 award')
+                return
         if op == 'event' and act == 'award':       # the last of the clear results (each boss-down answers 'state' first)
             if st.completed:
                 return
@@ -4129,7 +4149,10 @@ class BridgeConn(e3.E3):
         init = dfl.instance_init_zone(terr, cfc, int(m.get('instance', 1)), pos, weather, init_base=base, extra_flags=extra)
         if extra:
             self.L('DUTY InitZone extra flags %#x (OF_DUTY_INITZONE_EXTRA, duty-name experiment)' % extra)
-        return dict(territory=terr, x=pos[0], y=pos[1], z=pos[2], rot=float(m.get('rot', 0.0)), _initZone=init, _duty=cfc)
+        zone = dict(territory=terr, x=pos[0], y=pos[1], z=pos[2], rot=float(m.get('rot', 0.0)), _initZone=init, _duty=cfc)
+        if cfc == 72:
+            zone['_trialInstance'] = m.get('instance')
+        return zone
 
     # The escort is a friendly field actor, independent of both the static
     # quest NPC and the recruited party. Only a live server attempt can show it.
