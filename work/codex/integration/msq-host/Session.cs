@@ -204,7 +204,7 @@ internal static partial class Probe
             if(ids.Length==0) return;
             var allowed=row.Previous.Concat(Extras(row.Id)).ToHashSet();
             if(row.Id==69186) allowed.Add(68784);
-            if(ReferenceEquals(row,rubyRow)) allowed.Add(68020);
+            if(ReferenceEquals(row,rubyRow) || Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304) allowed.Add(68020);
             Require(ids.Distinct().Count()==ids.Length && ids.All(id=>id!=row.Id && allowed.Contains(id)),
                 "invalid prerequisite injection");
             runs.QuestGrant(Operation(),ids);
@@ -266,8 +266,13 @@ internal static partial class Probe
                 Require(rubyHeight==25 && Read().ClientQuests!.Completed.SetEquals([68020]),"ruby ability fixture");
                 ev.Additional=[68020];
             }
-            var expected=row.Previous.Concat(ev.Additional).Distinct().ToArray();
             Deny(row,offer,ev,"missing-prerequisite");
+            if(Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304)
+            {
+                Seed(row,68020);
+                ev.Additional=[..ev.Additional,68020];
+            }
+            var expected=row.Previous.Concat(ev.Additional).Distinct().ToArray();
             Seed(row,row.Previous[^1]);
             if(row.Clears.Length>0) Require(Read().FirstDutyClears!.SetEquals(row.Clears),"clear fixture");
             var current=Read();
@@ -440,7 +445,10 @@ internal static partial class Probe
             return float.IsFinite(distance) && (far?distance>6f:distance<1.5f) ? null : "ruby-position-unverified";
         }
 
-        string? Place(Site site,bool far=false)
+        string? Place(Site site,bool far=false) =>
+            UseWaterRoute(site) ? WaterApproach(site,far) : PlaceDry(site,far);
+
+        string? PlaceDry(Site site,bool far=false)
         {
             lastWalk=0;
             if(rubyRow is {} row && ReferenceEquals(site,row.Steps[0].Sites[0]))

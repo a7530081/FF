@@ -1,81 +1,155 @@
 using System.Numerics;
 using Reimagined.Geometry;
 using Reimagined.Combat;
+using Sheet = Reimagined.Server.DiveRegion.Sheet;
 
 namespace Reimagined.Server;
 
-// Local scope, not a claim about the complete water volumes of the Ruby Sea.
-// The reviewed e3f1 terrain pack pins the markers and PCB. MapRange 7022435
-// limits this pilot horizontally and vertically. It is a place name, not
-// evidence that any given point inside it is in water.
 internal static class RubyDiveVolume
 {
     internal const int Territory = 613;
-    internal static bool Map(TerritoryMap map) => map.TerritoryId==Territory && map.Kind=="field" &&
-        map.BgPath=="bg/ex2/02_est_e3/fld/e3f1" && map.BgName=="e3f1";
 
-    internal static bool InScope(Vector3 p)
-    {
-        float x=p.X+227.1765f, z=p.Z-206.726f;
-        return x*x+z*z<=41.68636f*41.68636f && Math.Abs(p.Y+161.7693f)<=48.22922f;
-    }
+    private static DiveRegion? Region(TerritoryMap map) =>
+        DiveRegion.Find(map.TerritoryId) is { } region && region.Matches(map) ? region : null;
 
-    // At the TC 6830086 placement an upward column crosses these three
-    // original PCB sheets. Their material meanings in other areas are not
-    // assumed. Missing, hidden or different sheets are outside this pilot.
-    // The LVD_WaterRange_01 board 6941341 also covers this column (Y -1.6).
-    private static bool WaterColumn(CollisionWorld world,Vector3 p)
+    internal static bool Map(TerritoryMap map) => Region(map)!=null;
+    internal static bool InScope(int territory,Vector3 point) => DiveRegion.Find(territory)?.Contains(point)==true;
+    internal static float GetSurface(int territory) => DiveRegion.Find(territory)?.SurfaceY ?? float.NaN;
+
+    // A deep movement may pass beneath the island. A transition to the
+    // surface also requires a clear shaft through the offshore sheets.
+    private enum Probe { Dive, Surface, Opening }
+
+    private static bool WaterColumn(CollisionWorld world,DiveRegion region,Vector3 p,Probe probe)
     {
-        if (!world.InsideGrid(p.X,p.Z) || !InScope(p)) return false;
+        if (!world.InsideGrid(p.X,p.Z) ||
+            !(probe==Probe.Surface ? region.ContainsSurface(p) : region.Contains(p))) return false;
         int x=(int)MathF.Floor((p.X-world.OriginX)/world.CellSize);
         int z=(int)MathF.Floor((p.Z-world.OriginZ)/world.CellSize);
-        int layers=0;
+        var found=Sheet.None;
         foreach(int t in world.CellTriangles(x,z))
         {
             if (!world.IsSolid(t) || !world.HeightAt(t,p.X,p.Z,out float y)) continue;
-            layers |= world.Pack.Materials[t] switch {
-                0xbc0d when Math.Abs(y)<.02f => 1,
-                0xa06400 when Math.Abs(y+.6f)<.02f => 2,
-                0x1202400 when Math.Abs(y+20f)<.02f => 4,
-                _ => 0
-            };
+            var sheet=region.Identify(world.Pack.Materials[t],y);
+            if (sheet==Sheet.None) continue;
+            if (region!=DiveRegion.Ruby && !FacesWater(world.NormalY(t),sheet)) continue;
+            found|=sheet;
         }
-        return layers==7 && !world.Raycast(new(p.X,-20.1f,p.Z),p+Vector3.UnitY*.05f,out _,out _);
+        if (probe==Probe.Surface)
+            return (found & Sheet.Top)!=0 && (found & (Sheet.Shallow|Sheet.CoveredShallow))!=0;
+        return DiveRegion.Complete(found,probe==Probe.Opening) &&
+            !world.Raycast(new(p.X,region.DeepY-.1f,p.Z),p+Vector3.UnitY*.05f,out _,out _);
     }
 
-    internal static bool Clearance(TerritoryCollision collision, Vector3 from,Vector3 to)
+    private static bool FacesWater(float y,Sheet sheet) =>
+        sheet is Sheet.Deep or Sheet.CoveredDeep ? y<=-.999f : y>=.999f;
+
+    internal static bool Clearance(TerritoryMap map,Vector3 from,Vector3 to) =>
+        CheckMove(map,from,to,Probe.Dive);
+
+    internal static bool SurfaceClearance(TerritoryMap map,Vector3 from,Vector3 to) =>
+        CheckMove(map,from,to,Probe.Surface);
+
+    private static bool CheckMove(TerritoryMap map,Vector3 from,Vector3 to,Probe probe)
     {
-        if (!InScope(from) || !InScope(to)) return false;
+        if (Region(map) is not { } region) return false;
+        bool surface=probe==Probe.Surface;
+        if (surface ? !region.ContainsSurface(from) || !region.ContainsSurface(to) :
+                      !region.Contains(from) || !region.Contains(to)) return false;
+        var collision=map.Collision;
         var world=collision.World;
         var body=collision.Mover.Settings;
-        // No floor snap. Require a real unobstructed shaft at the centre and
-        // on every side of the body, with an actual floor below each sample.
         int steps=Math.Max(1,(int)Math.Ceiling(Vector3.Distance(from,to)/body.MaxSubstep));
         if (steps>8) return false;
         for(int i=0;i<=steps;i++)
         {
             var p=Vector3.Lerp(from,to,(float)i/steps);
-            if (!WaterColumn(world,p) ||
-                !world.TryGetGround(p.X,p.Z,p.Y+.02f,-210f,body.MinStandNormalY,out _,out _)) return false;
-            for(int side=0;side<8;side++)
-            {
-                var angle=side*MathF.PI*.25f;
-                var edge=p+new Vector3(MathF.Cos(angle)*body.Radius,body.LipHeight,MathF.Sin(angle)*body.Radius);
-                if (!WaterColumn(world,edge)) return false;
-            }
+            if (!SampleBody(world,region,p,probe,body.Radius,surface ? 0f : body.LipHeight)) return false;
+            if (!surface && !world.TryGetGround(p.X,p.Z,p.Y+.02f,region.FloorLimit,body.MinStandNormalY,out _,out _))
+                return false;
         }
-        return SweptBodyClear(collision,from,to);
+        // The swimmer cannot climb a bank using the ordinary foot lip.
+        return SweptBodyClear(collision,from,to,body.Radius,surface ? .02f : body.LipHeight);
+    }
+
+    private static bool SampleBody(CollisionWorld world,DiveRegion region,Vector3 p,Probe probe,float radius,float lip)
+    {
+        if (!WaterColumn(world,region,p,probe)) return false;
+        for(int side=0;side<8;side++)
+        {
+            var angle=side*MathF.PI*.25f;
+            var edge=p+new Vector3(MathF.Cos(angle)*radius,lip,MathF.Sin(angle)*radius);
+            if (!WaterColumn(world,region,edge,probe)) return false;
+        }
+        return true;
+    }
+
+    // The caller supplies the deep endpoint, in either direction. Sweep
+    // a full metre on each side all the way to head height above the water.
+    internal static bool HasOpenColumn(TerritoryMap map,Vector3 point)
+    {
+        if (Region(map) is not { } region || !Clearance(map,point,point)) return false;
+        var top=new Vector3(point.X,region.SurfaceY,point.Z);
+        var collision=map.Collision;
+        var body=collision.Mover.Settings;
+        float radius=MathF.Max(1f,body.Radius);
+        return SurfaceClearance(map,top,top) &&
+            SampleBody(collision.World,region,point,Probe.Opening,radius,body.LipHeight) &&
+            SweptBodyClear(collision,point,top,radius,body.LipHeight,region);
+    }
+
+    internal static bool TryShore(TerritoryMap map,Vector3 swimmer,out Vector3 feet) =>
+        RampStep(map,swimmer,false,out feet);
+
+    internal static bool TrySwim(TerritoryMap map,Vector3 feet,out Vector3 swimmer) =>
+        RampStep(map,feet,true,out swimmer);
+
+    private static bool RampStep(TerritoryMap map,Vector3 start,bool enterWater,out Vector3 destination)
+    {
+        destination=default;
+        if (Region(map) is not { } region || !region.Ramp(out var wet,out var dry) ||
+            !(Vector3.DistanceSquared(start,enterWater ? dry : wet)<=.2f*.2f)) return false;
+        var swimmer=enterWater ? wet : start;
+        var feet=enterWater ? start : dry;
+        var collision=map.Collision;
+        var world=collision.World;
+        var mover=collision.Mover;
+        var body=mover.Settings;
+        if (!SurfaceClearance(map,swimmer,wet) || !world.TryGetGround(feet.X,feet.Z,feet.Y+.02f,feet.Y-.02f,
+            body.MinStandNormalY,out float h,out int triangle) || world.Pack.Materials[triangle]!=0x7004 ||
+            !(h>region.SurfaceY+.02f && h<=region.SurfaceY+body.StepHeight)) return false;
+        // Measure the reverse step from the actor's actual feet. Only the
+        // outbound landing is projected onto the live ramp triangle.
+        if (!enterWater) feet.Y=h;
+        if (!(Vector3.DistanceSquared(feet,swimmer)<=1.2f*1.2f) ||
+            !mover.CanStandAt(feet) || !mover.CanStandAt(swimmer) ||
+            !SweptBodyClear(collision,swimmer,feet,body.Radius,body.StepHeight)) return false;
+        destination=enterWater ? swimmer : feet;
+        return true;
+    }
+
+    // Only the vertical transition may cross a reviewed horizontal sheet.
+    // Check all three vertices so an inclined obstacle sharing a material
+    // cannot disappear from the sweep. Other movement sees every solid face.
+    private static bool CrossingSheet(CollisionWorld world,DiveRegion region,int t)
+    {
+        var v=world.Pack.Vertices;
+        var material=world.Pack.Materials[t];
+        var sheet=region.Identify(material,v[t*9+1]);
+        return (sheet is Sheet.Top or Sheet.Shallow or Sheet.Deep) && FacesWater(world.NormalY(t),sheet) &&
+            region.Identify(material,v[t*9+4])==sheet && region.Identify(material,v[t*9+7])==sheet;
     }
 
     // Continuous collision, including narrow obstacles between the shaft
     // samples. A swept axis-aligned box conservatively encloses the mover
     // above its usual foot lip. Intersect all separating-axis time intervals.
-    private static bool SweptBodyClear(TerritoryCollision collision,Vector3 from,Vector3 to)
+    private static bool SweptBodyClear(TerritoryCollision collision,Vector3 from,Vector3 to,
+        float radius,float lip,DiveRegion? opening=null)
     {
         var world=collision.World;
         var settings=collision.Mover.Settings;
-        var half=new Vector3(settings.Radius,(settings.Height-settings.LipHeight)*.5f,settings.Radius);
-        var centre=from+Vector3.UnitY*(settings.LipHeight+half.Y);
+        var half=new Vector3(radius,(settings.Height-lip)*.5f,radius);
+        var centre=from+Vector3.UnitY*(lip+half.Y);
         var delta=to-from;
         var min=Vector3.Min(centre,centre+delta)-half;
         var max=Vector3.Max(centre,centre+delta)+half;
@@ -86,7 +160,7 @@ internal static class RubyDiveVolume
         for(int x=x0;x<=x1;x++)
         foreach(int t in world.CellTriangles(x,z))
         {
-            if (!world.IsSolid(t)) continue;
+            if (!world.IsSolid(t) || (opening!=null && CrossingSheet(world,opening,t))) continue;
             var a=At(t*9)-centre;
             var b=At(t*9+3)-centre;
             var c=At(t*9+6)-centre;

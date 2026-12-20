@@ -27,6 +27,8 @@ public sealed partial class Bridge
         else if (career.ActiveRunId != null || !territories.Maps.ContainsKey(territory)) return null;
 
         var p = target.Position;
+        if (FieldWorlds.StoryDive(target))
+            return target.Territory==territory && fields.CanEnterStoryDive(career,target) ? target : null;
         bool field = map.Kind == "field";
         // Match the town save's millimetre rounding and the field mover's second
         // ground query. A nearby floor or a different deck is not this landing.
@@ -71,12 +73,20 @@ public sealed partial class Bridge
                 string reason = $"MSQ {questId} PopRange {target.Pop}";
                 try
                 {
-                    if (territory == target.Territory && !fields.Present(CharacterId))
+                    if (FieldWorlds.StoryDive(target))
+                    {
+                        if (questId==69951 && op=="interact" && fields.EnterStoryDive(Op("quest-dive"),target))
+                        {
+                            ZoneChanged();
+                            return questAnswer;
+                        }
+                    }
+                    else if (territory == target.Territory && !fields.Present(CharacterId))
                     {
                         WarpInsideTown(Math.Round(p.X,3),Math.Round(p.Y,3),Math.Round(p.Z,3),Math.Round(target.Yaw,4),reason);
                         return questAnswer;
                     }
-                    if (ArriveTravel(target.Territory,p.X,p.Y,p.Z,target.Yaw,reason)) return questAnswer;
+                    else if (ArriveTravel(target.Territory,p.X,p.Y,p.Z,target.Yaw,reason)) return questAnswer;
                 }
                 catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
                 { Say($"MSQ {questId} arrival refused: {error.GetType().Name}"); }

@@ -11,11 +11,12 @@ public sealed record MsqBatchLanding(int Territory, int Pop, Vector3 Position, f
 public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Scale, float Yaw,
     int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave);
 public sealed record MsqBatchPicker(int Item, int Scene, int From, string Counter);
-internal sealed record MsqDeliveryBalance(string Field, int AtStart, int PerRecipient);
+public sealed record MsqBatchPickup(int Seq, int Start, int Total, int Instance, string Field);
+internal sealed record MsqDeliveryBalance(string Field, int AtStart, int PerRecipient, int OnlyInstance=0);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
     MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0, int[]? TradeItems = null, int ConsumeItem = 0,
-    MsqBatchPicker? Picker = null, int Units = 0, string? QuantityField = null);
+    MsqBatchPicker? Picker = null, int Units = 0, string? QuantityField = null, MsqBatchPickup? Pickup = null);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
@@ -46,7 +47,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "75b1e2ff70ffc9b875a09b5de77708a825b9575ff0e370f8399bcc67a453953a";
+    public const string IndexHash = "f6f6347edfe08b3eca73352b0fd2612709d9fd3b83d755df5c2830c0a72adb98";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -195,7 +196,9 @@ public sealed partial class MsqBatchCatalog
         if (receiver is { HeldFrom: > 0 })
             Need(stages.Any(s => s.Seq == receiver.HeldFrom) &&
                 stages.All(s => s.Op != "blocked" && (s.Seq < receiver.HeldFrom ||
-                    s.Counter == null && s.Departure == null && s.Op != "kill")), "ambiguous report item start");
+                    s.Departure==null && s.Op!="kill" && (s.Counter==null || s.Seq==receiver.HeldFrom &&
+                    (receiver.Pickup!=null || s.Counter=="UI8AL" && s.Op=="talk" &&
+                        s.Sites.All(t=>t.Flag==null))))), "ambiguous report item start");
         var rewards = Rewards(row.GetProperty("rewards"), items, stages[^1].Op == "blocked");
         // Reuse the normal journal's target flags, including its collision and completion rules.
         var targetRows = stages.Where(s => s.Sites.Any(t => t.Flag != null))
@@ -223,6 +226,22 @@ public sealed partial class MsqBatchCatalog
     private static IReadOnlyDictionary<int,MsqDeliveryBalance>? DeliveryBalances(MsqBatchStage[] stages)
     {
         var withItems=stages.Where(s=>s.Sites.Any(t=>t.EventItem>0)).ToArray();
+        if (stages[^1].Sites.SingleOrDefault() is { Pickup: {} pickup } report)
+        {
+            var source=stages.SingleOrDefault(s=>s.Seq==pickup.Seq);
+            Need(withItems.Length==1 && pickup.Seq==report.HeldFrom && pickup.Seq is >=1 and <255 &&
+                source!=null && source.Counter!=null && source.Counter!=pickup.Field &&
+                source.Sites.All(s=>s.Flag!=pickup.Field) && pickup.Total is >0 and <=15 &&
+                pickup.Start>=0 && pickup.Start<pickup.Total, "invalid collection start");
+            bool named=pickup.Instance!=0;
+            Need(named ? pickup.Field=="UI8CL" && pickup.Total==1 && pickup.Start==0 &&
+                    source!.Op=="talk" && source.Sites.Count(t=>t.Instance==pickup.Instance)==1 :
+                    pickup.Field=="UI8BH" && source!.Op=="wait" && source.Counter=="UI8AL" &&
+                    source.Sites.Count+pickup.Start==pickup.Total, "invalid collection quantity");
+            return stages.Where(s=>s.Seq>=pickup.Seq).ToDictionary(s=>s.Seq,
+                s=>s.Seq==pickup.Seq ? new MsqDeliveryBalance(pickup.Field,pickup.Start,-1,pickup.Instance) :
+                    new MsqDeliveryBalance("UI8BH",pickup.Total,0));
+        }
         if (!withItems.Any(s=>s.Sites.Any(t=>t.Units>0)))
         {
             Need(withItems.Length<=1, "ambiguous event item lifecycle");
@@ -456,6 +475,16 @@ public sealed partial class MsqBatchCatalog
         if (prelude) keys = [..keys, "rewardScene"];
         bool trade = op == "complete" && valueSite.TryGetProperty("eventItem", out _);
         if (trade) keys = [..keys, "eventItem", "heldFrom"];
+        MsqBatchPickup? pickup=null;
+        if (trade && valueSite.TryGetProperty("collectSeq",out _))
+        {
+            keys=[..keys,"collectSeq","collectStart","tradeCount"];
+            bool one=valueSite.TryGetProperty("collectInstance",out _);
+            if (one) keys=[..keys,"collectInstance","collectField"];
+            pickup=new(Number(valueSite,"collectSeq"),Number(valueSite,"collectStart"),Number(valueSite,"tradeCount"),
+                one ? Number(valueSite,"collectInstance") : 0, one ? Text(valueSite,"collectField") : "UI8BH");
+            Need(!one || pickup.Instance>0 && pickup.Field=="UI8CL", "invalid item station");
+        }
         int[]? tradeItems = null;
         if (op=="complete" && valueSite.TryGetProperty("tradeItems",out _))
         {
@@ -492,7 +521,7 @@ public sealed partial class MsqBatchCatalog
         Need((op == "arrival" ? kind == "arrival" && actor == 5_020_000 :
             kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" &&
                 (op != "wait" || eventAction is 26 or 35 or 53 or 72) ||
-            kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk" && eventAction is not (26 or 35 or 53 or 72)) &&
+            kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk" && eventAction is not (26 or 35 or 72) && (eventAction!=53 || valueSite.GetProperty("scenes").GetArrayLength()==3)) &&
             instance > 0 && territory > 0, "invalid actor");
         var point = valueSite.GetProperty("position");
         Need(point.GetArrayLength() == 3, "invalid position");
@@ -503,7 +532,7 @@ public sealed partial class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
-            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker, Units:units, QuantityField:field);
+            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker, Units:units, QuantityField:field, Pickup:pickup);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
         bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
@@ -543,7 +572,8 @@ public sealed partial class MsqBatchCatalog
             }, "invalid scene confirmation");
         }
         if (trade)
-            Need(prelude && !prompted && pair && eventItem is >= 2_000_000 and < 3_000_000 &&
+            Need(prelude && !prompted && (pair || three && lastFilm && !site.Fade && pickup==null)
+                && eventItem is >= 2_000_000 and < 3_000_000 &&
                 heldFrom is >= 1 and <= 255, "invalid report item");
         if (prelude)
             Need(op == "complete" && kind == "npc" && (move == null || prompted || reportReturn ||
@@ -552,7 +582,7 @@ public sealed partial class MsqBatchCatalog
                 reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm ||
                     !trade && !prompted && !site.Fade && clips.Length==1 && clips[0]==scenes[0]) ||
                 reportReturn || three && (clips.Length == 1 && clips[0] == scenes[1] ||
-                    tradeItems!=null && clips.Length==0)), "invalid report prelude");
+                    trade && lastFilm && !site.Fade || tradeItems!=null && clips.Length==0)), "invalid report prelude");
         else if (op == "complete")
             Need(scenes is [> 0] || scenes is [> 0, _] && scenes[1] == scenes[0] + 1 &&
                 clips.Contains(scenes[1]), "invalid reward continuation");

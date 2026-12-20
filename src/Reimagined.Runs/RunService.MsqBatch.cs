@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        1 or 2 or 11 or 21 or 26 or 31 or 53 => 2, 3 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
+        23 => 1, 1 or 2 or 11 or 21 or 26 or 31 or 53 => 2, 3 or 7 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
@@ -96,11 +96,15 @@ public sealed partial class RunService
             questRules?.Catalog.Find(id) is not { BatchRoute:true } def) return entry;
         if (def.BatchDeliveries?.GetValueOrDefault(p.Seq) is {} balance)
         {
-            int remaining=balance.AtStart - balance.PerRecipient*(p.Credited?.Count ?? 0);
-            if (remaining is <1 or >15) throw new InvalidDataException("invalid delivery journal");
-            int index=Array.IndexOf(QuestCatalog.CounterNames,balance.Field)/2;
-            entry.Counters[balance.Field]=remaining;
-            entry.Vars[index]=(entry.Vars[index]&15) | (remaining<<4);
+            int credited=balance.OnlyInstance==0 ? p.Credited?.Count ?? 0 :
+                p.Credited?.Any(k=>(uint)k==(uint)balance.OnlyInstance)==true ? 1 : 0;
+            int remaining=balance.AtStart - balance.PerRecipient*credited;
+            int field=Array.IndexOf(QuestCatalog.CounterNames,balance.Field);
+            if (field<0 || remaining is <0 or >15 || remaining==0 && balance.PerRecipient>=0)
+                throw new InvalidDataException("invalid delivery journal");
+            int shift=(field&1)*4;
+            if (remaining>0) entry.Counters[balance.Field]=remaining;
+            entry.Vars[field/2]=(entry.Vars[field/2]&~(15<<shift)) | (remaining<<shift);
         }
         else if (def.BatchPicker is {} use && use.Sites[0].Picker is {} picker &&
             p.Seq>=picker.From && p.Seq<=use.Seq)

@@ -92,6 +92,14 @@ internal static partial class Probe
         int[]? TradeItems=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int TradeCount=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int CollectSeq=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int CollectStart=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int CollectInstance=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? CollectField=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? TradeCounter=null)
     {
@@ -209,7 +217,8 @@ internal static partial class Probe
                 t.EventAction!=sites[0].EventAction) || sites.SelectMany(t=>t.Scenes).Distinct().Count()!=2*sites.Length)
                 return false;
         }
-        else if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction is 35 or 53 or 72 ||
+        else if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction is 35 or 72 ||
+                s.EventAction==53 && (s.Scenes.Length!=3 || !s.Fade || s.Clips.Length!=0) ||
                 MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
         bool rescue=step.Op=="mixed" && step.Counter=="" && sites.Length>=3 &&
             sites.Any(s=>s.EventAction==0) && sites.Any(s=>s.EventAction==26) &&

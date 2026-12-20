@@ -2175,6 +2175,8 @@ public sealed partial class FieldWorlds
             s.MountCall is { } call ? new FieldMountCallView(s.Id, call.MountId, call.StartedAt, call.CompletesAt, s.Companions.Select(c => c.Id).Prepend(s.Id).ToArray()) : null);
         if (s.Ruby!=null && ValidDive(s,career))
             self=self with {Movement="dive",Speed=TravelCatalog.DiveSpeed,Moving=w.IsClientWalking(s.Id)};
+        else if (s.Ruby!=null && ValidSurface(s,career))
+            self=self with {Movement="swim",Speed=TravelCatalog.SwimSpeed,Moving=w.IsClientWalking(s.Id)};
         var (companions,monsters) = VisibleActors(s);
         var exits = s.Territory.Map.Exits.Select(exit =>
         {

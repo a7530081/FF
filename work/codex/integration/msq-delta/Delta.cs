@@ -95,6 +95,27 @@ internal static partial class Probe
         }
         finally { Environment.SetEnvironmentVariable(variable,old); }
     }
+    static int WaterQuest(string stage, Row[] catalog, int id)
+    {
+        const string variable="OF_DIVE";
+        var old=Environment.GetEnvironmentVariable(variable);
+        try
+        {
+            Environment.SetEnvironmentVariable(variable,"1");
+            using var session=new Session();
+            var proof=session.Run(catalog.Single(q=>q.Id==id));
+            CheckModules(stage);
+            var totals=Totals([proof]);
+            WriteNew("deep-water.json",new {schema=1,mode="deep-water",baseProfile=Profile,
+                stage,release,profileHash,catalogHash,modules,optIn=variable,assistedPlacement=true,
+                syntheticScenes=true,liveClient=false,totals,proof});
+            Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="deep-water",totals,proof.Fault,proof.Blocker}));
+            Require(proof.Fault==null && proof.Paid && proof.ClaimReplayRejected &&
+                proof.Additional.SequenceEqual([68020]),"water probe failed");
+            return 0;
+        }
+        finally { Environment.SetEnvironmentVariable(variable,old); }
+    }
 
     // Inspect only a registered destination. Do not enter the quest, synthesize a clear or move the player.
     static int LandingTerrain(string stage, Row[] catalog, string id)
@@ -131,6 +152,8 @@ internal static partial class Probe
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
                     "rubydive"=>RubyDive(stage,catalog),
+                    "water957"=>WaterQuest(stage,catalog,69951),
+                    "water813"=>WaterQuest(stage,catalog,69304),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
                     "delta"=>Changed(stage,args[2],args[3],catalog,args.Length==6 ? args[5] : "-"),

@@ -396,12 +396,14 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
     if "rewardScene" in site:
         fields.add("rewardScene")
         reward = site["rewardScene"]
+        final_movie = (verified_contact == stage and "eventItem" in site and not site["fade"]
+                       and site["scenes"] == [reward-2, reward-1, reward] and site["clips"] == [reward])
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
                 or report_return or pair and "eventItem" not in site and
                 (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
                  and site["move"]["territory"] == site["territory"]))
-                and integer(reward, 2, 65535) and (pair or
+                and integer(reward, 2, 65535) and (pair or final_movie or
                     site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
                     site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
                     or "tradeItems" in site and not site["clips"])),
@@ -414,7 +416,17 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     and not set(site).intersection(("prompt","eventItem","move")), "unverified field turn-in")
         if "eventItem" in site:
             fields.update(("eventItem", "heldFrom"))
-            require(pair and integer(site["eventItem"], 2000000, 2999999)
+            if "collectSeq" in site:
+                fields.update(("collectSeq","collectStart","tradeCount"))
+                if "collectInstance" in site:
+                    fields.update(("collectInstance","collectField"))
+                    require(integer(site["collectInstance"]) and site["collectField"]=="UI8CL"
+                            and site["tradeCount"]==1 and site["collectStart"]==0, "invalid pickup station")
+                require(verified_contact == stage and site["heldFrom"] == site["collectSeq"]
+                        and integer(site["collectSeq"], 1, 254) and integer(site["collectStart"], 0, 14)
+                        and integer(site["tradeCount"], site["collectStart"]+1, 15),
+                        "unverified collection receipt")
+            require((pair or final_movie) and integer(site["eventItem"], 2000000, 2999999)
                     and integer(site.get("heldFrom"), 1, 255) and "prompt" not in site
                     and "departure" not in stage, "invalid report item")
     if op == "deliver" and "tradeCount" in site:
@@ -493,7 +505,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and site["eventAction"] in (1, 3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and
@@ -512,7 +524,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             f"invalid location: {seq}")
     if op == "arrival":
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
-            (212, 6446152, 15), (639, 6994561, 6)}
+            (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
         if "departure" in stage and key in ((198, 9033359), (198, 5866511)):
             expected = ([9], [], True) if key[1] == 9033359 else ([3, 4], [3], False)
@@ -580,7 +592,9 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_followup_objects.bind(ctx, candidate) or candidate
         candidate = middle.msq_rescue_wait.bind(ctx, candidate) or candidate
         candidate = middle.msq_sight.resolve(ctx, candidate) or candidate
-        reviewed = (middle.msq_grouped_flags.bind(ctx, stages) or middle.msq_split_delivery.bind(ctx, stages)
+        reviewed = (middle.msq_collection_chain.bind(ctx, stages) or middle.msq_ishgard_passage.bind(ctx, stages)
+                    or middle.msq_submerged_scenes.bind(ctx, stages)
+                    or middle.msq_grouped_flags.bind(ctx, stages) or middle.msq_split_delivery.bind(ctx, stages)
                     or middle.msq_item_select.bind(ctx, stages) or middle.msq_hunt_sequence.bind(ctx, stages)
                     or middle.msq_reviewed_passages.bind(ctx, stages) or middle.msq_reviewed_contacts.bind(ctx, stages)
                     or middle.msq_courier_film.bind(ctx, stages) or middle.msq_scene_routes.bind(ctx, candidate))
@@ -673,9 +687,23 @@ def compile_row(ctx, adapters):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")
     if stages[-1]["sites"] and "heldFrom" in stages[-1]["sites"][0]:
-        start = stages[-1]["sites"][0]["heldFrom"]
+        receipt = stages[-1]["sites"][0]
+        start = receipt["heldFrom"]
+        if "collectSeq" in receipt:
+            pickup = next(s for s in stages if s["seq"] == start)
+            if "collectInstance" in receipt:
+                require(pickup["op"]=="talk" and pickup.get("counter")=="UI8AH"
+                        and receipt["collectInstance"] in {t["instance"] for t in pickup["sites"]}
+                        and all(t["flag"] != receipt["collectField"] for t in pickup["sites"]),
+                        "invalid evidence station")
+            else:
+                require(pickup["op"] == "wait" and pickup.get("counter") == "UI8AL"
+                        and receipt["collectStart"] + len(pickup["sites"]) == receipt["tradeCount"],
+                        "wrong collection total")
         require(start in seqs and all(s["op"] not in ("blocked", "deliver") and
-                (s["seq"] < start or ("counter" not in s and "departure" not in s and s["op"] != "kill"))
+                (s["seq"] < start or ("departure" not in s and s["op"] != "kill" and
+                 ("counter" not in s or stages is reviewed and s["seq"]==start and
+                  ("collectInstance" in receipt or s["counter"]=="UI8AL" and all("flag" not in t for t in s["sites"])))))
                 for s in stages), "ambiguous inventory during handover")
     if all(not s["block"] for s in stages):
         reason = unbound_content(ctx, stages)

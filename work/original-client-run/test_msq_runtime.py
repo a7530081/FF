@@ -36,6 +36,10 @@ def stage_entry(plans, q, seq):
     if 'batchDelivery' in stage:
         var, count, _ = stage['batchDelivery']
         entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
+    if 'batchCollection' in stage:
+        var, count, _ = stage['batchCollection']
+        counts = {var: count} if count else {}
+        entry.update(counters=counts, vars=list(ev.quest_vars(counts)))
     if 'batchSelection' in stage:
         var, count = stage['batchSelection']
         entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
@@ -97,6 +101,11 @@ def answered(flow, req):
                     counts[var] = amount - units * len(seen)
                 elif stage['op'] == 'deliver':
                     counts['UI8BH'] = len(stage['sites']) - len(seen)
+                if 'batchCollection' in stage:
+                    var, count, instance = stage['batchCollection']
+                    counts[var] = count + (int(instance in seen) if instance else len(seen))
+                elif stage.get('batchItem'):
+                    counts['UI8BH'] = 1
                 if 'batchSelection' in stage:
                     var, count = stage['batchSelection']
                     counts[var] = count - len(seen)
@@ -218,7 +227,30 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1088, interact=69, complete=622, wait=51, arrival=25, deliver=23))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1101, interact=66, complete=632, wait=67, arrival=26, deliver=23))
+
+    def test_gather_and_report(self):
+        ids = {67138, 67141, 68000, 68001, 68058, 68171, 68172, 68842, 68870, 69303, 69304}
+        self.assertEqual(self._replay(only=ids), Counter(
+            accept=11, talk=25, complete=11, wait=16, arrival=1))
+        self.assertEqual((rt.WAIT_SECONDS[7], rt.WAIT_SECONDS[23]), (5, 1))
+        for q, seq, total in ((67141, 1, 3), (68001, 2, 3), (68172, 2, 6), (68870, 2, 1)):
+            stage = self.batch.stages[q, seq]
+            report = self.batch.stages[q, 255]
+            site = report['sites'][0]
+            self.assertEqual(rt._interaction(report, site)['tradeItems'],
+                             [dict(eventItemId=site['eventItem'], count=total)])
+            self.assertEqual(stage_entry(self.plans, q, 255)['counters'], {'UI8BH': total})
+            for spot in stage['sites']:
+                received = int(spot['instance'] == 7819206) if q == 68870 else (3 if q == 68172 else 1)
+                var = 'UI8CL' if q == 68870 else 'UI8BH'
+                counts = {stage['counter']: 1, var: received}
+                if 'flag' in spot:
+                    counts[spot['flag']] = 1
+                reply = dict(batchSeen=[spot['instance']], vars=list(ev.quest_vars(counts)), counters=counts)
+                self.assertEqual(rt._progress(stage, reply, reply=True), (spot['instance'],))
+                drift = {**counts, var: received + 1}
+                self.assertIsNone(rt._progress(stage, dict(reply, counters=drift, vars=list(ev.quest_vars(drift))), reply=True))
 
     def test_split_deliveries_and_grouped_rescues(self):
         ids = {67159, 68026, 69176, 69918, 69928}

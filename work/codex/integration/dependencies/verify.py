@@ -1310,11 +1310,11 @@ def refresh_search_areas(old_release, expected_old_sha256, new_release, previous
     return _checked_career_catalog(current)
 
 
-MSQ_PREVIOUS_INDEX = "42054315a01632dbef347330e1cc0f8f86fb9d869276ded57cec0512075695e5"
-MSQ_CURRENT_INDEX = "75b1e2ff70ffc9b875a09b5de77708a825b9575ff0e370f8399bcc67a453953a"
+MSQ_PREVIOUS_INDEX = "75b1e2ff70ffc9b875a09b5de77708a825b9575ff0e370f8399bcc67a453953a"
+MSQ_CURRENT_INDEX = "f6f6347edfe08b3eca73352b0fd2612709d9fd3b83d755df5c2830c0a72adb98"
 CHAPTER_INPUTS = {
     f"{INTEGRATION}/terrain-runtime/packs.json": "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed",
-    f"{FRONT}/msq_runtime.py": "4e467bd5191462f00a6567d856a840f6e1957aa3eb51058b02c20af98a89cb7f",
+    f"{FRONT}/msq_runtime.py": "67c0f30d1c51141df342b788608a20aea7e4cf6ca62f05f21bd1fb7caf9f7a7a",
     f"{FRONT}/event_flow.py": "e2494d22fe4377de0b082a266c987e8c899a1e9c9ae1719522eed7e3e59dbdea",
     f"{FRONT}/bridge_front.py": "932b4eeb702f2bc52652569002c1365691a408031969552ac5f6d9146a957afe",
     f"{FRONT}/station_flow.py": "432555af29bab0f3e934008cb3db989cafa166046ead7be271c540a40f9fe1e0",

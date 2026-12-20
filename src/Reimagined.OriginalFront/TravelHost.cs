@@ -173,7 +173,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
                 "fly" when inDuty?.Invoke() == true => TravelOutcome.No("fly", "in-duty"),   // E17: never inside a duty (the host's territory is the frozen field one)
                 "fly" => runs.Takeoff(op(what), c),
                 "land" => runs.Land(op(what)),
-                "water" when c.Territory==613 && Environment.GetEnvironmentVariable("OF_DIVE")=="1" =>
+                "water" when c.Territory is 613 or 813 or 957 && Environment.GetEnvironmentVariable("OF_DIVE")=="1" =>
                     inDuty?.Invoke()==true ? TravelOutcome.No(what,"in-duty") :
                     RubyWater?.Invoke(op(what),(string?)m["mode"]??"",Environment.GetEnvironmentVariable("OF_E27_MOUNTS_MINIONS")=="1")
                         ?? TravelOutcome.No(what,"ruby-water-unavailable"),

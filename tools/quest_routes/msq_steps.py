@@ -12,6 +12,9 @@ import msq_area_evidence
 import msq_arrival
 import msq_delivery
 import msq_grouped_flags
+import msq_ishgard_passage
+import msq_collection_chain
+import msq_submerged_scenes
 import msq_split_delivery
 import msq_hunt
 import msq_multi

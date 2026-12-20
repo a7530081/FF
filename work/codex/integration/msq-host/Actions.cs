@@ -188,8 +188,8 @@ internal static partial class Probe
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
             // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 21 or 54 or 60 or 72)
-                Require(seconds==(site.EventAction==21 ? 2 : 5),"duration differs from EventAction");
+            if(site.EventAction is 7 or 21 or 23 or 54 or 60 or 72)
+                Require(seconds==(site.EventAction==21 ? 2 : site.EventAction==23 ? 1 : 5),"duration differs from EventAction");
             else
             {
                 using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));
@@ -513,6 +513,14 @@ internal static partial class Probe
                     : row.Steps.Skip(index+1).Sum(s=>s.Sites.Single().TradeCount));
             if(partial && step.Sites[0].SelectCounter is {} held)
                 Expect(held,row.Steps.Skip(index+1).Count(s=>s.Seq==step.Seq));
+            if(row.Steps[^1].Sites.SingleOrDefault() is {HeldFrom:>0} report && progress.Seq>=report.HeldFrom)
+            {
+                bool collecting=progress.Seq==report.CollectSeq;
+                int units=collecting ? report.CollectStart + row.Steps.Take(index+1).Count(t=>
+                    t.Seq==report.CollectSeq && (report.CollectInstance==0 || t.Sites.Single().Instance==report.CollectInstance))
+                    : Math.Max(report.TradeCount,1);
+                if(units>0) Expect(collecting ? report.CollectField??"UI8BH" : "UI8BH",units);
+            }
             Require(sync.Seq==progress.Seq && sync.Counters.SequenceEqual(counts) &&
                 entry["counters"] is JsonObject counters && counters.Count==counts.Count &&
                 counts.All(kv=>(int?)counters[kv.Key]==kv.Value) &&
@@ -607,9 +615,12 @@ internal static partial class Probe
             }
             if(report.EventItem>0)
                 Require(report.HeldFrom>0 && q.Steps.Any(s=>s.Seq==report.HeldFrom) &&
-                    q.Steps[^1].Op=="complete" && report.Scenes.Length==2 && report.RewardScene==report.Scenes[1] &&
-                    report.RewardScene==report.Scenes[0]+1 && report.Prompt==null && report.Move==null &&
-                    (report.Clips.Length==0 || report.Clips.SequenceEqual(new[]{report.RewardScene})),
+                    q.Steps[^1].Op=="complete" && report.RewardScene==report.Scenes[^1] &&
+                    report.Prompt==null && report.Move==null && (
+                        report.Scenes.Length==2 && report.RewardScene==report.Scenes[0]+1 &&
+                        (report.Clips.Length==0 || report.Clips.SequenceEqual(new[]{report.RewardScene})) ||
+                        !report.Fade && report.Scenes.SequenceEqual(Enumerable.Range(report.RewardScene-2,3)) &&
+                        report.Clips.SequenceEqual(new[]{report.RewardScene})),
                     "bad report handover");
             else Require(report.HeldFrom==0,"held item without handover");
             if(q.Id==69917)
@@ -667,7 +678,7 @@ internal static partial class Probe
                 }
                 ev.Registered=true;
                 var heldFrom=CheckRoute(q);
-            var split=q.Steps.FirstOrDefault(t=>t.Sites.Any(v=>v.TradeCount>0))?.Sites[0];
+            var split=q.Steps.FirstOrDefault(t=>t.Op=="deliver" && t.Sites.Any(v=>v.TradeCount>0))?.Sites[0];
                 var spending=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.ConsumeItem>0));
             var selection=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.SelectItem>0));
                 q=Visits(q);
@@ -762,7 +773,7 @@ internal static partial class Probe
                     }
                     if(s.Counter!=null && q.Steps.FirstOrDefault(t=>t.Seq==s.Seq && t.Op!=s.Op) is {} opposite)
                         DenyMixedContact(q,s,opposite,ev);
-                    if(s.Op=="wait" && s.Counter!=null && !q.Steps.Take(i).Any(t=>t.Seq==s.Seq && t.Op=="wait") &&
+                    if(!UseWaterRoute(site) && s.Op=="wait" && s.Counter!=null && !q.Steps.Take(i).Any(t=>t.Seq==s.Seq && t.Op=="wait") &&
                         q.Steps.Skip(i+1).FirstOrDefault(t=>t.Seq==s.Seq && t.Op=="wait") is {} otherWait)
                     {
                         ev.Blocker=SwitchWait(q,s,otherWait,ev);
@@ -771,7 +782,7 @@ internal static partial class Probe
                     if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
                     {
                         Require(site.TradeItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
-                            (s.Op=="complete" ? s.Seq==255 && (site.TradeItems!=null || heldFrom>0 && !site.Fade) :
+                            (s.Op=="complete" ? s.Seq==255 && (site.TradeItems!=null || heldFrom>0 && (!site.Fade || site.Scenes.Length==2)) :
                                 site.Scenes.Length is 2 or 3 && (site.Clips.SequenceEqual(site.Scenes.Skip(2)) ||
                                     !site.Fade && site.Scenes.Length==2 && site.Clips.SequenceEqual(site.Scenes[1..]))),
                             "bad trade fixture");
@@ -863,7 +874,15 @@ internal static partial class Probe
                         Require(fresh.ClientQuests!.Active[q.Id].OathWitnessed,"missing event-object receipt");
                     if(heldFrom>0)
                     {
-                        if(next is int seq) VerifyHandover(q.Id,result,old,fresh,seq>=heldFrom?1:0);
+                        if(next is int seq)
+                        {
+                            var report=q.Steps[^1].Sites.Single();
+                            if(s.Counter==null)
+                                VerifyHandover(q.Id,result,old,fresh,seq<heldFrom ? 0 :
+                                    seq==report.CollectSeq ? report.CollectStart : Math.Max(report.TradeCount,1));
+                            else Require(JsonSerializer.Serialize(old.ClientInventory)==JsonSerializer.Serialize(fresh.ClientInventory),
+                                "contact changed physical inventory");
+                        }
                         else Require(!runs.GetQuestSnapshot(Operation()).Active.Any(e=>e.Quest==q.Id) &&
                             fresh.ClientInventory?.All().Any(e=>e.Stack.ItemId==site.EventItem)!=true,
                             "report item survived completion");
@@ -874,12 +893,21 @@ internal static partial class Probe
                     {
                         if(Zone!=site.Territory || Vector3.DistanceSquared(Feet,site.Point)>36)
                             Deny(q,s,ev,"replayed-move");
-                        Require(Place(site)==null,"unable to revisit original site");
+                        // Retain the verified underwater landing. Revisit the dry source after surfacing.
+                        if(site.Move.Pop==8952282 && fields.IsRubyDiving(Id)) continue;
+                        Require(PlaceDry(site)==null,"unable to revisit original site");
+                        if(q.Id==69951 && s.Seq==4 && UseWaterRoute(site))
+                        {
+                            var source=q.Steps.Single(t=>t.Seq==1);
+                            Require(PlaceDry(source.Sites.Single())==null,"cannot revisit original dive site");
+                            Deny(q,source,ev,"repeat-stage");
+                            Require(PlaceDry(site)==null,"cannot return to shore contact");
+                        }
                     }
                     Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage",
                         waitNonce==null ? null : m=>m["waitNonce"]=waitNonce);
                     if(s.Op=="wait" && next==s.Seq) Deny(q,s,ev,"repeat-wait-begin",begin:true);
-                    if(next==s.Seq && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
+                    if(!UseWaterRoute(site) && next==s.Seq && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
                         RelogContact(q,s,result,ev);
                     if(next==null)
                     {

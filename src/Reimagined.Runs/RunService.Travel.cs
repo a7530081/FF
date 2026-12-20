@@ -418,6 +418,22 @@ public sealed partial class RunService
         return Fill("land", career, st, TCat());
     });
 
+    // Only the field can issue this operation. Avoid two separate swim/dive
+    // commits during a cutscene, which could leave the player half-transitioned.
+    internal bool BeginStoryDive(Operation operation) => store.Mutate(operation,
+        new { kind="quest-dive", operation.CharacterId }, state =>
+    {
+        var c=Own(state,operation);
+        if (c.ClientQuests is not {} quests || !quests.Completed.Contains(68020) ||
+            quests.Active.GetValueOrDefault(69951) is not { BatchVersion:1, Seq:2 } ||
+            c.ClientTravel is {Mounted:not 0} or {Flying:true} or {Diving:true} or {Swimming:true})
+            return false;
+        var travel=TravelOf(c);
+        if (travel.Passengers.Count!=0 || travel.CompanionMounts.Count!=0) return false;
+        travel.Diving=travel.Swimming=true;
+        return true;
+    });
+
     /// <summary>Swimming / diving state (client CT 608 BeginSwimming / 609 EndSwimming are REFERENCE; the dive transition is an UNKNOWN to measure).
     /// diveAllowed is supplied by the host from the territory's water data (gap: no sheet column).
     /// <para>E17 (OF_DIVE=1 only; the front sends fromFlight only then): the client also dives from flight (dive gate 0x1721100 accepts flying or swimming,
