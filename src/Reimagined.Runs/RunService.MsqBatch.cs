@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        11 or 21 => 2, 12 or 50 or 60 => 5, 13 or 41 => 10, _ => 0
+        2 or 11 or 21 or 31 => 2, 12 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
@@ -112,8 +112,8 @@ public sealed partial class RunService
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
             !ReferenceEquals(catalog.Catalog.Find(id), route.Definition) ||
-            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"" } stage ||
-            stage.Sites.SingleOrDefault(s => s.Instance==instance) is not {Kind:"eobj"} site ||
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Block:"" } stage ||
+            stage.ActionTargets("wait")?.SingleOrDefault(s => s.Instance==instance) is not {} site ||
             MsqWaitTicket.DurationSeconds(site.EventAction)==0)
             return null;
         // The session ticket retains the exact live catalogue and site, never a serialized copy.

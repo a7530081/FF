@@ -50,11 +50,13 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 "instance" or "eventAction"))) return No("batch-invalid-frame");
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route) ||
             Number(m["seq"]) is not int seq ||
-            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:>0 } step)
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Block:"" } step ||
+            step.ActionTargets("wait") is not {Count:>0} targets)
             return No("batch-stage-blocked");
         if (Number(m["instance"]) is not int instance ||
-            step.Sites.SingleOrDefault(s => s.Instance==instance) is not {Kind:"eobj"} site ||
-            Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor ||
+            targets.SingleOrDefault(s => s.Instance==instance) is not {} site ||
+            (site.Kind=="npc" ? Number(m["npc"])!=site.Actor || m.ContainsKey("eobj") :
+                Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor) ||
             Number(m["eventAction"]) != site.EventAction)
             return No("batch-wrong-target");
         var (zone,feet) = locate();

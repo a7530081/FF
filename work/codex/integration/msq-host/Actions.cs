@@ -97,9 +97,12 @@ internal static partial class Probe
         static JsonObject WaitRequest(Row q,Stage s)
         {
             var site=s.Sites.Single();
-            Require(s.Op=="wait" && site.Kind=="eobj","bad wait start");
-            return new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
-                ["seq"]=s.Seq,["npc"]=0,["eobj"]=site.Actor,["instance"]=site.Instance,["eventAction"]=site.EventAction};
+            Require(s.Op=="wait" && site.Kind is "eobj" or "npc","bad wait start");
+            var message=new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
+                ["seq"]=s.Seq,["npc"]=site.Kind=="npc" ? site.Actor : 0,
+                ["instance"]=site.Instance,["eventAction"]=site.EventAction};
+            if(site.Kind=="eobj") message["eobj"]=site.Actor;
+            return message;
         }
 
         string BeginWait(Row q,Stage s)
@@ -108,6 +111,27 @@ internal static partial class Probe
             Require((bool?)reply["accepted"]==true && reply["entry"]==null && reply["reward"]==null &&
                 (string?)reply["waitNonce"] is { Length:32 },"missing challenge "+Reason(reply));
             return (string)reply["waitNonce"]!;
+        }
+
+        void DenyMixedContact(Row q,Stage s,Stage opposite,Evidence ev)
+        {
+            var other=opposite.Sites.Single();
+            // Two sites in one sequence cannot exchange scenes or operations.
+            Deny(q,s,ev,"wrong-contact-scene",m=>{
+                m["scene"]=other.Scenes[^1];
+                m["scenes"]=JsonSerializer.SerializeToNode(other.Scenes);
+            });
+            Deny(q,s,ev,"wrong-contact-op",m=>{
+                m["op"]=opposite.Op;
+                if(opposite.Op=="wait") m["eventAction"]=other.EventAction;
+                else m.Remove("eventAction");
+            });
+            if(s.Op=="talk")
+            {
+                var wrong=s with {Op="wait",Sites=[s.Sites.Single() with {EventAction=other.EventAction}]};
+                Deny(q,wrong,ev,"talk-wait-begin",begin:true);
+            }
+            else Deny(q,s,ev,"mixed-wait-target",m=>m["instance"]=other.Instance,begin:true);
         }
 
         string? SwitchWait(Row q,Stage first,Stage other,Evidence ev)
@@ -158,9 +182,9 @@ internal static partial class Probe
             if(s.Op!="wait") return Send(request);
             var site=s.Sites.Single();
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
-            // The older parameter subset omits 21 and 60. Cross-checked
+            // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 21 or 60)
+            if(site.EventAction is 21 or 54 or 60 or 72)
                 Require(seconds==(site.EventAction==21 ? 2 : 5),"duration differs from EventAction");
             else
             {
@@ -170,8 +194,11 @@ internal static partial class Probe
                 Require(seconds>0 && seconds==action.GetProperty("row").GetProperty("CastTime").GetInt32(),
                     "wait duration differs from EventAction");
             }
-            Require(site.Kind=="eobj" &&
-                quests.Find(q.Id)?.Step(s.Seq)?.TargetEobjPlacements.Contains((site.Actor,site.Instance))==true,
+            var projected=quests.Find(q.Id)?.Step(s.Seq);
+            Require(projected!=null && (site.Kind=="npc"
+                ? site.EventAction==72 && projected.TargetNpcs.SequenceEqual([site.Actor]) &&
+                    projected.TargetEobjPlacements.Count==0
+                : site.Kind=="eobj" && projected.TargetEobjPlacements.Contains((site.Actor,site.Instance))),
                 "bad wait fixture");
             if(site.Prompt!=null)
                 Require(site.Prompt=="normal" && site.EventAction==12 && site.Fade &&
@@ -182,6 +209,14 @@ internal static partial class Probe
             {
                 Deny(q,s,ev,"missing-wait");
                 Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1);
+                if(site.Kind=="npc")
+                {
+                    Deny(q,s,ev,"wrong-instance",m=>m["instance"]=int.MaxValue,begin:true);
+                    Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1,begin:true);
+                    Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor,begin:true);
+                    Deny(q,s,ev,"fake-object",m=>m["eobj"]=site.Actor);
+                    Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[^1]));
+                }
                 if(site.Prompt!=null)
                 {
                     var cancelled=BeginWait(q,s);
@@ -246,7 +281,8 @@ internal static partial class Probe
                 "missing-wait" or "spent-wait" or "replaced-wait" or "switched-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
                 "missing-aim" or "wrong-aim" => "batch-snipe-unconfirmed",
-                "missing-clip" or "short-handover" or "short-prompt" => "batch-scene-incomplete",
+                "missing-clip" or "short-handover" or "short-prompt" or "wrong-contact-scene" => "batch-scene-incomplete",
+                "wrong-contact-op" or "talk-wait-begin" => "batch-wrong-target",
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
@@ -566,6 +602,10 @@ internal static partial class Probe
                         stage.TodoCounter==(group.Counter=="" ? null : group.Counter) &&
                         (group.Op!="wait" || stage.Type=="wait-at-location" &&
                             stage.TargetEobjPlacements.SetEquals(group.Sites.Select(t=>(t.Actor,t.Instance)))) &&
+                        (group.Op!="mixed" || stage.TargetNpcs.Order().SequenceEqual(
+                            group.Sites.Where(t=>t.Kind=="npc").Select(t=>t.Actor).Order()) &&
+                            stage.TargetEobjPlacements.SetEquals(group.Sites.Where(t=>t.Kind=="eobj")
+                                .Select(t=>(t.Actor,t.Instance)))) &&
                         (group.Sites[0].Flag==null ? flags==null :
                             flags is {Actionable:true} && flags.Targets.Count==group.Sites.Length &&
                             group.Sites.All(t=>flags.Target(t.Actor) is {Threshold:1} markerForSite &&
@@ -646,10 +686,19 @@ internal static partial class Probe
                     {
                         Deny(q,s,ev,"missing-aim",m=>m.Remove("snipeDone"));
                         Deny(q,s,ev,"wrong-aim",m=>m["snipeDone"]=site.SnipeScene+1);
+                        if(site.Move==null)
+                        {
+                            Require(s.Op=="interact" && site is {Kind:"eobj",Fade:true,Clips:[],Scenes.Length:3} &&
+                                site.Scenes[1]==site.SnipeScene,"bad aim sequence");
+                            Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[0],site.Scenes[^1]));
+                        }
                     }
-                    if(s.Op=="wait" && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
+                    if(s.Counter!=null && q.Steps.FirstOrDefault(t=>t.Seq==s.Seq && t.Op!=s.Op) is {} opposite)
+                        DenyMixedContact(q,s,opposite,ev);
+                    if(s.Op=="wait" && s.Counter!=null && !q.Steps.Take(i).Any(t=>t.Seq==s.Seq && t.Op=="wait") &&
+                        q.Steps.Skip(i+1).FirstOrDefault(t=>t.Seq==s.Seq && t.Op=="wait") is {} otherWait)
                     {
-                        ev.Blocker=SwitchWait(q,s,q.Steps[i+1],ev);
+                        ev.Blocker=SwitchWait(q,s,otherWait,ev);
                         if(ev.Blocker!=null) return ev;
                     }
                     if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)

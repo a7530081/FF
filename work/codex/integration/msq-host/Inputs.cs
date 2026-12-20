@@ -45,7 +45,11 @@ internal static partial class Probe
     // combat tick may defeat several members of the same wave in any order.
     static Row Visits(Row q) => q.Steps.All(s=>s.Sites.Length<=1 || s.Op=="kill") ? q :
         q with { Steps=q.Steps.SelectMany(s=>s.Sites.Length<=1 || s.Op=="kill" ? new[]{s} :
-            s.Sites.Reverse().Select(site=>s with {Sites=[site]})).ToArray() };
+            s.Sites.Reverse().Select(site=>s with
+            {
+                // "mixed" is only a manifest grouping, never a wire operation.
+                Op=s.Op=="mixed" ? (site.Kind=="npc" ? "talk" : "wait") : s.Op, Sites=[site]
+            })).ToArray() };
     sealed record EnemySpec(int NameId,string Name,int Model,float Scale,float Yaw,int Range,
         float[] Center,float Radius,string Counter,int Scene,int Wave)
     {
@@ -168,15 +172,26 @@ internal static partial class Probe
     static bool ContactStage(Stage step)
     {
         var sites=step.Sites;
-        if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 ||
+        if(step.Op=="wait" && sites.Any(s=>s.Kind=="npc"))
+            return step is {Counter:null,Departure:null,Sites:[{Kind:"npc",Actor:>0,Instance:>0,
+                EventAction:72,Scenes:[>0,>0],Clips:[],Move:null,Flag:null}]} &&
+                MsqWaitTicket.DurationSeconds(72)==5;
+        if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction==72 ||
             MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
+        if(step.Op=="mixed" && (step.Counter!="UI8AH" || sites.Length<3 ||
+            !sites.Any(s=>s.Kind=="npc") || !sites.Any(s=>s.Kind=="eobj") ||
+            sites.Any(s=>s.Actor<=0 || s.Instance<=0 || s.Flag==null ||
+                !(s is {Kind:"npc",Scenes:[>0],EventAction:0} ||
+                  s is {Kind:"eobj",Scenes:[>0,>0],EventAction:2 or 31 or 41 or 54} &&
+                  MsqWaitTicket.DurationSeconds(s.EventAction)>0)))) return false;
         if(step.Counter==null) return sites is [{Flag:null}];
-        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait") ||
+        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait" or "mixed") ||
             step.Departure!=null || sites.Length is <2 or >5 || sites.Any(s=>s.Move!=null || s.Territory!=sites[0].Territory) ||
             sites.Select(s=>s.Actor).Distinct().Count()!=sites.Length ||
             sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
         if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
-        return step.Op is "talk" or "wait" && sites.All(s=>s.Kind==(step.Op=="wait" ? "eobj" : "npc") &&
+        return step.Op is "talk" or "wait" or "mixed" &&
+            sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op=="wait" ? "eobj" : "npc")) &&
             s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&
             sites.Select(s=>s.Flag).Distinct().Count()==sites.Length;
     }

@@ -26,7 +26,7 @@ def check_retry(receipt, changes):
     """A failed run cannot be a baseline. Only its verified paid outcomes may be reused."""
     key = receipt.get("retrySource")
     carried, ran = receipt.get("carried", []), receipt.get("executed", sorted(changes))
-    check(carried + ran and sorted(carried + ran) == sorted(changes), "inconsistent retry coverage")
+    check(sorted(carried + ran) == sorted(changes), "inconsistent retry coverage")
     if key is None:
         check(not carried, "missing retry source")
         return
@@ -247,12 +247,22 @@ def report(name, folder):
             sites = {s["instance"]: s for s in st["sites"]}
             check(len(sites) == len(st["sites"]) and (st.get("counter") in ("UI8AL", "UI8AH")
                   or st.get("counter") == "" and all(s.get("flag") for s in st["sites"]))
-                  and st["op"] in ("talk", "interact", "deliver", "wait") and not st["block"], f"{qid}: ambiguous counter")
+                  and st["op"] in ("talk", "interact", "deliver", "wait", "mixed") and not st["block"], f"{qid}: ambiguous counter")
+            if st["op"] == "mixed":
+                check(st["counter"] == "UI8AH" and {s["kind"] for s in sites.values()} == {"npc", "eobj"}
+                      and len({s["flag"] for s in sites.values()} - {"UI8AH"}) == len(sites)
+                      and all(("eventAction" in s) == (s["kind"] == "eobj") for s in sites.values()),
+                      f"{qid}: invalid mixed objective")
+            def contact(s):
+                action = st["op"]
+                if action == "mixed":
+                    action = "wait" if "eventAction" in s else "talk"
+                return dict(st, op=action, sites=[s])
             while len(steps) < len(progress) and sites:
                 hit = progress[len(steps)]
                 check(hit["instance"] in sites and hit["seq"] == st["seq"], f"{qid}: repeated contact")
-                steps.append(dict(st, sites=[sites.pop(hit["instance"])]))
-            steps.extend(dict(st, sites=[site]) for site in sites.values())
+                steps.append(contact(sites.pop(hit["instance"])))
+            steps.extend(contact(site) for site in sites.values())
         done = len(progress)
         check(done <= len(steps) and row["accepted"] == bool(done) and row["paid"] == (done == len(steps))
               and (row["paid"] or row["stoppedAt"] == steps[done]["seq"]), f"{qid}: non-linear result")

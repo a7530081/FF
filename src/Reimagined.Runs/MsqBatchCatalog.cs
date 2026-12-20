@@ -18,7 +18,13 @@ public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSit
 {
     // A client can interact with a trigger. Only the field simulation may credit an enemy.
     public IReadOnlyList<MsqBatchSite>? ActionTargets(string action) =>
-        Op == "kill" ? (action == "interact" ? Triggers : null) : action == Op ? Sites : null;
+        Op switch
+        {
+            "kill" => action == "interact" ? Triggers : null,
+            "mixed" when action is "wait" or "talk" => Sites.Where(t=>(t.EventAction>0)==(action=="wait")).ToArray(),
+            "mixed" => null,
+            _ => action == Op ? Sites : null
+        };
 }
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
 
@@ -36,7 +42,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "797aaf1219ddea6c5424486650e6e4d6303ca0e950301ab8f6ae228a9f78bc28";
+    public const string IndexHash = "52a5e945b872da0640474015aa697cdfe0d19fd40cddf5042dcaaebcafac22a2";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -239,16 +245,25 @@ public sealed class MsqBatchCatalog
         }
         var counter = counted ? Text(value,"counter") : null;
         Need(block.Length == 0 && (counted ? sites.GetArrayLength() is >= 2 and <= 5 &&
-            counter is "" or "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" or "wait" : sites.GetArrayLength() == 1) &&
-            (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" or "deliver" }),
+            counter is "" or "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" or "wait" or "mixed" :
+            sites.GetArrayLength() == 1 && op != "mixed") &&
+            (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" or "deliver" or "mixed" }),
             "unsupported stage");
-        var all = sites.EnumerateArray().Select(site => Site(site,op,seq,passage)).ToArray();
+        var all = sites.EnumerateArray().Select(site => Site(site,
+            op=="mixed" ? (Text(site,"kind")=="npc" ? "talk" : "wait") : op, seq,passage)).ToArray();
+        if (op=="mixed")
+            Need(counter=="UI8AH" && all.Length>=3 && all.Any(t=>t.Kind=="npc") && all.Any(t=>t.Kind=="eobj") &&
+                all.All(t=>t.Flag!=null && !t.Fade && t.Clips.Length==0 &&
+                    (t.Kind=="npc" ? t.Scenes is [>0] && t.EventAction==0 :
+                        t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1 && t.EventAction is 2 or 31 or 41 or 54)) &&
+                all.SelectMany(t=>t.Scenes).Distinct().Count()==all.Sum(t=>t.Scenes.Length),
+                "invalid mixed objective");
         if (counted)
             Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
         if (counter == "" || all.Any(t => t.Flag != null))
-            Need(counted && op is "talk" or "wait" && all.All(t => t.Flag != null && t.Flag != counter) &&
+            Need(counted && op is "talk" or "wait" or "mixed" && all.All(t => t.Flag != null && t.Flag != counter) &&
                 all.Select(t => t.Flag).Distinct().Count() == all.Length, "invalid target flags");
         if (counted && op == "deliver")
             Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
@@ -364,8 +379,9 @@ public sealed class MsqBatchCatalog
         var instance = Number(valueSite, "instance");
         var territory = Number(valueSite, "territory");
         Need((op == "arrival" ? kind == "arrival" && actor == 5_020_000 :
-            kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op is not ("interact" or "wait") ||
-            kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk") &&
+            kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" &&
+                (op != "wait" || eventAction==72) ||
+            kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk" && eventAction!=72) &&
             instance > 0 && territory > 0, "invalid actor");
         var point = valueSite.GetProperty("position");
         Need(point.GetArrayLength() == 3, "invalid position");
@@ -384,9 +400,13 @@ public sealed class MsqBatchCatalog
             !trade && move != null && clips.Length == 1 && clips[0] == scenes[0];
         bool reportTravel = prelude && three && site.Fade && move != null && prompted &&
             clips.Length == 1 && clips[0] == scenes[1];
+        if (kind=="npc" && op=="wait")
+            Need(pair && move==null && !site.Fade && clips.Length==0 && !prompted && flag==null,
+                "invalid timed NPC interaction");
         if (nativeAim)
-            Need(op == "interact" && kind == "eobj" && three && scenes[1] == snipeScene && lastFilm &&
-                !site.Fade && move?.Territory == territory, "invalid aim sequence");
+            Need(op == "interact" && kind == "eobj" && three && scenes[1] == snipeScene &&
+                (lastFilm && !site.Fade && move?.Territory == territory ||
+                 clips.Length==0 && site.Fade && move==null), "invalid aim sequence");
         if (move != null && op is "accept" or "deliver")
             Need(kind == "npc" && (lastFilm || op == "accept" && scenes is [0,1] &&
                 site.Fade && clips.Length == 0 && move.Territory != territory), "invalid movement after offer or delivery");
@@ -443,6 +463,16 @@ public sealed class MsqBatchCatalog
             TargetEobjPlacements = stage.Triggers?.Select(t=>(t.Actor,t.Instance)).ToHashSet() ?? []
         };
         if (stage.Op is "blocked" or "arrival") return new(stage.Seq, stage.Op, [], []);
+        if (stage.Op=="mixed")
+        {
+            var objects=stage.Sites.Where(s=>s.Kind=="eobj").ToArray();
+            return new(stage.Seq, "batch-mixed", stage.Sites.Where(s=>s.Kind=="npc").Select(s=>s.Actor).ToArray(), [])
+            {
+                Qty=stage.Sites.Count, TodoCounter=stage.Counter,
+                TargetEobjs=objects.Select(s=>s.Actor).ToArray(),
+                TargetEobjPlacements=objects.Select(s=>(s.Actor,s.Instance)).ToHashSet()
+            };
+        }
         var site = stage.Sites[0];
         var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", "wait" => "wait-at-location", _ => stage.Op };
         var actors = stage.Sites.Select(s => s.Actor).ToArray();

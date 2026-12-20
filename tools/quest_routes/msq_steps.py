@@ -38,6 +38,8 @@ import msq_local_minigame
 import msq_object_hunt
 import msq_multi_evidence
 import msq_stage_landing
+import msq_arrival_followups
+import msq_followup_objects
 
 
 def recover_single(ctx, stages):

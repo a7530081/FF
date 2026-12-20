@@ -19,7 +19,18 @@ internal static partial class Probe
                 rows.Any(r=>r.Order==first.Order+1 && r.Previous.SequenceEqual(next.Previous) &&
                     r.Steps[0] is { Op:"accept", Sites:[{ Kind:"npc" } other] } &&
                     other.Territory==issuer.Territory && other.Actor==issuer.Actor && other.Instance==issuer.Instance);
-            Require((first.Order+1==next.Order || sibling) && next.Previous.Contains(first.Id)
+            // A branch can have multiple distinct issuers. Verify the entire
+            // consecutive branch and its common join, not geographic proximity.
+            bool parallel=false;
+            if (!sibling && next.Order>first.Order+1 && next.Previous.SequenceEqual(new[]{first.Id}))
+            {
+                var branches=rows.Where(r=>r.Previous.SequenceEqual(next.Previous)).OrderBy(r=>r.Order).ToArray();
+                var ids=branches.Select(r=>r.Id).Order().ToArray();
+                parallel=branches.Length>=2 && ids.Distinct().Count()==ids.Length &&
+                    branches.Select(r=>r.Order).SequenceEqual(Enumerable.Range(first.Order+1,branches.Length)) &&
+                    rows.Count(r=>r.Order==first.Order+branches.Length+1 && r.Previous.Order().SequenceEqual(ids))==1;
+            }
+            Require((first.Order+1==next.Order || sibling || parallel) && next.Previous.Contains(first.Id)
                 && first.Steps.All(s=>s.Op!="blocked") && first.Steps[^1].Op=="complete" &&
                 next.Steps[0].Op=="accept","not a verified direct handoff");
             var a=new Evidence(first);
