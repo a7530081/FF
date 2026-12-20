@@ -1458,6 +1458,8 @@ def cast_finish(flow, s):
     step = evf.Step()
     step.packets.append(cast_packet(c['row'], False))
     try:
+        if c['mode'] == 'msq-batch' or s.handler in getattr(flow.plans, 'msq_runtime', ()):
+            return flow.plans.msq_runtime.cast_done(flow, s, step, c)
         if s.handler in getattr(flow.plans, 'arr_events', ()):
             return flow.plans.arr_events.cast_done(flow, s, step, c)
         if s.handler in FIELD_CASTS:

@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-820549172cc54eba87e1767c4d90d35f"
+DEFAULT = "msq-host-29757e8b013b47689c51bcafa27541d9"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 
@@ -243,7 +243,7 @@ def groups(name, limit):
             for k, n in blocks.most_common(limit)]
 
 
-def priorities(name, limit, *, expansion=None):
+def priorities(name, limit, *, expansion=None, single_step=False):
     """Rank by quests with a single remaining compiler cause, then by first stops.
     An unseen host failure beyond a block is never counted as a success.
     """
@@ -273,10 +273,13 @@ def priorities(name, limit, *, expansion=None):
         closed = [s for s in quest["steps"] if s["op"] == "blocked"]
         check(closed and closed[0]["seq"] == row["stop"] and "manifest/" + closed[0]["block"] == stop,
               "first blocker disagrees with receipt")
+        if single_step and len(closed) != 1:
+            continue
         if len({s["block"] for s in closed}) == 1:
             rank["singleCause"] += 1
             rank["ids"].append(qid)
-    return sorted(ranks.values(), key=lambda r: (-r["singleCause"], -r["firstStops"], r["blocker"]))[:limit]
+    selected = [r for r in ranks.values() if not single_step or r["ids"]]
+    return sorted(selected, key=lambda r: (-r["singleCause"], -r["firstStops"], r["blocker"]))[:limit]
 
 
 def main():
@@ -289,14 +292,16 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--top", type=int)
     mode.add_argument("--priority", type=int, help="rank by single remaining blocker, show candidate ids")
+    parser.add_argument("--single-step", action="store_true", help="only list quests with one blocked step")
     parser.add_argument("--version", choices=[f"{v}x" for v in range(2, 8)])
     args = parser.parse_args()
     try:
         check(not args.version or args.priority is not None, "--version needs --priority")
+        check(not args.single_step or args.priority is not None, "--single-step needs --priority")
         if args.priority is not None:
             check(0 < args.priority < 101 and args.quest is None and args.seq is None and not args.focus,
                   "use --priority 1..100 without an id, --seq or --focus")
-            result = priorities(args.result, args.priority, expansion=args.version)
+            result = priorities(args.result, args.priority, expansion=args.version, single_step=args.single_step)
         elif args.top is not None:
             check(0 < args.top < 101 and args.quest is None and args.seq is None and not args.focus,
                   "use --top 1..100 without an id, --seq or --focus")

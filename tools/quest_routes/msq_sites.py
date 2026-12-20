@@ -152,6 +152,15 @@ _REVIEWED_TAILS = {
     68505: (3, 1024045, 7074976, 212, 6, (1626,)),
     69601: (4, 1003027, 3877984, 205, 16, (2489,)),
     70441: (3, 1047626, 10319118, 1189, 12, (3316,)),
+    68044: (0, 1020682, 6864849, 622, 2, (1440, 1441)),
+    68679: (1, 1026253, 7591656, 621, 3, (1807,)),
+    68715: (1, 1026781, 7732629, 399, 3, (1879,)),
+    69912: (1, 1038656, 8932459, 957, 6, (2614, 2615)),
+    70424: (0, 1046664, 10318120, 1188, 2, (3297, 3298)),
+    70431: (1, 1046916, 10305377, 1187, 9, (3305,)),
+    70471: (2, 1048073, 10413574, 1186, 6, (3358,)),
+    70480: (0, 1048132, 10415954, 1207, 2, (3374,)),
+    70483: (0, 1047804, 10392645, 1185, 2, (3381,)),
 }
 
 
@@ -162,7 +171,7 @@ def _tail_anchor(ctx, seq, actor, instance, territory, order, n):
                   == (actor, instance, territory)), why)
     table = json.loads(_zone_file(ctx, territory)[0].read_bytes())
     npc = _exactly_one((r for r in table['npcs'] if r['enpcBaseId'] == actor), why)
-    role = 'issuer' if seq == 0 else 'target' if ctx['id'] == 68505 else 'involved'
+    role = 'issuer' if seq == 0 else 'target' if ctx['id'] in (68505, 68715, 70431) else 'involved'
     spawn = npc['spawn']
     _need(npc['instanceId'] == instance and
           (spawn['policy'] == 'standing' or
@@ -197,6 +206,21 @@ def _tail_anchor(ctx, seq, actor, instance, territory, order, n):
         timeline = ctx['story']['objectives']['sequences']
         listeners = _exactly_one((s['listeners'] for s in timeline if s['seq'] == seq), why)
         _need([v['id'] for v in listeners if v['role'] == 'target'] == [actor], why)
+        if ctx['id'] in (68715, 70431):
+            # The progress contact and the later report share this exact actor.
+            # Each other listener in the intervening block is ambient only.
+            owner = ctx['definition']['receiver']
+            target = _exactly_one((r for r in timeline if r['seq'] == 255), why)
+            final = _exactly_one((r for r in dispatch['interactions']
+                                  if r['sequence'] == 255 and r['completesStep']), why)
+            neighbors = sorted((r for r in dispatch['interactions'] if r['sequence'] == seq),
+                               key=lambda r: r['headScene'])
+            _need((owner['enpcBaseId'], owner['levelRow'], owner['territoryId']) == (actor, instance, territory)
+                  and [r['id'] for r in target['listeners'] if r['role'] == 'target'] == [actor]
+                  and [r['id'] for r in listeners] == [r['actor']['id'] for r in neighbors]
+                  and all(r['role'] == 'present' for r in listeners[1:])
+                  and [r['headScene'] for r in neighbors[1:]] == list(range(n + 1, n + len(neighbors)))
+                  and final['headScene'] == n + len(neighbors) and final['actor']['id'] == actor, why)
         if ctx['id'] == 68505:
             # Only this NPC listens at 3 and 255, in the same placement.
             # Keep 5 -> 6 together on 3. The distinct reward click remains 7.
@@ -208,12 +232,22 @@ def _tail_anchor(ctx, seq, actor, instance, territory, order, n):
                   [r['headScene'] for r in dispatch['interactions'] if r['sequence'] == 255
                    and r['actor']['id'] == actor and r['completesStep']] == [7], why)
 
-    # The two list-only entries do not have a hook for this sequence. All
-    # other anchors must still agree with their original positive branch.
+    # A sheet-only issuer needs matching placement and an acceptance script,
+    # never an inferred fallback for a rejected sequence-zero guard.
     check = f'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_{seq} and p3 == {token}'
     guards = [v for v in ctx['raw']['hooks']['IsAcceptEvent']['steps']
               if check in v.get('condition', '')]
-    if ctx['id'] in (68505, 67892):
+    if ctx['id'] in (68044, 70424, 70480):
+        issuer, point = ctx['definition']['issuer'], ctx['story']['issuer']['placement']
+        rows = ctx['raw']['hooks']['IsAcceptEvent']['steps']
+        _need(seq == 0 and token == 'ACTOR0' and not guards and not any(
+              re.search(r'\bSEQ_(?:0|OFFER)\b', r.get('condition') or '') for r in rows)
+              and not any(t['seq'] == 0 for t in ctx['story']['objectives']['sequences'])
+              and (issuer['enpcBaseId'], issuer['levelRow'], issuer['territoryId']) ==
+                  (point['object'], point['levelId'], point['territoryId']) == (actor, instance, territory)
+              and link['confidence'] == 'structure' and link['scenes'][-1]['accepted'] is True
+              and [r['scene'] for r in link['scenes']] == [0, 1], 'site-tail-guard')
+    elif ctx['id'] in (68505, 67892):
         _need(not guards, 'site-tail-guard')
     else:
         prefix = re.compile(r'^(?:not \(p1:GetQuestSequence\(p0:GetQuestId\(\)\) == SEQ_[0-9]+\) and )*')
@@ -248,6 +282,12 @@ def _with_tail(ctx, kind, actor, instance, territory, scenes, handlers):
                   or v['kind'] not in _HEAD_PRESENTATION
                   or v.get('condition') and v['kind'] != 'camera' for v in head), why)
     effects = _CINEMATIC | {'ChangeBGMVolume', 'FadeIn', 'FadeOut', 'WaitForFade'}
+    if ctx['id'] in (70424, 70431):
+        changes = [v for v in follow if v['method'] == 'PlayBGMWithVolume']
+        silence = [{'define': 'BGM_MUSIC_NO_MUSIC'}, {'define': 'BGMVOLUME_TYPE_NO_MUSIC'}, False]
+        _need(len(changes) == (2 if ctx['id'] == 70424 else 1) and
+              all(v['args'] == silence for v in changes), why)
+        effects = effects | {'PlayBGMWithVolume'}
     methods = [v['method'] for v in follow]
     _need(all(v['method'] in effects and not v.get('condition') for v in follow) and
           methods.count('BeginCutScene') == methods.count('EndCutScene') == 1 and

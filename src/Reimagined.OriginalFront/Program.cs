@@ -587,9 +587,30 @@ public sealed partial class Bridge : IDisposable
                 travelCatalog = travelCatalog.WithFlight(FlightData.Load(flightData));
                 Console.WriteLine($"FLIGHT data attached (OF_FLIGHT/OF_DIVE): {travelCatalog.Flight!.Mounts.Count} mount rows, {travelCatalog.Flight.Sets.Count} sets, milestones {string.Join(",", travelCatalog.Flight.Milestones.Select(kv => $"set {kv.Key}->quest {kv.Value}"))}; code only, never run live");
             }
+            travelCatalog = travelCatalog.WithChapterAetherytes(travelData, (zone, bg, popId, point, facing) =>
+                territories.Map(zone) is { Kind: "town" or "field" } map && map.BgName == bg &&
+                map.Pops.TryGetValue(popId, out var pop) && pop.InstanceId == popId &&
+                Vector3.Distance(pop.Position, new Vector3((float)point[0], (float)point[1], (float)point[2])) <= .002f &&
+                Math.Abs(Math.IEEERemainder(pop.Facing - facing, Math.Tau)) <= .0001, Say);
+            // Keep terrain lazy. Check the exact requested landing before authorizing
+            // a charge, a return, or a free shard transfer, not every map at startup.
+            runs.ChapterLandingReady = aether =>
+                territories.Map(aether.Territory) is { Kind: "town" or "field" } map &&
+                aether.Arrival is { Length: 3 } p && ExactChapterLanding(map,p);
+            static bool ExactChapterLanding(TerritoryMap map, double[] point)
+            {
+                var mover = map.Collision.Mover;
+                float x = (float)point[0], y = (float)point[1], z = (float)point[2];
+                return mover.World.TryGetGround(x,z,y+1,y-1,mover.Settings.MinStandNormalY,out var floor,out _) &&
+                    Math.Abs(floor-point[1]) < 1 && mover.CanStandAt(new Vector3(x,floor,z));
+            }
             runs.AttachTravel(travelCatalog);
             travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty,
-                openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null) { RubyWater=(op,mode,release)=>
+                openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null) {
+                ChapterCatalog = travelCatalog,
+                ChapterFeet = () => !clientReady || deathReturning || RoomWarpNow().ZonePending ? null :
+                    StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
+                RubyWater=(op,mode,release)=>
                     !clientReady || deathReturning ? TravelOutcome.No("water","ruby-water-unavailable") : fields.RubyWater(op,mode,release) };   // E26-opening: no way out of an opening territory but the quest move
             e27Teleport = E27.TeleportWire.Attach(travelCatalog, Console.WriteLine);   // E27 wire-teleport: null unless OF_E27_TELEPORT=1
         }
@@ -1085,7 +1106,7 @@ public sealed partial class Bridge : IDisposable
 
     private void EnterTerritory(int id)
     {
-        if (id != territory) { questHost?.ResetMoogleEscort(); questHost?.HwJobs?.Reset(); }
+        if (id != territory) { questHost?.ResetMoogleEscort(); questHost?.HwJobs?.Reset(); questHost?.Batch?.Reset(); }
         townPositionOwner = null;
         if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
         var beforeResume = runs.GetCharacter(Owner, CharacterId);
@@ -1331,6 +1352,9 @@ public sealed partial class Bridge : IDisposable
                 Emit(questHost is not null ? questHost.Sync() : QuestHost.EmptyState());
                 break;
             case "shop-op" when e27Shops?.Guard(m) is { } e27ShopAnswer: Emit(e27ShopAnswer); break;   // E27 wire-shops: stale-shop buy-back refusal, else QuestHost below
+            case "aetheryte-op" when TravelHost.ChapterAttuneRefusal(travelHost, m) is { } crystalRefusal:
+                Emit(crystalRefusal);
+                break;
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
@@ -2574,6 +2598,7 @@ public sealed partial class Bridge : IDisposable
     public void Tick()
     {
         tick++;
+        questHost?.Batch?.CheckPending();
         // E23 raise prompt: the rules keep the player down until the client answers (CT 200 {5} accept / CT 205 or expiry decline)
         if (RaisePrompt && fields.Present(CharacterId)) fields.WorldOf(CharacterId).RaiseNeedsAccept.Add(CharacterId);
         if (InDuty && !InDutyWorld)
@@ -3676,7 +3701,7 @@ public sealed partial class Bridge : IDisposable
             questHost?.ResetMoogleEscort();
             if (fields.Present(CharacterId)) fields.Leave(CharacterId, "original-front-select", tick);
             if (wantAllies) { wantAllies = false; Say("allies leave: another character was selected"); }
-            questHost?.HwJobs?.Reset();
+            questHost?.HwJobs?.Reset(); questHost?.Batch?.Reset();
             CharacterId = id;
         }
         var created = false;
@@ -4758,7 +4783,7 @@ public sealed partial class Bridge : IDisposable
                     {
                         questHost?.ResetMoogleEscort();
                         questHost?.ArtisanHandIns?.ResetSession();
-                        questHost?.HwJobs?.Reset();
+                        questHost?.HwJobs?.Reset(); questHost?.Batch?.Reset();
                         activities.ResetSession();
                     }
                     Console.WriteLine("FRONT connected");

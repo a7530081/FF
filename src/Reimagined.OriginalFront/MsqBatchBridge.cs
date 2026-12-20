@@ -14,6 +14,45 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
     public bool Contains(int id) => catalog.Routes.ContainsKey(id);
     public bool Protects(int id) => protectedIds.Contains(id);
 
+    private sealed record Pending(MsqWaitTicket Ticket, MsqBatchSite Site, Vector3 Origin);
+    private Pending? pending;
+    public void Reset() => pending = null;
+
+    // Invalidate when movement, combat, death or a transfer interrupts the cast.
+    // Returning to the same spot later cannot revive a previous challenge.
+    public void CheckPending()
+    {
+        if (pending is not { } p) return;
+        var (zone, feet) = locate();
+        if (zone != p.Site.Territory || feet is not Vector3 v || !served(zone) ||
+            !(Vector3.DistanceSquared(v,p.Origin) <= .99f * .99f) ||
+            !(Vector3.DistanceSquared(v,p.Site.Position) <= 36f)) Reset();
+    }
+
+    public object BeginWait(RunService runs, Func<string,Operation> op, long ctx, int id, JsonObject m)
+    {
+        Reset();
+        object No(string reason) => new { type="quest-result", ctx, op="wait-begin", questId=id, accepted=false, reason };
+        if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
+            m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
+                "instance" or "eventAction"))) return No("batch-invalid-frame");
+        if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route) ||
+            Number(m["seq"]) is not int seq ||
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:1 } step)
+            return No("batch-stage-blocked");
+        var site = step.Sites[0];
+        if (site.Kind != "eobj" || Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor ||
+            Number(m["instance"]) != site.Instance || Number(m["eventAction"]) != site.EventAction)
+            return No("batch-wrong-target");
+        var (zone,feet) = locate();
+        if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
+            !(Vector3.DistanceSquared(site.Position,here) <= 36f)) return No("batch-wrong-site");
+        var ticket = runs.BeginMsqWait(op("batch-wait-begin"),catalog,id,seq);
+        if (ticket == null) return No("batch-stage-invalid");
+        pending = new(ticket,site,here);
+        return new { type="quest-result", ctx, op="wait-begin", questId=id, accepted=true, waitNonce=ticket.Nonce };
+    }
+
     internal object Report()
     {
         var offers = catalog.Routes.Values.Where(r => r.Steps[0] is { Op:"accept", Block:"", Sites.Count:1 })
@@ -26,11 +65,15 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
     public QuestOutcome Dispatch(RunService runs, Func<string,Operation> op, int id, string action, JsonObject m)
     {
         QuestOutcome No(string reason) => new(action,id,false,reason,null,false,false,null,[]);
+        CheckPending();
+        var challenge = pending;
+        Reset();
         if (action == "abandon") return runs.QuestAbandon(op("quest-abandon"),id);
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route)) return No("batch-disabled");
         if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
             m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
-                "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice")))
+                "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
+                !(action == "wait" && p.Key is "eventAction" or "waitNonce")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
@@ -53,7 +96,14 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         var (zone,feet) = locate();
         if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
             !(Vector3.DistanceSquared(site.Position,here) <= 36f)) return No("batch-wrong-site");
-        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice);
+        MsqWaitTicket? ticket = null;
+        if (action == "wait")
+        {
+            if (Number(m["eventAction"]) != site.EventAction) return No("batch-wrong-target");
+            if (challenge != null && ReferenceEquals(site,challenge.Site) && m["waitNonce"] is JsonValue token &&
+                token.TryGetValue<string>(out var value) && value == challenge.Ticket.Nonce) ticket = challenge.Ticket;
+        }
+        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,ticket);
     }
 
     private static int? Number(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out int i) ? i : null;

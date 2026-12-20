@@ -5,7 +5,11 @@ param(
     [Parameter(Mandatory)][ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
     [Parameter(Mandatory,ParameterSetName='Quest')][ValidateRange(65536,99999)][int]$Quest,
     [Parameter(ParameterSetName='Quest')][ValidateRange(0,255)][int]$Seq,
-    [Parameter(Mandatory,ParameterSetName='Jobs')][switch]$Jobs
+    [Parameter(Mandatory,ParameterSetName='Jobs')][switch]$Jobs,
+    [Parameter(Mandatory,ParameterSetName='Index')][switch]$MapIndex,
+    [Parameter(Mandatory,ParameterSetName='Travel')][switch]$Travel,
+    [Parameter(ParameterSetName='Travel')][switch]$ReviewPops,
+    [Parameter(ParameterSetName='Travel')][switch]$Heavensward
 )
 $ErrorActionPreference='Stop'
 $goal = if ($PSBoundParameters.ContainsKey('Seq')) { "$Seq" } else { '-' }
@@ -87,6 +91,20 @@ try {
         if ((Get-FileHash -LiteralPath (Join-Path $bin $file)).Hash -ne $assemblies[$file]) {
             throw "Test binary differs from package for $file"
         }
+    }
+    if ($MapIndex) {
+        Write-Output $dir.Name
+        & $net $dll $Stage map-index
+        if ($LASTEXITCODE) { throw "Map index check failed. See $($dir.Name)/travel.log" }
+        return
+    }
+    if ($Travel) {
+        Write-Output $dir.Name
+        $travelMode = if ($ReviewPops) { if ($Heavensward) { 'travel-hw' } else { 'travel-pops' } }
+                      elseif ($Heavensward) { 'chapter-hw' } else { 'travel' }
+        & $net $dll $Stage $travelMode
+        if ($LASTEXITCODE) { throw "Travel check failed. See $($dir.Name)/travel.log" }
+        return
     }
     if ($Jobs) {
         Write-Output $dir.Name

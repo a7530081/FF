@@ -15,6 +15,8 @@ Entry points
 - replay(trace, rules): offline driver over (opcode, payload) client packets; used by test_e27_teleport_wire.py.
 """
 import json
+import hashlib
+from functools import lru_cache
 import os
 import struct
 import sys
@@ -55,10 +57,85 @@ def handler_aetheryte(handler):
     return handler & 0xFFFF if (handler >> 16) == AETHERYTE_HANDLER_TYPE else None
 
 
+_CHAPTER_SHEETS = (
+    ('hw', 21, 'a1b2d64b5f201b296b09daf01f41098275a468cd5ffe15a4828ec78b0f9dd796'),
+    ('sb', 43, 'b9604324fceb9d63414fc1d6991220af3c377efb0c102331939b2dbcca8e4b8f'),
+    ('shb', 35, '0d4efc5db4bc035859f08f6ffdec17bc5f966a382c28f58990c799addda605ee'),
+    ('ew', 60, 'b2aaa8229d1aac3ea2458cf421d8bc27b511c0bcaef20535ba6c7da7e153cb4f'),
+    ('dt', 46, '30c710ae5a3b70d00b051b129f27aec171be9616ad010d9a93675248089150dd'),
+)
+
+
+def chapters_on():
+    return os.environ.get('OF_EXPANSION_TERRAIN') == '1' and os.environ.get('OF_MSQ_BATCH') == '1'
+
+
+@lru_cache(maxsize=1)
+def _chapter_rows(directory):
+    # Match the same pinned travel sheets as the host. Placement, terrain,
+    # prices and the journal are still verified by the host on every request.
+    found = {}
+    for suffix, count, sha in _CHAPTER_SHEETS:
+        path = (os.path.join(os.path.dirname(directory), 'e27-blk-npcs-hw', 'aetherytes.json')
+                if suffix == 'hw' else os.path.join(directory, 'aetherytes-%s.json' % suffix))
+        with open(path, 'rb') as f:
+            raw = f.read(2_000_001).replace(b'\r\n', b'\n')
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError('chapter travel data changed')
+        values = json.loads(raw)['aetherytes']
+        if len(values) != count:
+            raise ValueError('chapter travel count changed')
+        for r in values:
+            aid = r['aetheryteId']
+            if (62 <= aid <= 68 or r['invisible'] or r['requiredQuest']
+                    or not r.get('arrival') or not r.get('crystal')):
+                continue
+            if aid == 204:
+                r = dict(r, arrival=r['levels'][3])
+            found.setdefault(aid, r)
+    return found
+
+
+def chapter_rows():
+    if not chapters_on():
+        return {}
+    try:
+        return _chapter_rows(os.path.dirname(DEFAULT_AETHERYTES))
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def chapter_instance(table, target, aid):
+    row = chapter_rows().get(aid)
+    if not row or row['territory'] != table.territory or type(target) is not int:
+        return None
+    markers = [r for r in table.doc.get('aetherytes', ()) if r['aetheryteId'] == aid]
+    if len(row['crystal']) != 1:
+        return None
+    instance = row['crystal'][0]['instanceId']
+    # Lower Ishgard lacks crystal rows in the general NPC table. Match only
+    # the four reviewed native placement targets in the HW crystal sheet.
+    if not markers and table.territory == 418 and aid in (70, 80, 81, 82):
+        return instance if target == (1 << 32) | instance else None
+    if len(markers) != 1:
+        return None
+    n, = markers
+    if n['instanceId'] != instance or n['handlerId'] != 0x50000 | aid:
+        return None
+    if target == (1 << 32) | instance:
+        return instance
+    spawned = table.spawned.get(target)
+    if (table.entity_of.get(('aetheryte', instance)) == target and spawned
+            and spawned[0] == 'aetheryte' and spawned[1] is n):
+        return instance
+    return None
+
+
 def load_aetherytes(path=None):
     with open(path or DEFAULT_AETHERYTES, encoding='utf-8') as f:
         doc = json.load(f)
-    return {int(r['aetheryteId']): r for r in doc['aetherytes']}
+    base = {int(r['aetheryteId']): r for r in doc['aetherytes']}
+    return {**chapter_rows(), **base} if path is None else base
 
 
 def aethernet_precheck(rows, attuned, territory, src, dst):

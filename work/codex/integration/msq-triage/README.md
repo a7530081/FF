@@ -9,6 +9,7 @@ $tool = 'work/codex/integration/msq-triage/locate.py'
 & $py -I -S -B -X utf8 $tool 68023
 & $py -I -S -B -X utf8 $tool --top 5
 & $py -I -S -B -X utf8 $tool --priority 5
+& $py -I -S -B -X utf8 $tool --priority 100 --single-step
 & $py -I -S -B -X utf8 $tool --priority 3 --version 4x
 ```
 

@@ -9,12 +9,16 @@ import json
 import math
 import os
 from pathlib import Path
+import re
+import time
 
-INDEX_SHA256 = 'a481cac0e0bb34953cd45a5428a535b282d4a9f95e867a7252784d8adf475422'
+INDEX_SHA256 = '1662f7335e2cb15fce639bf116d6e03d3b1f2a585801f08fbf31ffc175c7bddc'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
+# TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
+WAIT_SECONDS = {11: 2, 12: 5, 13: 10}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -62,14 +66,16 @@ def _validate_stage(qid, stage):
         _require(stage['block'] and not stage['sites'], 'open action on blocked stage')
         return
     _require(not stage['block'] and len(stage['sites']) == 1 and
-             (op == 'accept' if seq == 0 else op == 'complete' if seq == 255 else op in ('talk', 'interact')),
+             (op == 'accept' if seq == 0 else op == 'complete' if seq == 255 else op in ('talk', 'interact', 'wait')),
              'ambiguous MSQ stage')
     site, = stage['sites']
-    _require(_keys(site, 'kind actor instance territory position scenes clips fade')
+    keys = 'kind actor instance territory position scenes clips fade'
+    _require(_keys(site, keys + (' eventAction' if op == 'wait' else ''))
+             and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
              and site['kind'] in ('npc', 'eobj') and _point(site['position'])
              and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
              and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
-             (op == 'interact' or op == 'accept' and qid == 69312
+             (op in ('interact', 'wait') or op == 'accept' and qid == 69312
               or op == 'complete' and qid in (68498, 68607, 69991, 70070)), 'invalid MSQ actor')
     scenes, clips = site['scenes'], site['clips']
     _require(isinstance(scenes, list) and scenes
@@ -152,7 +158,7 @@ def _plan(row):
     """Expose this same plan to journal, NPC visibility and the event-object resolver."""
     steps = []
     for st in row['steps']:
-        typ = {'complete': 'report', 'interact': 'interact-eobj'}.get(st['op'], st['op'])
+        typ = {'complete': 'report', 'interact': 'interact-eobj', 'wait': 'wait-at-location'}.get(st['op'], st['op'])
         s = dict(seq=st['seq'], type=typ, targetEnpc=[], targetEobj=[], scenes=[], block=st['block'])
         for site in st['sites']:
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
@@ -160,6 +166,8 @@ def _plan(row):
                 s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
             else:
                 s['targetEobj'].append(dict(target, eobjId=site['actor']))
+                if st['op'] == 'wait':
+                    s['eventActionId'] = site['eventAction']
             s['scenes'] = list(site['scenes'])
         steps.append(s)
     pay = row['rewards']
@@ -192,13 +200,28 @@ def _at(point, site, limit):
     return _point(point) and math.dist(point, site['position']) <= limit
 
 
+def _layout_contact(n, site):
+    # One DT search-area NPC has a concrete quest layer but no Level row.
+    # Its area centre is not a valid substitute for this layout instance.
+    gate = n.get('spawn') or {}
+    return ((site['territory'], site['actor'], site['instance']) == (1191, 1054612, 11860973)
+            and 'levelRow' in n and n['levelRow'] is None
+            and n.get('layer') == 'QST_KinGmi109_001' and n.get('layerClass') == 'quest'
+            and (n.get('evidence') or {}).get('position') == 'client-layout'
+            and gate.get('policy') == 'quest-gated' and gate.get('questIds') == [70908]
+            and any(h.get('kind') == 'Quest' and h.get('handlerId') == h.get('questId') == 70908
+                    and h.get('role') == 'involved' and h.get('evidence') == 'client-sheet'
+                    for h in n.get('handlers') or ()))
+
+
 def _same_actor(table, n, site):
     if not n or n.get('instanceId') != site['instance'] or table.territory != site['territory']:
         return False
     if site['kind'] == 'npc':
         lr = n.get('levelRow') or {}
-        if (table.by_instance.get(site['instance']) is not n or lr.get('row') != site['instance']
-                or lr.get('territory') != site['territory'] or n.get('enpcBaseId') != site['actor']):
+        if table.by_instance.get(site['instance']) is not n or n.get('enpcBaseId') != site['actor']:
+            return False
+        if (lr.get('row') != site['instance'] or lr.get('territory') != site['territory']) and not _layout_contact(n, site):
             return False
     elif n.get('eobjBaseId') != site['actor']:
         return False
@@ -346,7 +369,66 @@ class MsqRuntime:
             flow._finish(s, step, result=0)
             return
         s.ctx['msq_stage'] = stage
+        if stage['op'] == 'wait':
+            site, = stage['sites']
+            s.ctx['msq_origin'] = tuple(flow.attune_position)
+            flow._rules(s, step, dict(type='quest-op', op='wait-begin', questId=q, seq=stage['seq'], npc=0,
+                                      eobj=site['actor'], instance=site['instance'], eventAction=site['eventAction']))
+            return
         flow._scene_begin(s, step, _interaction(stage), 'msq-batch')
+
+    def _wait_site(self, flow, s):
+        stage = self._current(flow, s.handler)
+        if (not stage or stage is not s.ctx.get('msq_stage') or stage['op'] != 'wait'
+                or not _point(flow.attune_position)
+                or math.dist(flow.attune_position, s.ctx['msq_origin']) > .99):
+            return None
+        return self._site(flow, s, stage)
+
+    def begin_reply(self, flow, msg, step):
+        """Consume the host challenge before the ordinary journal reply path."""
+        if msg.get('op') != 'wait-begin':
+            return False
+        q = msg.get('questId')
+        s = flow.open.get(q) if q in self else None
+        if (not s or msg.get('type') != 'quest-result' or s.waiting != 'rules'
+                or type(msg.get('ctx')) is not int or msg['ctx'] != s.pending_ctx
+                or 'msq_origin' not in s.ctx or 'msq_request' in s.ctx or 'msq_nonce' in s.ctx):
+            step.ignored_reply = True
+            return True
+        s.pending_ctx = None
+        site, nonce = self._wait_site(flow, s), msg.get('waitNonce')
+        if (not site or msg.get('accepted') is not True or msg.get('entry') is not None
+                or msg.get('updated') or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward')
+                or msg.get('tradeDone')
+                or not isinstance(nonce, str) or not re.fullmatch('[0-9a-f]{32}', nonce)):
+            flow._finish(s, step, result=0)
+            step.ignored_reply = True
+            return True
+        import station_flow
+        action = site['eventAction']
+        seconds = WAIT_SECONDS[action]
+        s.ctx.update(msq_nonce=nonce, msq_due=time.monotonic() + seconds)
+        try:
+            station_flow.cast_start(flow, s, step, _interaction(s.ctx['msq_stage']),
+                                    'msq-batch', (seconds, action))
+        except (ValueError, KeyError, TypeError, AttributeError, RuntimeError, OSError):
+            flow._finish(s, step, result=0)
+            step.ignored_reply = True
+        return True
+
+    def cast_done(self, flow, s, step, cast):
+        """Only the live timer may enter the scene. A scene return cannot finish a cast."""
+        site = self._wait_site(flow, s)
+        if (not site or s.waiting != 'cast' or not s.ctx.get('msq_nonce')
+                or time.monotonic() < s.ctx['msq_due'] or cast['mode'] != 'msq-batch'
+                or cast['row'] != site['eventAction'] or cast['secs'] != WAIT_SECONDS[site['eventAction']]
+                or cast['it'] != _interaction(s.ctx['msq_stage'])):
+            flow._finish(s, step, result=0)
+            return step
+        s.ctx['msq_cast_done'] = cast['row']
+        flow._scene_begin(s, step, cast['it'], cast['mode'])
+        return step
 
     def scene_return(self, flow, s, step, scene, status, params):
         """A return acknowledges the current play only. Only the final acknowledgement calls the host."""
@@ -420,6 +502,10 @@ class MsqRuntime:
             request['cutsceneDone'] = list(returned)
         if op == 'complete':
             request['choice'] = s.ctx['msq_choice']
+        if op == 'wait':
+            if s.ctx.get('msq_cast_done') != site['eventAction'] or not s.ctx.get('msq_nonce'):
+                return stop('missing timed action')
+            request.update(eventAction=site['eventAction'], waitNonce=s.ctx['msq_nonce'])
         if site['fade']:
             step.notes.append('MSQ %d scene %d: verify fade recovery on client, no inferred warp' % (q, scene))
         # Hold EventFinish until the authoritative journal update. The generic

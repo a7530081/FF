@@ -12,6 +12,9 @@ public sealed partial class RunService
     private readonly Dictionary<string, int> pendingTeleports = [];   // character -> aetheryte, between the query (ACS 203) and the commit (after the 5 s cast)
 
     public void AttachTravel(TravelCatalog catalog) => travelCatalog = catalog;
+    public Func<TravelAether,bool>? ChapterLandingReady { get; set; }
+    private bool HasLanding(TravelCatalog cat, TravelAether a) => a.Arrival is not null &&
+        (!cat.ChapterCrystals.ContainsKey(a.Id) || ChapterLandingReady?.Invoke(a) == true);
 
     // Check the origin before Place updates TownLocation. A saved gathering location may be resumed
     // with the feature off. It cannot serve as proof of a new destination or a paid teleport.
@@ -110,9 +113,12 @@ public sealed partial class RunService
         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("teleport", rb, 4);
         if (ctx.InCombat) return TravelOutcome.No("teleport", "in-combat", 4);
         if (!AttunedOf(career).Contains(a.Id)) return TravelOutcome.No("teleport", "not-attuned", 5);
-        if (a.Arrival is null) return TravelOutcome.No("teleport", "arrival-unresolved", 4);
+        if (!HasLanding(cat,a)) return TravelOutcome.No("teleport", "arrival-unresolved", 4);
         if (JobRefusesTravel(career, a.Territory)) return TravelOutcome.No("teleport", "artisan-field-unavailable", 4);
-        fee = cat.Fee(ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId ?? 0, a.Territory);   // E14 merge: host territory first
+        var from = ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId ?? 0;
+        if (cat.ChapterCrystals.ContainsKey(a.Id) && (!cat.Telepo.ContainsKey(from) || !cat.Telepo.ContainsKey(a.Territory)))
+            return TravelOutcome.No("teleport", "origin-fee-unresolved", 4);
+        fee = cat.Fee(from, a.Territory);
         if (career.Gil < fee) return TravelOutcome.No("teleport", "not-enough-gil", 2, career.Gil) with { Fee = fee };
         return null;
     }
@@ -229,7 +235,7 @@ public sealed partial class RunService
         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("return", rb);
         if (ctx.InCombat) return TravelOutcome.No("return", "in-combat");
         DefaultHome(career, st, cat);
-        if (st.Home == 0 || !cat.Aetherytes.TryGetValue(st.Home, out var a) || a.Arrival is null) return TravelOutcome.No("return", "no-home-point");
+        if (st.Home == 0 || !cat.Aetherytes.TryGetValue(st.Home, out var a) || a.Arrival is null || !HasLanding(cat,a)) return TravelOutcome.No("return", "no-home-point");
         if (JobRefusesTravel(career, a.Territory)) return TravelOutcome.No("return", "artisan-field-unavailable");
         if (cat.Territories.TryGetValue(ctx.Territory, out var t) && !t.ReturnAllowed) return TravelOutcome.No("return", "return-not-enabled-here");
         if (!commit) return Fill("return", career, st, cat);
@@ -256,6 +262,7 @@ public sealed partial class RunService
     {
         var career = Own(state, operation); var cat = TCat();
         if (!cat.Aetherytes.TryGetValue(aetheryteId, out var a) || !a.TeleportListed) return TravelOutcome.No("set-home", "unknown-aetheryte");
+        if (!HasLanding(cat,a) && cat.ChapterCrystals.ContainsKey(a.Id)) return TravelOutcome.No("set-home", "arrival-unresolved");
         if (!AttunedOf(career).Contains(aetheryteId)) return TravelOutcome.No("set-home", "not-attuned");
         TravelOf(career).Home = aetheryteId;
         return Fill("set-home", career, TravelOf(career), cat);
@@ -270,11 +277,11 @@ public sealed partial class RunService
         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("aethernet", rb);
         if (ctx.InCombat) return TravelOutcome.No("aethernet", "in-combat");
         if (!cat.Aetherytes.TryGetValue(fromId, out var from) || !cat.Aetherytes.TryGetValue(toId, out var to)) return TravelOutcome.No("aethernet", "unknown-aetheryte");
-        if (validateSource && (ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId) != from.Territory)
+        if ((validateSource || cat.ChapterCrystals.ContainsKey(fromId)) && (ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId) != from.Territory)
             return TravelOutcome.No("aethernet", "wrong-source-territory");
         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
-        if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
+        if (to.Arrival is null || !HasLanding(cat,to)) return TravelOutcome.No("aethernet", "arrival-unresolved");
         if (JobRefusesTravel(career, to.Territory)) return TravelOutcome.No("aethernet", "artisan-field-unavailable");
         var notes = new List<string>();
         Place(career, to.Territory, to.Arrival, to.ArrivalFacing);

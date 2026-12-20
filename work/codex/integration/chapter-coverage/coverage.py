@@ -1,0 +1,205 @@
+"""Read-only chapter totals from the original-client catalog and isolated host receipts."""
+import argparse
+from collections import Counter, defaultdict
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "msq-triage"))
+from locate import BASE, RESULTS, ROOT, TABLE, check, directory, read, sha
+
+DATA = Path("data/original-client")
+TERRAIN = Path("work/codex/integration/terrain-runtime")
+ERAS = ("ffxiv", "ex1", "ex2", "ex3", "ex4", "ex5")
+
+
+def indexed(rows):
+    by_id = {r["id"]: r for r in rows}
+    check(len(by_id) == len(rows), "duplicate quest id")
+    return by_id
+
+
+def evidence(name, expected=None, seen=()):
+    """Read each delta once and verify every inherited row before using its progress."""
+    check(name not in seen and len(seen) < 64, "invalid receipt chain")
+    raw = read(directory(name) / "baseline.json")
+    check(expected is None or sha(raw) == expected, "parent baseline digest mismatch")
+    doc = json.loads(raw)
+    facts = indexed(doc["rows"])
+    check(doc["schema"] == 1 and len(facts) == 723 and 66726 not in facts
+          and doc["served"] == sorted(set(doc["served"])), "invalid baseline")
+    check(re.fullmatch(r"v2-[a-z0-9_-]{6,40}", doc["stage"]), "bad package name")
+    pkg = json.loads(read(RESULTS.parent / doc["stage"] / "package/manifest.json"))
+    check(pkg["release"] == doc["release"] and len(doc["modules"]) == 5 and
+          all(pkg["sha256"][k] == v for k, v in doc["modules"].items()), "package mismatch")
+    file = directory(BASE[name]) / "summary.json" if name in BASE else directory(name) / "delta.json"
+    raw = read(file)
+    check(sha(raw) == doc["evidenceHash"], "receipt digest mismatch")
+    ev = json.loads(raw)
+    check(ev["schema"] == 1 and ev["profile"] == "chapters-batch" and all(
+        doc[k] == ev[k] for k in ("stage", "release", "modules", "profileHash", "catalogHash")),
+        "receipt identity mismatch")
+    if name in BASE:
+        check(ev["mode"] in ("combined", "all") and ev["verification"]["liveClient"] is False,
+              "not an isolated summary")
+        rows = indexed(ev["rows"])
+        sources = dict.fromkeys(rows, doc["release"])
+    else:
+        check(ev["mode"] == "delta" and ev["liveClient"] is False and ev["assistedPlacement"] is True
+              and ev["syntheticScenes"] is True, "not an isolated delta")
+        prior, old, rows, sources = evidence(ev["baseline"], ev["baselineHash"], (*seen, name))
+        check(prior["evidenceHash"] == ev["priorEvidenceHash"] and prior["release"] == ev["priorRelease"],
+              "prior receipt mismatch")
+        current, previous = set(doc["served"]), set(prior["served"])
+        check(ev["addedMaps"] == sorted(current - previous) and ev["lostMaps"] == sorted(previous - current)
+              and ev["removedRows"] == sorted(old.keys() - facts.keys()), "inconsistent delta inventory")
+        changes = indexed(ev["changes"])
+        check(changes.keys() == indexed(ev["scope"]).keys() and changes.keys() <= facts.keys()
+              and len(changes) + ev["skipped"] == len(facts), "delta scope mismatch")
+        for qid in facts.keys() - changes.keys():
+            check(old[qid] == facts[qid], f"{qid}: changed without a receipt")
+        for qid, change in changes.items():
+            check(change["before"] == old.get(qid), f"{qid}: wrong previous result")
+            rows[qid], sources[qid] = change["now"], doc["release"]
+        for qid in old.keys() - facts.keys():
+            del rows[qid], sources[qid]
+    check(facts.keys() == rows.keys(), "incomplete receipts")
+    for qid, r in rows.items():
+        f = facts[qid]
+        check(qid == r["id"] and r["registered"] and r["fault"] is None
+              and r["claimReplayRejected"] == r["paid"] and r["stoppedAt"] == f["stop"]
+              and r["stoppedZone"] == f["zone"] and all(r[k] == f[k] for k in ("blocker", "accepted", "paid")),
+              f"{qid}: receipt disagrees with baseline")
+    return doc, facts, rows, sources
+
+
+def volumes(folder, doc, facts):
+    path = Path(folder).relative_to(ROOT) if Path(folder).is_absolute() else Path(folder)
+    check(path == TABLE or re.fullmatch(r"work/codex/cache/backup-[a-z0-9-]+/project/" + TABLE.as_posix(),
+                                        path.as_posix()), "expected project msq-batch or its local backup")
+    raw = read(path / "index.json").replace(b"\r\n", b"\n")
+    check(sha(raw) == doc["catalogHash"], "catalog differs from the selected baseline")
+    index = json.loads(raw)
+    check(index["schema"] == 1 and index["count"] == 724 and
+          [p["version"] for p in index["versions"]] == [f"{i}x" for i in range(2, 8)], "bad index")
+    quests = {}
+    for page in index["versions"]:
+        version = page["version"]
+        raw = read(path / (version + ".json")).replace(b"\r\n", b"\n")
+        check(sha(raw) == page["sha256"], "volume digest mismatch")
+        volume = json.loads(raw)
+        check(volume["version"] == version and len(volume["quests"]) == page["count"], "bad volume")
+        for q in volume["quests"]:
+            qid = q["id"]
+            check(qid not in quests, "duplicate catalog row")
+            quests[qid] = q
+            if qid != 66726:
+                text = json.dumps(q, ensure_ascii=False, separators=(",", ":"))
+                check(sha((version + "\n" + text).encode()) == facts[qid]["hash"], f"{qid}: row digest mismatch")
+    del quests[66726]
+    check(facts.keys() == quests.keys(), "catalog coverage mismatch")
+    return quests
+
+
+def maps(served):
+    """Only the baseline's TerritoryCatalog.AllMaps entries count as hosted."""
+    by_zone = {v["territoryId"]: v["bgPath"] for v in
+               json.loads(read(Path("data/territories/served-index.json")))["territories"].values() if v["served"]}
+    loader = read(Path("src/Reimagined.Server/Territories.Expansion.cs")).decode("utf-8-sig")
+    for key, filename in (("Expansion", "packs.json"), ("Msq", "msq-packs.json")):
+        raw = read(TERRAIN / filename).replace(b"\r\n", b"\n")
+        check(f'{key}Hash = "{sha(raw)}"' in loader, "unverified terrain catalog")
+        for p in json.loads(raw)["packs"]:
+            if p["kind"] != "instance":
+                check(p["territoryId"] not in by_zone, "duplicate terrain")
+                by_zone[p["territoryId"]] = p["bgPath"]
+    return {z: ERAS.index(by_zone[z].removeprefix("bg/").split("/")[0]) + 2 for z in served}
+
+
+def placements(zones, counts):
+    stock = {s["shop"] for s in json.loads(read(DATA / "items/shops.json"))["shops"] if s["items"]}
+    positions = {}
+    for z, era in zones.items():
+        doc = json.loads(read(DATA / f"npcs/{z}.json"))
+        check(doc["territory"] == z, "NPC territory mismatch")
+        counts[era]["maps"] += 1
+        for n in doc["npcs"]:
+            key = z, n["enpcBaseId"], n["instanceId"]
+            pos = n["position"]
+            check(key not in positions and key[2] > 0 and len(pos) == 3 and all(map(math.isfinite, pos)),
+                  f"{z}: invalid NPC placement")
+            positions[key] = pos
+            counts[era]["positions"] += 1
+            handlers = n["handlers"]
+            counts[era]["talk"] += any(h["kind"] in ("DefaultTalk", "SwitchTalk") for h in handlers)
+            counts[era]["shops"] += any(h["kind"] == "GilShop" and h["handlerId"] in stock for h in handlers)
+    return positions
+
+
+def report(name, folder):
+    doc, facts, rows, sources = evidence(name)
+    quests = volumes(folder, doc, facts)
+    zones = maps(doc["served"])
+    counts, distinct = defaultdict(Counter), defaultdict(set)
+    positions = placements(zones, counts)
+    for qid, q in quests.items():
+        steps, row = q["steps"], rows[qid]
+        progress = row["progress"]
+        done = len(progress)
+        check(done <= len(steps) and row["accepted"] == bool(done) and row["paid"] == (done == len(steps))
+              and (row["paid"] or row["stoppedAt"] == steps[done]["seq"]), f"{qid}: non-linear result")
+        for i, st in enumerate(steps):
+            if st["block"]:
+                check(i >= done and not st["sites"], f"{qid}: credited blocked step")
+                continue
+            site, = st["sites"]
+            z, instance = site["territory"], site["instance"]
+            key = z, site["actor"], instance
+            if i < done:
+                hit = progress[i]
+                check((hit["seq"], hit["op"], hit["zone"], hit["instance"], hit["scenes"]) ==
+                      (st["seq"], st["op"], z, instance, site["scenes"]) and
+                      hit["next"] == (steps[i+1]["seq"] if i+1 < len(steps) else None),
+                      f"{qid}: mismatched interaction")
+            check(z in zones, f"{qid}: site outside served terrain {z}")
+            era = zones[z]
+            distinct[era, "boundMaps"].add(z)
+            if site["kind"] == "npc":
+                check(math.dist(positions[key], site["position"]) < .02, f"{qid}: NPC position mismatch")
+                distinct[era, "bound"].add(key)
+                if i < done:
+                    distinct[era, "passedMaps"].add(z)
+                    distinct[era, "passed"].add(key)
+
+    print(name, doc["release"], "任務", len(rows), "接取", sum(r["accepted"] for r in rows.values()),
+          "領獎", sum(r["paid"] for r in rows.values()))
+    print("各版沿用及新增驗收筆數", dict(Counter(sources.values())))
+    print("依地圖資源章節分組。隔離主機以輔助定位與模擬場景回覆驗收，未驗證原版畫面。")
+    fields = "maps boundMaps passedMaps positions bound passed talk shops".split()
+    print("| 地圖章節 | 公開圖 | 已綁任務站點的圖 | NPC 互動成功的圖 | NPC 位置 | 已綁任務位置 | 互動成功位置 | 一般對話 | 有商品的金幣商店 |")
+    print("|---|" + "---:|" * len(fields))
+    for era in range(2, 8):
+        for k in ("boundMaps", "passedMaps", "bound", "passed"):
+            counts[era][k] = len(distinct[era, k])
+    total = sum(counts.values(), Counter())
+    for label, c in [(f"{i}.x", counts[i]) for i in range(2, 8)] + [("合計", total)]:
+        print("|", label, "|", " | ".join(str(c[k]) for k in fields), "|")
+    print("NPC 按領地、角色與實例去重。成功互動含接取、推進及交件。對話和商店僅核對目前資料表，兩欄可重疊。")
+    for r in rows.values():
+        if r["stoppedZone"] is not None:
+            print("受阻任務", r["id"], "階段", r["stoppedAt"], "領地", r["stoppedZone"], r["blocker"])
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("result", help="msq-host-<32 lowercase hex digits>")
+    parser.add_argument("--table", default=str(TABLE), help="project msq-batch directory or local backup")
+    args = parser.parse_args()
+    try:
+        report(args.result, args.table)
+    except (KeyError, ValueError, IndexError, OSError, TypeError) as exc:
+        parser.error(str(exc))

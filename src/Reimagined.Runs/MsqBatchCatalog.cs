@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace Reimagined.Runs;
 
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
-    Vector3 Position, int[] Scenes, int[] Clips, bool Fade);
+    Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block);
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
 
@@ -26,7 +26,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "a481cac0e0bb34953cd45a5428a535b282d4a9f95e867a7252784d8adf475422";
+    public const string IndexHash = "1662f7335e2cb15fce639bf116d6e03d3b1f2a585801f08fbf31ffc175c7bddc";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -177,15 +177,18 @@ public sealed class MsqBatchCatalog
             return new(seq, op, [], block);
         }
         Need(block.Length == 0 && sites.GetArrayLength() == 1 &&
-            (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" }),
+            (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" }),
             "unsupported stage");
         var valueSite = sites[0];
-        Shape(valueSite, "kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade");
+        string[] keys = ["kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"];
+        Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : keys);
+        var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
+        Need(op != "wait" || eventAction is 11 or 12 or 13, "invalid wait");
         var kind = Text(valueSite, "kind");
         var actor = Number(valueSite, "actor");
         var instance = Number(valueSite, "instance");
         var territory = Number(valueSite, "territory");
-        Need((kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" ||
+        Need((kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op is not ("interact" or "wait") ||
             kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk") &&
             instance > 0 && territory > 0, "invalid actor");
         var point = valueSite.GetProperty("position");
@@ -196,7 +199,7 @@ public sealed class MsqBatchCatalog
         var clips = Ints(valueSite, "clips");
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
-        var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean());
+        var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean(), eventAction);
         return new(seq, op, [site], block);
     }
 
@@ -204,7 +207,7 @@ public sealed class MsqBatchCatalog
     {
         if (stage.Op == "blocked") return new(stage.Seq, "blocked", [], []);
         var site = stage.Sites[0];
-        var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", _ => stage.Op };
+        var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", "wait" => "wait-at-location", _ => stage.Op };
         return site.Kind == "npc" ? new(stage.Seq, type, [site.Actor], []) :
             new QuestStepDef(stage.Seq, type, [], [])
             {

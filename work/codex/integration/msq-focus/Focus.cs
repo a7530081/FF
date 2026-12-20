@@ -8,7 +8,16 @@ using Reimagined.Runs;
 
 internal static class FocusLauncher
 {
-    public static int Main(string[] args)=>args is [var stage,"jobs"] ? Probe.CheckJobs(stage) : Probe.FocusMain(args);
+    public static int Main(string[] args)=>args switch
+    {
+        [var stage,"jobs"] => Probe.CheckJobs(stage),
+        [var stage,"travel"] => Probe.TravelMain(stage),
+        [var stage,"travel-pops"] => Probe.TravelMain(stage,true),
+        [var stage,"travel-hw"] => Probe.TravelMain(stage,true,true),
+        [var stage,"map-index"] => Probe.TravelMain(stage,index:true),
+        [var stage,"chapter-hw"] => Probe.TravelMain(stage,false,true),
+        _ => Probe.FocusMain(args)
+    };
 }
 
 internal static partial class Probe
@@ -105,7 +114,7 @@ internal static partial class Probe
                     Require(currents is { SetRow:7, VerifiedMainQuests:0 } && !currents.VerifiedQuestIds.Contains(id),
                         "current-before-payment");
                 }
-                var answer=Send(Request(row,s));
+                var answer=SendStage(row,s);
                 var after=Read();
                 if((bool?)answer["accepted"]!=true)
                 {
@@ -135,6 +144,74 @@ internal static partial class Probe
             Require(ev.Paid,"report-incomplete");
             status.Status="paid";
         }
+    }
+
+    public static int TravelMain(string stage,bool review=false,bool heavensward=false,bool index=false)
+    {
+        CheckRoot();
+        Require(stage != "source", "unbound-stage");
+        CheckModules(stage);
+        Configure();
+        ReadRows();
+        using var log = new StreamWriter(new FileStream(Path.Combine(Output,"travel.log"),
+            FileMode.CreateNew,FileAccess.Write,FileShare.Read)) { AutoFlush=true };
+        Console.SetOut(log);
+        var reports = new List<object>();
+        string[] groups = ["628,635,759","819,820","962,963","1185,1186","612,613,614","620,621,622",
+            "813,814,815,816","817,818","956,957,958","959,960,961","1187,1188,1189","1190,1191,1192"];
+        try
+        {
+            if (index)
+            {
+                using var sample = new Session();
+                var coverage = sample.MapCoverage();
+                CheckModules(stage);
+                using var report=new FileStream(Path.Combine(Output,"map-index.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read);
+                JsonSerializer.Serialize(report,new {schema=1,stage,release,modules,profile=Profile,
+                    profileHash,catalogHash,liveClient=false,coverage},Wire);
+                return 0;
+            }
+            if (review)
+            {
+                using var sample = new Session();
+                Progress.WriteLine(JsonSerializer.Serialize(sample.ReviewTravelPops(heavensward),Wire));
+                CheckModules(stage);
+                return 0;
+            }
+            string[] hw = ["418,419,478","397,398,400","401,402"];
+            groups = heavensward ? hw : [..hw, ..groups];
+            foreach(var group in groups)
+            {
+                Environment.SetEnvironmentVariable("MSQ_TRAVEL_ZONES",group);
+                reports.Add(TravelGroup());
+                Progress.WriteLine("Checked "+group);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            CheckModules(stage);
+            using var output = new FileStream(Path.Combine(Output,"travel.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read);
+            JsonSerializer.Serialize(output,new {schema=1,mode="chapter-travel",stage,release,modules,profile=Profile,
+                profileHash,catalogHash,liveClient=false,assistedPlacement=true,groups,reports},Wire);
+            return 0;
+        }
+        catch(Exception error)
+        {
+            log.WriteLine(error);
+            Progress.WriteLine("Failed "+error.GetBaseException().GetType().Name);
+            return 1;
+        }
+        finally
+        {
+            Console.SetOut(Progress);
+            Environment.SetEnvironmentVariable("MSQ_TRAVEL_ZONES",null);
+        }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static object TravelGroup()
+    {
+        using var session = new Session();
+        return session.ChapterTravelProbe();
     }
 
     public static int FocusMain(string[] args)

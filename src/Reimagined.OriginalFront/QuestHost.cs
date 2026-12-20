@@ -2650,6 +2650,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 case "quest-op":
                 {
                     var q = I("questId"); var npc = I("npc");
+                    if (name=="wait-begin")
+                        return Batch?.BeginWait(runs,op,ctx,q,m) ?? new {type="quest-result",ctx,op=name,questId=q,accepted=false,reason="batch-unavailable"};
                     if (name=="hw-begin")
                         return HwJobs?.Begin(ctx,q,m) ?? new {type="quest-result",ctx,op=name,questId=q,accepted=false,reason="hw-disabled"};
                     var o = name switch

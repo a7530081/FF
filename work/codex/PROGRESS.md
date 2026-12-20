@@ -1,3 +1,7 @@
+## 2026-12-20 第八批主線與章節傳送
+
+[主機結果](integration/host-contacts-travel.md)新增 31 筆交件，通用批次累計 73/723。剩餘 650 筆中 159 筆只差一步。3.x 到 7.x 新增 141 個水晶落點。105 張公開圖中，89 張有主機任務 NPC 互動成功紀錄。下一步用 `--priority 100 --single-step` 按共用條件篩選。
+
 ## 2026-12-20 第七批搜尋區
 
 [主機結果](integration/host-search-areas.md)在五個版本的 29 筆任務接入 40 個互動目標，新增 5 筆交件、8 筆推進。通用批次已發獎 42/723。用 [--priority](integration/msq-triage/README.md) 排出只剩一類已知阻礙的候選，先按共用規則處理。

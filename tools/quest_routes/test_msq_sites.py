@@ -293,7 +293,9 @@ class SiteTests(unittest.TestCase):
     def test_reviewed_tails_require_every_local_clip_in_original_order(self):
         expected = {67155: [822], 67184: [871], 67185: [872, 873], 67772: [1145, 1146, 1147],
                     67776: [1152], 67779: [1173], 67879: [1257], 67881: [1258], 67883: [1261],
-                    67886: [1268], 67892: [1305], 68505: [1626], 69601: [2489], 70441: [3316]}
+                    67886: [1268], 67892: [1305], 68505: [1626], 69601: [2489], 70441: [3316],
+                    68044: [1440, 1441], 68679: [1807], 68715: [1879], 69912: [2614, 2615],
+                    70424: [3297, 3298], 70431: [3305], 70471: [3358], 70480: [3374], 70483: [3381]}
         self.assertEqual(set(expected), set(sites._REVIEWED_TAILS))
         for q, clips in expected.items():
             with self.subTest(q=q):
@@ -311,6 +313,22 @@ class SiteTests(unittest.TestCase):
                 calls.remove(next(v for v in calls if v['method'] == 'PlayCutScene'))
                 with self.assertRaisesRegex(ValueError, 'site-tail-clip'):
                     sites.validate_site(ctx, *binding(site))
+
+    def test_issuer_and_shared_receiver_are_distinct_contacts(self):
+        ctx = context(68044)
+        ctx['story']['issuer']['placement']['levelId'] += 1
+        self.closed(sites.make_offer(ctx), 'site-different-location')
+        ctx = context(70480)
+        ctx['raw']['hooks']['IsAcceptEvent']['steps'].append(
+            dict(condition='p1:GetQuestSequence(p0:GetQuestId()) == SEQ_0', method='return', args=[False]))
+        self.closed(sites.make_offer(ctx), 'site-tail-guard')
+        ctx = context(70424)
+        instruction(ctx, 2, 'PlayBGMWithVolume')['args'][0]['define'] = 'OTHER'
+        self.closed(sites.make_offer(ctx), 'site-tail-script')
+        for q in (68715, 70431):
+            ctx = context(q)
+            ctx['definition']['receiver']['levelRow'] += 1
+            self.assertEqual(msq_steps.make_steps(ctx)[0]['op'], 'blocked')
 
     def test_unassigned_tail_never_consumes_an_alternative_hook_or_teleport(self):
         ctx = context(67184)

@@ -2631,7 +2631,8 @@ class EventFlow:
 
     def _finish(self, s, step, result=FINISH_RESULT):
         if (s.waiting == 'cast' and s.ctx.get('stationCast')
-                and (s.handler in (65605,65610,65613,65618) or s.handler in getattr(self.plans, 'arr_events', ()))):
+                and (s.handler in (65605,65610,65613,65618) or s.handler in getattr(self.plans, 'arr_events', ())
+                     or s.ctx['stationCast'].get('mode') == 'msq-batch')):
             step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
             result=0
         if s.ctx.pop('attune_pending', None) is not None:
@@ -4270,6 +4271,13 @@ class EventFlow:
             step.ignored_reply = True
             return step
         if hw is not None and hw.begin_reply(self, msg, step):
+            return step
+        if msg.get('op') == 'wait-begin':
+            batch = getattr(self.plans, 'msq_runtime', None)
+            if batch is None:
+                step.ignored_reply = True
+            else:
+                batch.begin_reply(self, msg, step)
             return step
         for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events', 'hw_quests'):
             routes = getattr(self.plans, name, None)
@@ -6237,8 +6245,16 @@ class EventFlow:
         s.ctx['aetheryte'] = aid
         if intro is not None and intro.route_aetheryte(self, s, step, aid):   # E26-intro (OF_QUEST_INTRO=1 only)
             return
+        request = dict(type='aetheryte-op', op='attune', id=aid)
+        if e27tp is not None and e27tp.chapters_on() and (70 <= aid <= 87 or aid == 90 or aid >= 98 and aid != 125):
+            instance = e27tp.chapter_instance(self.table, s.target, aid)
+            if instance is None:
+                step.notes.append('chapter crystal: missing or mismatched placement')
+                self._finish(s, step, result=0)
+                return
+            request['instance'] = instance
         if aid not in self.mirror.attuned:
-            self._rules(s, step, dict(type='aetheryte-op', op='attune', id=aid))
+            self._rules(s, step, request)
             return
         self._aetheryte_menu(s, step)
 

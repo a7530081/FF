@@ -200,12 +200,18 @@ def validate_stage(source, stage, script):
     if op == "blocked":
         require(stage["block"] and not stage["sites"], f"unsafe closed step: {seq}")
         return
-    expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact", "report": "complete"}
+    expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact",
+                "wait-at-location": "wait", "report": "complete"}
     require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
             (op == "complete") == (seq == 255) and not stage["block"] and len(stage["sites"]) == 1,
             f"unverified operation: {seq}")
     site, = stage["sites"]
-    require(set(site) == {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
+    fields = {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
+    if op == "wait":
+        fields.add("eventAction")
+        require(site.get("kind") == "eobj" and integer(site.get("eventAction"), 11, 13),
+                f"unverified wait: {seq}")
+    require(set(site) == fields
             and site["kind"] in ("npc", "eobj") and
             (op != "talk" or site["kind"] == "npc") and (op != "interact" or site["kind"] == "eobj")
             and all(integer(site[k]) for k in ("actor", "instance", "territory"))
@@ -259,6 +265,9 @@ def compile_row(ctx, adapters):
             stages[-1] = blocked(255, "final-objective")
         if rewards["block"]:
             stages[-1] = blocked(255, rewards["block"])
+        upgraded = middle.recover_single(ctx, stages)
+        if upgraded is not None and not unbound_content(ctx, upgraded):
+            stages = upgraded
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
     for original, stage in zip(source, stages, strict=True):

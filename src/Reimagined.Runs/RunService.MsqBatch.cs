@@ -1,10 +1,63 @@
 namespace Reimagined.Runs;
 
+// This short-lived handle is owned by a single connected bridge. Never persist a
+// timer or accept a duration, a job or the start time from the wire.
+public sealed class MsqWaitTicket
+{
+    private readonly long started = System.Diagnostics.Stopwatch.GetTimestamp();
+    private readonly string owner, character, job;
+    private readonly int id, seq;
+    private readonly MsqBatchCatalog catalog;
+    private int spent;
+    public string Nonce { get; } = Guid.NewGuid().ToString("N");
+
+    internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq)
+    {
+        owner = op.OwnerId;
+        character = op.CharacterId;
+        this.job = job;
+        this.catalog = catalog;
+        this.id = id;
+        this.seq = seq;
+    }
+
+    internal string? Consume(Operation op, string currentJob, MsqBatchCatalog attached, int quest,
+                             int sequence, int eventAction)
+    {
+        if (Interlocked.Exchange(ref spent,1) != 0 || owner != op.OwnerId || character != op.CharacterId ||
+            job != currentJob || id != quest || seq != sequence || !ReferenceEquals(catalog,attached))
+            return "batch-wait-stale";
+        var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds;
+        var required = eventAction switch { 11 => 2, 12 => 5, 13 => 10, _ => 0 };
+        if (seconds > 600 || required == 0) return "batch-wait-stale";
+        return seconds < required ? "batch-wait-early" : null;
+    }
+}
+
 public sealed partial class RunService
 {
+    public MsqWaitTicket? BeginMsqWait(Operation operation, MsqBatchCatalog catalog, int id, int seq)
+    {
+        if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
+            !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
+            !ReferenceEquals(catalog.Catalog.Find(id), route.Definition) ||
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:1 })
+            return null;
+        // SaveStore clones read results. Only the job key crosses that boundary.
+        // The session ticket retains the exact live catalogue and is never serialized.
+        var job = store.Read<string?>(state =>
+        {
+            var career = Own(state,operation);
+            RequireOutsideRunOrField(state,career);
+            return BatchProgressBlock(career,route.Definition,seq) == null ? career.SelectedJobId : null;
+        });
+        return job == null ? null : new MsqWaitTicket(operation,job,catalog,id,seq);
+    }
+
     // The bridge has already validated the interaction and the server's current position.
     // Resolve the step from the attached catalogue again, never from a client-supplied target.
-    public QuestOutcome ApplyMsqBatch(Operation operation, MsqBatchCatalog catalog, int id, int seq, string action, int choice)
+    public QuestOutcome ApplyMsqBatch(Operation operation, MsqBatchCatalog catalog, int id, int seq, string action, int choice,
+                                      MsqWaitTicket? ticket = null)
     {
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
@@ -16,7 +69,7 @@ public sealed partial class RunService
         var def = route.Definition;
         if (action == "complete" && seq == 255)
             return QuestCompleteCore(operation,id,def.ReceiverNpc,choice,false,batch:route);
-        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact")))
+        if (choice != -1 || (seq == 0 ? action != "accept" : action is not ("talk" or "interact" or "wait")))
             return Refuse(action,id,"batch-stage-invalid");
         return store.Mutate(operation, new { kind = "batch-step", operation.CharacterId, id, seq, action }, state =>
         {
@@ -32,6 +85,12 @@ public sealed partial class RunService
                 return new QuestOutcome(action,id,true,null,entry,false,false,null,[],progress.Slot);
             }
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);
+            if (action == "wait")
+            {
+                if (ticket == null) return Refuse(action,id,"batch-wait-stale");
+                if (ticket.Consume(operation,career.SelectedJobId,catalog,id,seq,step.Sites[0].EventAction) is {} issue)
+                    return Refuse(action,id,issue);
+            }
             var current = log.Active[id];
             QuestRules.Advance(def,current);
             return new QuestOutcome(action,id,true,null,QuestRules.View(id,current),false,false,null,[],current.Slot);

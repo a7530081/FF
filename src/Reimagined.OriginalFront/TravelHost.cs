@@ -28,6 +28,44 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
     public const string OpeningRefusal = "opening-territory";
 
     internal Func<Operation,string,bool,TravelOutcome>? RubyWater { get; init; }
+    internal TravelCatalog? ChapterCatalog { get; init; }
+    internal Func<System.Numerics.Vector3?>? ChapterFeet { get; init; }
+
+    // Program checks this before routing aetheryte-op to QuestHost. A null result
+    // delegates to the existing receipted operation and does not confer attunement.
+    internal static object? ChapterAttuneRefusal(TravelHost? host, JsonObject message)
+    {
+        if (!TravelCatalog.ChapterTravelEnabled) return null;
+        int id = message["id"] is JsonValue v && v.TryGetValue<int>(out int value) ? value : 0;
+        if (TravelCatalog.IsOriginalAetheryte(id)) return null;
+        long ctx = message["ctx"] is JsonValue tag && tag.TryGetValue<long>(out long c) ? c :
+            message["ctx"] is JsonValue small && small.TryGetValue<int>(out int i) ? i : 0;
+        object Refuse(string reason) => new
+            { type = "aetheryte-result", ctx, accepted = false, reason, newlyAttuned = false, id };
+        if (message["op"] is not JsonValue opName || !opName.TryGetValue<string>(out var name) ||
+            name != "attune" || host?.ChapterCatalog is not { } catalog ||
+            !catalog.ChapterCrystals.TryGetValue(id, out var crystal) ||
+            !catalog.Aetherytes.TryGetValue(id, out var stop) || stop.RequiredQuest != null ||
+            stop.Invisible || stop.Territory != crystal.Territory || stop.Arrival == null)
+            return Refuse("chapter-crystal-unavailable");
+        if (message["instance"] is not JsonValue marker ||
+            !(marker.TryGetValue<long>(out long instance) && instance == crystal.InstanceId ||
+              marker.TryGetValue<int>(out int instance32) && instance32 == crystal.InstanceId))
+            return Refuse("chapter-crystal-instance");
+        return host.AtChapterCrystal(crystal, stop.TeleportListed) ? null : Refuse("chapter-crystal-location");
+    }
+
+    private bool AtChapterCrystal(TravelCatalog.ChapterCrystal crystal, bool primary)
+    {
+        var c = Ctx();
+        if (c.Territory != crystal.Territory || c.InCombat || inDuty?.Invoke() == true ||
+            ChapterFeet?.Invoke() is not { } feet) return false;
+        // Use the same planar reach and separate height bound as NpcInteraction.
+        double reach = primary ? Reimagined.Server.TerritoryNpcs.AetheryteRange : Reimagined.Server.TerritoryNpcs.ShardRange;
+        double dx = feet.X - crystal.X, dz = feet.Z - crystal.Z;
+        return dx * dx + dz * dz <= reach * reach && Math.Abs(feet.Y - crystal.Y) <= StoryBook.VerticalTolerance;
+    }
+
     private static string Code(Exception e) => e is RuleException r ? r.Code : "internal-error";
     private TravelCtx Ctx() { var (t, c, i) = ctxOf(); return new TravelCtx(t, c, i); }
 
@@ -114,6 +152,10 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
             }
             long L(string k) => (long?)m[k] ?? 0;
             int I(string k) => (int?)m[k] ?? 0;
+            if (what == "aethernet" && ChapterCatalog is { } chapter &&
+                chapter.ChapterCrystals.TryGetValue(I("from"),out var origin) &&
+                !AtChapterCrystal(origin,chapter.Aetherytes[origin.Id].TeleportListed))
+                return Result(ctxId,TravelOutcome.No(what,"chapter-crystal-location",4));
             var o = what switch
             {
                 "teleport-query" => runs.TeleportQuery(op(what), (int?)(m["aetheryte"] ?? m["aetheryteId"]) ?? 0, c),

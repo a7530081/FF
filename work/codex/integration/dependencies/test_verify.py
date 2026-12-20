@@ -56,7 +56,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V16_FILES), 1314)
         self.assertEqual(len(v.V17_FILES), 1316)
         self.assertEqual(len(v.V18_FILES), 1348)
-        self.assertEqual(len(v.FILES), 1361)
+        self.assertEqual(len(v.V19_FILES), 1361)
+        self.assertEqual(len(v.FILES), 1367)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -1479,7 +1480,7 @@ class BindingChecks(unittest.TestCase):
         # never traverse to data based on a path embedded in the manifest.
         catalog = self.table(v.TERRAIN_PACKS)
         self.assertEqual(self.host_digest(v.TERRAIN_PACKS),
-                         "8cc06ffb87d7f9ea52768aaf4577ca03beffe990a5de565f179bc4d0018c4a9d")
+                         "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed")
         self.assertEqual(catalog["schema"], 1)
         rows = catalog["packs"]
         self.assertEqual(len(rows), 27)
@@ -2628,9 +2629,9 @@ class QualificationUpgrade(unittest.TestCase):
         # An ordinary input/signature mismatch is rejected even if the older
         # snapshot is consistent with its own replacement data.
         fake = {name: b"unrelated" for name in v.MSQ_AREA_CHANGES}
-        with fixture_tree(v.PROFILE, {**updated, **fake}):
-            sig = v.token(v.snapshot(self.OLD))
-        with fixture_tree(v.PROFILE, updated):
+        with fixture_tree(v.V19, {**updated, **fake}):
+            sig = v.token(v.snapshot(self.OLD, v.V19))
+        with fixture_tree(v.V19, updated):
             with self.assertRaisesRegex(v.CheckError, "outside the chapter index"):
                 v.refresh_search_areas(self.OLD, sig, RELEASE, fake)
             with self.assertRaisesRegex(v.CheckError, "Unverified chapter inputs"):
@@ -2639,9 +2640,9 @@ class QualificationUpgrade(unittest.TestCase):
                 v.refresh_search_areas(self.OLD, sig, RELEASE, {**fake, v.FRONT + "/event_flow.py": b"extra"})
 
     def test_v19_coverage_and_pinned_upgrade(self):
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertEqual(v.token(dict(profile=v.V19, files=v.V19_FILES, absent=v.ABSENT)),
                          "90c4cefb329f9324cbbf9ddfdec8ffdadec5a015c68d366f7d81bb827a7f4429")
-        self.assertEqual(set(v.FILES) - set(v.V18_FILES), set(v.HW_INPUTS) |
+        self.assertEqual(set(v.V19_FILES) - set(v.V18_FILES), set(v.HW_INPUTS) |
                          {f"{v.FRONT}/{name}.py" for name in ("hw_quests", "hw_job_view",
                                                               "chara_lobby", "level_packets")})
         self.assertEqual(len(set(v.V18_INPUT_CHANGES)), 13)
@@ -2651,16 +2652,44 @@ class QualificationUpgrade(unittest.TestCase):
         inputs = {k: BindingChecks().read(k) for k in real}
         with fixture_tree(v.V18, {**inputs, **prior}):
             pin = v.token(v.snapshot(self.OLD, v.V18))
-        with fixture_tree(v.PROFILE, inputs):
-            self.assertEqual(v.upgrade_from_v18(self.OLD, pin, RELEASE, prior), v.snapshot(RELEASE))
+        with fixture_tree(v.V19, inputs), patch.object(v, '_checked_career_catalog',
+                lambda snap, check=v._checked_career_catalog: check(snap, v.MSQ_CONTACT_INDEX)):
+            self.assertEqual(v.upgrade_from_v18(self.OLD, pin, RELEASE, prior), v.snapshot(RELEASE, v.V19))
             with self.assertRaises(v.CheckError):
                 v.upgrade_from_v18(self.OLD, pin, RELEASE, {**prior, v.MIGRATION_STARTUP: b"x"})
             with self.assertRaises(v.CheckError):
                 v.upgrade_from_v18(self.OLD, pin, RELEASE, {**prior, v.V18_INPUT_CHANGES[0]: b"drift"})
         for name in (v.HW_INPUTS[1], f"{v.MSQ_BATCH}/3x.json", v.FRONT + "/arr_handoff.py"):
-            with self.subTest(name=name), fixture_tree(v.PROFILE, {**inputs, name: b"drift"}):
+            with self.subTest(name=name), fixture_tree(v.V19, {**inputs, name: b"drift"}):
                 with self.assertRaises(v.CheckError):
                     v.upgrade_from_v18(self.OLD, pin, RELEASE, prior)
+
+
+    def test_v20_chapter_migration(self):
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "2604c0294d021a0c2562d7a1fda562ad64f2dd269e9304a31c28923705d6dd50")
+        self.assertEqual(set(v.FILES) - set(v.V19_FILES), set(v.CHAPTER_TRAVEL))
+        self.assertEqual(len(v.V19_INPUT_CHANGES), 11)
+        names = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES + v.V19_INPUT_CHANGES)
+        names.update(v.CHAPTER_TRAVEL)
+        names.add(f"{v.MSQ_BATCH}/2x.json")
+        current = {n: BindingChecks().read(n) for n in names}
+        previous = {n: b"fixture prior:" + n.encode() for n in v.V19_INPUT_CHANGES}
+        previous[f"{v.MSQ_BATCH}/index.json"] = b'{"schema":1,"count":724,"versions":[{"version":"2x","count":22,"sha256":"9e6b2fe20397ae37dbb10fbfa4443a15f5af60742f9227553fb624ed5d620bec"},{"version":"3x","count":126,"sha256":"5f7a774e3c506163131cc0df19077312afe4b92c53052c170c230003a92809f2"},{"version":"4x","count":148,"sha256":"2ceab1e73d2b70845e2831fbbc9f826ae2cac14f6780a66e6139a5f366f27123"},{"version":"5x","count":152,"sha256":"b5170be7e080e61dd433fb165589dad555f0fee60ae3ba7acff03614f857c8f4"},{"version":"6x","count":152,"sha256":"9e8dcfb392b79c4a33c09dfe486e56fd61c99887be84c15e1028198bc408cb5b"},{"version":"7x","count":124,"sha256":"0bea2c30026e8488869a4cb4069124b3a5b62e9d4ee74b92e148bf636b71efe2"}]}\n'
+        path = f"{v.INTEGRATION}/terrain-runtime/packs.json"
+        previous[path] = current[path].replace(b"        7981395,\n        7981400,\n        8044006,\n", b"")
+        with fixture_tree(v.V19, {**current, **previous}):
+            old = v.token(v.snapshot(self.OLD, v.V19))
+        with fixture_tree(v.PROFILE, current):
+            self.assertEqual(v.upgrade_from_v19(self.OLD, old, RELEASE, previous), v.snapshot(RELEASE))
+            with self.assertRaisesRegex(v.CheckError, "Unverified v19 inputs"):
+                v.upgrade_from_v19(self.OLD, old, RELEASE, {**previous, path: b"drift"})
+            with self.assertRaisesRegex(v.CheckError, "Unexpected v19 input set"):
+                v.upgrade_from_v19(self.OLD, old, RELEASE, {**previous, "extra": b""})
+        for name in (next(iter(v.CHAPTER_TRAVEL)), v.FRONT + "/event_flow.py", path, f"{v.MSQ_BATCH}/5x.json"):
+            with self.subTest(name=name), fixture_tree(v.PROFILE, {**current, name: b"drift"}):
+                with self.assertRaises(v.CheckError):
+                    v.upgrade_from_v19(self.OLD, old, RELEASE, previous)
 
 
 class Index(unittest.TestCase):

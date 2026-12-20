@@ -33,6 +33,11 @@ class Locator(unittest.TestCase):
         self.assertEqual(ranks[0]["singleCause"], max(x["singleCause"] for x in ranks))
         paid = {r["id"] for r in m.baseline(m.DEFAULT)["rows"] if r["paid"]}
         self.assertFalse(paid & {q for t in ranks for q in t["ids"]})
+        exact = {q for t in m.priorities(m.DEFAULT, 100, single_step=True) for q in t["ids"]}
+        rows = {q:row for version in m.catalog()[1] for q,row in m.volume(version).items()}
+        self.assertEqual(exact, {q for t in ranks for q in t["ids"]
+                                 if sum(bool(s["block"]) for s in rows[q]["steps"]) == 1})
+        self.assertFalse(paid & exact)
         for v in m.catalog()[1]:
             self.assertTrue(all(q in m.volume(v) for t in m.priorities(m.DEFAULT, 100, expansion=v)
                                 for q in t["ids"]))

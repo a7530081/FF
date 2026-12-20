@@ -8,6 +8,38 @@ import re
 
 import json
 from msq_sites import _zone_file, validate_site
+import msq_area_evidence
+import msq_dialogue_evidence
+import msq_wait_evidence
+import msq_scene_actions
+import msq_single_contact
+
+
+def recover_single(ctx, stages):
+    """Use secondary evidence only at a single interior gap, never as a skip."""
+    missing = [i for i, s in enumerate(stages) if s["block"]]
+    if len(missing) != 1 or missing[0] in (0, len(stages) - 1):
+        return None
+    i, = missing
+    reason = stages[i]["block"]
+    if reason == "special-objective":
+        provider = msq_area_evidence
+    elif reason == "wait-at-location":
+        provider = msq_wait_evidence
+    elif reason in ("scene-action", "scene-movement"):
+        provider = msq_scene_actions
+    elif reason in ("scene-unbound", "scene-index", "scene-gap"):
+        provider = msq_dialogue_evidence
+    else:
+        return None
+    step = ctx["definition"]["steps"][i]
+    following = stages[i + 1]["seq"]
+    found = provider.resolve(ctx, step, following, reason)
+    if found is None and reason == "special-objective":
+        found = msq_single_contact.resolve(ctx, step, following, reason)
+    if found is not None:
+        return [*stages[:i], found, *stages[i + 1:]]
+    return None
 
 
 class _Stop(ValueError):
@@ -151,7 +183,7 @@ def _listener_pin(ctx, seq, entry, source):
           "scene-unbound")
 
 
-def _objective_listeners(ctx, seq, entry):
+def _objective_listeners(ctx, seq, entry, *, area=False):
     actor = entry["actor"]
     sheet = ctx["story"]["objectives"]["sequences"]
     listeners = _one((v["listeners"] for v in sheet if v["seq"] == seq), "scene-unbound")
@@ -159,7 +191,7 @@ def _objective_listeners(ctx, seq, entry):
                    if v["completesSeq"] == seq), "scene-unbound")
     offset = sum(len(v["listeners"]) for v in sheet if v["seq"] < seq)
     _need(listeners and listeners[0]["id"] == actor["id"] and
-          listeners[0]["role"] == "target" and listeners[0]["todoIndex"] == target["index"]
+          listeners[0]["role"] == ("area-target" if area else "target") and listeners[0]["todoIndex"] == target["index"]
           and listeners[0]["uint8A"] == 1 and actor["listenerRow"] == offset
           and all(v["role"] == "present" and v["todoIndex"] == 255 for v in listeners[1:]),
           "scene-unbound")
@@ -169,7 +201,7 @@ def _objective_listeners(ctx, seq, entry):
     return listeners
 
 
-def _local_pin(ctx, seq, entry, source):
+def _local_pin(ctx, seq, entry, source, *, area=False):
     """Prove a bounded run when ambient scenes elsewhere prevent a global fit.
 
     Only the first objective listener is eligible. The client sheet, decoded
@@ -186,7 +218,7 @@ def _local_pin(ctx, seq, entry, source):
           and not dispatch.get("override") and not dispatch.get("previousBuildDisagreements")
           and not any(v["sequence"] == seq for v in cross["violations"])
           and cross["orderConsistent"] is (not cross["violations"]), "scene-unbound")
-    listeners = _objective_listeners(ctx, seq, entry)
+    listeners = _objective_listeners(ctx, seq, entry, area=area)
     offset = actor["listenerRow"]
     names = [v["actorDefine"] for v in cross["listenerOrder"] if v["sequence"] == seq]
     ids = [v["id"] for v in listeners]
@@ -397,7 +429,7 @@ def _cosmetic_menu(ctx, calls):
     _need(used == set(range(1, len(keys) - 1)), "scene-choice")
 
 
-def _witness(ctx, step, kind, actor, following, *, local=False, area=False):
+def _witness(ctx, step, kind, actor, following, *, local=False, area=False, pin_check=None):
     seq, dispatch = step["seq"], ctx["dispatch"]
     _need(dispatch, "scene-index")
     entry = _one((v for v in dispatch["interactions"] if v["sequence"] == seq
@@ -440,8 +472,12 @@ def _witness(ctx, step, kind, actor, following, *, local=False, area=False):
           "scene-reply")
     _need(source.get("confidence") == entry["confidence"], "scene-evidence")
     if source.get("pinned") is not True and entry["confidence"] not in ("join", "order-exact", "speaker-pair"):
-        pin = _local_pin if local else _listener_pin
-        pin(ctx, seq, entry, source)
+        if pin_check is not None:
+            pin_check(ctx, seq, entry, source)
+        elif local:
+            _local_pin(ctx, seq, entry, source, area=area)
+        else:
+            _listener_pin(ctx, seq, entry, source)
     return scenes
 
 

@@ -153,6 +153,10 @@ def review_marks(row, marks):
                    if not m['effectiveTemporary'] and not m['effectiveFestivalId'] and (
                        m['layerFile'] == 'planmap' and m['layer'].lower().startswith(
                            ('lvd_zone', 'lvd_aetheryte', 'lvd_townportal'))
+                       # 815 uses the literal LVD_Aethryte. Restrict it to the three
+                       # verified public crystal slots in the local ShB travel sheet.
+                       or tid == 815 and m['layerFile'] == 'planmap' and m['layer'] == 'LVD_Aethryte'
+                       and m['layerId'] == 246675 and m['InstanceId'] in (7981395, 7981400, 8044006)
                        or tid == 844 and m['layer'] == 'PUB_POPRANGE' and m['InstanceId'] == 7878732)]
     if tid in ARCADE:
         arrivals = {
@@ -180,7 +184,7 @@ def review_marks(row, marks):
 
 def approved_catalog():
     approved_bytes = clean(HERE / 'packs.json').read_bytes().replace(b'\r\n', b'\n')
-    require(hashlib.sha256(approved_bytes).hexdigest() == '8cc06ffb87d7f9ea52768aaf4577ca03beffe990a5de565f179bc4d0018c4a9d', 'catalog changed')
+    require(hashlib.sha256(approved_bytes).hexdigest() == '934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed', 'catalog changed')
     catalog = json.loads(approved_bytes)
     require(catalog['schema'] == 1, 'schema')
     expected = {r['territoryId']: r for r in catalog['packs']}

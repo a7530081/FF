@@ -99,8 +99,23 @@ class MsqBatchTests(unittest.TestCase):
 
     def play(self, flow, q, site, op, answers=None):
         started = click(flow, q, site)
-        self.assertEqual([p[0] for p in started.packets], ['EventStart', 'EventPlay'], (q, started.notes))
-        self.assertFalse(started.rules)
+        if op == 'wait':
+            self.assertEqual([p[0] for p in started.packets], ['EventStart'])
+            begin, = started.rules
+            self.assertEqual(begin, dict(type='quest-op', ctx=1, op='wait-begin', questId=q, npc=0,
+                                         seq=flow.mirror.active[q]['seq'], eobj=site['actor'],
+                                         instance=site['instance'], eventAction=site['eventAction']))
+            cast = flow.on_rules(dict(type='quest-result', ctx=1, questId=q, op='wait-begin',
+                                      accepted=True, waitNonce='a'*32))
+            self.assertEqual([p[0] for p in cast.packets], ['ActorControl'])
+            session = flow.open[q]
+            with mock.patch.object(rt.time, 'monotonic', return_value=session.ctx['msq_due']):
+                played = station_flow.cast_finish(flow, session)
+            self.assertEqual([p[0] for p in played.packets], ['ActorControl', 'EventPlay'])
+            self.assertFalse(played.rules)
+        else:
+            self.assertEqual([p[0] for p in started.packets], ['EventStart', 'EventPlay'], (q, started.notes))
+            self.assertFalse(started.rules)
         for i, scene in enumerate(site['scenes']):
             args = answers[i] if answers else reply_args(op, i)
             result = flow.on_scene_return(q, scene, 0, args)
@@ -144,10 +159,25 @@ class MsqBatchTests(unittest.TestCase):
         for zone in (250, 339, 340, 341, 388):
             self.assertIsNone(ev.NpcTable.runtime_path(data, zone, env=SWITCHES))
 
+    def test_layout_contact_requires_exact_quest_and_instance(self):
+        flow, site = self.start(70908, 3)
+        table = flow.table
+        n = table.by_instance[site['instance']]
+        self.assertTrue(rt._same_actor(table, n, site))
+        for change in (dict(layer=''), dict(spawn={'policy': 'standing'}), dict(handlers=[]),
+                       dict(levelRow={'row': 11860975}), dict(evidence={}), dict(position=[0, 0, 0])):
+            with self.subTest(change=change), mock.patch.dict(n, change):
+                self.assertFalse(rt._same_actor(table, n, site))
+
     def test_pinned_placements_and_actions(self):
+        self.assertEqual(self._replay(), Counter(accept=723, talk=940, interact=49, complete=591, wait=5))
+
+    def _replay(self, only=None):
         # Group by zone to load each table once. Each stage uses its own new mirror.
         zones, stats = defaultdict(list), Counter()
         for (q, seq), st in self.batch.stages.items():
+            if only is not None and q not in only:
+                continue
             if st['op'] == 'blocked':
                 self.assertTrue(st['block'])
                 self.assertFalse(st['sites'])
@@ -166,6 +196,8 @@ class MsqBatchTests(unittest.TestCase):
                     expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=1,
                                     npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
                     expected[site['kind']] = site['actor']
+                    if op == 'wait':
+                        expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
                     if op == 'complete':
                         expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
                     if site['clips']:
@@ -181,7 +213,7 @@ class MsqBatchTests(unittest.TestCase):
                     else:
                         self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
                     stats[op] += 1
-        self.assertEqual(stats, Counter(accept=723, talk=925, interact=47, complete=582))
+        return stats
 
     def test_offer_requirements_and_locked_report(self):
         gate = self.batch.eligible

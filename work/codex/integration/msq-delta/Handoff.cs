@@ -58,7 +58,7 @@ internal static partial class Probe
                 Require(!before.ClientQuests!.Completed.Contains(q.Id) && !before.RewardedQuestIds.Contains(q.Id) &&
                     before.ClientQuests.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq),
                     "unexpected handoff state");
-                var result=Send(Request(q,s));
+                var result=SendStage(q,s);
                 Require((bool?)result["accepted"]==true,$"handoff {q.Id}/{s.Seq} refused {Reason(result)}");
                 var after=Read();
                 int? seq=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;
@@ -111,6 +111,8 @@ internal static partial class Probe
             {
                 var proof=session.Link(byId[pair[0]],byId[pair[1]]);
                 results.Add(proof);
+                WriteNew($"pair-{proof.From}-{proof.To}.json",new {schema=1,stage,release,modules,catalogHash,
+                    profileHash,profile=Profile,liveClient=false,assistedPlacement=true,syntheticScenes=true,proof});
                 Progress.WriteLine($"HANDOFF {proof.From} -> {proof.To} before={proof.Next.Refusals.Single().Reason}, "+
                     $"paid={proof.Claimed} replayDenied={proof.ReplayDenied} sameCharacter={proof.SameCharacter} accepted={proof.AcceptedNext}");
             }

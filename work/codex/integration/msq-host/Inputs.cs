@@ -34,7 +34,9 @@ internal static partial class Probe
         int[] Checks, int[] Clears, Stage[] Steps, Reward Rewards);
     sealed record Stage(int Seq, string Op, Site[] Sites, string Block);
     sealed record Site(string Kind, int Actor, int Instance, int Territory, float[] Position,
-        int[] Scenes, int[] Clips, bool Fade)
+        int[] Scenes, int[] Clips, bool Fade,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int EventAction=0)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
     }

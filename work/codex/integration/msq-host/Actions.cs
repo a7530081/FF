@@ -33,6 +33,7 @@ internal static partial class Probe
                 ["scene"]=site.Scenes[^1], ["scenes"]=JsonSerializer.SerializeToNode(site.Scenes), ["result"]=1
             };
             if(site.Kind=="eobj") m["eobj"]=site.Actor;
+            if(s.Op=="wait") m["eventAction"]=site.EventAction;
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
             return m;
@@ -48,6 +49,36 @@ internal static partial class Probe
             Require((int?)reply["questId"]==(int?)m["questId"] && (string?)reply["op"]==(string?)m["op"],
                 "mismatched quest reply");
             return reply;
+        }
+
+        JsonObject SendStage(Row q,Stage s,Evidence? ev=null)
+        {
+            var request=Request(q,s);
+            if(s.Op!="wait") return Send(request);
+            var site=s.Sites.Single();
+            string Begin()
+            {
+                var reply=Send(new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
+                    ["seq"]=s.Seq,["npc"]=0,["eobj"]=site.Actor,["instance"]=site.Instance,["eventAction"]=site.EventAction});
+                Require((bool?)reply["accepted"]==true && reply["entry"]==null && reply["reward"]==null &&
+                    (string?)reply["waitNonce"] is { Length:32 },"missing challenge "+Reason(reply));
+                return (string)reply["waitNonce"]!;
+            }
+            var before=Ledger(Read());
+            if(ev!=null)
+            {
+                Deny(q,s,ev,"missing-wait");
+                var early=Begin();
+                Deny(q,s,ev,"early-wait",m=>m["waitNonce"]=early);
+                Deny(q,s,ev,"spent-wait",m=>m["waitNonce"]=early);
+                var stale=Begin();
+                Require(Begin()!=stale,"duplicate wait nonce");
+                Deny(q,s,ev,"replaced-wait",m=>m["waitNonce"]=stale);
+            }
+            request["waitNonce"]=Begin();
+            Require(Ledger(Read())==before,"challenge advanced journal");
+            Thread.Sleep(site.EventAction switch { 11=>2030,12=>5030,13=>10030,_=>throw new InvalidDataException("unknown wait") });
+            return Send(request);
         }
 
         void Deny(Row q,Stage s,Evidence ev,string test,Action<JsonObject>? alter=null)
@@ -69,6 +100,8 @@ internal static partial class Probe
                 "wrong-instance" => "batch-wrong-target",
                 "outside-range" => "batch-wrong-site",
                 "cancelled" => "batch-cancelled",
+                "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
+                "early-wait" => "batch-wait-early",
                 "missing-clip" => "batch-scene-incomplete",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
@@ -90,7 +123,10 @@ internal static partial class Probe
         {
             var id=q.Id;
             var drops=q.Rewards.Items.Concat(q.Rewards.Optional.Take(1)).ToArray();
-            var exp=quests.QuestExp!.Career(q.Rewards.ExpFactor,q.Level,q.Level,RunService.CareerExperienceToNext(q.Level));
+            // Handoffs can start above this quest's level to satisfy the next one.
+            // Convert the original reward at the character's actual pre-payment level.
+            var playerLevel=old.Progress["THM"].Level;
+            var exp=quests.QuestExp!.Career(q.Rewards.ExpFactor,q.Level,playerLevel,RunService.CareerExperienceToNext(playerLevel));
             var reward=response["reward"]?.AsObject() ?? throw new InvalidDataException("missing receipt");
             Require((bool?)response["completeFlag"]==true && current.ClientQuests!.Completed.Contains(id)
                 && current.RewardedQuestIds.SetEquals([id]) && current.ClientQuests.Active.Count==0,
@@ -190,7 +226,7 @@ internal static partial class Probe
                         Require(before is { SetRow:7, VerifiedMainQuests:0 } && !before.VerifiedQuestIds.Contains(q.Id),
                             "current before payment");
                     }
-                    var result=Send(Request(q,s));
+                    var result=SendStage(q,s,ev);
                     var fresh=Read();
                     if((bool?)result["accepted"]!=true)
                     {
