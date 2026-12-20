@@ -314,14 +314,18 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         return
     if "counter" in stage:
         sites = stage["sites"]
-        rescue = stage["op"] == "mixed" and stage["counter"] == "" and verified_contact == stage
+        grouped = stage["op"] == "mixed" and stage["counter"] == "" and verified_contact == stage
+        rescue = grouped and all(t["kind"] == "npc" for t in sites)
+        survey = (grouped and source["type"] == "investigate" and len(sites) == 4 and
+                  Counter((s["kind"], s.get("flag")) for s in sites) ==
+                  {("npc", "UI8AL"): 2, ("eobj", "UI8BH"): 2})
         split = stage["op"] == "deliver" and stage == verified_delivery and all("tradeCount" in t for t in sites)
         flags = [site["flag"] for site in sites if "flag" in site]
         require(set(stage) == fields | {"counter"} and type(sites) is list and
                 1 <= seq < 255 and stage["op"] in ("talk", "interact", "deliver", "wait", "mixed") and
                 stage["counter"] in ("", "UI8AL", "UI8AH") and 2 <= len(sites) <= 5 and
                 ((bool(stage["counter"]) and len(source["todos"]) == 1 and source["todos"][0]["qty"] == len(sites))
-                 or rescue and sorted(Counter(flags).values()) == sorted(v["qty"] for v in source["todos"])
+                 or grouped and sorted(Counter(flags).values()) == sorted(v["qty"] for v in source["todos"])
                  or (not stage["counter"] and len(source["todos"]) == len(sites)
                      and all(todo["qty"] == 1 for todo in source["todos"]))) and
                 len({s["actor"] for s in sites}) == len({s["instance"] for s in sites}) == len(sites) and
@@ -333,15 +337,17 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         if flags or not stage["counter"]:
             require((split or stage["op"] in ("talk", "wait", "mixed") or stage["op"] == "interact" and
                  verified_contact == stage and all("selectItem" in t for t in sites)) and len(flags) == len(sites)
-                    and (len(set(flags)) == len(flags) or rescue) and
+                    and (len(set(flags)) == len(flags) or grouped) and
                     stage["counter"] not in flags and set(flags) <= {"UI8AL","UI8AH","UI8BL","UI8BH","UI8CL","UI8CH"},
                     "invalid per-target counter")
         shared = {k: stage[k] for k in fields}
         mixed = stage["op"] == "mixed"
         if mixed:
-            require(rescue and source["type"] == "talk" and all(t["kind"] == "npc" for t in sites)
+            require(survey or rescue and source["type"] == "talk"
                     and len(set(flags)) > 1 and {t.get("eventAction") for t in sites} == {None, 26}
-                    or verified_contact == stage and stage["counter"] == "UI8AH" and len(flags) == len(sites) >= 3
+                    or verified_contact == stage and stage["counter"] == "UI8AH" and len(flags) == len(sites)
+                    and (len(sites) >= 3 or {(s["kind"], s["flag"], s.get("eventAction")) for s in sites}
+                         == {("npc", "UI8AL", None), ("eobj", "UI8BH", 54)})
                     and {s["kind"] for s in sites} == {"npc","eobj"} and source["type"] == "interact-eobj"
                     and source.get("alsoTypes") == ["talk"], "unverified mixed objective")
         for site in sites:
@@ -349,9 +355,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             effective = source
             if mixed:
                 timed = "eventAction" in site
-                require(not site["clips"] and not site["fade"] and
+                require((rescue or timed == (site["kind"] == "eobj")) and not site["clips"] and not site["fade"] and
                         (len(site["scenes"]) == 2 and site["scenes"][1] == site["scenes"][0]+1
-                         and site.get("eventAction") in ((26,) if rescue else (2,31,41,54)) if timed else len(site["scenes"]) == 1),
+                         and site.get("eventAction") in ((26,) if rescue else (7,54) if survey else (2,31,41,54)) if timed else len(site["scenes"]) == 1),
                         "invalid mixed target")
                 shared["op"] = "wait" if timed else "talk"
                 effective = source if timed else dict(source, type="talk")
@@ -375,8 +381,10 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
     if source["type"] == "enter-area" and op == "talk" and stage == verified_search:
         expected["enter-area"] = "talk"
-    if source["type"] == "enter-area" and op == "arrival" and stage == verified_contact:
-        expected["enter-area"] = "arrival"
+    mixed_range = (source["type"] == "talk" and source.get("kinds") == ["kill", "talk"]
+                   and source.get("kills") == [] and len(stage["sites"]) == 1 and "halfHeight" in stage["sites"][0])
+    if (source["type"] == "enter-area" or mixed_range) and op == "arrival" and stage == verified_contact:
+        expected[source["type"]] = "arrival"
     if source["type"] == "investigate" and op == "wait" and verified_contact == stage:
         expected["investigate"] = "wait"
     if source["type"] == "talk" and op == "wait" and verified_contact == stage:
@@ -412,8 +420,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
     if cylinder:
         fields.update(("radius", "halfHeight"))
         require(op == "arrival" and stage == verified_contact and "departure" not in stage
-                and source["type"] == "enter-area" and site.get("move", {}).get("territory") == site["territory"]
-                and all(integer(site[k], 1, 100) for k in ("radius", "halfHeight")), "invalid event cylinder")
+                and (source["type"] == "enter-area" or mixed_range)
+                and site.get("move", {}).get("territory") == site["territory"]
+                and integer(site["radius"], 1, 145) and integer(site["halfHeight"], 1, 100), "invalid event cylinder")
     if "move" in site:
         require(cylinder or timed_reward or op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
                 and (site["clips"] == site["scenes"][-1:] or op == "deliver" and site.get("tradeCount") and
@@ -435,7 +444,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 contact["kind"] == "npc" and contact["territory"] != site["territory"] and
                 contact["move"]["territory"] == site["territory"] and
                 contact["clips"] == [] and len(contact["scenes"]) == 1 and
-                (contact["scenes"] == [site["scenes"][-1] + 1] if op == "arrival" else
+                ((contact["scenes"] == [site["scenes"][-1] + 1] or verified_contact == stage and
+                  contact["scenes"] == [site["scenes"][-1] + 2] and len(site["scenes"]) == 1 and
+                  site["clips"] == site["scenes"] and not site["fade"] and "move" not in site) if op == "arrival" else
                  report_return and contact["scenes"][0] > site["scenes"][-1] or
                  op == "complete" and verified_contact == stage and "move" not in site and
                  site.get("rewardScene") == site["scenes"][-1] and len(site["scenes"]) == 2 and
@@ -445,7 +456,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                  contact["scenes"][0] == site["scenes"][1] + 1 == site["scenes"][0] + 2 and
                  site["clips"] == site["scenes"][1:] and site.get("move", {}).get("territory") == contact["territory"] or
                  len(site["scenes"]) == 1 and contact["scenes"][0] > site["scenes"][0] and
-                 (((contact["fade"] is True or op == "talk" and contact["fade"] is False
+                 (((contact["fade"] is True or op == "complete" and verified_contact == stage and
+                     not site["fade"] and not site["clips"] and contact["scenes"][0] >= site["scenes"][0] + 2
+                     or op == "talk" and contact["fade"] is False
                      and contact["scenes"][0] >= site["scenes"][0] + 2) and "move" not in site) or
                   (contact["scenes"][0] == site["scenes"][0] + 1 and
                    (site["clips"] == site["scenes"] or op == "talk" and verified_contact == stage and
@@ -473,7 +486,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                   or normal and "move" in site and site["fade"] and order == list(range(order[0], order[0]+3))
                   and (site["clips"] == order[-1:] or not site["clips"] and
                        site["move"]["territory"] == site["territory"])))
-                or (op == "wait" and normal and site.get("eventAction") == 12 and
+                or (op == "wait" and normal and (site.get("eventAction") == 12 or
+                    verified_contact == stage and site.get("eventAction") == 13 and movie and "move" in site) and
                 (site["fade"] or verified_contact == stage and movie and "move" in site) and
                     len(order) in (2, 3) and order == sorted(order) and site["clips"] in ([], order[-1:]))
                 or (op == "complete" and normal and "rewardScene" in site and
@@ -613,7 +627,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 20, 23, 30, 55, 56, 68, 100) or site["eventAction"]==53 and len(site["scenes"])==3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 20, 22, 23, 30, 55, 56, 68, 100) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and
@@ -635,7 +649,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
         if cylinder:
-            require(not site["fade"] and scenes == clips and len(clips) == 1, "invalid range scene")
+            require(len(scenes) == 1 and (site["fade"] and not clips if mixed_range else
+                    not site["fade"] and scenes == clips), "invalid range scene")
         elif "departure" not in stage and "move" not in site and len(scenes) == 2:
             require(verified_contact == stage and site["fade"] and scenes[1] == scenes[0]+1
                     and clips == scenes[:1], "unverified territory continuation")
@@ -754,7 +769,8 @@ def compile_row(ctx, adapters):
         following = seqs[seqs.index(stage["seq"]) + 1] if stage["seq"] != 255 else None
         if stage["op"] == "mixed":
             require(middle.msq_followup_objects.matches_mixed(ctx,stage) or
-                    stages is reviewed and middle.msq_grouped_flags.matches(ctx,stage), "mixed target mismatch")
+                    stages is reviewed and (middle.msq_grouped_flags.matches(ctx,stage) or
+                    middle.msq_gate_contacts.matches(ctx,stage)), "mixed target mismatch")
             contact = stage
         if stage["op"] == "deliver" and ("counter" in stage or any(
                 a["fade"] or len(a["scenes"]) == 2 and a["clips"] for a in stage["sites"])):

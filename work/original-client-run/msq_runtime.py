@@ -13,14 +13,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'e99b3933fe5d215f17e014e9ed39b3eddd86339947fa49f7715b421f3b03f1de'
+INDEX_SHA256 = '238b5d93cc5625cd885683387d2f37fa81b91f0daedeadef5a3773a8a15e4e25'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 20: 1, 21: 2, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 56: 5, 60: 5, 68: 2, 72: 5, 100: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 20: 1, 21: 2, 22: 5, 23: 1, 26: 2, 30: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 56: 5, 60: 5, 68: 2, 72: 5, 100: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -250,13 +250,21 @@ def _validate_stage(qid, stage):
              (op == 'accept' if seq == 0 else op == 'complete' if seq == 255
               else op in ('talk', 'interact', 'wait', 'arrival', 'deliver', 'mixed', 'say', 'probe')),
              'ambiguous MSQ stage')
-    rescue = op == 'mixed' and stage.get('counter') == ''
+    rescue = survey = False
     if op == 'mixed':
-        _require(multi and 3 <= len(sites) <= 5
-                 and all(isinstance(s, dict) and s.get('kind') in ('npc', 'eobj') for s in sites)
-                 and (stage['counter'] == 'UI8AH' and {s['kind'] for s in sites} == {'npc', 'eobj'}
-                      or rescue and all(s['kind'] == 'npc' for s in sites)
-                      and {s.get('eventAction') for s in sites} == {None, 26}), 'invalid mixed MSQ objective')
+        _require(multi and 2 <= len(sites) <= 5 and all(isinstance(s, dict) and s.get('kind') in ('npc', 'eobj')
+                                                        for s in sites), 'invalid mixed targets')
+        rescue = stage['counter'] == '' and all(s['kind'] == 'npc' for s in sites)
+        survey = (stage['counter'] == '' and len(sites) == 4 and
+                  sum(s['kind'] == 'npc' and s.get('flag') == 'UI8AL' and 'eventAction' not in s for s in sites) == 2 and
+                  sum(s['kind'] == 'eobj' and s.get('flag') == 'UI8BH' and s.get('eventAction') in (7, 54)
+                      for s in sites) == 2)
+        _require(stage['counter'] == 'UI8AH' and {s['kind'] for s in sites} == {'npc', 'eobj'}
+                 and (len(sites) >= 3 or any(s['kind'] == 'npc' and s.get('flag') == 'UI8AL' for s in sites)
+                      and any(s['kind'] == 'eobj' and s.get('flag') == 'UI8BH' and s.get('eventAction') == 54
+                              for s in sites))
+                 or rescue and len(sites) >= 3 and {s.get('eventAction') for s in sites} == {None, 26}
+                 or survey, 'invalid mixed MSQ objective')
     elif multi:
         _require(op in ('talk', 'interact', 'deliver', 'wait', 'say') and stage['counter'] in ('', 'UI8AL', 'UI8AH')
                  and 2 <= len(sites) <= 5, 'invalid MSQ target count or counter')
@@ -269,7 +277,7 @@ def _validate_stage(qid, stage):
             scenes = site['scenes']
             _require(not site['clips'] and not site['fade'] and 'prompt' not in site
                      and (len(scenes) == 1 if 'eventAction' not in site else
-                          site['eventAction'] in ((26,) if rescue else (2, 31, 41, 54)) and scenes == [scenes[0], scenes[0]+1]),
+                          site['eventAction'] in ((26,) if rescue else (7, 54) if survey else (2, 31, 41, 54)) and scenes == [scenes[0], scenes[0]+1]),
                      'invalid mixed MSQ scenes')
     if op == 'say':
         _require((not multi or stage['counter'] == 'UI8AL')
@@ -289,7 +297,7 @@ def _validate_stage(qid, stage):
         _require(multi and (op in ('talk', 'wait', 'mixed') or
                   op == 'deliver' and all('tradeCount' in s for s in sites) or op == 'interact' and all(
                      'selectItem' in s for s in sites)) and len(flags) == len(sites)
-                 and (len(flags) == len(set(flags)) or rescue and len(set(flags)) > 1
+                 and (len(flags) == len(set(flags)) or survey or rescue and len(set(flags)) > 1
                       and all(flags.count(s['flag']) == 1 or s.get('eventAction') == 26 for s in sites))
                  and stage['counter'] not in flags, 'invalid MSQ target flags')
     if passage:
@@ -298,7 +306,9 @@ def _validate_stage(qid, stage):
         _require(departure['move']['territory'] == arrival['territory']
                  and departure['territory'] != arrival['territory'], 'invalid MSQ destination')
         if op == 'arrival':
-            _require(departure['scenes'] == [arrival['scenes'][-1] + 1] and (
+            _require((departure['scenes'] == [arrival['scenes'][-1] + 1] or
+                      departure['scenes'] == [arrival['scenes'][-1] + 2] and len(arrival['scenes']) == 1
+                      and arrival['clips'] == arrival['scenes'] and not arrival['fade'] and 'move' not in arrival) and (
                      not arrival['fade'] or 'move' in arrival or len(arrival['scenes']) == 2)
                      and ('move' not in arrival or arrival['move']['territory'] == departure['territory']),
                      'invalid MSQ departure')
@@ -314,7 +324,8 @@ def _validate_stage(qid, stage):
                      departure['scenes'][0] > arrival['scenes'][-1] and arrival['clips'] == arrival['scenes'][:1]
                      and arrival.get('move', {}).get('territory') == departure['territory'] or
                      len(arrival['scenes']) == 1 and gap > 0 and (
-                     'move' not in arrival and (departure['fade'] or op == 'talk' and gap >= 2)
+                     'move' not in arrival and (departure['fade'] or gap >= 2 and
+                     (op == 'talk' or op == 'complete' and not arrival['fade'] and not arrival['clips']))
                      or gap == 1 and (arrival['clips'] == arrival['scenes'] or
                          qid == 67774 and op == 'talk' and arrival['fade'] and not arrival['clips']
                          and arrival['instance'] == 5861241 and arrival['scenes'] == [4]
@@ -458,10 +469,11 @@ def _validate_site(qid, op, site, departure=None):
     cylinder = op == 'arrival' and 'halfHeight' in site
     if cylinder:
         keys += ' radius halfHeight'
-        _require(departure is None and all(_ident(site.get(k)) and site[k] <= 100 for k in ('radius','halfHeight'))
+        _require(departure is None and _ident(site.get('radius')) and site['radius'] <= 145
+                 and _ident(site.get('halfHeight')) and site['halfHeight'] <= 100
                  and site.get('move', {}).get('territory') == site['territory']
-                 and site.get('fade') is False and len(site.get('scenes', [])) == 1
-                 and site.get('scenes') == site.get('clips'), 'invalid MSQ cylinder')
+                 and len(site.get('scenes', [])) == 1
+                 and site.get('clips') == ([] if site.get('fade') else site.get('scenes')), 'invalid MSQ cylinder')
     _require(_keys(site, keys + {'wait': ' eventAction', 'deliver': ' eventItem'}.get(op, ''))
              and (op != 'wait' or _ident(site['eventAction']) and site['eventAction'] in WAIT_SECONDS)
              and site['kind'] in ('npc', 'eobj', 'arrival') and _point(site['position'])
@@ -537,7 +549,8 @@ def _validate_site(qid, op, site, departure=None):
                  or site['prompt'] == 'normal' and not clips and site['fade']
                  and (len(scenes) == 1 and 'move' in site or
                       scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
-                 or op == 'wait' and site['eventAction'] == 12 and (site['fade'] or movie and 'move' in site)
+                 or op == 'wait' and (site['eventAction'] == 12 and site['fade']
+                 or site['eventAction'] in (12, 13) and movie and 'move' in site)
                  and len(scenes) in (2, 3)
                  and scenes == sorted(scenes) and clips in ([], scenes[-1:])
                  or op == 'complete' and 'rewardScene' in site and (movie or site['fade'] and
@@ -763,9 +776,10 @@ def _plan(row):
                     break
         if 'counter' in st:
             s['counter'] = st['counter']
+        per_site = st['op'] == 'mixed' or len({s.get('eventAction') for s in st['sites']}) > 1
         for site in st.get('triggers', st['sites']):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
-            if st['op'] == 'mixed' and 'eventAction' in site:
+            if per_site and 'eventAction' in site:
                 target['eventActionId'] = site['eventAction']
             elif 'eventAction' in site:
                 s['eventActionId'] = site['eventAction']

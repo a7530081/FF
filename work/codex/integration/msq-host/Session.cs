@@ -297,7 +297,7 @@ internal static partial class Probe
         {
             if(world.Map(site.Territory) is not {} map) return null;
             float limit=VisitRadius(site), minFar=(limit+1)*(limit+1);
-            var radii=far ? new[]{8,10,12,16,24,32,48} : new[]{0,1,2,3,4,5};
+            var radii=far ? new[]{8,10,12,16,24,32,48,(int)MathF.Ceiling(limit+2)} : new[]{0,1,2,3,4,5};
             foreach(int r in radii)
             for(int j=0;j<(r==0?1:16);j++)
             {
@@ -347,16 +347,28 @@ internal static partial class Probe
         {
             var mover=map.Collision.Mover;
             float limit=VisitRadius(site);
-            for(int i=0;i<12;i++)
+            bool cylinder=site.HalfHeight>0;
+            int bearings=cylinder ? 48 : 12;
+            for(int i=0;i<bearings;i++)
             {
-                var t=i*MathF.Tau/12;
+                var t=i*MathF.Tau/bearings;
                 var direction=new Vector3(MathF.Cos(t),0,MathF.Sin(t));
-                if(FieldTerritory.Stand(map.Collision,site.Point+direction*(limit+.6f),3,4) is not {} start ||
+                if(FieldTerritory.Stand(map.Collision,site.Point+direction*(limit+.6f),
+                    cylinder ? site.HalfHeight : 3, cylinder ? site.HalfHeight : 4) is not {} start ||
                     !(Vector3.DistanceSquared(start,site.Point)>(limit==6 ? 40f : limit*limit)) || !mover.CanStandAt(start) ||
                     FieldTerritory.Stand(map.Collision,start) is not {} stable ||
                     !(Vector3.DistanceSquared(stable,start)<.02f)) continue;
                 var end=mover.Move(start,-direction*MathF.Min(1.65f,limit+.55f)).Position;
-                if(Vector3.DistanceSquared(end,site.Point)<(limit==6 ? 34f : limit*limit*.98f) && mover.CanStandAt(end)) return (start,end);
+                if(!mover.CanStandAt(end)) continue;
+                // Large event cylinders use horizontal distance and absolute height.
+                // Percentage margins require more than one short walk at large radii.
+                if(cylinder)
+                {
+                    var delta=end-site.Point;
+                    if(MathF.Abs(delta.Y)<=site.HalfHeight &&
+                        delta.X*delta.X+delta.Z*delta.Z<(limit-.1f)*(limit-.1f)) return (start,end);
+                }
+                else if(Vector3.DistanceSquared(end,site.Point)<(limit==6 ? 34f : limit*limit*.98f)) return (start,end);
             }
             return null;
         }
@@ -496,8 +508,12 @@ internal static partial class Probe
                     return "approach-refused";
                 lastWalk=Math.Round(Vector3.Distance(start,Feet),3);
             }
-            var d=Vector3.DistanceSquared(Feet,site.Point);
-            return float.IsFinite(d) && (far?d>limit*limit:territoryOnly || d<=limit*limit) ? null : "position-unverified";
+            var delta=Feet-site.Point;
+            var d=delta.LengthSquared();
+            bool inside=site.HalfHeight>0
+                ? MathF.Abs(delta.Y)<=site.HalfHeight && delta.X*delta.X+delta.Z*delta.Z<=limit*limit
+                : territoryOnly || d<=limit*limit;
+            return float.IsFinite(d) && (far ? !inside : inside) ? null : "position-unverified";
         }
     }
 }

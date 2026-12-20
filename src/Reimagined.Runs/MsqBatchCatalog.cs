@@ -72,7 +72,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "e99b3933fe5d215f17e014e9ed39b3eddd86339947fa49f7715b421f3b03f1de";
+    public const string IndexHash = "238b5d93cc5625cd885683387d2f37fa81b91f0daedeadef5a3773a8a15e4e25";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -390,11 +390,18 @@ public sealed partial class MsqBatchCatalog
             all.GroupBy(t=>t.Flag).Count()>1 &&
             all.All(t=>t.EventAction==26 || t.EventAction==0 && t.Scenes.Length==1) &&
             all.GroupBy(t=>t.Flag).All(g=>g.Count()==1 || g.All(t=>t.EventAction==26));
+        // Two independent objectives can each require two different instances.
+        // Per-actor flags in a single objective must still be distinct.
+        bool survey=op=="mixed" && counter=="" && all.Length==4 &&
+            all.Count(t=>t is {Kind:"npc",Flag:"UI8AL",EventAction:0})==2 &&
+            all.Count(t=>t is {Kind:"eobj",Flag:"UI8BH",EventAction:7 or 54})==2;
         if (op=="mixed")
-            Need(all.Length>=3 && all.All(t=>t.Flag!=null && !t.Fade && t.Clips.Length==0) &&
-                (rescue || counter=="UI8AH" && all.Any(t=>t.Kind=="npc") && all.Any(t=>t.Kind=="eobj") &&
+            Need((all.Length>=3 || all.Any(t=>t is {Kind:"npc",Flag:"UI8AL"}) &&
+                    all.Any(t=>t is {Kind:"eobj",Flag:"UI8BH",EventAction:54})) &&
+                all.All(t=>t.Flag!=null && !t.Fade && t.Clips.Length==0) &&
+                (rescue || (survey || counter=="UI8AH") && all.Any(t=>t.Kind=="npc") && all.Any(t=>t.Kind=="eobj") &&
                     all.All(t=>t.Kind=="npc" ? t.Scenes is [>0] && t.EventAction==0 :
-                        t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1 && t.EventAction is 2 or 31 or 41 or 54)) &&
+                        t.Scenes is [>0,_] && t.Scenes[1]==t.Scenes[0]+1 && (survey || t.EventAction is 2 or 31 or 41 or 54))) &&
                 all.SelectMany(t=>t.Scenes).Distinct().Count()==all.Sum(t=>t.Scenes.Length),
                 "invalid mixed objective");
         if (op=="wait" && all.Any(t=>t.Kind=="npc"))
@@ -414,7 +421,7 @@ public sealed partial class MsqBatchCatalog
                 all.Select(t=>t.Scenes[0]).Distinct().Count()==all.Length, "ambiguous speech contacts");
         if (counter == "" || all.Any(t => t.Flag != null))
             Need(counted && (op is "talk" or "wait" or "mixed" || op=="deliver" && all.All(t=>t.Units>0) || op=="interact" && all.All(t=>t.Picker!=null)) && all.All(t => t.Flag != null && t.Flag != counter) &&
-                (rescue || all.Select(t => t.Flag).Distinct().Count() == all.Length), "invalid target flags");
+                (rescue || survey || all.Select(t => t.Flag).Distinct().Count() == all.Length), "invalid target flags");
         if (counted && op == "deliver")
             Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
                 all.All(s => (!s.Fade || s.Units>0 && s.Fade==all[0].Fade) && s.Clips.Length == 0 && s.Scenes.Length == 2) &&
@@ -425,7 +432,9 @@ public sealed partial class MsqBatchCatalog
         {
             var to = all[0];
             Need(from.Territory != to.Territory && from.Move?.Territory == to.Territory &&
-                (op == "arrival" ? from.Scenes[0] == to.Scenes[^1] + 1 &&
+                (op == "arrival" ? (from.Scenes[0] == to.Scenes[^1] + 1 ||
+                    from.Scenes[0] == to.Scenes[^1] + 2 && to is {Scenes:[_],Fade:false,Move:null} &&
+                    to.Clips.SequenceEqual(to.Scenes)) &&
                     (to.Move == null || to.Move.Territory == from.Territory) &&
                     (!to.Fade || to.Move != null || to.Scenes.Length == 2)
                 : op == "talk" && to.Fade && to.Scenes.Length == 2 && to.Scenes[1] == to.Scenes[0]+1 &&
@@ -436,7 +445,8 @@ public sealed partial class MsqBatchCatalog
                   op == "complete" && to.Scenes.Length == 3 && to.Clips is [var film] && film == to.Scenes[0] &&
                     from.Scenes[0] > to.Scenes[^1] && to.Move?.Territory == from.Territory ||
                   to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
-                    (to.Move == null && (from.Fade || op == "talk" && from.Scenes[0] >= to.Scenes[0] + 2) ||
+                    (to.Move == null && (from.Fade || from.Scenes[0] >= to.Scenes[0] + 2 &&
+                        (op == "talk" || op == "complete" && !to.Fade && to.Clips.Length==0)) ||
                      from.Scenes[0] == to.Scenes[0] + 1 &&
                      (to.Clips.SequenceEqual(to.Scenes) || op=="talk" && to is
                         {Fade:true, Clips:[], Actor:1013183, Instance:5861241, Territory:428, Scenes:[4],
@@ -618,7 +628,7 @@ public sealed partial class MsqBatchCatalog
         {
             keys=[..keys,"radius","halfHeight"];
             signal=new(Number(valueSite,"radius"),HalfHeight:Number(valueSite,"halfHeight"));
-            Need(!passage && signal.Radius is >=1 and <=100 && signal.HalfHeight is >=1 and <=100,
+            Need(!passage && signal.Radius is >=1 and <=145 && signal.HalfHeight is >=1 and <=100,
                 "invalid event cylinder");
         }
         bool timedReward = op == "complete" && valueSite.TryGetProperty("eventAction", out _);
@@ -702,7 +712,8 @@ public sealed partial class MsqBatchCatalog
                               (normal && move == null || prompt.GetString()=="direct" && move != null) ||
                           normal && clips.Length == 0 && site.Fade &&
                           (scenes is [> 0] && move != null || pair && move == null)),
-                "wait" => normal && eventAction == 12 && (site.Fade || pair && lastFilm && move!=null) && scenes.Length is 2 or 3 &&
+                "wait" => normal && (eventAction==12 && site.Fade ||
+                          eventAction is 12 or 13 && pair && lastFilm && move!=null) && scenes.Length is 2 or 3 &&
                           scenes.SequenceEqual(scenes.Order()) && (clips.Length == 0 || lastFilm),
                 "complete" => normal && prelude && (pair && lastFilm || reportTravel ||
                     three && site.Fade && move==null && clips.Length==1 && clips[0]==scenes[1]),
@@ -747,7 +758,7 @@ public sealed partial class MsqBatchCatalog
                 (scenes.Length == 2 ? clips.Length == 0 || !site.Fade && lastFilm :
                     !site.Fade && scenes[2] == scenes[1] + 1 && lastFilm), "invalid handover");
         if (cylinder)
-            Need(!site.Fade && scenes is [>0] && clips.SequenceEqual(scenes) &&
+            Need(scenes is [>0] && (site.Fade ? clips.Length==0 : clips.SequenceEqual(scenes)) &&
                 move?.Territory==territory, "invalid event range scene");
         else if (op == "arrival")
             Need(scenes is [> 0] && (site.Fade ? clips.Length == 0 : move == null && clips.SequenceEqual(scenes)) ||

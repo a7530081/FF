@@ -262,11 +262,16 @@ internal static partial class Probe
         bool rescue=step.Op=="mixed" && step.Counter=="" && sites.Length>=3 &&
             sites.Any(s=>s.EventAction==0) && sites.Any(s=>s.EventAction==26) &&
             sites.All(s=>s.Kind=="npc" && s.EventAction is 0 or 26 && s.Scenes.Length==(s.EventAction==26?2:1));
-        if(step.Op=="mixed" && !rescue && (step.Counter!="UI8AH" || sites.Length<3 ||
+        bool survey=step.Op=="mixed" && step.Counter=="" && sites.Length==4 &&
+            sites.Count(t=>t is {Kind:"npc",Flag:"UI8AL",EventAction:0})==2 &&
+            sites.Count(t=>t is {Kind:"eobj",Flag:"UI8BH",EventAction:7 or 54})==2;
+        if(step.Op=="mixed" && !rescue && (!survey && step.Counter!="UI8AH" || sites.Length<2 ||
+            sites.Length==2 && !(sites.Any(t=>t is {Kind:"npc",Flag:"UI8AL"}) &&
+                                  sites.Any(t=>t is {Kind:"eobj",Flag:"UI8BH",EventAction:54})) ||
             !sites.Any(s=>s.Kind=="npc") || !sites.Any(s=>s.Kind=="eobj") ||
             sites.Any(s=>s.Actor<=0 || s.Instance<=0 || s.Flag==null ||
                 !(s is {Kind:"npc",Scenes:[>0],EventAction:0} ||
-                  s is {Kind:"eobj",Scenes:[>0,>0],EventAction:2 or 31 or 41 or 54} &&
+                  s is {Kind:"eobj",Scenes:[>0,>0]} && (survey || s.EventAction is 2 or 31 or 41 or 54) &&
                   MsqWaitTicket.DurationSeconds(s.EventAction)>0)))) return false;
         if(step.Counter==null) return sites is [{Flag:null}];
         if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait" or "mixed" or "say") ||
@@ -278,7 +283,7 @@ internal static partial class Probe
             step.Op=="deliver" && sites.All(v=>v.TradeCount>0 && v.TradeCounter!=v.Flag) || step.Op=="interact" && sites.All(v=>v.SelectItem>0)) &&
             sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op is "wait" or "interact" ? "eobj" : "npc")) &&
             s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&
-            (rescue || sites.Select(s=>s.Flag).Distinct().Count()==sites.Length);
+            (rescue || survey || sites.Select(s=>s.Flag).Distinct().Count()==sites.Length);
     }
 
     // The payable manifest contains item choices but no animation links.

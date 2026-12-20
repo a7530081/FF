@@ -197,7 +197,7 @@ internal static partial class Probe
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
             // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 1 or 7 or 21 or 23 or 30 or 54 or 55 or 60 or 68 or 72 or 100)
+            if(site.EventAction is 1 or 7 or 21 or 22 or 23 or 30 or 54 or 55 or 60 or 68 or 72 or 100)
                 Require(seconds==(site.EventAction is 1 or 21 or 30 or 68 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
             else
             {
@@ -216,7 +216,8 @@ internal static partial class Probe
                 : site.Kind=="eobj" && projected.TargetEobjPlacements.Contains((site.Actor,site.Instance))),
                 "bad wait fixture");
             if(site.Prompt!=null)
-                Require(site.Prompt=="normal" && site.EventAction==12 && (site.Fade || site.Move!=null && site.Clips.Length==1) &&
+                Require(site.Prompt=="normal" && (site.EventAction==12 && site.Fade ||
+                    site.EventAction is 12 or 13 && site.Move!=null && site.Clips.Length==1) &&
                     site.Scenes.Length is 2 or 3 && site.Scenes.SequenceEqual(site.Scenes.Distinct().Order()) &&
                     (site.Clips.Length==0 || site.Clips.SequenceEqual(site.Scenes[^1..])),"bad wait confirmation");
             var before=Ledger(Read());
@@ -331,6 +332,10 @@ internal static partial class Probe
                 test=="outside-range"?Math.Round(Vector3.Distance(Feet,s.Sites.Single().Point),3):null));
             Require(reason==expected,"wrong "+test+" refusal "+reason);
         }
+
+        static MsqBatchSite Cylinder(Site site) =>
+            new(site.Kind,site.Actor,site.Instance,site.Territory,site.Point,site.Scenes,site.Clips,site.Fade,
+                Signal:new MsqSignal(site.Radius,HalfHeight:site.HalfHeight));
 
         void VerifyLanding(Stage stage,Evidence ev)
         {
@@ -774,9 +779,7 @@ internal static partial class Probe
                     {
                         if (site.HalfHeight>0)
                         {
-                            var bound = new MsqBatchSite(site.Kind,site.Actor,site.Instance,site.Territory,
-                                site.Point,site.Scenes,site.Clips,site.Fade,
-                                Signal:new MsqSignal(site.Radius,HalfHeight:site.HalfHeight));
+                            var bound = Cylinder(site);
                             Require(bound.Within(Feet) && bound.Within(site.Point) &&
                                 !bound.Within(site.Point+Vector3.UnitY*(site.HalfHeight+.25f)) &&
                                 !bound.Within(site.Point-Vector3.UnitY*(site.HalfHeight+.25f)) &&
@@ -996,7 +999,11 @@ internal static partial class Probe
                     // alone does not prove protection against double payment.
                     if(site.Move!=null)
                     {
-                        if(Zone!=site.Territory || Vector3.DistanceSquared(Feet,site.Point)>36)
+                        // A scripted landing can remain inside its own event volume.
+                        // In that case the journal must block replay even at the destination.
+                        if(Zone==site.Territory && site.HalfHeight>0 && Cylinder(site).Within(Feet))
+                            Deny(q,s,ev,"repeat-stage");
+                        else if(Zone!=site.Territory || site.HalfHeight>0 || Vector3.DistanceSquared(Feet,site.Point)>36)
                             Deny(q,s,ev,"replayed-move");
                         // Keep the real landing until the next EnterTerritory has
                         // completed. Test the old departure from its source afterwards.

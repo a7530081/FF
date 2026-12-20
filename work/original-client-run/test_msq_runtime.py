@@ -272,8 +272,8 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1142, interact=63, complete=634, wait=89,
-                                                 arrival=39, deliver=24, say=6, probe=1))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1180, interact=64, complete=634, wait=101,
+                                                 arrival=43, deliver=24, say=7, probe=1))
 
     def test_gateway_hinterlands_and_ruby_route(self):
         self.assertEqual(self._replay(only={67116,67119,67191,68018}),
@@ -284,7 +284,7 @@ class MsqBatchTests(unittest.TestCase):
             self.assertEqual((previous['move']['territory'], previous['move']['pop']),
                              (arrived['territory'], arrived['instance']))
         site, = self.batch.stages[68018,3]['sites']
-        for edit in (dict(halfHeight=0), dict(radius=104), dict(actor=5020000), dict(move={})):
+        for edit in (dict(halfHeight=0), dict(radius=146), dict(actor=5020000), dict(move={})):
             with self.assertRaises(ValueError):
                 rt._validate_site(68018, 'arrival', dict(site, **edit))
 
@@ -493,6 +493,29 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertEqual(valid.packets.count(packet), int(enabled))
                 self.assertNotIn(packet, f.on_rules(msg).packets)
 
+    def test_survey_contacts_and_large_event_range(self):
+        ids = {68036, 68048, 68502, 68609, 69145, 69899, 69984, 70274, 70396, 70426, 70458, 70463}
+        self.assertEqual(self._replay(only=ids),
+                         Counter(accept=12, talk=62, wait=12, complete=12, arrival=4, say=1, interact=1))
+        for q, seq in ((68609, 2), (70463, 3), (70274, 3)):
+            objects = {t['instance']: t['eventAction'] for t in self.batch.stages[q, seq]['sites'] if t['kind'] == 'eobj'}
+            self.assertEqual({o['levelRow']: o['eventActionId'] for o in self.plans.step(q, seq)['targetEobj']}, objects)
+        stage = self.batch.stages[70274, 3]
+        a, b, c, d = stage['sites']
+        for bad in ([a, b, c], [a, dict(b, flag=c['flag']), c, d], [a, b, dict(c, instance=d['instance']), d]):
+            with self.assertRaises(ValueError):
+                rt._validate_stage(70274, dict(stage, sites=bad))
+        flow, site = self.start(69984, 6)
+        flow.player_id = 0x10000001
+        x, y, z = site['position']
+        for pos in ((x+145.1,y,z), (x,y+25.1,z), (x,y-25.1,z), (x+103,y,z-103)):
+            flow.attune_position = pos
+            self.assertIsNone(self.batch.arrival(flow, within=True))
+        flow.attune_position = (x+144, y+24, z)
+        self.assertIsNotNone(self.batch.arrival(flow, within=True))
+        self.assertEqual(flow.open[69984].arg, 8957095)
+        self.assertIsNone(self.batch.arrival(flow, within=True))
+
     def test_mixed_wait_and_arrival_followups(self):
         ids = {67877, 68016, 68838, 68859, 69905, 69925}
         self.assertEqual(self._replay(only=ids), Counter(accept=6, talk=15, wait=7, arrival=2,
@@ -500,10 +523,10 @@ class MsqBatchTests(unittest.TestCase):
         self.assertEqual([rt.WAIT_SECONDS[k] for k in (2, 31, 41, 54, 72)], [2, 2, 10, 5, 5])
 
     def test_mixed_targets_reverse_order_and_duplicates(self):
-        for q, seq in ((68016, 4), (69905, 1), (69925, 1)):
+        for q, seq in ((68016, 4), (69905, 1), (69925, 1), (68502, 3), (70274, 3)):
             with self.subTest(q=q):
                 stage = self.batch.stages[q, seq]
-                self.assertEqual((stage['op'], stage['counter']), ('mixed', 'UI8AH'))
+                self.assertEqual((stage['op'], stage['counter']), ('mixed', '' if q == 70274 else 'UI8AH'))
                 sites = stage['sites']
                 flow = stage_flow(self.plans, placement(sites[0]['territory']), q, seq)
                 objects = {s['instance']: s['eventAction'] for s in sites if s['kind'] == 'eobj'}
@@ -520,8 +543,9 @@ class MsqBatchTests(unittest.TestCase):
                     self._replay_site(flow, q, seq, op, site, ctx)
                     ctx += 2 if op == 'wait' else 1
                     seen.append(site['instance'])
-                    counts[site['flag']] = 1
-                    counts['UI8AH'] = len(seen)
+                    counts[site['flag']] = counts.get(site['flag'], 0) + 1
+                    if stage['counter']:
+                        counts[stage['counter']] = len(seen)
                     self.assertEqual(station_flow.spawn_objects(front), 0)
                     self.assertEqual(set(flow.table.msq_spawned), set(objects) - set(seen))
                     active = flow.mirror.active[q]

@@ -240,7 +240,8 @@ def report(name, folder):
                        and len(to["scenes"]) == 2 and to["clips"] == to["scenes"][-1:]
                        and to.get("rewardScene") == to["scenes"][1]
                        or len(to["scenes"]) == 1 and gap > 0 and
-                       ("move" not in to and (gate["fade"] or st["op"] == "talk" and gap >= 2)
+                       ("move" not in to and (gate["fade"] or gap >= 2 and
+                        (st["op"] == "talk" or st["op"] == "complete" and not to["fade"] and not to["clips"]))
                         or gap == 1 and (to["clips"] == to["scenes"] or fade_return) and
                         (st["op"] == "complete" and "move" not in to or st["op"] == "talk" and
                          to.get("move", {}).get("territory") == gate["territory"]))), f"{qid}: invalid departure")
@@ -334,6 +335,11 @@ def report(name, folder):
                 check((st["counter"] == "UI8AH" and {s["kind"] for s in sites.values()} == {"npc", "eobj"}
                       and len({s["flag"] for s in sites.values()} - {"UI8AH"}) == len(sites)
                       and all(("eventAction" in s) == (s["kind"] == "eobj") for s in sites.values()))
+                          or st["counter"] == "" and len(sites) == 4 and
+                          sum(s["kind"]=="npc" and s["flag"]=="UI8AL" and "eventAction" not in s
+                              for s in sites.values()) == 2 and
+                          sum(s["kind"]=="eobj" and s["flag"]=="UI8BH" and s.get("eventAction") in (7,54)
+                              for s in sites.values()) == 2
                           or st["counter"] == "" and all(s["kind"]=="npc" for s in sites.values())
                           and {s.get("eventAction") for s in sites.values()} == {None,26}
                           and len({s["flag"] for s in sites.values()})>1,
