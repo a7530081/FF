@@ -81,7 +81,7 @@ COMPILED = (67984,67985,67988,67990,67992,67998,68007,68053,68057,68063,
 # All 19 compiled trials need a projected sequence or an unconfirmed screen exit.
 PROOF = frozenset((*COMPILED,69546,69550))
 MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
-            for city in continuation.CITIES for phase in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil")}
+            for city in continuation.CITIES for phase in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return")}
 MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
 MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
                  for city in continuation.CITIES})
@@ -167,7 +167,7 @@ def validate(name, result):
     require(result["terrain398"] == (bool(chapters) or name in ("combined", "field-authorized")), "unrequested or missing field 398")
     require(result["contest"] is bool(city), "contest gate did not match profile")
     coast = bool(city) or name.split("+")[-1] in continuation.CORE
-    vigil = bool(city and city.endswith("-vigil"))
+    vigil = bool(city and city.endswith(("-vigil", "-return")))
     titan = vigil or bool(city and city.endswith(("-titan", "-aftermath", "-highlands")))
     banquet = titan or bool(city and city.endswith("-banquet"))
     fields = {b["cfc"]: b for b in result["battlefields"]}

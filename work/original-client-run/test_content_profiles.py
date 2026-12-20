@@ -37,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 60)
-        self.assertEqual(len(set(profiles.PROFILES)), 60)
+        self.assertEqual(len(profiles.PROFILES), 63)
+        self.assertEqual(len(set(profiles.PROFILES)), 63)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -140,6 +140,23 @@ class ContentProfiles(unittest.TestCase):
                        {"OF_QUEST_REPORT_TRADE": "0"}, {"OF_QUEST_VARS_SEED": "off"}):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "limsa-banquet", **manual})
+
+    def test_return(self):
+        for city in ("limsa", "uldah", "gridania"):
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                expected = profiles.resolve({SELECT: city + "-vigil", **flags})
+                expected[IDS] += ",66492"
+                self.assertEqual(profiles.resolve({SELECT: city + "-return", **flags}), expected)
+        original = profiles._dependency
+        def changed(name, limit):
+            raw = original(name, limit)
+            if name == "quests/trial/66492.json":
+                data = json.loads(raw)
+                data["requirements"]["previous"] = [66489]
+                return json.dumps(data).encode()
+            return raw
+        with patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+            profiles.resolve({SELECT: "uldah-return"})
 
     def test_vigil(self):
         for city in ("limsa", "uldah", "gridania"):

@@ -14,11 +14,11 @@ $env:OF_ARR_PROFILE = $null
 $env:OF_QUEST_TRIAL = $null
 $env:OF_QUEST_LOCK_INTERIM = '0'
 if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selected.' }
-foreach ($name in 'uldah-envoy','gridania-copperbell','limsa-coast','limsa-contest','limsa-banquet','limsa-titan','limsa-aftermath','limsa-highlands','limsa-vigil') {
+foreach ($name in 'uldah-envoy','gridania-copperbell','limsa-coast','limsa-contest','limsa-banquet','limsa-titan','limsa-aftermath','limsa-highlands','limsa-vigil','limsa-return') {
     $env:OF_ARR_PROFILE = $name
     $settings = Get-ProjectContentOverlay $py
-    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil)$')) { throw 'Unexpected contest selection.' }
-    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil)$')) { throw 'Unexpected Titan selection.' }
+    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return)$')) { throw 'Unexpected contest selection.' }
+    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return)$')) { throw 'Unexpected Titan selection.' }
     $values = 1..2 | ForEach-Object {
         Invoke-WithProjectContent $settings { "$env:OF_QUEST_TRIAL/$env:OF_QUEST_LOCK_INTERIM" }
     }

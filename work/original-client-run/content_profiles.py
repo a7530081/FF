@@ -31,7 +31,7 @@ _CONTEST = "OF_QB59_CONTEST"
 _TITAN = "OF_DUTY_TITAN_TRIAL"
 _BRAY = "OF_DUTY_BRAY_TRIAL"
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
-                 for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil") for city in continuation.CITIES}
+                 for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return") for city in continuation.CITIES}
 # chain.json rows 145..160. The old segment replay uses these trial IDs as a
 # continuation of the coast. Only 66391 overrides the ordinary scene file.
 BANQUET = (
@@ -51,12 +51,15 @@ VIGIL = (
     (69405, "base"), (66474, "base"), (66475, "trial-scene"), (66476, "trial-scene"),
     (66477, "trial-scene"), (66488, "trial-scene"),
 )
+RETURN = ((66489, "base"), (66491, "base"), (66492, "trial-scene"), (66495, "base"),
+          (66496, "base"), (66497, "base"), (66498, "base"), (66499, "base"))
 _VIGIL_FLAGS = frozenset(("OF_QB60", "OF_QB61", "OF_DUTY_VIGIL_TRIAL"))
 _TITAN_ROUTE = BANQUET + ((66393, "trial"),)
 _SEGMENTS = {"banquet": BANQUET, "titan": _TITAN_ROUTE,
              "aftermath": _TITAN_ROUTE + AFTERMATH,
              "highlands": _TITAN_ROUTE + AFTERMATH + HIGHLANDS,
-             "vigil": _TITAN_ROUTE + AFTERMATH + HIGHLANDS + VIGIL}
+             "vigil": _TITAN_ROUTE + AFTERMATH + HIGHLANDS + VIGIL,
+             "return": _TITAN_ROUTE + AFTERMATH + HIGHLANDS + VIGIL + RETURN}
 PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
@@ -282,7 +285,7 @@ def _banquet_trials(base, phase):
         _check_bray()
         if phase != "banquet":
             _check_titan()
-        if phase == "vigil":
+        if phase in ("vigil", "return"):
             _check_vigil()
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
         raise ValueError("Malformed ARR continuation source") from exc
@@ -328,7 +331,7 @@ def _arr(env):
             overlay[_BRAY] = "1"
             if phase != "banquet":
                 overlay[_TITAN] = "1"
-            if phase == "vigil":
+            if phase in ("vigil", "return"):
                 overlay.update(dict.fromkeys(_VIGIL_FLAGS, "1"))
     if not overlay.keys() <= KEYS:
         raise ValueError("Unapproved ARR setting")

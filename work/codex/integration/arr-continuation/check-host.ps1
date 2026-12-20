@@ -1,5 +1,5 @@
 # Each project has its own synthetic state. Reuse the shared host build between stages.
-param([ValidateSet('aftermath','highlands','vigil','all')][string]$Stage='all')
+param([ValidateSet('aftermath','highlands','vigil','return','all')][string]$Stage='all')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/../../../..").Path
 $cache=Join-Path $root 'work/codex/cache/arr-route-host'
@@ -18,7 +18,7 @@ try {
         $old[$key]=[Environment]::GetEnvironmentVariable($key,'Process')
         [Environment]::SetEnvironmentVariable($key,$settings[$key],'Process')
     }
-    foreach ($name in 'Aftermath','Highlands','Vigil') {
+    foreach ($name in 'Aftermath','Highlands','Vigil','Return') {
         if ($Stage -ne 'all' -and $Stage -ne $name) { continue }
         $folder=$name.ToLowerInvariant()+'-host'
         & $dotnet build "$PSScriptRoot/$folder/$name.csproj" --source work/engine_route/nuget --artifacts-path $cache -c Release -p:NuGetAudit=false -p:UseSharedCompilation=false --disable-build-servers -m:1 -v:q

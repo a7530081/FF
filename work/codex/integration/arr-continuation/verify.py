@@ -200,6 +200,7 @@ def check_path(plans, job, seq, table):
         row = table[i]
         need(req["previous"] == row["prev"] and req["previousJoin"] == row["prevJoin"], (i, "dependency drift"))
         level = q["level"]
+        need(level == row["level"], (i, "front level drift", level, row["level"]))
         need(available(i, level, completed), (i, job, "blocked", ev.unsupported_capabilities(q)))
         yes += 1
         if level > 1:
@@ -247,7 +248,11 @@ def build_rules():
 
 def check_rules(overlay, paths, yes, no):
     need(DLL.resolve() == DLL and DLL.is_file(), "private rules check is not built")
-    data = json.dumps([dict(job=code, quests=ids) for _, code, ids in paths])
+    # Use the same independent MSQ reference as check_path. Equal totals alone
+    # cannot catch changed levels or a prerequisite swapped for another ancestor.
+    chain = read(menu.ROOT / "data/story/msq/chain.json")["quests"]
+    expected = {r["id"]: {k: r[k] for k in ("id", "level", "prev", "prevJoin")} for r in chain}
+    data = json.dumps([dict(job=code, quests=[expected[i] for i in ids]) for _, code, ids in paths])
     completed = subprocess.run([DOTNET, DLL], env=dotnet_env(overlay), cwd=menu.ROOT, input=data, text=True,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
     need(completed.returncode == 0, (overlay[menu.SELECTOR], completed.stderr[-250:]))

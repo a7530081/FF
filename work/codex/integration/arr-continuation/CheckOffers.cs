@@ -17,7 +17,8 @@ try
     Require(Environment.GetEnvironmentVariable("OF_QUEST_LOCK_INTERIM") == "0", "no temporary skill grants");
     var requested = QuestTrial.FromEnvironment();
     var profile = Environment.GetEnvironmentVariable("OF_ARR_PROFILE");
-    var vigil = profile?.EndsWith("-vigil", StringComparison.Ordinal) == true;
+    var returning = profile?.EndsWith("-return", StringComparison.Ordinal) == true;
+    var vigil = returning || profile?.EndsWith("-vigil", StringComparison.Ordinal) == true;
     var highlands = vigil || profile?.EndsWith("-highlands", StringComparison.Ordinal) == true;
     var aftermath = highlands || profile?.EndsWith("-aftermath", StringComparison.Ordinal) == true;
     var titanCount = profile switch
@@ -26,8 +27,10 @@ try
         "uldah-aftermath" => 56, "gridania-aftermath" => 59, "limsa-aftermath" => 60,
         "uldah-highlands" => 62, "gridania-highlands" => 65, "limsa-highlands" => 66,
         "uldah-vigil" => 68, "gridania-vigil" => 71, "limsa-vigil" => 72,
+        "uldah-return" => 69, "gridania-return" => 72, "limsa-return" => 73,
         _ => 0
     };
+    Require(requested.Contains(66492) == returning, "return trial selection");
     if (vigil) Require(new[] {66448,66463,66475,66476,66477,66488}.All(requested.Contains), "vigil trial selection");
     if (highlands) Require(new[] {66054,66422,66425,66426,66446,66447}.All(requested.Contains) &&
         requested.Contains(66448) == vigil, "highlands trial selection");
@@ -55,8 +58,13 @@ try
         var seen = new SortedSet<int>();
         foreach (var node in path.GetProperty("quests").EnumerateArray())
         {
-            var id = node.GetInt32();
+            var id = node.GetProperty("id").GetInt32();
             var q = cat.Find(id) ?? throw new InvalidDataException($"missing {id}");
+            var level = node.GetProperty("level").GetInt32();
+            Require(q.Level == level, $"level drift {id}: rules={q.Level} chain={level}");
+            Require(q.PreviousJoin == node.GetProperty("prevJoin").GetString() &&
+                q.Previous.SequenceEqual(node.GetProperty("prev").EnumerateArray().Select(x => x.GetInt32())),
+                $"prerequisite drift {id}");
             string? Check(int level, IEnumerable<int> prior) => rules.AcceptBlock(
                 new ClientQuestLog { Completed = new SortedSet<int>(prior) }, q, job, level, jobId);
             if (Check(q.Level, seen) is { } reason)

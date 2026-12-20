@@ -48,12 +48,14 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V8_FILES), 1126)
         self.assertEqual(len(v.V9_FILES), 1133)
         self.assertEqual(len(v.V10_FILES), 1154)
-        self.assertEqual(len(v.FILES), 1182)
+        self.assertEqual(len(v.V11_FILES), 1182)
+        self.assertEqual(len(v.FILES), 1192)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
         self.assertEqual(len(v.V10_ABSENT), 97)
-        self.assertEqual(len(v.ABSENT), 107)
+        self.assertEqual(len(v.V11_ABSENT), 107)
+        self.assertEqual(len(v.ABSENT), 121)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -396,10 +398,13 @@ class BindingChecks(unittest.TestCase):
         field = self.table(f"{v.CLIENT}/spawns/encounters/1042.json")["territory"]
         self.assertEqual((field["territoryType"], field["bg"]), (1042, duty["bg"]))
         self.assertIn(f"{v.CLIENT}/spawns/1042.json", v.ABSENT)
-        self.check_segment(v.V10, v.PROFILE, 66447,
+        self.check_segment(v.V10, v.V11, 66447,
                            (66448, 69404, 66460, 66463, 69405, 66474, 66475, 66476, 66477, 66488),
                            (66448, 66463, 66475, 66476, 66477, 66488),
                            (66448, 66475, 66476, 66477, 66488), extra, ("spawns/encounters/1042.hp",))
+
+    def test_return_sources(self):
+        self.check_segment(v.V11, v.PROFILE, 66488, (66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499), (66492,), (66492,))
 
     def check_segment(self, before, after, previous, ids, trial_ids, overrides, extra=(), excluded=()):
         quests = f"{v.CLIENT}/quests"
@@ -1314,7 +1319,9 @@ class Index(unittest.TestCase):
                          "30138b5ac05650890bf33d772d0d242bd0c52bd7b2cf63f855688f7305e34c05")
         self.assertEqual(v.token(dict(profile=v.V10, files=v.V10_FILES, absent=v.V10_ABSENT)),
                          "f3f59f8b3e8eb3b1e7faab47de0c49d3c2fabd370cd3dc66e626cd27c4e656cb")
-        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10):
+        self.assertEqual(v.token(dict(profile=v.V11, files=v.V11_FILES, absent=v.V11_ABSENT)),
+                         "d2b7a169eb5b0eb7c8e346c6a5231e4607481e31b5fbc44000a7e63d0559a756")
+        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10, v.V11):
             with self.subTest(profile=profile):
                 self.check_legacy_probes(profile)
 
@@ -1351,12 +1358,12 @@ class Index(unittest.TestCase):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
                                (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES), (v.V7, v.V7_FILES), (v.V8, v.V8_FILES),
-                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES)):
+                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES), (v.V11, v.V11_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT}
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT, v.V11: v.V11_ABSENT}
             self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):

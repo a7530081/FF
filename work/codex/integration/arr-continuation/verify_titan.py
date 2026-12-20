@@ -9,7 +9,7 @@ from verify_banquet import audit, build_front, menu, need, trace
 
 def main():
     parser = argparse.ArgumentParser()
-    phases = ("titan", "aftermath", "highlands", "vigil")
+    phases = ("titan", "aftermath", "highlands", "vigil", "return")
     modes = parser.add_mutually_exclusive_group()
     for mode in (*phases, "all"):
         modes.add_argument("--" + mode, action="store_const", const=mode, dest="phase")
@@ -24,10 +24,12 @@ def main():
 
 def check_phase(phase, chain, table, after):
     extra = [66053, 69403, 66412, 66414] if phase != "titan" else []
-    if phase in ("highlands", "vigil"):
+    if phase in ("highlands", "vigil", "return"):
         extra.extend([66054, 66419, 66420, 66422, 66423, 66425, 66426, 66433, 66446, 66447])
-    if phase == "vigil":
+    if phase in ("vigil", "return"):
         extra.extend([66448, 69404, 66460, 66463, 69405, 66474, 66475, 66476, 66477, 66488])
+    if phase == "return":
+        extra.extend([66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499])
     if extra:
         i = next(i for i, q in enumerate(chain) if q["id"] == 66393)
         need([q["id"] for q in chain[i + 1:i + 1 + len(extra)]] == extra, "changed aftermath route")
@@ -46,7 +48,7 @@ def check_phase(phase, chain, table, after):
                 plans = build_front(city, systems, titan=True)
                 if extra:
                     for qid in extra:
-                        scene = "trial/scenes" if qid in (66412, 66054, 66422, 66425, 66426, 66447, 66448, 66475, 66476, 66477, 66488) else "scenes"
+                        scene = "trial/scenes" if qid in (66412, 66054, 66422, 66425, 66426, 66447, 66448, 66475, 66476, 66477, 66488, 66492) else "scenes"
                         need(plans.scene_docs.get(qid) == audit.read(audit.SOURCE / scene / f"{qid}.json"),
                              (qid, "wrong scene"))
                 else:

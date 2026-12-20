@@ -116,3 +116,19 @@ foreach ($name in 'verify_aftermath_scenes','verify_66412','verify_highlands','v
 ```
 
 下次實機只需補齊無法由離線回覆判定的部分。先看 66412 兩趟交付後的提示及互動解鎖，再核對 QB60、61 自然進場與戰果、石衛塔沿路通行、隊友跟隨、尾王技能預警和 132 區場景 7 結束後交任。
+
+## 石衛塔之後的八站
+
+三城選用設定 `uldah-return`、`gridania-return`、`limsa-return` 延續 vigil。第 186–193 站依序為 66489、66491、66492、66495、66496、66497、66498、66499。只有 66492 需額外載入試驗任務與場景。其餘七站使用既有任務表。沒有自動補前置或調整正式角色等級。
+
+三城各載入 280、283、284 份任務定義，各 10 份副本定義。開啟與關閉 systems 各驗 48 條接取路徑，各有 6,594 次受理、19,782 次拒絕，包含此前路段。逐站檢查等級、前置清單及判定方式。合成回覆涵蓋每城 8 次接取、2 個水晶物件、7 次交件、12 個島嶼場景及取消重試。66492 的畫面順序仍為推定，66498 渡船轉場與地圖提示需實機驗證。
+
+八職主機重播使用等級 41 的合成角色，僅預置 66488。測試在 66496 前視需要補入升級經驗，兩組訪談均涵蓋六種順序。四段重播均在重複交任被拒後重新開啟測試資料，確認獎勵金額、獎勵物品及職業進度無重複。本輪 aftermath、highlands、vigil、return 分別通過 993、2,497、2,587、1,537 項檢查，合計 7,614 項，包含前面三段的回歸檢查。
+
+```powershell
+$py = 'work/original-client-study/venv/Scripts/python.exe'
+$dir = 'work/codex/integration/arr-continuation'
+& $py -I -S -B -X utf8 "$dir/verify_titan.py" --return
+& $py -I -S -B -X utf8 "$dir/verify_return.py"
+& "$dir/check-host.ps1" -Stage return
+```

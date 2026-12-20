@@ -56,7 +56,14 @@ RunService CheckedReport(RunService service,QuestCatalog catalog,int id,int npc,
 
     var saved=resume();
     CheckSavedReward(saved,catalog,id,before,choice);
+    static string Progress(RunService svc) => System.Text.Json.JsonSerializer.Serialize(
+        svc.GetCharacter("test-owner","test-character").Career.Progress);
+    var paid = Progress(saved);
     No(saved.QuestComplete(Op(),id,npc,choice),"duplicate report "+id);
+    Need(Progress(saved)==paid,"duplicate experience "+id);
+    saved=resume();
+    CheckSavedReward(saved,catalog,id,before,choice);
+    Need(Progress(saved)==paid,"persisted duplicate experience "+id);
     Console.WriteLine($"PASS saved report {id} choice={choice}");
     return saved;
 }
