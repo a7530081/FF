@@ -159,6 +159,18 @@ internal static partial class Probe
             .Replace("\r\n", "\n", StringComparison.Ordinal));
     }
 
+    static string[] TerrainIndexes() =>
+    [
+        Path.Combine(Root,TerritoryCatalog.ServedIndexPath),
+        Path.Combine(Root,"work/codex/integration/terrain-runtime/packs.json"),
+        Path.Combine(Root,"work/codex/integration/terrain-runtime/msq-packs.json")
+    ];
+
+    // Tie worker, smoke and summary to the declarations at run time. Do not
+    // read the terrain meshes a second time just to build the comparison key.
+    static string TerrainKey() => Hash(Encoding.ASCII.GetBytes(
+        string.Concat(TerrainIndexes().Select(path=>Hash(CanonicalBytes(path))))));
+
     static void CheckRoot()
     {
         var dir = new DirectoryInfo(Output);

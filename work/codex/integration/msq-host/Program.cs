@@ -5,7 +5,7 @@ using System.Text.Json;
 internal static partial class Probe
 {
     sealed record PartResult(string Release,string ProfileHash,string CatalogHash,Dictionary<string,string> Modules,
-        string Mode,int Worker,int Workers,int Loads,long DurationMs,Evidence[] Rows);
+        string Mode,int Worker,int Workers,int Loads,long DurationMs,Evidence[] Rows,string TerrainKey);
     static string PathFor(string name)=>Path.Combine(Output,name);
     static void WriteNew<T>(string file,T data)
     {
@@ -22,6 +22,7 @@ internal static partial class Probe
             FileMode.CreateNew,FileAccess.Write,FileShare.Read)){AutoFlush=true};
         Console.SetOut(log);
         var watch=Stopwatch.StartNew();
+        var terrainKey=TerrainKey();
         var results=new List<Evidence>();
         int loads=0;
         try
@@ -40,8 +41,9 @@ internal static partial class Probe
                 }
             }
             CheckModules(stage);
+            Require(terrainKey==TerrainKey(),"terrain inputs changed during worker");
             WriteNew($"worker-{worker}.json",new PartResult(release,profileHash,catalogHash,modules,mode,
-                worker,workers,loads,watch.ElapsedMilliseconds,results.ToArray()));
+                worker,workers,loads,watch.ElapsedMilliseconds,results.ToArray(),terrainKey));
             Progress.WriteLine($"Worker {worker+1}/{workers} quests={results.Count} accepted={results.Count(r=>r.Accepted)} paid={results.Count(r=>r.Paid)} faults={results.Count(r=>r.Fault!=null)} in {watch.Elapsed.TotalSeconds:F1}s");
             return 0;
         }
@@ -105,6 +107,7 @@ internal static partial class Probe
         string? Value(string name)=>summary.GetProperty(name).GetString();
         var hashes=summary.GetProperty("modules").Deserialize<Dictionary<string,string>>(Wire)!;
         Require(summary.GetProperty("schema").GetInt32()==1 && Value("stage")==stage && Value("release")==release
+            && summary.TryGetProperty("terrainKey",out var key) && key.GetString()==TerrainKey()
             && Value("mode")=="smoke" && Value("catalogHash")==catalogHash && Value("profile")==Profile
             && Value("profileHash")==profileHash && hashes.Count==modules.Count
             && hashes.All(kv=>modules.GetValueOrDefault(kv.Key)==kv.Value),"smoke inputs changed");
@@ -116,6 +119,7 @@ internal static partial class Probe
 
     static int Summarize(string stage,string mode,Row[] rows,int workers,Row[] catalog)
     {
+        var terrainKey=TerrainKey();
         var parts=Enumerable.Range(0,workers).Select(w=>
         {
             var file=new FileInfo(PathFor($"worker-{w}.json"));
@@ -123,7 +127,7 @@ internal static partial class Probe
             using var input=file.OpenRead();
             var part=JsonSerializer.Deserialize<PartResult>(input,Wire)!;
             Require(part.Release==release && part.ProfileHash==profileHash && part.CatalogHash==catalogHash
-                && part.Mode==mode && part.Worker==w && part.Workers==workers && part.Modules.Count==modules.Count &&
+                && part.TerrainKey==terrainKey && part.Mode==mode && part.Worker==w && part.Workers==workers && part.Modules.Count==modules.Count &&
                 part.Modules.All(kv=>modules.GetValueOrDefault(kv.Key)==kv.Value),"shard inputs changed");
             Require(part.Rows.Select(r=>r.Id).SequenceEqual(Shard(rows,w,workers).Select(q=>q.Id)),"shard coverage");
             return part;
@@ -141,13 +145,14 @@ internal static partial class Probe
         }
         foreach(var (ev,q) in all.Zip(rows.Select(Visits))) CheckOutcome(ev,q);
         CheckModules(stage);
+        Require(terrainKey==TerrainKey(),"terrain inputs changed during summary");
         var totals=Totals(all);
         var blockers=all.Where(r=>r.Blocker!=null).GroupBy(r=>r.Blocker!).OrderByDescending(g=>g.Count())
             .ToDictionary(g=>g.Key,g=>g.Count());
         var faults=all.Where(r=>r.Fault!=null).Select(r=>new{r.Id,r.Fault,r.StoppedAt}).ToArray();
         var summary=new
         {
-            schema=1,stage,release,mode,includeSmoke,profile=Profile,profileHash,catalogHash,modules,workers,
+            schema=1,stage,release,mode,includeSmoke,profile=Profile,profileHash,catalogHash,terrainKey,modules,workers,
             loads=parts.Sum(p=>p.Loads), maxWorkerMs=parts.Max(p=>p.DurationMs),
             smokeIds=smoke, reserved=Reserved,
             verification=new

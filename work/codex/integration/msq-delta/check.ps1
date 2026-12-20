@@ -6,11 +6,15 @@ param(
     [Parameter(Mandatory,ParameterSetName='Stage')]
     [ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
     [Parameter(Mandatory,ParameterSetName='Source')][switch]$Source,
-    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
+    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','MapParity','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
     [ValidatePattern('\A[1-9][0-9]{4}(,[1-9][0-9]{4})*\z')][string]$Ids,
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}:[a-f0-9]{64}\z')][string]$Resume,
+    [ValidatePattern('\A[1-9][0-9]{0,5}(,[1-9][0-9]{0,5})*\z')][string]$ChangedMaps,
+    [ValidatePattern('\A[a-z]+(,[a-z]+)*\z')][string]$ChangedOps,
+    [switch]$PlanOnly,
+    [switch]$SampleOps,
     [switch]$WithHandoffs,
     [switch]$CompileOnly
 )
@@ -18,6 +22,9 @@ $ErrorActionPreference='Stop'
 if (($Mode -in 'Baseline','Delta') -ne [bool]$Prior) {throw 'Use -Prior for Baseline or Delta only'}
 if ($Mode -notin 'Handoff','Delta' -and $Pairs) {throw 'Use -Pairs only for Handoff or Delta'}
 if ($WithHandoffs -and ($Mode -ne 'Delta' -or $Pairs)) {throw 'Use -WithHandoffs for Delta without -Pairs'}
+if (($ChangedMaps -or $ChangedOps -or $PlanOnly) -and $Mode -ne 'Delta') {throw 'Map and action selection requires Delta'}
+if ($SampleOps -and (!$ChangedOps -or $Resume -or $Pairs -or $CompileOnly)) {throw 'SampleOps requires ChangedOps and cannot resume, force pairs or just compile'}
+if ($PlanOnly -and ($Resume -or $CompileOnly)) {throw 'PlanOnly cannot resume or just compile'}
 if ($Mode -eq 'Landing') {
     if ($Ids -notmatch '\A[1-9][0-9]{4}\z' -or $Resume -or $Pairs -or $Prior) {throw 'Landing requires one quest ID only'}
 } elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids and -Resume only for Delta'}
@@ -98,7 +105,10 @@ try {
     if ($CompileOnly) { Write-Output 'PASS compilation only. No host executed.'; return }
 
     $callArgs = @($Mode.ToLowerInvariant(), ($Stage ? $Stage : 'source'), ($Prior ? $Prior : '-'), ($Ids ? $Ids : '-'), ($WithHandoffs ? 'auto' : ($Pairs ? $Pairs : '-')))
-    if ($Resume) { $callArgs += $Resume }
+    if ($Mode -eq 'Delta') {
+        $callArgs += @(($Resume ? $Resume : '-'), ($ChangedMaps ? $ChangedMaps : '-'),
+            ($ChangedOps ? $ChangedOps : '-'), ($SampleOps ? ($PlanOnly ? 'sample-plan' : 'sample') : ($PlanOnly ? 'plan' : 'run')))
+    }
     & $net $dll @callArgs
     if($LASTEXITCODE){throw 'MSQ focused checks failed. See the isolated test result.'}
 } finally {

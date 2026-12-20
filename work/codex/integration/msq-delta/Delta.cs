@@ -11,7 +11,8 @@ internal static class DeltaLauncher
 internal static partial class Probe
 {
     sealed record SceneStatus(int Id,string Hash,string? Blocker,int? Stop,int? Zone,bool Accepted,bool Paid);
-    sealed record Saved(int Schema,string Stage,string Release,Dictionary<string,string> Modules,string ProfileHash,string CatalogHash,string EvidenceHash,int[] Served,SceneStatus[] Rows);
+    sealed record Saved(int Schema,string Stage,string Release,Dictionary<string,string> Modules,string ProfileHash,string CatalogHash,string EvidenceHash,int[] Served,SceneStatus[] Rows,
+        Dictionary<int,MapStamp>? Terrain=null);
     static string Prior(string id,string file)
     {
         Require(Regex.IsMatch(id,@"\Amsq-host-[a-f0-9]{32}\z"),"bad prior name");
@@ -64,12 +65,19 @@ internal static partial class Probe
         Require(evidence.Select(e=>e.Id).SequenceEqual(catalog.Select(q=>q.Id).Order()) &&
             evidence.All(e=>e.Registered && e.Fault==null && e.Paid==e.ClaimReplayRejected),"incomplete prior result");
         var hashes=Digests();
+        var terrainKey=TerrainKey();
+        bool tracked=root.TryGetProperty("terrainKey",out var key);
+        Require(!tracked || key.GetString()==terrainKey,"terrain changed after original summary");
+        // Legacy coverage did not capture the declaration digests. Only a
+        // future observation can establish a starting point for comparison.
         var maps=Served();
+        var sources=tracked ? MapSources() : null;
+        Require(terrainKey==TerrainKey() && (!tracked || sources!=null),"cannot verify terrain inputs");
         var facts=evidence.Select(e=>new SceneStatus(e.Id,hashes[e.Id],e.Blocker,e.StoppedAt,e.StoppedZone,e.Accepted,e.Paid)).ToArray();
-        var summary=new Saved(1,stage,release,modules,profileHash,catalogHash,Hash(bytes),maps,facts);
+        var summary=new Saved(1,stage,release,modules,profileHash,catalogHash,Hash(bytes),maps,facts,sources);
         CheckModules(stage);
         WriteNew("baseline.json",summary);
-        Progress.WriteLine($"BASELINE {release} entries={facts.Length} servedMaps={maps.Length} prior={prior} questsExecuted=0");
+        Progress.WriteLine($"BASELINE {release} entries={facts.Length} servedMaps={maps.Length} terrainTracked={tracked} prior={prior} questsExecuted=0");
         return 0;
     }
 
@@ -134,7 +142,7 @@ internal static partial class Probe
         try
         {
             CheckRoot();
-            Require(args.Length==5 || args.Length==6 && args[0]=="delta","invalid arguments");
+            Require(args.Length==5 || args.Length is 6 or 9 && args[0]=="delta","invalid arguments");
             var stage=args[1];
             CheckModules(stage);
             Configure();
@@ -145,6 +153,7 @@ internal static partial class Probe
             {
                 return args[0] switch
                 {
+                    "mapparity"=>CompareMaps(stage),
                     "senses"=>Senses(stage,catalog),
                     "fieldactions"=>FieldActions(stage),
                     "landing"=>LandingTerrain(stage,catalog,args[3]),
@@ -157,7 +166,8 @@ internal static partial class Probe
                     "water813"=>WaterQuest(stage,catalog,69304),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
-                    "delta"=>Changed(stage,args[2],args[3],args[4],catalog,args.Length==6 ? args[5] : "-"),
+                    "delta"=>Changed(stage,args[2],args[3],args[4],catalog,args.Length>=6 ? args[5] : "-",
+                        args.Length==9 ? Impact.Parse(args[6],args[7],args[8]) : new Impact([],[],false)),
                     _=>throw new InvalidDataException("unknown command")
                 };
             }

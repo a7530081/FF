@@ -33,7 +33,56 @@ internal static partial class Probe
     }
 
 
-    static Selection[] Scope(Row[] rows,Saved previous,Dictionary<int,string> current,int[] terrain,int[] requested)
+    sealed record Impact(int[] Maps,string[] Actions,bool Plan,bool Sample=false)
+    {
+        public static Impact Parse(string maps,string actions,string mode)
+        {
+            int[] ids=maps=="-" ? [] : maps.Split(',').Select(int.Parse).ToArray();
+            string[] kinds=actions=="-" ? [] : actions.Split(',');
+            Require(mode is "plan" or "run" or "sample-plan" or "sample" && ids.All(m=>m>0) && ids.Distinct().Count()==ids.Length &&
+                kinds.Distinct().Count()==kinds.Length && kinds.All(s=>s is "accept" or "talk" or "complete" or
+                    "wait" or "interact" or "arrival" or "kill" or "deliver" or "wild" or "mixed" or "say" or
+                    "probe" or "move" or "depart" or "counter" or "trigger" or "trade"),"invalid map or action filter");
+            bool sample=mode is "sample" or "sample-plan";
+            Require(!sample || kinds.Length>0,"sample requires operations");
+            return new Impact(ids,kinds,mode is "plan" or "sample-plan",sample);
+        }
+    }
+
+    // Cover all positions a reachable action may use. A departure, the other
+    // end of a transfer and the encounter's activator may be in different maps.
+    static IEnumerable<Site> Contacts(Stage step)
+    {
+        if(step.Departure!=null) yield return step.Departure;
+        foreach(var site in step.Sites) yield return site;
+        foreach(var trigger in step.Triggers??[]) yield return trigger;
+    }
+
+    static IEnumerable<int> Areas(Stage step)
+    {
+        foreach(var site in Contacts(step))
+        {
+            yield return site.Territory;
+            if(site.Move is {} move) yield return move.Territory;
+        }
+        foreach(var objective in step.Objectives??[]) yield return objective.Zone;
+    }
+
+    static bool Uses(Stage step,string action) => step.Op==action || action switch
+    {
+        "move"=>Contacts(step).Any(t=>t.Move!=null),
+        "depart"=>step.Departure!=null,
+        "counter"=>step.Counter!=null || step.HuntGroupCounter!=null,
+        "trigger"=>step.Triggers is {Length:>0},
+        "trade"=>step.Op=="deliver" || step.Op=="complete" && step.Sites.Any(t=>t.TradeItem>0),
+        "wait"=>Contacts(step).Any(t=>t.EventAction>0),
+        "talk"=>step.Op=="mixed" && step.Sites.Any(t=>t.Kind=="npc" && t.EventAction==0) ||
+            step.Triggers?.Any(t=>t.Kind=="npc")==true,
+        "interact"=>step.Triggers?.Any(t=>t.Kind=="eobj")==true,
+        _=>false
+    };
+
+    static Selection[] Scope(Row[] rows,Saved previous,Dictionary<int,string> current,int[] terrain,int[] requested,Impact impact)
     {
         var before=previous.Rows.ToDictionary(r=>r.Id);
         var all=rows.Select(q=>q.Id).ToHashSet();
@@ -50,11 +99,12 @@ internal static partial class Probe
             else if(prior.Hash!=current[q.Id]) reasons.Add("row-changed");
             // A later map beyond an unresolved objective cannot change the current prefix.
             // Changed data for the objective itself is already covered by row-changed.
-            var contacts=q.Steps.TakeWhile(s=>s.Op!="blocked").SelectMany(s=>
-                s.Departure is {} gate ? s.Sites.Append(gate) : s.Sites);
-            foreach(var zone in contacts.SelectMany(s=>s.Move is {} p ?
-                new[]{s.Territory,p.Territory} : new[]{s.Territory}).Distinct())
+            var reachable=q.Steps.TakeWhile(s=>s.Op!="blocked").ToArray();
+            foreach(var action in impact.Actions)
+                if(reachable.Any(s=>Uses(s,action))) reasons.Add("action-"+action);
+            foreach(var zone in reachable.SelectMany(Areas).Distinct())
             {
+                if(impact.Maps.Contains(zone)) reasons.Add("map-change-"+zone);
                 if(added.Contains(zone) && (prior==null || prior is {Blocker:"territory-unavailable"} && prior.Zone==zone))
                     reasons.Add("map-added-"+zone);
                 if(lost.Contains(zone)) reasons.Add("map-lost-"+zone);
@@ -69,7 +119,7 @@ internal static partial class Probe
     // Successful rows retain their original receipts. Missing, changed or stale
     // evidence rejects the resume before any character is created.
     static List<Evidence> ResumePaid(string resume,string stage,string prior,string baselineHash,
-        Dictionary<int,SceneStatus> old,Row[] rows,Dictionary<int,Row> links,List<PairResult> pairs)
+        Dictionary<int,SceneStatus> old,Row[] rows,Dictionary<int,Row> links,List<PairResult> pairs,Dictionary<int,MapStamp>? sources)
     {
         var result=new List<Evidence>();
         if(resume=="-") return result;
@@ -88,6 +138,8 @@ internal static partial class Probe
             hashes.Count==modules.Count && hashes.All(k=>modules.GetValueOrDefault(k.Key)==k.Value) &&
             !root.GetProperty("liveClient").GetBoolean() && root.GetProperty("syntheticScenes").GetBoolean() &&
             root.GetProperty("assistedPlacement").GetBoolean(),"retry inputs changed");
+        Require(sources!=null && root.TryGetProperty("terrainInputs",out var stamp) &&
+            SameSources(stamp.Deserialize<Dictionary<int,MapStamp>>(Wire),sources),"retry terrain inputs changed or not recorded");
         var changes=root.GetProperty("changes").Deserialize<DeltaOutcome[]>(Wire)!;
         Require(changes.Any(c=>c.Now.Fault!=null) &&
             changes.Select(c=>c.Id).Order().SequenceEqual(rows.Select(q=>q.Id).Order()), "retry scope changed");
@@ -128,7 +180,7 @@ internal static partial class Probe
         return result;
     }
 
-    static int Changed(string stage,string prior,string ids,string requests,Row[] catalog,string resume)
+    static int Changed(string stage,string prior,string ids,string requests,Row[] catalog,string resume,Impact impact)
     {
         var bytes=File.ReadAllBytes(Prior(prior,"baseline.json"));
         var previous=JsonSerializer.Deserialize<Saved>(bytes,Wire)!;
@@ -137,23 +189,59 @@ internal static partial class Probe
             previous.Served.SequenceEqual(previous.Served.Distinct().Order()) && previous.Modules.Count==5 &&
             previous.EvidenceHash.Length==64,"invalid baseline");
         var old=previous.Rows.ToDictionary(x=>x.Id);
-        var terrain=Served();
         var hashes=Digests();
         var explicitIds=ids=="-"? Array.Empty<int>() : ids.Split(',').Select(id=>int.Parse(id)).ToArray();
-        var scope=Scope(catalog,previous,hashes,terrain,explicitIds);
+        var requestedMaps=impact.Maps;
+        var modulesChanged=modules.Keys.Where(k=>previous.Modules.GetValueOrDefault(k)!=modules[k]).Order().ToArray();
+        bool profileChanged=profileHash!=previous.ProfileHash;
+        Require(!impact.Sample || resume=="-" && (requests is "-" or "auto"),"sample cannot retry or force a link");
+        var sources=MapSources();
+        string mapTracking=sources==null ? "missing" : previous.Terrain==null ? "first-observation" : "compared";
+        var mapEdits=MapEdits(previous.Terrain,sources);
+        if(mapEdits.Length!=0) impact=impact with {Maps=impact.Maps.Union(mapEdits).Order().ToArray()};
+        var byRow=Scope(catalog,previous,hashes,previous.Served,explicitIds,impact);
+        Selection[] Pick(Selection[] matches)=>impact.Sample ? SampleActions(matches,catalog,old) : matches;
+        var initial=Pick(byRow);
+        // Only start early when at least one task must execute. A no-op, an
+        // explicit pair or a resume keeps its preflight before any host load.
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        using var first=!impact.Plan && initial.Length is >0 and <=36 && resume=="-" && (requests is "-" or "auto")
+            ? new Session() : null;
+        var reused=first?.LoadedMaps(previous.Served,sources);
+        var terrain=impact.Plan && sources!=null ? sources.Keys.Order().ToArray() : reused ?? Served();
+        var matches=terrain.SequenceEqual(previous.Served) ? byRow : Scope(catalog,previous,hashes,terrain,explicitIds,impact);
+        var scope=ReferenceEquals(matches,byRow) ? initial : Pick(matches);
+        var unmatchedMaps=requestedMaps.Where(id=>!matches.Any(s=>s.Reasons.Contains("map-change-"+id))).ToArray();
+        var unmatchedActions=MissingActions(impact.Actions,scope);
+        bool needsScope=scope.Length==0 && (profileChanged || modulesChanged.Length>0);
+        var selection=new {matched=matches.Length,reduced=matches.Length-scope.Length,
+            unmatchedMaps,unmatchedActions,needsScope,mapTracking};
         var selected=scope.Select(x=>x.Id).ToHashSet();
         var rows=catalog.Where(q=>selected.Contains(q.Id)).OrderBy(q=>q.Steps[0].Sites.Single().Territory)
             .ThenBy(q=>q.Order).ToArray();
-        var timer=System.Diagnostics.Stopwatch.StartNew();
         var links=SharedLinks(requests,rows,catalog);
+        if(impact.Plan)
+        {
+            Require(resume=="-","preview cannot resume evidence");
+            var planned=rows.Select(q=>q.Id).Order().ToArray();
+            var plan=new {mode="plan",stage,release,profileHash,catalogHash,baseline=prior,impact,scope,mapEdits,selection,modulesChanged,profileChanged,
+                terrainSource=sources==null?"standalone":"declarations",
+                planned,skipped=catalog.Length-planned.Length,links=links.Select(p=>new {from=p.Key,to=p.Value.Id}),
+                loads=0,questsExecuted=0,liveClient=false};
+            WriteNew("plan.json",plan);
+            Progress.WriteLine(JsonSerializer.Serialize(new {plan.mode,plan.loads,plan.questsExecuted,plan.skipped,
+                selection,selected=planned.Length,ids=planned.Take(40),handoffs=links.Count,plan.terrainSource}));
+            return 0;
+        }
         var pairs=new List<PairResult>();
-        var results=ResumePaid(resume,stage,prior,Hash(bytes),old,rows,links,pairs);
+        var results=ResumePaid(resume,stage,prior,Hash(bytes),old,rows,links,pairs,sources);
         var carried=results.Select(e=>e.Id).Order().ToArray();
         var run=rows.Where(q=>!carried.Contains(q.Id)).ToArray();
         int loads=0,approachHits=0,groundHits=0,searches=0,peakEntries=0;
         foreach(var group in run.Chunk(36))
         {
-            using var session=new Session();
+            using var owned=loads==0 && first!=null ? null : new Session();
+            var session=owned ?? first!;
             loads++;
             foreach(var role in group)
             {
@@ -176,6 +264,7 @@ internal static partial class Probe
             peakEntries=Math.Max(peakEntries,stats.Entries);
         }
         CheckModules(stage);
+        Require(SameSources(sources,MapSources()),"terrain index changed during delta");
         var placements=new {approachHits,groundHits,searches,peakEntries};
         var pairDigests=new List<PairDigest>();
         foreach(var pair in pairs.OrderBy(p=>p.From))
@@ -193,30 +282,34 @@ internal static partial class Probe
         foreach(var q in rows) CheckOutcome(fresh[q.Id],Visits(q));
         var changes=results.Select(e=>new DeltaOutcome(e.Id,old.GetValueOrDefault(e.Id),e)).ToArray();
         var totals=Totals(results.ToArray());
+        var unverified=impact.Sample ? MissingActions(impact.Actions,scope,fresh) : Array.Empty<string>();
         var report=new
         {
             schema=1,mode="delta",stage,release,profile=Profile,profileHash,catalogHash,modules,
             baseline=prior,baselineHash=Hash(bytes),priorRelease=previous.Release,priorEvidenceHash=previous.EvidenceHash,
             addedMaps=terrain.Except(previous.Served).Order().ToArray(),lostMaps=previous.Served.Except(terrain).Order().ToArray(),
             removedRows=old.Keys.Except(hashes.Keys).Order().ToArray(),
-            modulesChanged=modules.Keys.Where(k=>previous.Modules.GetValueOrDefault(k)!=modules[k]).Order().ToArray(),
-            profileChanged=profileHash!=previous.ProfileHash,includesUnchangedEvidence=false,
+            modulesChanged,profileChanged,selection,unverified,includesUnchangedEvidence=false,
             assistedPlacement=true,syntheticScenes=true,liveClient=false,
             retrySource=resume=="-" ? null : resume,carried,executed=run.Select(q=>q.Id).Order().ToArray(),
-            loads,skipped=catalog.Length-selected.Count,scope,totals,placements,elapsedMs=timer.ElapsedMilliseconds,
+            loads,impact,mapEdits,terrainInputs=sources,sharedMapCatalog=reused!=null,skipped=catalog.Length-selected.Count,scope,totals,placements,elapsedMs=timer.ElapsedMilliseconds,
             requestedLinks=links.Count,pairDigests,pendingLinks,changes
         };
         WriteNew("delta.json",report);
-        Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="delta",loads,report.skipped,report.executed,carried,totals,report.addedMaps,
-            report.lostMaps,report.elapsedMs,placements,linked=pairs.Count,pendingLinks,ids=selected.Order().Take(40).ToArray()},Wire));
+        Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="delta",loads,selection,unverified,report.skipped,report.executed,carried,totals,report.addedMaps,
+            report.lostMaps,report.elapsedMs,report.sharedMapCatalog,placements,linked=pairs.Count,pendingLinks,ids=selected.Order().Take(40).ToArray()},Wire));
         if(results.Any(e=>e.Fault!=null) || requests is not ("-" or "auto") && pendingLinks.Length>0) return 1;
+        if(unmatchedMaps.Length>0 || unmatchedActions.Length>0 || needsScope || sources==null) return 1;
+        // Samples never promote a comparison baseline. All named operations must
+        // finish on a fresh role, including the duplicate reward refusal.
+        if(impact.Sample) return unverified.Length==0 && !changes.Any(d=>d.Before?.Paid==true && !d.Now.Paid) ? 0 : 1;
         // The next baseline carries forward comparison facts only. The current
         // stage gets credit exclusively for its own entries in delta.json.
         var facts=catalog.OrderBy(q=>q.Id).Select(q=>fresh.TryGetValue(q.Id,out var e)
             ? new SceneStatus(e.Id,hashes[e.Id],e.Blocker,e.StoppedAt,e.StoppedZone,e.Accepted,e.Paid)
             : old[q.Id]).ToArray();
         WriteNew("baseline.json",new Saved(1,stage,release,modules,profileHash,catalogHash,
-            Hash(File.ReadAllBytes(PathFor("delta.json"))),terrain,facts));
+            Hash(File.ReadAllBytes(PathFor("delta.json"))),terrain,facts,sources));
         return 0;
     }
 }
