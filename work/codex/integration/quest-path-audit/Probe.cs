@@ -74,8 +74,10 @@ foreach (var node in request["placements"]!.AsArray())
 {
     var p = node!.AsArray();
     int territory = (int)p[0]!, npc = (int)p[1]!, instance = (int)p[2]!;
+    var found = zones.Npcs.Find(territory, npc, instance);
     placements.Add(new { territory, npc, instance, map = Map(territory),
-        actor = zones.Npcs.Find(territory, npc, instance) != null });
+        actor = found != null, layer = found?.LayerClass, levelRow = found?.LevelRow,
+        position = found == null ? null : new[] {found.Position.X, found.Position.Y, found.Position.Z} });
 }
 
 // Server-only objective. A synthetic direct request must fail even at a valid

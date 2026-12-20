@@ -193,6 +193,54 @@ def replay(plans, docs, qid, step, choice=None):
                 patrolMask=m.active[qid].get('patrolMask', 0) if seq else 0)
 
 
+def npc_site(q, actor, get_table=table):
+    """Keep explicit rows. For an empty target try only other maps named by this quest."""
+    zone, base, level = actor.get('territoryId'), actor['enpcBaseId'], actor.get('levelRow')
+    if zone and level:
+        return zone, base, level
+    if zone or level or not base:
+        return None  # never override a partially declared address
+    qid = q['questId']
+    anchors = [q.get('issuer'), q.get('receiver')]
+    anchors.extend(n for step in q['steps'] for n in step.get('targetEnpc', []))
+    territories = {a['territoryId'] for a in anchors if a and a.get('territoryId')}
+    candidates = []
+    for area in sorted(territories):
+        t = get_table(area)
+        if t is None or t.territory != area:
+            return None
+        for npc in t.by_base.get(base, []):
+            instance = npc.get('instanceId')
+            spawn = npc.get('spawn') or {}
+            if (npc.get('enpcBaseId') != base or npc.get('layerClass') != 'quest'
+                    or spawn.get('policy') != 'quest-gated' or qid not in spawn.get('questIds', [])
+                    or not any(h.get('kind') == 'Quest' and h.get('questId') == qid for h in npc['handlers'])):
+                continue
+            if (type(instance) is not int or instance <= 0 or t.by_instance.get(instance) is not npc
+                    or sum(n.get('instanceId') == instance for n in t.npcs) != 1):
+                return None
+            candidates.append((area, base, instance))
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def compare_layout(site, npc, host):
+    # The front stores decimal coordinates, the rules host loads Vector3 (single precision).
+    zone, base, instance = site
+    if not host['map'] or not host['actor'] or host['layer'] != 'quest':
+        return False
+    level = npc.get('levelRow')
+    if isinstance(level, dict):
+        if (level.get('territory'), level.get('row')) != (zone, instance):
+            return False
+        level = level['row']
+    if not (level == host['levelRow'] and level in (None, instance)):
+        return False
+    a, b = npc['position'], host['position']
+    return (site == (host['territory'], host['npc'], host['instance']) and
+            base == npc['enpcBaseId'] and instance == npc['instanceId'] and
+            len(a) == len(b) == 3 and all(abs(x - y) <= 0.0001 for x, y in zip(a, b)))
+
+
 def requests(plans, added, docs):
     operations, placements, field_kills, emotes = [], set(), [], []
     for qid in sorted(added):
@@ -210,8 +258,8 @@ def requests(plans, added, docs):
     for q in plans.quests.values():
         for st in q['steps']:
             for actor in st.get('targetEnpc', []):
-                key = (actor.get('territoryId'), actor['enpcBaseId'], actor.get('levelRow'))
-                if all(key):
+                key = npc_site(q, actor)
+                if key:
                     placements.add(key)
     return dict(operations=operations, placements=sorted(placements), field=field_kills, emotes=emotes)
 
@@ -370,7 +418,7 @@ def patrol_projection(plans):
     return 'interact-eobj'
 
 
-def parties(qid, plans, docs, host, places, flags, declared):
+def parties(qid, plans, docs, host, places, flags, declared, recovered):
     q = plans.get(qid)
     if qid in getattr(plans, 'expansion_quests', ()):
         options = plans.expansion_quests.routes[qid]['optionalItems']
@@ -397,12 +445,13 @@ def parties(qid, plans, docs, host, places, flags, declared):
             continue
         m = mirror_for(plans, qid, host['selected'], seq)
         for a in actors:
-            zone, base, instance = a.get('territoryId'), a['enpcBaseId'], a.get('levelRow')
-            key = [qid, seq, zone, base, instance]
-            if not zone or not instance:
-                flags['noPlacement'].append(key)
+            site = npc_site(q, a)
+            if not site:
+                flags['noPlacement'].append([qid, seq, a.get('territoryId'), a['enpcBaseId'], a.get('levelRow')])
                 continue
-            p = places[(zone, base, instance)]
+            zone, base, instance = site
+            key = [qid, seq, *site]
+            p = places[site]
             if not p['map']:
                 flags['noMap'].append(key)
             if not p['actor']:
@@ -415,6 +464,9 @@ def parties(qid, plans, docs, host, places, flags, declared):
             if not npc or npc['enpcBaseId'] != base:
                 flags['noFrontActor'].append(key)
                 continue
+            if not a.get('levelRow'):
+                require(compare_layout(site, npc, p), ('layout mismatch', key))
+                recovered.append([*key, p['levelRow']])
             if npc not in t.visible(m, plans):
                 flags['visibility'].append(key)
             if not any(h.get('questId') == qid for h in npc['handlers']):
@@ -469,7 +521,7 @@ def profile(name):
             changes['fullLog'].append(qid)
         if q['level'] != row['level'] or q['requirements']['previous'] != row['previous']:
             flags['prerequisite'].append(qid)
-        checks['steps'] += parties(qid, plans, docs, row, places, flags, declared)
+        checks['steps'] += parties(qid, plans, docs, row, places, flags, declared, changes['layout'])
         if row['reachable']:
             checks['recursivePrerequisites'] += 1
         if row['options']:
@@ -485,6 +537,8 @@ def profile(name):
     opening = {z['zone'] for z in result['openingControl'] if z['registered']}
     require(opening == {181, 182, 183}, 'Opening controls did not register')
     require(all(row[2] in opening for row in flags.get('noMap', [])), 'Unknown destination')
+    require(Counter(row[0] for row in changes['layout']) == {66001: 5, 69417: 3, 69420: 2} and
+            sum(row[-1] is None for row in changes['layout']) == 5, 'review layout coverage')
     strict = ('options', 'prerequisite', 'order', 'targetIds', 'stepType', 'unknownRewardItems',
               'noFrontMap', 'noFrontActor', 'noDirectHandler', 'capabilities')
     errors = {k: flags[k][:3] for k in strict if flags.get(k)}
