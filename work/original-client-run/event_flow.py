@@ -4657,6 +4657,10 @@ class EventFlow:
                 step.notes.append('reward loot not sent: inventory_flow (lane-items) is not applied')
             else:
                 step.packets.extend(inv_flow.loot_packets_from(rw['loot']))
+        if 'mount' in rw:
+            batch = getattr(self.plans, 'msq_runtime', None)
+            if batch is not None and msg.get('questId') in batch:
+                step.packets.extend(batch.mount_packets(msg))
         if e or msg.get('cleared'):   # doc 6d order (REFERENCE Sapphire): 718 clear, 419, rewards, 820
             step.packets.append(pk('QuestTracker', ep.quest_tracker(msg.get('tracker') or self.mirror.tracker())))
 

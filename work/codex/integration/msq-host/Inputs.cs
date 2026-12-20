@@ -78,6 +78,8 @@ internal static partial class Probe
         string? Flag=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int SnipeScene=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int ConsumeItem=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         int[]? TradeItems=null)
     {
@@ -179,12 +181,18 @@ internal static partial class Probe
     {
         var sites=step.Sites;
         if(step.Op=="wait" && sites.Any(s=>s.Kind=="npc"))
-            return step is {Counter:null,Departure:null,Sites:[{Kind:"npc",Actor:>0,Instance:>0,
-                EventAction:53 or 72,Scenes:[>0,>0],Clips:[],Move:null,Flag:null} site]} &&
-                site.Fade==(site.EventAction==53) && site.Scenes[1]==site.Scenes[0]+1 &&
-                MsqWaitTicket.DurationSeconds(site.EventAction)==(site.EventAction==53 ? 2 : 5);
-        if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction==72 ||
-            MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
+        {
+            if(step.Departure!=null || sites.Any(site=>site is not {Kind:"npc",Actor:>0,Instance:>0,
+                EventAction:35 or 53 or 72,Scenes:[>0,>0],Clips:[],Move:null,Flag:null} ||
+                site.Scenes[1]!=site.Scenes[0]+1 ||
+                MsqWaitTicket.DurationSeconds(site.EventAction)!=(site.EventAction==53 ? 2 : 5))) return false;
+            if(step.Counter==null) return sites.Length==1 && sites[0].Fade==(sites[0].EventAction!=72);
+            if(step.Counter!="UI8AL" || sites.Any(t=>t.Fade || t.EventAction==53 ||
+                t.EventAction!=sites[0].EventAction) || sites.SelectMany(t=>t.Scenes).Distinct().Count()!=2*sites.Length)
+                return false;
+        }
+        else if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction is 35 or 53 or 72 ||
+                MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
         if(step.Op=="mixed" && (step.Counter!="UI8AH" || sites.Length<3 ||
             !sites.Any(s=>s.Kind=="npc") || !sites.Any(s=>s.Kind=="eobj") ||
             sites.Any(s=>s.Actor<=0 || s.Instance<=0 || s.Flag==null ||

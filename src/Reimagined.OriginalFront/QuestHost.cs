@@ -3205,11 +3205,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         if (o.Reward is { } r)
         {
             var drops = r.Items.Select(i => new { item = i.ItemId, qty = i.Count }).ToArray();
-            reward = new
-            {
-                exp = r.Exp, gil = r.Gil, items = drops,
-                loot = new { type = "inv-loot", source = "quest", bnpcName = 0, accepted = true, reason = (string?)null, drops, changed = r.Changed.Select(Slot).ToArray(), itemLevel = 0, gil = r.GilAfter }
-            };
+            var loot = new { type = "inv-loot", source = "quest", bnpcName = 0, accepted = true, reason = (string?)null, drops, changed = r.Changed.Select(Slot).ToArray(), itemLevel = 0, gil = r.GilAfter };
+            reward = r.Mount is {} grant
+                ? (object)new { exp = r.Exp, gil = r.Gil, items = drops, loot, mount = new { row = grant.Row, order = grant.Order } }
+                : new { exp = r.Exp, gil = r.Gil, items = drops, loot };
         }
         if (o.TradeDone is { } done)     // E27-handover (OF_QUEST_TRADE_MULTI=1 only); otherwise the answer below is unchanged, without the key
             return new

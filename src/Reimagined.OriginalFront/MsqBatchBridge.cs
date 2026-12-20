@@ -94,7 +94,7 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice") &&
                 !(action == "wait" && p.Key is "eventAction" or "waitNonce") &&
                 !(action is "deliver" or "complete" && p.Key is "eventItem" or "tradeResult") &&
-                !(action == "interact" && p.Key == "snipeDone") &&
+                !(action is "interact" or "talk" && p.Key == "snipeDone") &&
                 !(action == "arrival" && p.Key == "arrival")))
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");

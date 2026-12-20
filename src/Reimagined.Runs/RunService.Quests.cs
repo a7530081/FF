@@ -1153,6 +1153,7 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (q.HwJobRoute && (choice!=-1 || !HwProof(operation,career,q,255,npc,out _)))
             return Refuse("complete",questId,"hw-report-proof-required");
+        TravelMount? earnedMount = null;
         if (q.BatchRoute || batch != null)
         {
             if (batch == null || !q.BatchRoute || !ReferenceEquals(q,batch.Definition) ||
@@ -1164,6 +1165,11 @@ public sealed partial class RunService
                 (!log.Active.TryGetValue(questId,out var proof) || !ValidWild(proof,wanted,true)))
                 return Refuse("complete",questId,"batch-field-receipt-required");
             if (BatchCurrentUnavailable(questId)) return Refuse("complete",questId,"batch-reward-table-missing");
+            // HeaVna706 MOUNT0. Do not mark the quest paid if its mount cannot be projected.
+            if (questId == 67204 && (travelCatalog == null ||
+                !travelCatalog.Mounts.TryGetValue(50, out earnedMount) ||
+                earnedMount is not { Id:50, Eligible:true, Order:35, CanFly:true }))
+                return Refuse("complete",questId,"batch-mount-unavailable");
             int options = q.Rewards.OptionalItems.Count;
             if (options == 0 ? choice != -1 : choice < 0 || choice >= options)
                 return Refuse("complete",questId,"bad-reward-choice");
@@ -1269,6 +1275,8 @@ public sealed partial class RunService
         }
         if (!paid) EarnQuestAchievements(career, questId);
         var reward = new QuestRewardOutcome(exp, paid ? 0 : q.Rewards.Gil, granted, changed.Values.ToList(), career.Gil, notes);
+        if (!paid && earnedMount != null && TravelOf(career).Mounts.Add(earnedMount.Id))
+            reward = reward with { Mount = new(earnedMount.Id, earnedMount.Order) };
         return new QuestOutcome("complete", questId, true, null, null, true, true, reward, [], slot);
     });
 

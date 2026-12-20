@@ -135,8 +135,40 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(batch.unbound_content(self.load(66897), stages), "unbound-duty")
         self.assertEqual(batch.unbound_content(self.load(66992), stages), "unbound-battle")
 
+    def test_reviewed_sequences_reject_changed_inputs(self):
+        sites, middle, _ = self.adapters
+        cases = {65965:(1, [6,7]), 67204:(-1, [2,3]), 68828:(2, [4,5,6]), 69156:(2, [5,6]),
+                 69600:(2, [12]), 70446:(-1, [3,4])}
+        for q, (ix, scenes) in cases.items():
+            with self.subTest(q=q):
+                ctx = self.load(q)
+                original = [sites.make_offer(ctx), *middle.make_steps(ctx), sites.make_report(ctx)]
+                if q == 67204:
+                    original[-1] = batch.blocked(255, "final-objective")
+                prior = deepcopy(original)
+                route = middle.msq_scene_routes.bind(ctx, original)
+                self.assertEqual(original, prior)
+                self.assertEqual(route[ix]["sites"][0]["scenes"], scenes)
+                self.assertEqual(batch.compile_row(ctx, self.adapters)["steps"], route)
+                self.assertFalse(batch.unbound_content(ctx, route))
+                if q == 67204:
+                    self.assertEqual(route[ix]["sites"][0]["kind"], "eobj")
+                    self.assertEqual(route[ix]["sites"][0]["clips"], [3])
+                    self.assertNotIn("move", route[ix]["sites"][0])
+                if q == 68828:
+                    self.assertEqual(route[ix]["sites"][0]["consumeItem"], 2002543)
+                if q == 69156:
+                    self.assertEqual([s["sites"][0]["eventAction"] for s in route[1:3]], [50,35])
+                invalid = deepcopy(original)
+                invalid[0]["sites"][0]["instance"] += 1
+                self.assertIsNone(middle.msq_scene_routes.bind(ctx, invalid))
+                raw = deepcopy(ctx["raw"])
+                sc = next(s for s in raw["scenes"] if s["scene"] == scenes[-1])
+                sc["steps"].pop()
+                self.assertIsNone(middle.msq_scene_routes.bind(dict(ctx, raw=raw), original))
+
     def test_non_report_and_incomplete_reward(self):
-        for q in (67151, 67156, 67158, 67189, 67196, 67202, 67204, 67529, 67695):
+        for q in (67151, 67156, 67158, 67189, 67196, 67202, 67529, 67695):
             ctx = self.load(q)
             self.assertNotEqual(ctx["definition"]["steps"][-1]["type"], "report")
             self.assertEqual(batch.compile_row(ctx, self.adapters)["steps"][-1]["op"], "blocked")
@@ -199,8 +231,10 @@ class ManifestTests(unittest.TestCase):
                 self.assertFalse(any(s["block"] for s in r["steps"]), q)
                 self.assertEqual([site["move"]["pop"] for s in r["steps"]
                                   for site in s["sites"] if "move" in site], [landings[q]])
-            if q == 69600:
-                self.assertTrue(any(s["block"] for s in r["steps"]), q)
+            if q in (69600, 70446):
+                self.assertFalse(any(s["block"] for s in r["steps"]), q)
+                expected = {69600:8777044, 70446:10306541}
+                self.assertEqual([t["move"]["pop"] for s in r["steps"] for t in s["sites"] if "move" in t], [expected[q]])
             if q == 70134:
                 self.assertEqual([s["sites"][0]["move"]["pop"] for s in r["steps"][-2:]], [9441908, 9332328])
             if q in (69158, 70446) and not any(s["block"] for s in r["steps"]):

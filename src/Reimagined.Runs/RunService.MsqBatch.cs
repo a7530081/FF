@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        2 or 11 or 21 or 31 or 53 => 2, 12 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
+        1 or 2 or 11 or 21 or 31 or 53 => 2, 3 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
@@ -93,7 +93,8 @@ public sealed partial class RunService
         var entry = prepared ?? QuestRules.View(id,p);
         if (p.BatchVersion == 1 && MsqBatchCatalog.Enabled &&
             questRules?.Catalog.Find(id) is { BatchRoute:true } def &&
-            (def.Step(p.Seq)?.Type == "deliver" || def.BatchItemFrom > 0 && p.Seq >= def.BatchItemFrom))
+            (def.Step(p.Seq)?.Type == "deliver" || def.BatchItemFrom > 0 && p.Seq >= def.BatchItemFrom ||
+                def.BatchCarryUntil > 0 && p.Seq > 0 && p.Seq <= def.BatchCarryUntil))
         {
             int held = def.Step(p.Seq) is { Type:"deliver", Qty:>1 } stage
                 ? Math.Clamp(stage.Qty - (p.Credited?.Count ?? 0), 0, stage.Qty) : 1;
@@ -232,6 +233,13 @@ public sealed partial class RunService
                 return result.Ok
                     ? new QuestOutcome(action,id,true,null,JournalView(id,current,result.Entry),false,false,null,[],current.Slot)
                     : Refuse(action,id,result.Reason!);
+            }
+            if (id==65965)
+            {
+                if (seq!=1 || action!="interact" || site is not {Kind:"eobj",Actor:2005045,Instance:5580959,
+                    Territory:156,Scenes:[6,7],Clips:[7],Fade:true,Move:null} || current.OathWitnessed)
+                    return Refuse(action,id,"invalid-oath-scene");
+                current.OathWitnessed=true;
             }
             var previous = site.Move != null ? MsqStepCheckpoint.Snapshot(current) : null;
             QuestRules.Advance(def,current);

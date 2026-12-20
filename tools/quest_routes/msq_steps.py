@@ -41,6 +41,9 @@ import msq_stage_landing
 import msq_arrival_followups
 import msq_followup_objects
 import msq_wild
+import msq_rescue_wait
+import msq_sight
+import msq_scene_routes
 
 
 def recover_single(ctx, stages):

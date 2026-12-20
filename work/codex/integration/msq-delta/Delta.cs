@@ -96,6 +96,18 @@ internal static partial class Probe
         finally { Environment.SetEnvironmentVariable(variable,old); }
     }
 
+    // Inspect only a registered destination. Do not enter the quest, synthesize a clear or move the player.
+    static int LandingTerrain(string stage, Row[] catalog, string id)
+    {
+        var row=catalog.Single(q=>q.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)==id);
+        var step=row.Steps.Single(t=>t.Sites.Any(s=>s.Move!=null));
+        var site=step.Sites.Single();
+        var dest=site.Move!;
+        var location=site with {Territory=dest.Territory,Instance=dest.Pop,Actor=0,Kind="pop",Position=dest.Position};
+        var projected=row with {Steps=[step with {Sites=[location]}]};
+        return Terrain(stage,[projected],projected);
+    }
+
     public static int DeltaMain(string[] args)
     {
         try
@@ -114,6 +126,7 @@ internal static partial class Probe
                 {
                     "senses"=>Senses(stage,catalog),
                     "fieldactions"=>FieldActions(stage),
+                    "landing"=>LandingTerrain(stage,catalog,args[3]),
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
                     "rubydive"=>RubyDive(stage,catalog),

@@ -199,7 +199,7 @@ internal static partial class Probe
             }
             var projected=quests.Find(q.Id)?.Step(s.Seq);
             Require(projected!=null && (site.Kind=="npc"
-                ? site.EventAction is 53 or 72 && projected.TargetNpcs.SequenceEqual([site.Actor]) &&
+                ? site.EventAction is 35 or 53 or 72 && projected.TargetNpcs.Contains(site.Actor) &&
                     projected.TargetEobjPlacements.Count==0
                 : site.Kind=="eobj" && projected.TargetEobjPlacements.Contains((site.Actor,site.Instance))),
                 "bad wait fixture");
@@ -444,6 +444,18 @@ internal static partial class Probe
                 Require(Count(current)-Count(old)==drops.Where(p=>p.Id==item && p.Hq==hq).Sum(p=>p.Count),
                     "incorrect inventory "+item);
             }
+            if (id == 67204)
+            {
+                var currents = runs.ReadFlightProgress(Bridge.Owner, Id, 402);
+                var setup = runs.TravelSync(Operation());
+                Require(old.ClientTravel?.Mounts.Contains(50)!=true && current.ClientTravel?.Mounts.Contains(50)==true &&
+                    (int?)reward["mount"]?["row"]==50 && (int?)reward["mount"]?["order"]==35 &&
+                    setup.Mounts.Count(v=>v==50)==1 && setup.MountOrders.Count(v=>v==35)==1 &&
+                    currents is { VerifiedMainQuests:1, EvidenceComplete:false } &&
+                    currents.VerifiedQuestIds.SequenceEqual([id]) && !ev.Travel.Any(),
+                    "missing mount/current, premature flight or unsupported airborne exit");
+            }
+            else Require(reward["mount"]==null,"unexpected mount");
             if (id == 68069)
             {
                 var currents = runs.ReadFlightProgress(Bridge.Owner, Id, 612);
@@ -609,7 +621,10 @@ internal static partial class Probe
                     Require(stage!=null && stage.Qty==group.Sites.Length &&
                         stage.TodoCounter==(group.Counter=="" ? null : group.Counter) &&
                         (group.Op!="wait" || stage.Type=="wait-at-location" &&
-                            stage.TargetEobjPlacements.SetEquals(group.Sites.Select(t=>(t.Actor,t.Instance)))) &&
+                            stage.TargetNpcs.Order().SequenceEqual(group.Sites.Where(t=>t.Kind=="npc")
+                                .Select(t=>t.Actor).Order()) &&
+                            stage.TargetEobjPlacements.SetEquals(group.Sites.Where(t=>t.Kind=="eobj")
+                                .Select(t=>(t.Actor,t.Instance)))) &&
                         (group.Op!="mixed" || stage.TargetNpcs.Order().SequenceEqual(
                             group.Sites.Where(t=>t.Kind=="npc").Select(t=>t.Actor).Order()) &&
                             stage.TargetEobjPlacements.SetEquals(group.Sites.Where(t=>t.Kind=="eobj")
@@ -621,6 +636,7 @@ internal static partial class Probe
                 }
                 ev.Registered=true;
                 var heldFrom=CheckRoute(q);
+                var spending=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.ConsumeItem>0));
                 q=Visits(q);
                 ev.OfferMapServed=q.Steps[0].Sites.SingleOrDefault() is {} offer && world.Map(offer.Territory)!=null;
 
@@ -696,8 +712,11 @@ internal static partial class Probe
                         Deny(q,s,ev,"wrong-aim",m=>m["snipeDone"]=site.SnipeScene+1);
                         if(site.Move==null)
                         {
-                            Require(s.Op=="interact" && site is {Kind:"eobj",Fade:true,Clips:[],Scenes.Length:3} &&
-                                site.Scenes[1]==site.SnipeScene,"bad aim sequence");
+                        Require((s.Op=="interact" && site.Kind=="eobj" ||
+                            s.Op=="talk" && site.Kind=="npc" && site.ConsumeItem>0) &&
+                            site is {Fade:true,Clips:[],Scenes.Length:3} && site.Scenes[1]==site.SnipeScene,"bad aim sequence");
+                        if(site.ConsumeItem>0)
+                            Deny(q,s,ev,"forged-holding",m=>m["consumeItem"]=site.ConsumeItem);
                             Deny(q,s,ev,"wrong-contact-scene",m=>m["scenes"]=new JsonArray(site.Scenes[0],site.Scenes[^1]));
                         }
                     }
@@ -778,6 +797,10 @@ internal static partial class Probe
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
                     if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
                         VerifyHandover(q.Id,result,old,fresh,q.Steps.Skip(i+1).Count(t=>t.Op=="deliver"));
+                    if(spending!=null && next is int activeSeq)
+                        VerifyHandover(q.Id,result,old,fresh,activeSeq<=spending.Seq ? 1 : 0);
+                    if(q.Id==65965 && next==255)
+                        Require(fresh.ClientQuests!.Active[q.Id].OathWitnessed,"missing event-object receipt");
                     if(heldFrom>0)
                     {
                         if(next is int seq) VerifyHandover(q.Id,result,old,fresh,seq>=heldFrom?1:0);

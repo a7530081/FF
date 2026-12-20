@@ -86,6 +86,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     internal bool CompiledRoute { get; init; }
     internal bool BatchRoute { get; init; }
     internal int BatchItemFrom { get; init; }
+    internal int BatchCarryUntil { get; init; }
     internal bool HwJobRoute { get; init; }
     // The legacy replay is separate from the opt-in field route and its duty registration.
     internal bool OfflineLeviathan { get; init; }
@@ -745,7 +746,12 @@ public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int Acc
 }
 /// <summary>E25-D: one uncredited event enemy of the current step (JSON-safe view for the front).</summary>
 public sealed record QuestEventEnemyView(int LevelRow, int BNpcNameId, string Name);
-public sealed record QuestRewardOutcome(long Exp, long Gil, List<QuestRewardItemDef> Items, List<SlotChange> Changed, long GilAfter, List<string> Notes);
+public sealed record QuestMountGrant(int Row, int Order);
+public sealed record QuestRewardOutcome(long Exp, long Gil, List<QuestRewardItemDef> Items, List<SlotChange> Changed, long GilAfter, List<string> Notes)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public QuestMountGrant? Mount { get; init; }
+}
 public sealed record QuestOutcome(string Op, int QuestId, bool Accepted, string? Reason, QuestEntry? Entry, bool Cleared, bool CompleteFlag,
     QuestRewardOutcome? Reward, List<QuestEntry> Updated, int Slot = -1)
 {
@@ -3401,6 +3407,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             if (!q.BatchRoute || p.BatchVersion != 1 || !MsqBatchCatalog.Enabled ||
                 p.Seq != 255 || npc != q.ReceiverNpc || q.Step(255) is not { Type:"report" } ||
                 log.Completed.Contains(q.Id)) return "batch-report-required";
+            if (q.Id==65965 && !p.OathWitnessed) return "oath-report-required";
             return MsqBatchEligibility.ReportBlock(q.Id, log);
         }
         if (q.Id==66897 && (!q.OfflineLeviathan || p.LeviathanRoute) &&

@@ -27,6 +27,9 @@ def plans_for_test():
 def stage_entry(plans, q, seq):
     entry = dict(quest=q, seq=seq, slot=1, vars=[0]*6)
     stage = plans.msq_runtime.stages[q, seq]
+    if seq == 255 and 'objectives' in stage:
+        counts = {t['reportCounter']: t['quantity'] for t in stage['objectives'] if t['item']}
+        entry.update(counters=counts, vars=list(ev.quest_vars(counts)))
     if stage.get('batchItem') or any('eventItem' in v for v in stage['sites']):
         held = len(stage['sites']) if stage['op'] == 'deliver' else 1
         entry.update(counters={'UI8BH': held}, vars=[0, held << 4, 0, 0, 0, 0])
@@ -201,7 +204,53 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1072, interact=64, complete=611, wait=31, arrival=24, deliver=13))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1074, interact=64, complete=617, wait=45, arrival=24, deliver=13))
+
+    def test_rescue_purchase_and_event_object_reports(self):
+        ids = {65965, 67204, 68074, 68821, 68828, 68851, 69143, 69156, 69600, 70446}
+        self.assertEqual(self._replay(only=ids), Counter(accept=10, talk=11, interact=2, complete=10, wait=13))
+        self.assertEqual([rt.WAIT_SECONDS[k] for k in (1, 3, 35, 72)], [2, 5, 5, 5])
+        for q, seq in ((68074, 2), (69143, 1)):
+            stage = self.batch.stages[q, seq]
+            first, second, third = stage['sites']
+            for patch in (dict(fade=True), dict(scenes=first['scenes']), dict(eventAction=53)):
+                with self.assertRaises(ValueError):
+                    rt._validate_stage(q, dict(stage, sites=[first, dict(second, **patch), third]))
+        f, target = self.start(68828, 2)
+        self.assertEqual(f.mirror.active[68828].get('batchHeld'), 1)
+        click(f, 68828, target)
+        self.assertFalse(f.on_scene_return(68828, 4, 0, [0,0]).rules)
+        self.assertEqual(f.on_scene_return(68828, 5, 0x32, [0,0]).finished, [68828])
+        self.assertFalse(f.on_scene_return(68828, 6, 0, [0,0]).rules)
+        self.assertEqual(f.mirror.active[68828].get('batchHeld'), 1)
+        req = self.play(f, 68828, target, 'talk')
+        self.assertEqual(req['snipeDone'], 5)
+        self.assertTrue(set(req).isdisjoint(('eventItem', 'consumeItem', 'tradeResult')))
+        f.on_rules(answered(f, req))
+        self.assertEqual(f.mirror.active[68828]['seq'], 255)
+        self.assertFalse(f.mirror.active[68828].get('batchHeld'))
+        self.assertNotIn('move', self.batch.routes[67204]['steps'][-1]['sites'][0])
+
+    def test_mount_only_on_validated_settlement(self):
+        from travel_flow import mount_unlock_steps
+        unlock, = mount_unlock_steps(35, 50)
+        packet = (unlock.name, unlock.opcode, unlock.payload)
+        for enabled in ('0', '1'):
+            with mock.patch.dict(os.environ, OF_MOUNT_LIST=enabled):
+                f, site = self.start(67204, 255)
+                req = self.play(f, 67204, site, 'complete')
+                msg = answered(f, req)
+                for value in (None, dict(row=50.0, order=35), dict(row=35, order=50)):
+                    msg['reward']['mount'] = value
+                    invalid = f.on_rules(msg)
+                    self.assertTrue(invalid.ignored_reply)
+                    self.assertNotIn(packet, invalid.packets)
+                    self.assertNotIn(67204, f.mirror.completed)
+                msg['reward']['mount'] = dict(row=50, order=35)
+                valid = f.on_rules(msg)
+                self.assertIn(67204, f.mirror.completed)
+                self.assertEqual(valid.packets.count(packet), int(enabled))
+                self.assertNotIn(packet, f.on_rules(msg).packets)
 
     def test_mixed_wait_and_arrival_followups(self):
         ids = {67877, 68016, 68838, 68859, 69905, 69925}
@@ -858,7 +907,7 @@ class MsqBatchTests(unittest.TestCase):
         for (q, seq), st in self.batch.stages.items():
             if only is not None and q not in only:
                 continue
-            if st['op'] == 'kill':
+            if st['op'] in ('kill', 'wild'):
                 # Field combat, including object activation, has separate tests.
                 continue
             if st['op'] == 'blocked':
@@ -901,6 +950,8 @@ class MsqBatchTests(unittest.TestCase):
             expected.update(ctx=ctx+1, eventAction=site['eventAction'], waitNonce='a'*32)
         if 'eventItem' in site:
             expected.update(eventItem=site['eventItem'], tradeResult=1)
+        if 'tradeItems' in site:
+            expected.update(eventItem=site['tradeItems'][0], tradeResult=1)
         if op == 'complete':
             expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
         if site['clips']:
