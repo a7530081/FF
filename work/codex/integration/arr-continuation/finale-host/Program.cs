@@ -81,6 +81,129 @@ CastrumChecks.Check();
     File.WriteAllText(westPath,westDoc.ToJsonString());
     var uniformTrial=QuestCatalog.LoadTrial(westPath,original);
     Need(plain.Find(70057)==null && uniformTrial.Find(70057)?.IsTrial==true,"west isolated");
+    CheckArchonBinding();
+void CheckArchonBinding()
+{
+    const int quest=70057;
+    var bindings=QuestBattlePrompt.Discover(original)!;
+    Need(!QuestBattlePrompt.ArchonTrial && !QuestBattlePrompt.BattleTable.Load(bindings).ByQuest.ContainsKey(quest),
+        "5060 defaults off");
+    var flags=new Dictionary<string,string?> {["OF_QB5060"]="1",["OF_QUEST_TRIAL"]="70057"};
+    var saved=flags.ToDictionary(x=>x.Key,x=>Environment.GetEnvironmentVariable(x.Key));
+    try
+    {
+        foreach(var (key,value) in flags) Environment.SetEnvironmentVariable(key,value);
+        var trial=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/trial/70057.json")))!;
+        var isolated=Path.Combine(sandbox,"reviewed-archon.json");
+        File.WriteAllText(isolated,new JsonObject{["quests"]=new JsonArray(trial)}.ToJsonString());
+        var reviewed=QuestCatalog.LoadTrial(isolated,original);
+        var q=reviewed.Find(quest)!;
+        Need(reviewed.ServedFor(q,"quest-battle") && reviewed.ServedFor(q,"eobj-interact") &&
+            QuestBattleInstanceDef.Load(bindings).TryGetValue(quest,out var def) &&
+            def is {QuestBattleId:5060,PromptSeq:3,PromptScene:7,RequestKind:11,AllBound:true,Cfc:865,
+                HostTerritoryId:140,TerritoryTypeId:1049,Enemies.Count:6},"5060 reviewed route");
+        using var probe=new RunService(skills,Path.Combine(sandbox,"reviewed-archon-state.json"),saveMode:SaveMode.Deferred);
+        probe.AttachQuests(reviewed);
+        Need(probe.ArchonReady && !reviewed.ServedFor(q with {Level=48},"quest-battle"),"5060 strict shape");
+        CheckArchonReceiver(probe);
+        foreach(var (key,value) in new[]{("OF_QB5060","0"),("OF_QUEST_TRIAL","70058"),("OF_QUEST_VARS","0"),
+            ("OF_QUEST_BATTLE","aid-win"),("OF_QB_PROMPT","0"),("OF_DUTY","0"),("OF_DUTY_COMBAT","0"),
+            ("OF_QUEST_EOBJ","0"),("OF_QUEST_EOBJ_SPAWN","0"),("OF_SCENES_NEW","0"),("OF_QB_BIND","strict"),
+            ("OF_QB_WIRE","NoEnemies"),("OF_QB_WIRE","seq=early"),("OF_QB_WIRE","names=candidate"),
+            ("OF_QB_PROMPT_WIRE","check=none"),("OF_QB_PROMPT_WIRE","yes=ct823")})
+        {
+            var old=Environment.GetEnvironmentVariable(key);
+            try
+            {
+                Environment.SetEnvironmentVariable(key,value);
+                Need(!probe.ArchonReady && !reviewed.Battles.Served(quest),"5060 refused "+key+"="+value);
+            }
+            finally { Environment.SetEnvironmentVariable(key,old); }
+        }
+        var path=Path.Combine(sandbox,"instance-bindings.json");
+        var binding=Path.Combine(sandbox,"instance-qb5060.json");
+        void Absent(string why)=>Need(!QuestBattlePrompt.BattleTable.Load(path).ByQuest.ContainsKey(quest) &&
+            !QuestBattleInstanceDef.Load(path).ContainsKey(quest),"5060 "+why);
+        File.WriteAllText(path,"{\"battles\":[]}");
+        Absent("missing sidecar");
+        var content=File.ReadAllText(Path.Combine(Path.GetDirectoryName(bindings)!,"instance-qb5060.json"));
+        File.WriteAllText(binding,content+" ");
+        Absent("sidecar differs");
+        File.WriteAllText(binding,content.ReplaceLineEndings("\r\n"));
+        Need(QuestBattlePrompt.BattleTable.Load(path).Served(quest),"5060 CRLF copy");
+        File.WriteAllText(path,"{\"battles\":[{\"questId\":70057,\"questBattleId\":59}]}");
+        Absent("conflicting generic quest");
+        File.WriteAllText(path,"{\"battles\":[{\"questId\":70058,\"questBattleId\":5060}]}");
+        Absent("conflicting generic content");
+    }
+    finally { foreach(var (key,value) in saved) Environment.SetEnvironmentVariable(key,value); }
+}
+// The actual QuestHost.Handle drives each interaction. Only the world callback is
+// a probe: it returns a refusal and never starts a field or reports victory.
+void CheckArchonReceiver(RunService service)
+{
+    const int id=70057;
+    service.AttachItems(items,starter);
+    service.CreateCharacter(Op(),"PGL");
+    RouteLevel(service,"PGL",49);
+    service.QuestGrant(Op(),[66058,66238]);
+    int zone=212, checks=0, enters=0;
+    System.Numerics.Vector3? feet=null;
+    var receiver=new QuestHost(service,_=>Op(),_=>{}) {CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    receiver.StationBattleCheck=(q,b,n,e,r)=>
+    {
+        Need((q,b,n,e,r)==(id,5060,0,2002252,4301817),"5060 routed marker check");
+        checks++;
+        return new QuestOutcome("battle-check",q,true,null,null,false,false,null,[]);
+    };
+    receiver.StationBattleEnter=(q,b,n,e,r,i)=>
+    {
+        Need((q,b,n,e,r,i)==(id,5060,0,2002252,4301817,0),"5060 routed marker enter");
+        enters++;
+        return new QuestOutcome("battle-enter",q,false,"synthetic-world-not-started",null,false,false,null,[]);
+    };
+    bool Submit(string action,int seq,int scene,int npc,int row,int? choice=null,int kind=11,int? result=1,bool cancelled=false)
+    {
+        bool battle=action is "battle-enter" or "battle-check";
+        var reply=receiver.Handle(new JsonObject{["type"]="quest-op",["op"]=action,["questId"]=id,
+            ["seq"]=seq,["scene"]=scene,["npc"]=npc,["instance"]=row,["choice"]=choice,["cancelled"]=cancelled,
+            ["kind"]=battle?kind:0,["questBattleId"]=battle?5060:0,["eobj"]=battle?2002252:0,["result"]=result});
+        return (bool?)JsonSerializer.SerializeToNode(reply)!["accepted"]==true;
+    }
+    bool Offer()=>Submit("accept",0,1,1006690,4259225);
+    Need(!Offer(),"5060 no server position");
+    feet=new(39.292f,1.205f,.809f);
+    Need(!Submit("accept",0,0,1006690,4259225) && !Submit("accept",0,1,1006690,4259225,cancelled:true) &&
+        Offer() && !Offer(),"5060 offer confirmation exactly once");
+    feet=new(-467.254f,22.997f,-475.189f);
+    Need(!Submit("talk",1,2,1006578,4265821),"5060 briefing in wrong zone");
+    zone=140;
+    Need(Submit("talk",1,2,1006578,4265821) && !Submit("talk",2,3,1006633,4265831),"5060 field briefing and distant actor");
+    feet=new(-396.75f,27.874f,-739.284f);
+    Need(Submit("talk",2,3,1006633,4265831) && !Submit("battle-check",3,7,0,4301817),"5060 approach and distant marker");
+    feet=new(-662.24f,62.3475f,-805.4759f);
+    Need(!Submit("battle-enter",3,7,0,4301817,result:null) && !Submit("battle-enter",3,7,0,4301817,result:0) &&
+        !Submit("battle-check",3,7,0,4301817,kind:10) && !Submit("battle-check",3,6,0,4301817) &&
+        !Submit("battle-check",3,7,0,4301818) && !Submit("battle-check",2,7,0,4301817) &&
+        checks==0 && enters==0,"5060 invalid prompt never delegated");
+    Need(Submit("battle-check",3,7,0,4301817,result:null) && !Submit("battle-enter",3,7,0,4301817) &&
+        checks==1 && enters==1 && service.ArchonEntryReady(Op()),"5060 only a checked request reaches the callback");
+    Need(!Submit("room-arrival",4,11,0,0) && !Submit("battle-result",3,7,0,4301817),"5060 no self-award");
+    CollectWest(service);
+    zone=1049;
+    Need(!Submit("room-arrival",4,11,0,0),"5060 no report in arena");
+    zone=140;
+    Need(!Submit("room-arrival",4,7,0,0) && Submit("room-arrival",4,11,0,0,result:null) &&
+        !Submit("room-arrival",4,11,0,0),"5060 return exactly once");
+    Need(!Submit("complete",255,12,1006578,4265821,3),"5060 remote reward refused");
+    feet=new(-467.254f,22.997f,-475.189f);
+    var before=service.GetInventorySnapshot(Op());
+    Need(!Submit("complete",255,12,1006578,4265821) && !Submit("complete",255,12,1006578,4265821,4) &&
+        Submit("complete",255,12,1006578,4265821,5826) && !Submit("complete",255,12,1006578,4265821,3),
+        "5060 reward choice and duplicate refusal");
+    CheckSavedReward(service,uniformTrial,id,before,3);
+    Console.WriteLine("PASS 70057 QuestHost interactions, synthetic battle and report");
+}
 void CheckSavedReward(RunService service,QuestCatalog catalog,int quest,InventorySnapshot before,int choice=-1)
 {
     var rewards=catalog.Find(quest)!.Rewards;
@@ -203,7 +326,7 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
         Active(west).Seq==2,"west no complete trace at seq2");
     Yes(s.QuestTalk(Op(),west,adalbert),"west approach");
     No(s.QuestInteract(Op(),west,2002252,4301817),"west no click victory");
-    No(s.QuestRoomArrival(Op(),west,140),"west premature landing");
+    No(s.QuestRoomArrival(Op(),west,140,4,11),"west premature landing");
     No(s.QuestBattleResult(Op(),west,865,true),"west CFC is not content");
     string westAttempt=job+"-"+order;
     // Load the actual instance table even though the quest row above is only a fixture.
@@ -267,9 +390,12 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     Need(Active(west).Seq==4,"west replay did not advance landing");
     Console.WriteLine($"PASS IC5060 receipt {westAttempt} persisted replay and conflict");
     No(s.QuestComplete(Op(),west,liaison,-1),"west return required");
-    No(s.QuestRoomArrival(Op(),west,1049),"west still in arena");
-    Yes(s.QuestRoomArrival(Op(),west,140),"west return");
-    No(s.QuestRoomArrival(Op(),west,140),"west duplicate return");
+    No(s.QuestRoomArrival(Op(),west,1049,4,11),"west still in arena");
+    No(s.QuestRoomArrival(Op(),west,140),"west missing return scene");
+    No(s.QuestRoomArrival(Op(),west,140,3,11),"west stale sequence");
+    No(s.QuestRoomArrival(Op(),west,140,4,7),"west wrong scene");
+    Yes(s.QuestRoomArrival(Op(),west,140,4,11),"west return");
+    No(s.QuestRoomArrival(Op(),west,140,4,11),"west duplicate return");
     No(s.QuestComplete(Op(),west,adalbert,-1),"west wrong recipient");
     No(s.QuestComplete(Op(),west,liaison,-1),"west needs reward choice");
     No(s.QuestComplete(Op(),west,liaison,4),"west reward out of bounds");
@@ -280,7 +406,24 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     const int road=66573,morale=69408,contact=1006638,leader=1006647,reporter=1006646;
     s=resume();
     No(s.QuestAccept(Op(),morale,contact),"road still pending");
-    Yes(s.QuestAccept(Op(),road,liaison),"road offer");
+    int roadZone=140;
+    System.Numerics.Vector3 roadFeet=new(-467.254f,22.997f,-475.189f);
+    var roadHost=new QuestHost(s,_=>Op(),_=>{}){CurrentTerritory=()=>roadZone,FieldPosition=()=>roadFeet};
+    bool Road(string action,int seq,int scene,int npc,int instance)
+    {
+        var reply=roadHost.Handle(new JsonObject{["type"]="quest-op",["op"]=action,["questId"]=road,["seq"]=seq,
+            ["scene"]=scene,["npc"]=npc,["instance"]=instance,["result"]=1,["choice"]=-1});
+        return (bool?)JsonSerializer.SerializeToNode(reply)!["accepted"]==true;
+    }
+    Need(Road("accept",0,0,liaison,4265821),"road offer at the Western Thanalan liaison");
+    var beforeRoad=s.GetInventorySnapshot(Op());
+    bool RefusedRoad(int scene=2,int instance=4268906)=>!Road("complete",255,scene,contact,instance) &&
+        Active(road).Seq==255 && s.GetInventorySnapshot(Op()).Gil==beforeRoad.Gil;
+    Need(RefusedRoad(),"road no remote report");
+    roadZone=147;
+    Need(RefusedRoad(),"road no distant report");
+    roadFeet=new(38.009f,4.054f,420.279f);
+    Need(RefusedRoad(3) && RefusedRoad(instance:4268907),"road exact scene and placement");
     No(s.QuestComplete(Op(),road,liaison,-1),"road wrong contact");
     s=CheckedReport(s,trial,road,contact,-1,"road to northern Thanalan",resume);
     Yes(s.QuestAccept(Op(),morale,contact),"morale offer");
@@ -293,7 +436,20 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
         int soldier=1006648+"agm".IndexOf(letter);
         No(s.QuestTalk(Op(),morale,soldier),"talk cannot encourage");
         No(s.QuestEmote(Op(),morale,soldier,59),"salute cannot encourage");
-        Yes(s.QuestEmote(Op(),morale,soldier,30),"encourage");
+        var post=soldier switch
+        {
+            1006648 => new System.Numerics.Vector3(-76.103f,49.987f,-59.495f),
+            1006649 => new System.Numerics.Vector3(-34.521f,47,32.743f),
+            _ => new System.Numerics.Vector3(-85.173f,48,-34.404f)
+        };
+        var pos=System.Numerics.Vector3.Zero;
+        var fieldHost=new QuestHost(s,_=>Op(),_=>{}){CurrentTerritory=()=>147,FieldPosition=()=>pos};
+        Need(fieldHost.OnEmote(30,soldier.ToString())==null,"no remote encouragement");
+        pos=post;
+        var bypass=fieldHost.Handle(new JsonObject{["type"]="quest-op",["op"]="emote",["questId"]=morale,
+            ["npc"]=soldier,["seq"]=2,["scene"]=24,["emote"]=30});
+        Need((bool?)JsonSerializer.SerializeToNode(bypass)!["accepted"]==false,"no quest-op emote shortcut");
+        Need(fieldHost.OnEmote(30,soldier.ToString())!=null,"observed encouragement");
         s=resume();
         No(s.QuestEmote(Op(),morale,soldier,30),"no repeated encouragement");
         if (++encouraged<3)

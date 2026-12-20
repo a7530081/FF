@@ -174,6 +174,10 @@ def _allowed_selection(tk, choices):
     if not limits:
         return True
     selected = [c for c in choices if c]
+    if selected == [77]:
+        from quest_trial import thunder_enabled
+        return (limits == ['finder-only-77'] and thunder_enabled() and 'finder' in tk
+                and 'finder-929' in tk and 'finder-auto' not in tk and 'finder-797' not in tk)
     return (len(limits) == 1 and len(selected) == 1 and selected[0] in (2, 3)
             and limits[0] == 'finder-only-%d' % selected[0]
             and 'finder-929' in tk and 'finder-auto' not in tk and 'finder-797' not in tk)
@@ -217,6 +221,12 @@ def _on_client(b, op, p, tk):
         if not _allowed_selection(tk, q['cfcs']):
             _log(b, '330 ignored: expected one matching follow-up duty')
             return False
+        if q['first'] == 77 and 'finder-only-77' in tk:
+            flow = getattr(b, 'evflow', None)
+            if (not flow or flow.open or flow.table.territory != 152 or not (flow.plans.get(69421) or {}).get('trial')
+                    or (flow.mirror.active.get(69421) or {}).get('seq') != 5):
+                _log(b, '330 ignored: CFC 77 requires the completed range event in territory 152')
+                return False
         if not q['first']:
             _log(b, '330 ignored: no ContentFinderCondition at +0x1A (the layout is unmeasured: compare the raw bytes)')
             return False

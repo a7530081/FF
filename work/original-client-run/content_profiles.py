@@ -55,6 +55,10 @@ _EXTENSIONS = {
                   (66522, "trial"), (66537, "trial"), (66538, "trial"), (69407, "trial")), ("QB62",)),
     "council": (((66540, "trial-scene"), (66541, "trial-scene"), (66057, "trial-scene"),
                  (66058, "trial-scene")), ("QB63", "QB64", "QB65", "WORKSHOP_TRIAL")),
+    "archon": (((70057, "trial-scene"),), ("QB5060",)),
+    "finale": (((66573, "base"), (69408, "trial-scene"), (69409, "trial"), (70058, "trial"),
+                (66711, "base")), ("DUTY_CASTRUM_TRIAL", "DUTY_PRAETORIUM_TRIAL",
+                                   "DUTY_ULTIMA_TRIAL", "QB5061")),
 }
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
                  for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", *_EXTENSIONS) for city in continuation.CITIES}
@@ -92,7 +96,7 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _SEGMENTS[_stage] = _SEGMENTS[_previous] + _quests
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
-_LATE_FLAGS = _STAGE_FLAGS["council"]
+_LATE_FLAGS = _STAGE_FLAGS["finale"] | {"OF_DUTY_THUNDER_TRIAL"}
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
 _SASTASHA_CHECK = {f"{city}-sastasha-check": f"{city}-sastasha" for city in continuation.CITIES}
@@ -102,14 +106,21 @@ _NEXT_DUTY_CHECK = {f"{city}-{suffix}-check": (f"{city}-{suffix}", cfc, required
                         ("copperbell", 3, ("65781", "66213", "66196")))}
 _PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                 "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
-PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK)
+PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK) + tuple(_NEXT_DUTY_CHECK) + ("thunder-check",)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
 _CITY_TRAVEL = {"OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}
-KEYS = frozenset(_CITY_TRAVEL) | frozenset(_PROBE_FLAGS) | _LATE_FLAGS | frozenset("OF_" + key for key in """
+# The dedicated finder profiles need the verified combat tables even when
+# the caller has not requested the separate, much wider systems profile.
+_EARLY_CORE = frozenset(("OF_DUTY_HP_REFERENCE", "OF_DUTY_HP_ESTIMATES",
+                         "OF_MOB_SKILLS", "OF_FIELD_ACTION_RANGE", "OF_DUTY_COMPANION_DODGE"))
+_EARLY_COMBAT = _EARLY_CORE | {"OF_DUTY_CAST_TRIAL", "OF_COPPERBELL_ARENA"}
+_EARLY_CAST_FILES = {2: "encounters/e28-arr-d1/cfc2-tam-tara.json",
+                     3: "encounters/e28-arr-d1/cfc3-copperbell.json"}
+KEYS = frozenset(_CITY_TRAVEL) | frozenset(_PROBE_FLAGS) | _EARLY_COMBAT | _LATE_FLAGS | frozenset("OF_" + key for key in """
 AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_TITAN_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
-E27_GC FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
+E27_GC EXPANSION_TERRAIN FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
 QB57 QB57_NAMES QB58 QB58_NAMES QB59_CONTEST QB_PROMPT QUEST_ALLOW_HANDOVER QUEST_BATTLE
 QUEST_CUTSCENE_FLAGS QUEST_EMOTE QUEST_EOBJ QUEST_EOBJ_SPAWN QUEST_EVENT_ENEMIES
@@ -117,7 +128,7 @@ QUEST_EXCHANGE QUEST_INTRO QUEST_LOCK_INTERIM QUEST_RANGE QUEST_RANGE_FALLBACK
 QUEST_REPORT_TRADE QUEST_SCENE_FLAGS QUEST_SHIP_PARTS QUEST_TRADE_MULTI QUEST_TRIAL
 QUEST_VARS QUEST_VARS_SEED ROOM_WARP SCENES_NEW SUPPLY SURVEY SYLPH_LETTER TAVERN WINE
 """.split())
-_OFF_ONLY = {"OF_ARR_LIVE_ULDAH", "OF_NO_QUESTS", "OF_NO_TRAVEL"}
+_OFF_ONLY = {"OF_ARR_LIVE_ULDAH", "OF_NO_QUESTS", "OF_NO_TRAVEL", "OF_THUNDER_REPLAY"}
 _INPUTS = KEYS.union(_OFF_ONLY, local_services.SYSTEMS, {local_services.SELECTOR})
 
 
@@ -227,10 +238,120 @@ _BATTLE_SOURCES = {66503: (3, 86, 330), 66519: (2, 62, 304), 66540: (2, 63, 308)
                    66541: (10, 64, 309), 66057: (5, 65, 305)}
 
 
-def _check_extension(q):
+_FINAL_BATTLES = {
+    # Independent host bindings, never generic defeat-all entries.
+    # quest: seq, battle, cfc, zone, level, arrivals, LF binding hash
+    70057: (3, 5060, 865, 1049, 49, [(4, 140)],
+            "2b05d85e6c0970a07962e51d45f69ae15fe66ad797a4cf19918faf3f876e3ded"),
+    70058: (6, 5061, 867, 1052, 50, [(3, 1053), (5, 1053), (7, 212)],
+            "90c632927c7502064b9bd06f0e0386f167f869ae4a7157d13664d9b9b69b6f22"),
+}
+
+
+def _check_trial_actors(expected):
+    bases = json.loads(_dependency("bnpc-models-trials.json", 64*1024))["bases"]
+    for base, model, kind in expected:
+        row = bases[str(base)]
+        # Base 1872 uses the humanoid customization path with model 0.
+        if ((row["modelChara"], row["modelType"]) != (model, kind) or len(row["gear"]) != 10
+                or kind == 1 and len(row["customize26"]) != 26):
+            raise ValueError(f"Incomplete trial actor {base}")
+
+
+def _check_final_battle(q, battles, scene):
+    qid = q["questId"]
+    seq, qb, cfc, zone, level, arrivals, digest = _FINAL_BATTLES[qid]
+    binding = _dependency(f"quest-battles/instance-qb{qb}.json", 8192)
+    regular = json.loads(_dependency("quest-battles/instance-bindings.json", 1024*1024))
+    meta = json.loads(_dependency(f"duties/e27-2x-b/{cfc}.json", 64*1024))
+    d = meta["duty"]
+    if (hashlib.sha256(binding.replace(b"\r\n", b"\n")).hexdigest() != digest
+            or any(b["questBattleId"] == qb or b["questId"] == qid for b in regular["battles"])
+            or battles != [(seq, qb)] or [b["questBattleId"] for b in q["questBattles"]] != [qb]
+            or [(s["seq"], s["arrivalTerritory"]) for s in q["steps"] if s.get("arrivalTerritory")] != arrivals
+            or (meta["cfc"], meta["entryRequirements"]["quest"]["id"], d["instanceContentRow"],
+                d["territoryType"], d["party"]["totalPlayers"], d["levelRequired"], d["levelSync"])
+            != (cfc, qid, qb, zone, 1, level, 50)):
+        raise ValueError(f"Invalid solo battle source for {qid}")
+    if qid == 70057:
+        _check_trial_actors(((1439, 546, 1), (1872, 0, 1)))
+        expected = [(0, 1006690, [0, 1]), (1, 1006578, [2]), (2, 1006633, [3]),
+                    (3, 2002252, [7]), (4, 5020000, [11]), (255, 1006578, [12])]
+        sites = [(t["territoryId"], t["eobjId"], t["levelRow"])
+                 for s in q["steps"] if s["seq"] == 3 for t in s["targetEobj"]]
+        if (_scene_rows(scene, (0, 1, 2, 3, 4, 255)) != expected or sites != [(140, 2002252, 4301817)]
+                or not _exists("npcs/140.json") or not _exists("npcs/212.json")):
+            raise ValueError("Incomplete Archon entry or return")
+    else:
+        actors = json.loads(_dependency("npcs/1053.json", 256*1024))["npcs"]
+        if ([(a["enpcBaseId"], a["instanceId"]) for a in actors if a["enpcBaseId"] == 1039201]
+                != [(1039201, 9164247)] or not _exists("travel/zone-lines.json") or not _exists("npcs/147.json")):
+            raise ValueError("Incomplete finale staging area")
+
+
+def _scene_rows(scene, sequences):
+    return [(i["sequence"], i["actor"]["id"], [s["scene"] for s in i["scenes"]])
+            for i in scene["interactions"] if i["sequence"] in sequences]
+
+
+# These opt-in duties are not normal entries in duties/index.json. Validate
+# their individual files and placements before exposing any part of a route.
+_LATE_DUTIES = {
+    15:  (1043, "w1d4", 15, 69409, 4, 90),
+    16:  (1044, "w1d5", 86, 70058, 4, 120),
+    830: (1048, "w1d5", 20082, 70058, 4, 60),
+    77:  (374, "f1fb", 20022, 69421, 8, 60),
+}
+_FINAL_TARGETS = {
+    15: [(4248226, 1882, 557, 6, "LVD_bnpc_mboss_02"),
+         (4248840, 1883, 2116, 6, "LVD_bnpc_mboss_03"),
+         (4249676, 2027, 2118, 6, "LVD_bnpc_boss"),  # alternate, no death credit
+         (4302710, 1438, 2118, 2, "LVD_bnpc_boss")],
+    16: [(4304853, 1972, 2134, 6, "LVD_bnpc_mboss_01"),
+         (4305469, 1437, 2135, 2, "LVD_bnpc_mboss_01"),
+         (4305650, 1441, 2136, 2, "LVD_bnpc_mboss_01"),
+         (4305720, 1976, 2143, 2, "LVD_bnpc_boss_02")],  # QB5061 source
+    830: [(4305689, 1974, 2137, 2, "LVD_bnpc_boss_01"),
+          (4305719, 1975, 2137, 2, "LVD_bnpc_boss_02")],
+}
+
+
+def _check_late_duties(*cfcs):
+    index = json.loads(_dependency("duties/index.json", 256*1024))
+    if any(row["cfc"] in cfcs for row in index["duties"]):
+        raise ValueError("Trial duty already in default catalogue")
+    for cfc in cfcs:
+        zone, bg, instance, quest, size, minutes = _LATE_DUTIES[cfc]
+        doc = json.loads(_dependency(f"duties/cfc-{cfc}.json", 1024*1024))
+        d = doc["duty"]
+        if (_exists(f"spawns/{zone}.json") or (d["cfc"], d["territoryType"], d["bg"],
+                d["instanceContentRow"], d["unlock"]["msqQuest"]["id"], d["totalPlayers"],
+                d["levelRequired"], d["levelSync"], d["timeLimitMin"], doc["bosses"])
+                != (cfc, zone, bg, instance, quest, size, 50, 50, minutes, [])):
+            raise ValueError(f"Mismatched trial duty {cfc}")
+        source = f"spawns/encounters/{zone}.json"
+        if cfc == 77:
+            if _exists(source):
+                raise ValueError("Ambiguous Thunder encounter source")
+            continue
+        data = json.loads(_dependency(source, 1024*1024))
+        expected = _FINAL_TARGETS[cfc]
+        ids = {row[0] for row in expected}
+        actors = sorted((p["instanceId"], g["bnpcBase"]["value"], g["bnpcName"]["id"]["value"],
+                         g["x_arr"]["bnpcBaseSheet"]["value"]["rank"], p["layer"])
+                        for g in data["ambient"] for p in g["points"] if p["instanceId"] in ids)
+        if (actors != expected or data["territory"]["territoryType"] != zone
+                or data["territory"]["bg"] != bg
+                or data["x_arr"]["contentFinderCondition"]["contentFinderConditionId"] != cfc):
+            raise ValueError(f"Mismatched trial encounter {cfc}")
+
+
+def _check_extension(q, scene):
     qid = q["questId"]
     battles = [(s["seq"], s["questBattleId"]) for s in q["steps"] if s.get("questBattleId")]
-    if qid in _BATTLE_SOURCES:
+    if qid in _FINAL_BATTLES:
+        _check_final_battle(q, battles, scene)
+    elif qid in _BATTLE_SOURCES:
         seq, qb, zone = _BATTLE_SOURCES[qid]
         doc = json.loads(_dependency(f"quest-battles/{qb}.json", 2*1024*1024))
         if (battles != [(seq, qb)] or doc["questBattleId"] != qb
@@ -322,47 +443,57 @@ def _check_recovery_targets(quest, scene):
             raise ValueError(f"Missing 66412 handover at {seq}")
 
 
+def _checked_trials(base, segment, previous):
+    additions = []
+    for qid, source in segment:
+        trial = f"quests/trial/{qid}.json"
+        scene = f"scenes/{qid}.json"
+        override = "quests/trial/" + scene
+        matches = [q for q in base if q["questId"] == qid]
+        if source == "base":
+            if len(matches) != 1 or _exists(trial):
+                raise ValueError(f"Ambiguous base quest {qid}")
+            q = matches[0]
+        else:
+            if matches:
+                raise ValueError(f"Unexpected base quest {qid}")
+            q = json.loads(_dependency(trial, 256*1024))
+            additions.append(str(qid))
+        req = q["requirements"]
+        # Parallel branches after 66522 meet again at 66540.
+        parents = {66538: [66522], 66540: [66537, 69407]}.get(qid, [previous])
+        if (q["questId"] != qid or req["previous"] != parents or req["previousJoin"] != "all"):
+            raise ValueError(f"Broken prerequisite for {qid}")
+        duties = [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId")]
+        if duties != {66368: [(3, 8)], 66393: [(2, 57)], 66488: [(3, 11)], 66055: [(2, 58)],
+                      69409: [(2, 15)], 70058: [(2, 16), (4, 830)]}.get(qid, []):
+            raise ValueError(f"Unexpected duty requirement for {qid}")
+        expected = ("data/original-client/" + override) if source == "trial-scene" else scene
+        if qid == 69421:
+            expected = "trial/" + scene
+        if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
+            raise ValueError(f"Ambiguous scene source for {qid}")
+        for path in (["quests/" + scene, override] if source == "trial-scene" else ["quests/" + scene]):
+            doc = json.loads(_dependency(path, 256*1024))
+            if (doc["questId"] != qid or doc["nativeId"] != q["nativeId"]
+                    or doc["schema"] != "original-client-quest-scenes/1" or not doc["interactions"]):
+                raise ValueError(f"Mismatched scene for {qid}")
+        if qid in _EXTENSION_IDS:
+            _check_extension(q, doc)
+        if qid == 69421:
+            _check_thunder(q, doc)
+        if qid == 66412:
+            _check_recovery_targets(q, doc)
+        previous = qid
+    return additions
+
+
 def _banquet_trials(base, phase):
     """Check the entire next stage before adding any trial to the requested list."""
-    previous = 66347
-    additions = []
     try:
-        segment = _SEGMENTS[phase]
-        for qid, source in segment:
-            trial = f"quests/trial/{qid}.json"
-            scene = f"scenes/{qid}.json"
-            override = "quests/trial/" + scene
-            matches = [q for q in base if q["questId"] == qid]
-            if source == "base":
-                if len(matches) != 1 or _exists(trial):
-                    raise ValueError(f"Ambiguous base quest {qid}")
-                q = matches[0]
-            else:
-                if matches:
-                    raise ValueError(f"Unexpected base quest {qid}")
-                q = json.loads(_dependency(trial, 256*1024))
-                additions.append(str(qid))
-            req = q["requirements"]
-            # Parallel branches after 66522 meet again at 66540.
-            parents = {66538: [66522], 66540: [66537, 69407]}.get(qid, [previous])
-            if (q["questId"] != qid or req["previous"] != parents or req["previousJoin"] != "all"):
-                raise ValueError(f"Broken prerequisite for {qid}")
-            duties = [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId")]
-            if duties != {66368: [(3, 8)], 66393: [(2, 57)], 66488: [(3, 11)], 66055: [(2, 58)]}.get(qid, []):
-                raise ValueError(f"Unexpected duty requirement for {qid}")
-            expected = ("data/original-client/" + override) if source == "trial-scene" else scene
-            if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
-                raise ValueError(f"Ambiguous scene source for {qid}")
-            for path in (["quests/" + scene, override] if source == "trial-scene" else ["quests/" + scene]):
-                doc = json.loads(_dependency(path, 256*1024))
-                if (doc["questId"] != qid or doc["nativeId"] != q["nativeId"]
-                        or doc["schema"] != "original-client-quest-scenes/1" or not doc["interactions"]):
-                    raise ValueError(f"Mismatched scene for {qid}")
-            if qid in _EXTENSION_IDS:
-                _check_extension(q)
-            if qid == 66412:
-                _check_recovery_targets(q, doc)
-            previous = qid
+        additions = _checked_trials(base, _SEGMENTS[phase], 66347)
+        if phase == "finale":
+            _check_late_duties(15, 16, 830)
         _check_bray()
         if phase != "banquet":
             _check_titan()
@@ -371,6 +502,71 @@ def _banquet_trials(base, phase):
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
         raise ValueError("Malformed ARR continuation source") from exc
     return additions
+
+
+def _check_thunder(q, scene):
+    # Match QuestRules.ThunderReady. The two result listeners go through
+    # ThunderDuty, never the general dutyClearCfcId shortcut.
+    instances = [(i["cfcId"], i["territoryId"], i["levelRequired"]) for i in q["instances"]]
+    steps = [(s["seq"], s["type"], [n["enpcBaseId"] for n in s["targetEnpc"]]) for s in q["steps"]]
+    if (q["trial"]["switch"] != "OF_DUTY_THUNDER_TRIAL" or instances != [(77, 374, 50)]
+            or q["questBattles"] or q["level"] != 50
+            or (q["issuer"]["enpcBaseId"], q["receiver"]["enpcBaseId"]) != (1009097, 1009097)
+            or steps != [(0, "accept", [1009097]), (1, "talk", [1009098]), (2, "talk", [1033555]),
+                         (3, "talk", [1009119]), (4, "enter-area", []), (5, "instance-entry", []),
+                         (6, "instance-entry", []), (255, "report", [1009097])]
+            or any(s.get("dutyClearCfcId") is not None for s in q["steps"])):
+        raise ValueError("Unexpected Thunder progression")
+    _check_trial_actors(((2987, 345, 3),))
+    _check_late_duties(77)
+    ranges = json.loads(_dependency("quests/range-triggers.json", 256*1024))
+    hints = [(r["seq"], r["territory"], r["levelRow"], r["eventType"], r["counter"], r["shape"], r["threshold"])
+             for r in ranges["rows"] if r["questId"] == 69421]
+    if (hints != [(4, 152, 8361398, 10, "UI8AL", "cylinder", 1)] or not _exists("npcs/152.json")
+            or [(s["seq"], s["rangeLevelRow"]) for s in q["steps"] if s.get("rangeLevelRow")] != [(4, 8361398)]
+            or [(s["seq"], s["arrivalTerritory"]) for s in q["steps"] if s.get("arrivalTerritory")] != [(6, 152)]
+            or _scene_rows(scene, (4, 5, 6, 255)) != [(4, 5000000, [11, 12]), (6, 5020000, [18]),
+                                                       (255, 1009097, [20])]):
+        raise ValueError("Incomplete Thunder approach or return")
+    result = json.loads(_dependency("duties/result-contracts/77.json", 8192))
+    rows = [(o["seq"], o["result"], o["territories"], o["acceptsClear"]) for o in result["objectives"]]
+    if ((result["cfc"], result["territory"], result["quest"], result["partySize"], result["clearSequence"])
+            != (77, 374, 69421, 8, [5])
+            or rows != [(5, 5010000, [374], True), (6, 5020000, [152], False)]):
+        raise ValueError("Mismatched Thunder result contract")
+    bosses = json.loads(_dependency("duties/blk-duty-bosses/boss-77.json", 64*1024))
+    encounter = json.loads(_dependency("encounters/e28-arr-d4/77.json", 128*1024))
+    for doc, header in ((bosses, bosses), (encounter, encounter["duty"])):
+        targets = [(b["role"], b["bnpcNameId"], [(c["bnpcBase"], c["modelChara"], c["rank"])
+                                                for c in b["creditBases"]]) for b in doc["bosses"]]
+        if (header["cfc"], header["territoryType"], targets) != (77, 374, [("final", 2832, [(2987, 345, 2)])]):
+            raise ValueError("Mismatched Thunder boss binding")
+    hp = json.loads(_dependency("monster-hp-v3.json", 256*1024))
+    if [r["baseObserved"] for r in hp["maxHpByLevel"] if r["level"] == 50] != [2589]:
+        raise ValueError("Missing Thunder HP reference")
+
+
+def _thunder(options):
+    # A single post-ARR duty. Never inherit a starting city or grant 66984,
+    # the character level, gear or an unlock from a continuation profile.
+    services = local_services.resolve(options)
+    wanted = dict(arr_profile._COMMON, OF_QUEST_TRIAL="69421", OF_QUEST_LOCK_INTERIM="0",
+                  OF_DUTY_THUNDER_TRIAL="1", OF_DUTY_COMBAT="1", OF_QUEST_RANGE="1",
+                  OF_QUEST_RANGE_FALLBACK="1", OF_EXPANSION_TERRAIN="1")
+    for key, value in options.items():
+        if not value or key in _OFF_ONLY or key in (SELECTOR, local_services.SELECTOR):
+            continue
+        if key == continuation.IDS or value != wanted.get(key, services.get(key)):
+            raise ValueError("Conflicting Thunder option")
+    try:
+        base = json.loads(_dependency("quests/playable.json", 4*1024*1024))
+        _checked_trials(base["quests"], ((69421, "trial-scene"),), 66984)
+    except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
+        raise ValueError("Malformed Thunder trial source") from exc
+    wanted["OF_DUTY_WIRE"] = "spawnid,acs-late,finder,finder-929,finder-only-77"
+    if not wanted.keys() <= KEYS:
+        raise ValueError("Unapproved Thunder setting")
+    return {k: v for k, v in wanted.items() if options.get(k) != v}
 
 
 def _arr(env):
@@ -385,13 +581,17 @@ def _arr(env):
         raise ValueError("Dedicated duty checks require the named selection")
     provider = continuation if name in continuation.PROFILES else arr_profile
     if _LATE_FLAGS.intersection(options):
-        raise ValueError("Vigil switches must come from a named profile")
+        raise ValueError("Late switches must come from a named profile")
     if _TITAN in options:
         raise ValueError("The Titan switch must come from a named profile")
     if _BRAY in options:
         raise ValueError("The Brayflox switch must come from a named profile")
     if options.get(_LOCK, "") not in ("", "0"):
         raise ValueError("Temporary skill grants conflict with ARR progression")
+    if selected == "thunder-check":
+        if any(raw.upper() == CONTENT and env[raw] for raw in env):
+            raise ValueError("Thunder requires a separate session")
+        return _thunder(options)
     request = {**options, SELECTOR: name}
     if provider is arr_profile:
         # The original 12 presets predate this switch. Keep their validator
@@ -406,6 +606,25 @@ def _arr(env):
     provider.validate(merged, expected_profile=name, exists=_exists)
     if overlay.pop(SELECTOR, None) != name or {_BRAY, _CONTEST, _TITAN}.intersection(overlay):
         raise ValueError("Unapproved ARR profile output")
+    if _EARLY_COMBAT.intersection(overlay):
+        raise ValueError("Unexpected combat setting in base route")
+    if selected in _SASTASHA_CHECK or next_duty:
+        # Only the service preset may have expanded these before selection.
+        # Never override an explicit off or accept an unrelated arena option.
+        if not services and any(options.get(k) for k in _EARLY_COMBAT):
+            raise ValueError("Conflicting early duty combat setting")
+        duty = next_duty[1] if next_duty else 4
+        files = ["monster-skills.json", "spawns/encounters/duty-hp-reference.json",
+                 "spawns/encounters/duty-hp-cohorts.json"]
+        overlay.update(dict.fromkeys(_EARLY_CORE, "1"))
+        if duty in _EARLY_CAST_FILES:
+            files.extend(("spawns/encounters/duty-cast-rules.json", _EARLY_CAST_FILES[duty]))
+            overlay["OF_DUTY_CAST_TRIAL"] = "1"
+        if duty == 3:
+            overlay["OF_COPPERBELL_ARENA"] = "1"
+        for path in files:
+            if not _exists(path):
+                raise ValueError("Missing early duty combat dependency: " + path)
     if selected in _SASTASHA_CHECK:
         if (merged.get("OF_DUTY_WIRE") != "spawnid,acs-late" or merged.get("OF_DUTY_COMBAT") != "1"
                 or "65781" not in merged[continuation.IDS].split(",")):

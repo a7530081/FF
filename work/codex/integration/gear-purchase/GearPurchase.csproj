@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Reimagined.Server.Checks</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Use the already packaged server. Never launch its entry point. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(VerifiedPackage)/Reimagined.Combat.dll" />
+    <Reference Include="$(VerifiedPackage)/Reimagined.Geometry.dll" />
+    <Reference Include="$(VerifiedPackage)/Reimagined.Runs.dll" />
+    <Reference Include="$(VerifiedPackage)/Reimagined.Server.dll" />
+    <Reference Include="$(VerifiedPackage)/Reimagined.OriginalFront.dll" />
+    <Compile Include="$(RelaySource)" Condition="'$(RelaySource)' != ''" />
+    <Compile Include="../../takeover3/arr-castrum/PhaseRules.cs.inc" Link="CastrumChecks.cs" Condition="'$(RelayStage)' == 'Finale'" />
+    <Compile Include="*.cs" Condition="'$(RelaySource)' == ''" />
+  </ItemGroup>
+</Project>

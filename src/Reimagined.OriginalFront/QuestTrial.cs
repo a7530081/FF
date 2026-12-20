@@ -161,6 +161,16 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69409 needs Castrum combat and scenes");
                 continue;
             }
+            if (id is 70057 or 69421 && (Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/trial/scenes",id+".json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/bnpc-models-trials.json")) ||
+                (id==69421 && !QuestRules.ThunderTrial) ||
+                (id==70057 && (!QuestBattlePrompt.ArchonTrial ||
+                    !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id)))))
+            {
+                say($"QUEST TRIAL: {id} requires its dedicated combat profile, travel, actors and scenes");
+                continue;
+            }
             if (id==70058 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_PRAETORIUM_TRIAL")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_ULTIMA_TRIAL")!="1" ||

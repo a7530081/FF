@@ -88,6 +88,20 @@ public sealed partial class RunService
             return Refuse("replay-marshal101",65624,"unfinished");
         });
 
+    public bool ArchonReady => QuestBattlePrompt.ArchonTrial && questRules?.Catalog.Find(70057) is {} q &&
+        QuestRules.ArchonShape(q) && questRules.Catalog.Battles.Served(q.Id);
+
+    // A field visit is legitimate at the outbound marker. The instance host
+    // separately validates the generation, combat result and return to the field.
+    public bool ArchonEntryReady(Operation op) => ArchonReady && store.Read(state =>
+    {
+        var c=Own(state,op);
+        return c.SelectedJobId!="BLU" && Level(c,c.SelectedJobId)>=49 && c.ClientQuests is {} log &&
+            log.Completed.Contains(66058) && log.Completed.Overlaps([66236,66237,66238]) &&
+            !log.Completed.Contains(70057) && !log.Active.ContainsKey(66572) &&
+            BattleStageReceipt.CanEngage5060(log.Active.GetValueOrDefault(70057));
+    });
+
     // Offline 5063. The scene can request an attempt, but only the trusted
     // battlefield simulator calls BridgeStep. No client operation supplies a win.
     public string? BridgeRun(Operation op) => store.Read(state =>
@@ -611,6 +625,8 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
         if (expectedSeq.HasValue && LogOf(career).Active.GetValueOrDefault(questId)?.Seq!=expectedSeq)
             return Refuse("talk",questId,"stale-talk");
+        if (questId==70057 && LogOf(career).Active.GetValueOrDefault(questId) is {Seq:2} archon &&
+            archon.Counters.GetValueOrDefault("UI8AL")!=0) return Refuse("talk",questId,"archon-counter");
         // 66057 IsQualified: ACTOR5 at SEQ_1 requires both RITEM0 and RITEM1.
         if (questId==66057 && q.IsTrial && npc==1007537 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
             (career.ClientInventory?.Get(InvContainers.Equipped,2)?.ItemId!=6223 ||
@@ -700,7 +716,7 @@ public sealed partial class RunService
     // 70058 visits 1053 twice. Include the scene identity in both the receipt
     // and the atomic journal check so a late reply cannot acknowledge either visit.
     public QuestOutcome QuestRoomArrival(Operation operation, int questId, int territory, int seq=0, int scene=0) => store.Mutate(operation,
-        questId==70058 ? (object)new { kind = "quest-room-arrival", operation.CharacterId, questId, territory, seq, scene }
+        questId is 70057 or 70058 ? (object)new { kind = "quest-room-arrival", operation.CharacterId, questId, territory, seq, scene }
                        : new { kind = "quest-room-arrival", operation.CharacterId, questId, territory }, state =>
     {
         var career=Own(state,operation);
@@ -709,6 +725,7 @@ public sealed partial class RunService
         if (QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
             !log.Active.TryGetValue(questId,out var p) ||
             (questId,territory,p.Seq) is not ((66053,212,2) or (66488,132,4) or (66055,130,3) or (66057,130,6) or (70057,140,4) or (70058,1053,3 or 5) or (70058,212,7)) ||
+            (questId==70057 && (seq,scene)!=(4,11)) ||
             (questId==70058 && (seq!=p.Seq || (seq,scene) is not ((3,10) or (5,19) or (7,30)))) ||
             q.Step(p.Seq) is not {Type:"enter-area"} step || step.ArrivalTerritory!=territory)
             return Refuse("room-arrival",questId,"wrong-room-or-stage");
@@ -1240,7 +1257,14 @@ public sealed partial class RunService
     });
 
     // ------------------------------------------------------------------------------------------------ shops
-    public ShopOutcome ShopBuy(Operation operation, int shopId, int index, int qty) => store.Mutate(operation, new { kind = "shop-buy", operation.CharacterId, shopId, index, qty }, state =>
+    public ShopOutcome ShopBuy(Operation operation, int shopId, int index, int qty) =>
+        ShopBuy(operation, shopId, index, qty, null);
+
+    // Keep the original receipt payload for index-only callers. When the front
+    // supplies the displayed item, a stale index must never charge for another row.
+    public ShopOutcome ShopBuy(Operation operation, int shopId, int index, int qty, int? expectedItem) => store.Mutate(operation,
+        expectedItem is null ? (object)new { kind = "shop-buy", operation.CharacterId, shopId, index, qty }
+                             : new { kind = "shop-buy", operation.CharacterId, shopId, index, qty, expectedItem }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
@@ -1249,6 +1273,7 @@ public sealed partial class RunService
         if (shopCatalog.Find(shopId) is not { } shop) return No("unknown-shop");
         if (index < 0 || index >= shop.Items.Count) return No("bad-index");
         var line = shop.Items[index];
+        if (expectedItem is int shown && (shown <= 0 || shown != line.Item)) return No("item-mismatch");
         if (line.Price < 0) return No("unresolved-price", line.Item);   // 39 GilShopItem lines have no resolved price (shops.json "unresolved")
         var itemRules = ItemRules();
         var notes = new List<string>();

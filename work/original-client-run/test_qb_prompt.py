@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QB18_TRIAL','OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB38', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QB18_TRIAL','OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5060', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB38', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1231,23 +1231,24 @@ talk(b,obj(4270118),69409)
 ret(b,69409,13,[1,0,17,19])
 check('fort report',[(o['op'],o['choice']) for o in ops(b)]==[('complete',0)],b.logs[-4:])
 
-# Isolated 70057 data only. A return must not start combat or imply a win.
+# Run through the real opt-in trial, without injecting a plan or a win.
 env(**TRIAL)
-west=evf.load_json(os.path.join(HERE,'..','codex','takeover3','arr-city-rules','70057-isolated.json'))
-b=bridge(1049,active=[(70057,4)],level=49)
-check('west arena has no arrival',not plays(b) and not ops(b))
-for zone,seq,status in [(147,4,0),(140,3,0),(140,4,53),(140,4,0)]:
-    b=bridge(zone,active=[(70057,seq)],level=49)
-    check('west closed by default',70057 not in b.evflow.plans.quests)
-    b.evflow.plans.quests[70057]=west
-    arrival=b.evflow._trial_arrival(70057,140,4,11)
-    if zone!=140 or seq!=4:
-        check('west no early arrival',arrival is None and not ops(b))
+b=bridge(140,active=[(70057,4)],level=49,keep_entry=True)
+check('west closed by default',70057 not in b.evflow.plans.quests and not plays(b) and not ops(b))
+env(**dict(TRIAL, QUEST_TRIAL='70057', QB5060='1', QUEST_EOBJ='1', QUEST_EOBJ_SPAWN='1'))
+for zone,seq,status in [(1049,4,0),(147,4,0),(140,3,0),(140,4,53),(140,4,0)]:
+    b=bridge(zone,active=[(70057,seq)],level=49,keep_entry=True)
+    if zone == 1049:
+        check('west arena has no NPC arrival', not plays(b) and not ops(b))
         continue
-    b._events_apply(arrival)
-    check('west return once',plays(b)==[11] and b.evflow._trial_arrival(70057,140,4,11) is None and not ops(b))
+    check('west trial enabled',70057 in b.evflow.plans.quests)
+    if zone!=140 or seq!=4:
+        check('west no early arrival',not plays(b) and not ops(b))
+        continue
+    check('west return once',plays(b)==[11] and b.evflow.archon_arrival() is None and not ops(b))
     ret(b,70057,11,[0,0],status=status)
-    check('west return status %d'%status,[(x['op'],x['questId']) for x in ops(b)]==([] if status else [('room-arrival',70057)]))
+    check('west return status %d'%status,[(x['op'],x['questId'],x.get('seq'),x.get('scene')) for x in ops(b)]
+          ==([] if status else [('room-arrival',70057,4,11)]))
     if not status and ops(b):
         answer(b,entry=entry(70057,255))
     check('west return released',not b.evflow.open)
@@ -1343,13 +1344,13 @@ for allowed,choice in [(False,1),(True,0),(True,1)]:
     check('finale prompt only',plays(b)==[24],b.logs[-4:])
     client_ct(b,ct(slot=0,kind=11,qb=5061,p4=1))
     req=qops(b,'battle-check')
-    check('finale request',[(m['npc'],m['instance'],m['seq'],m['kind']) for m in req]==[(1039201,9164247,6,11)],b.logs[-4:])
+    check('finale request',[(m['npc'],m['instance'],m['seq'],m['kind'],m['scene']) for m in req]==[(1039201,9164247,6,11,24)],b.logs[-4:])
     if req:
         check_answer(b,allowed,None if allowed else 'quest-battle-enemies-unbound')
         ret(b,70058,24,[choice,0,0])
         enter=qops(b,'battle-enter')
-        check('finale gated %d/%d'%(allowed,choice),[(m['npc'],m['instance'],m['questBattleId']) for m in enter]
-              ==[(1039201,9164247,5061)]*int(allowed and choice),b.logs[-4:])
+        check('finale gated %d/%d'%(allowed,choice),[(m['npc'],m['instance'],m['questBattleId'],m['scene'],m['kind'],m['result']) for m in enter]
+              ==[(1039201,9164247,5061,24,11,1)]*int(allowed and choice),b.logs[-4:])
         if enter:
             answer(b,accepted=False,reason='quest-battle-busy')
         check('finale retry ready',not b.evflow.open and b.evmirror.active[70058]['seq']==6,b.logs[-4:])

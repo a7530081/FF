@@ -88,7 +88,15 @@ MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
 MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
 MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
                  for city in continuation.CITIES})
-NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS, *MIGRATED)
+# The first nine checks are selected independently of the broad systems preset.
+# Keep an independent expectation of the switches the front sends to both children.
+EARLY_CORE = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1", OF_MOB_SKILLS="1",
+                  OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
+TERMINAL = {"archon": (70057,), "finale": (70057, 69408, 69409, 70058)}
+MIGRATED.update({f"{city}-{phase}": (f"{city}-{phase}", None)
+                 for city in continuation.CITIES for phase in TERMINAL})
+THUNDER = "thunder-check"
+NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS, *MIGRATED, THUNDER)
 
 
 def csv(ids):
@@ -103,19 +111,31 @@ def settings(name):
         expected = content_profiles.resolve({**base, content_profiles.SELECTOR: original})
         cfc = OBSERVE_NEXT[name]
         wire = f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"
-        if overlay != {**expected, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}:
+        combat = {**EARLY_CORE, "OF_DUTY_CAST_TRIAL": "1"}
+        if cfc == 3:
+            combat["OF_COPPERBELL_ARENA"] = "1"
+        if overlay != {**expected, **combat, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}:
             raise ValueError("Unexpected follow-up duty or city travel settings")
         return {**base, **overlay}
     if name in OBSERVE_FIRST:
         base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
-        actual = {**base, **content_profiles.resolve(base)}
-        expected = settings(name.removesuffix("-check"))
-        if (actual["OF_QUEST_TRIAL"] != expected["OF_QUEST_TRIAL"]
-                or actual["OF_SASTASHA_PRESENCE"] != "1" or actual["OF_E27_LOOT_COFFERS"] != "1"
-                or actual["OF_DUTY_WIRE"] != "spawnid,acs-late,finder"
-                or actual["OF_DUTY_ENTER_ARG"] != "1" or actual["OF_DUTY_SASTASHA_GATE"] != "1" or actual["OF_DUTY_EOBJ_HANDLER"] != "coral"):
+        overlay = content_profiles.resolve(base)
+        expected = content_profiles.resolve({**base, content_profiles.SELECTOR: name.removesuffix("-check")})
+        if overlay != {**expected, **EARLY_CORE, "OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1",
+                       "OF_E27_LOOT_COFFERS": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder",
+                       "OF_DUTY_ENTER_ARG": "1", "OF_DUTY_EOBJ_HANDLER": "coral"}:
             raise ValueError("First duty profile drift")
-        return actual
+        return {**base, **overlay}
+    if name == THUNDER:
+        base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
+        selected = {**base, **content_profiles.resolve(base)}
+        expected = dict(base, OF_QUEST_TRIAL="69421", OF_QUEST_LOCK_INTERIM="0",
+                        OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929,finder-only-77",
+                        OF_DUTY_COMBAT="1", OF_DUTY_THUNDER_TRIAL="1", OF_EXPANSION_TERRAIN="1",
+                        OF_QUEST_RANGE="1", OF_QUEST_RANGE_FALLBACK="1")
+        if (selected != expected or any(selected.get(k) != "1" for k in ("OF_DUTY", "OF_SCENES_NEW"))):
+            raise ValueError("Unexpected thunder selection or replay aid")
+        return selected
     if name == "disabled":
         return {}
     if name in MIGRATED:
@@ -125,7 +145,22 @@ def settings(name):
             selection[content_profiles.SELECTOR] = city
         if chapters:
             selection[content_profiles.CONTENT] = chapters
-        return {**selection, **content_profiles.resolve(selection)}
+        selected = {**selection, **content_profiles.resolve(selection)}
+        if city and city.partition("-")[2] in TERMINAL:
+            origin, _, phase = city.partition("-")
+            prior = settings(origin + "-council")
+            additions = TERMINAL[phase]
+            required = ("OF_QB5060", "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN", "OF_QUEST_VARS",
+                        "OF_QB_PROMPT", "OF_DUTY_COMBAT", "OF_SCENES_NEW")
+            if phase == "finale":
+                required += ("OF_DUTY_CASTRUM_TRIAL", "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_QB5061")
+            if (selected.get("OF_QUEST_TRIAL") != prior["OF_QUEST_TRIAL"] + "," + csv(additions)
+                    or any(selected.get(k) != "1" for k in required)
+                    or selected.get("OF_QUEST_LOCK_INTERIM") != "0"
+                    or any(selected.get(k) != v for k, v in prior.items()
+                           if k not in (content_profiles.SELECTOR, "OF_QUEST_TRIAL"))):
+                raise ValueError("Council handoff changed or incomplete")
+        return selected
     if name in INTERACTIONS:
         return dict(OF_LOCAL_SERVICES="systems", OF_E27_EXPANSION_NPCS="1",
                     OF_EXPANSION_QUEST_TRIAL="67125,67122,67129,67121,67128,69546,69550", **INTERACTIONS[name][0])
@@ -190,7 +225,15 @@ def validate(name, result):
     require(result["terrain398"] == (bool(chapters) or name in ("combined", "field-authorized")), "unrequested or missing field 398")
     require(result["contest"] is bool(city), "contest gate did not match profile")
     coast = bool(city) or name.split("+")[-1] in continuation.CORE
-    wind = bool(city and city.endswith(("-wind", "-breakout", "-council")))
+    terminal = city.partition("-")[2] if city else ""
+    finale = terminal == "finale"
+    archon = terminal in TERMINAL
+    require(result.get("archonBound", False) is archon, "Archon trial, arena or quest binding")
+    require(result.get("archonReturn") == ({"territory": 140, "pop": 9169125} if archon else None),
+            "Archon return missing or leaked")
+    early = name in OBSERVE_FIRST or name in OBSERVE_NEXT
+    copper = OBSERVE_NEXT.get(name) == 3
+    wind = bool(city and (city.endswith(("-wind", "-breakout", "-council")) or terminal in TERMINAL))
     vigil = wind or bool(city and city.endswith(("-vigil", "-return", "-campfire")))
     titan = vigil or bool(city and city.endswith(("-titan", "-aftermath", "-highlands")))
     banquet = titan or bool(city and city.endswith("-banquet"))
@@ -200,6 +243,10 @@ def validate(name, result):
         require(not fields, "unexpected duty maps")
     else:
         required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set()) | ({8} if banquet else set())
+        if finale:
+            required_fields.update((15, 16, 830))
+        if name == THUNDER:
+            required_fields.add(77)
         if wind:
             required_fields.add(58)
         if vigil:
@@ -216,6 +263,31 @@ def validate(name, result):
                      4: (100,3,0,5869), 56: (3,1,0,12800)} if system_mode else
                     {1: (72,0,0,570), 2: (78,0,0,340), 3: (65,0,0,370),
                      4: (100,0,0,5869), 56: (3,0,0,420)})
+        if early:
+            # One process mounts all five base fields. A finder check never opts in
+            # to historical HP, and the extra floor is specific to Copperbell.
+            casts = int(name in OBSERVE_NEXT)
+            expected = {1: (72,56,casts,570), 2: (78,78,casts,6329),
+                        3: (66,53,2,10582) if copper else (65,52,casts,10582),
+                        4: (100,3,0,5869), 56: (3,1,0,12800)}
+        if finale:
+            expected.update({15: (158,79,1,108500), 16: (103,63,1,94000), 830: (2,2,0,244634)})
+            for cfc, zone, site in ((15,1043,4302710), (16,1044,4305650), (830,1048,4305719)):
+                field = fields.get(cfc, {})
+                require(field.get("territory") == zone and [f["site"] for f in field.get("finals", ())] == [site],
+                        "wrong finale field or credited target " + str(cfc))
+        if name == THUNDER:
+            thunder = fields.get(77, {})
+            # This encounter has one locally bound actor. Generic boss credit must
+            # stay empty. CFC 60 supplies a same-level comparison, not a CFC 77
+            # measurement. The local estimate is round(2589 * 135 / 10) * 10.
+            require(thunder.get("territory") == 374 and thunder.get("finals") == [] and
+                    thunder.get("placements") == 1 and thunder.get("adjustedFloor") is False and
+                    thunder.get("hpOverrides") == thunder.get("castKits") == 0,
+                    "thunder field or unsupported generic completion")
+            require(thunder.get("thunderBound") is True and thunder.get("thunderTarget") ==
+                    {"site": 4712010, "hp": 349520, "actions": [2446, 2274, 2275]},
+                    "missing local thunder target, combat binding, HP or action schedule")
         if wind:
             expected[58] = (8, 1, 1, 47300)
             require(fields.get(58, {}).get("territory") == 1047 and
@@ -238,13 +310,14 @@ def validate(name, result):
             field = fields.get(cfc, {})
             require((field.get("placements"),field.get("hpOverrides"),field.get("castKits")) ==
                     (placements, overrides, kits), "template drift " + str(cfc))
-            require(field.get("adjustedFloor") == (system_mode and cfc == 3), "arena floor " + str(cfc))
+            require(field.get("adjustedFloor") is ((system_mode or copper) and cfc == 3), "arena floor " + str(cfc))
             require([hp] == [f["hp"] for f in field.get("finals", ())], "unique final and health " + str(cfc))
             if cfc in (6, 56):
                 site = 4126276 if cfc == 56 else 3632938
                 require([site] == [f["site"] for f in field.get("finals", ())], "alternate credited as final")
     if name != "disabled":
-        require(state["dutyDefinitions"] == (11 if wind else 10 if vigil else 9 if titan else 8 if banquet else 7 if coast else 6), "unexpected duty registrations")
+        count = 14 if finale else 11 if wind else 10 if vigil else 9 if titan else 8 if banquet else 7 if coast or name == THUNDER else 6
+        require(state["dutyDefinitions"] == count, "unexpected duty registrations")
     if name == "combined" or system_mode:
         require(all(checks[key]["accepted"] is True for key in ("flight", "flight-quest-only", "flight-field"))
                 and checks["flight-unknown"]["reason"] == "flight-unknown"
@@ -319,6 +392,9 @@ def validate(name, result):
         approved = set(DELIVERY[name]) if name in ("delivery-one", "delivery-all") else set()
         trial_ids = set(state["trialIds"])
         require(trial_ids == set(ARTISAN_INTROS) | extra | approved, "trial identity and admission")
+        if archon:
+            require(len(result["requested"]) == len(extra) and len(state["trialIds"]) == len(trial_ids)
+                    and not trial_ids.intersection((66573, 66711, 69421)), "duplicate or misplaced terminal trial")
         require(state["artisanDelivery"] == bool(approved), "hand-in host mismatch")
         require(state["questDefinitions"] == 189 + len(trial_ids), "unexpected loaded definitions")
         if system_mode:
@@ -342,6 +418,16 @@ def validate(name, result):
         require(set(state["trialIds"]) <= expected, "unexpected trial ids")
         # Unknown data or missing prerequisites cannot silently make a shorter profile pass.
         require(expected <= set(state["trialIds"]), "missing trials " + csv(sorted(expected - set(state["trialIds"]))))
+        if early or name == THUNDER:
+            require(state["questDefinitions"] == 189 + len(expected) and len(state["trialIds"]) == len(expected)
+                    and len(result["requested"]) == len(expected), "unregistered or duplicate duty trials")
+            require(not any(state[k] for k in ("housing", "saucer", "store", "market")),
+                    "unrelated systems enabled by finder route")
+            if early:
+                for cfc, zone, site in ((2,1037,1332316), (3,1038,2790304), (4,1036,3978771)):
+                    field = fields.get(cfc, {})
+                    require(field.get("territory") == zone and [f["site"] for f in field.get("finals", ())] == [site],
+                            "wrong early field or credited target " + str(cfc))
     return failures
 
 

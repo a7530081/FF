@@ -53,6 +53,7 @@ public sealed partial class FieldWorlds
         public InquestPickup? Pickup;
         public StationaryRoles? Stationary;
         public ContestRun? Contest;
+        public ArchonRun? Archon;
         public bool Instance;      // E27 quest-battle: set only by StartQuestBattleInstance (FieldWorld.QuestBattleInstance.cs)
         public string? Outcome, OutcomeReason;
         public long EndsAt = -1, StartedAt;
@@ -102,6 +103,7 @@ public sealed partial class FieldWorlds
     /// <summary>Start the duty. The caller has already removed the character from town or field (its saved location = <paramref name="launch"/>).</summary>
     public void StartQuestBattle(Career career, StoryQuestBattle def, int todoIndex, TerritoryMap host, TownLocation launch, long tick)
     {
+        if (def.QuestId == 70057 || def.QuestBattleId == 5060) throw ArchonRequired();
         if (sessions.ContainsKey(career.CharacterId)) throw new RuleException("quest-battle-busy", "請先離開目前的區域。");
         var field = BattleField(def, host);
         var feet = FieldTerritory.Stand(field.Map.Collision, new Vector3((float)def.StartX, (float)def.StartY, (float)def.StartZ))
@@ -241,6 +243,7 @@ public sealed partial class FieldWorlds
                 false, FieldMonsterRules.RunExperience, look?.ModelPath ?? "", [FieldMonsterRules.Strike(def.Level)],
                 $"QuestBattle {def.QuestBattleId} {param} (Level {e.LevelId}, BNpcBase {e.BNpcBaseId}); {def.Label}; stats {FieldMonsterRules.Rule} at quest level {def.Level}.",
                 NativeMaterialVariant: look?.Variant ?? 1, PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach);
+            if (b.Archon != null) template = ArchonRun.Combatant(e, template);
             if (b.Stationary is { } roles) template = roles.Apply(b.Instance, def, e, template);
             if (b.Contest != null && e.LevelId == 4295470)
                 template = template with { TargetPriority = 1 }; // automatic selection after a defused bomb
@@ -275,6 +278,11 @@ public sealed partial class FieldWorlds
         var b = s.Battle!;
         if (b.Outcome is not null || tick < s.LoadingUntil) return;
         var def = b.Def;
+        if (b.Archon is { } archon)
+        {
+            archon.Step(this, s, b, tick);
+            return;
+        }
         if (b.Instance && def.Waves.Count == 0)      // E27 instance mode with no enemy (test token noenemies): only a KO ends it here, never an empty win
         {
             s.World.TryGetActor(s.Id, out _, out var alone, out _);
@@ -333,7 +341,9 @@ public sealed partial class FieldWorlds
     {
         if (outcome == "won" && b.Def.QuestBattleId == QuestContest.Battle && b.Contest?.Victory == null)
             outcome = "lost";
-        if (outcome != "won") b.Contest?.Cancel();
+        if (outcome == "won" && (b.Def.QuestId == 70057 || b.Def.QuestBattleId == 5060) && b.Archon?.Ready != true)
+            outcome = "lost";
+        if (outcome != "won") { b.Contest?.Cancel(); b.Archon?.Cancel(); }
         b.Outcome = outcome;
         b.EndsAt = tick + QuestBattleReturnSeconds * CombatWorld.TicksPerSecond;
         // Surviving enemies leave the fight (the duty is over either way).
@@ -391,7 +401,7 @@ public sealed partial class FieldWorlds
             b.Talk.ToArray(), def.Cutscenes, def.Ally?.DisplayName, def.Ally?.Kit, def.LoseRule, null, def.TimeLimitNote, def.StartBasis, def.LevelBasis,
             def.NotUsed, def.Sources, b.OutcomeReason, QuestBattleStalemateSeconds,
             b.Outcome is null && b.LastDamageAt >= 0 ? Math.Round((s.World.Tick - b.LastDamageAt) / (double)CombatWorld.TicksPerSecond, 1) : null,
-            def.Allies.Count == 0 ? QuestBattleCompanionRule + ": regular companions recruited for this duty" : QuestBattleCompanionRule + ": script allies only",
+            b.Archon != null ? "qb5060: solo" : def.Allies.Count == 0 ? QuestBattleCompanionRule + ": regular companions recruited for this duty" : QuestBattleCompanionRule + ": script allies only",
             def.Allies.Count == 0 && s.Companions.Count > 0,
             def.Allies.Count == 0 && s.Companions.Count > 0 ? "leave when the duty ends (their runs end with it: companion-<reason>)" : null);
     }

@@ -22,6 +22,7 @@ public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlaye
 {
     public int InstanceContentRow { get; init; }
     public DutyTargetObservation? ThunderObservation { get; internal init; }
+    public DutyTargetObservation? ThunderCombat { get; internal init; }
     // A map-backed target restricts combat credit without activating any optional
     // story route, station registration, extra reward or quest-specific receipt.
     public bool FieldFinalOnly { get; internal init; }
@@ -215,8 +216,9 @@ public sealed class DutyCatalog
         return new(4712010,2987,2832,position[0],position[1],position[2]);
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false, bool thunderTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false, bool thunderTrial=false, bool thunderCombat=false)
     {
+        if (thunderTrial && thunderCombat) throw new InvalidDataException("CFC 77 observation and combat are mutually exclusive");
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
@@ -232,8 +234,9 @@ public sealed class DutyCatalog
         if (garudaTrial!=null && !files.Contains("cfc-58.json")) files.Add("cfc-58.json");
         if (vigilTrial && !files.Contains("cfc-11.json")) files.Add("cfc-11.json");
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
-        // Offline only. These trials require a trusted result, never a guessed final death.
-        if (thunderTrial && !files.Contains("cfc-77.json")) files.Add("cfc-77.json");
+        // The CFC 77 local combat route requires an authoritative field death.
+        // Other trial modes remain offline and require a separate trusted result.
+        if ((thunderTrial || thunderCombat) && !files.Contains("cfc-77.json")) files.Add("cfc-77.json");
         if (riftTrial && !files.Contains("cfc-84.json")) files.Add("cfc-84.json");
         if (towerTrial && !files.Contains("cfc-32.json")) files.Add("cfc-32.json");
         if (snowTrial && !files.Contains("cfc-27.json")) files.Add("cfc-27.json");
@@ -354,8 +357,10 @@ public sealed class DutyCatalog
             }
             if (file=="cfc-77.json")
             {
-                if (!thunderTrial) throw new InvalidDataException("CFC 77 requires explicit field review");
-                def=def with {ThunderObservation=ThunderTarget(dir,r,def), FieldFinalOnly=true};
+                if (!thunderTrial && !thunderCombat) throw new InvalidDataException("CFC 77 requires explicit field review");
+                var target=ThunderTarget(dir,r,def);
+                def=thunderCombat ? def with { ThunderCombat=target, FieldFinalOnly=true }
+                                  : def with { ThunderObservation=target, FieldFinalOnly=true };
             }
             if (riftTrial && file=="cfc-84.json" &&
                 (def is not {Cfc:84,Territory:426,UnlockQuest:65905,TotalPlayers:8,LevelRequired:50,LevelSync:50,
@@ -426,6 +431,22 @@ public sealed class DutySession
     public int Instance { get; }
     internal string? ThunderRegistration { get; set; }
     public bool ThunderDefeatObserved { get; private set; }
+    public bool ThunderFieldCleared { get; private set; }
+
+    // Private to the run and field assemblies. Only a verified death in this party's field may reach here.
+    internal bool CompleteThunderField(int territory, int nameId, long site, int baseId)
+    {
+        if (Phase!=DutyPhase.Entered || Instance<=0 || ThunderFieldCleared || !HasFullParty() ||
+            string.IsNullOrEmpty(ThunderRegistration) || Launch.Territory!=152 || territory!=374 ||
+            Duty is not { Cfc:77, Territory:374, InstanceContentRow:20022, UnlockQuest:69421, TotalPlayers:8,
+                Bosses:[], FieldFinalOnly:true, ThunderObservation:null, ThunderCombat:{} target } ||
+            (site,baseId,nameId)!=(target.Placement,target.BaseId,target.NameId) ||
+            (site,baseId,nameId)!=(4712010,2987,2832)) return false;
+        ThunderFieldCleared=true;
+        BossesDown.Add(nameId);
+        Phase=DutyPhase.Cleared;
+        return true;
+    }
 
     public bool ObserveThunderDefeat(int territory, int nameId, long site, int baseId)
     {
@@ -469,7 +490,7 @@ public sealed class DutySession
     public bool DirectorCleared(int instance, int territory, int content)
     {
         // Review sessions must not turn a test director call into a reward.
-        if (Duty.ThunderObservation != null) return false;
+        if (Duty.ThunderObservation != null || Duty.ThunderCombat != null) return false;
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
             (Duty.InstanceContentRow != 0 && Duty.InstanceContentRow != content) ||
             Duty.TotalPlayers!=(Duty.Cfc is 66 or 72 or 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
@@ -529,7 +550,7 @@ public sealed class DutySession
         if (Duty.Cfc==15) return "castrum-result-required";
         // Only the observation-based field review lacks a final. An independent
         // 69421 result contract can supply its own authoritative encounter.
-        if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null) return "director-result-required";
+        if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null || Duty.ThunderCombat is not null) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc is 1 or 2 or 3 or 4 or 56 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
             b.RequiredSpawn is {} source && source!=(placement,baseId)))

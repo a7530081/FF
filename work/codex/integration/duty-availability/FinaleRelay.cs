@@ -97,11 +97,12 @@ internal static partial class Survey
             Need(Report.Count==2 && checkpoints.Count==4 && duty.Cleared.SetEquals([16,830]),"missing relay outcome");
             var fields=Field<Reimagined.Server.FieldWorlds>(h,"fields");
             var battle=Field<QuestBattleInstanceHost>(h,"qbInstance");
+            StandAtFinaleContact(h,1053,1039201,9164247);
             JsonObject Prompt(string op,int placement)
             {
                 var ctx=++serial;
                 h.Handle(new JsonObject{["type"]="quest-op",["ctx"]=ctx,["op"]=op,["questId"]=quest,
-                    ["questBattleId"]=5061,["seq"]=6,["scene"]=24,["instance"]=placement,["npc"]=1039201});
+                    ["questBattleId"]=5061,["seq"]=6,["scene"]=24,["instance"]=placement,["npc"]=1039201,["kind"]=11,["result"]=1});
                 var messages=h.Drain().Select(line=>JsonNode.Parse(line)!.AsObject()).ToList();
                 var reply=messages.Single(m=>(long?)m["ctx"]==ctx && (string?)m["type"]=="quest-result");
                 var enters=messages.Where(m=>(string?)m["type"]=="quest-battle-enter").ToArray();

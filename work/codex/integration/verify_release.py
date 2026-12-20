@@ -66,6 +66,7 @@ SESSION_HELPERS = (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
         "duty_finder.py", "event_packets.py", "flight_front.py", "travel_packets.py",
+        "quest_trial.py", "event_flow.py", "station_flow.py", "scene_flow.py", "qb_prompt.py", "range_flow.py",
         "e27_loot_coffers_front.py")),
     "work/lane-flight/flight_packets.py",
 )

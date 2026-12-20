@@ -66,7 +66,7 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                             "TC Level and bound name, client OPEN",p[0].GetDouble(),p[1].GetDouble(),p[2].GetDouble(),
                             a.GetProperty("yaw").GetDouble(),S(a,"role")!,N(b,"questBattleId") is 13 or >=45 and <=48 or 57 or 58 ? S(a,"role")! : "damage","adapted party",N(a,"wave"),N(a,"bnpcNameId"),"data");
                     }).ToArray() : [],
-                ScriptWaves = N(b,"questBattleId") is 12 or 13 or 24 or 36 or 38 or 39 or 46 or 47 or 48 or 57 or 58 or 59 && b.TryGetProperty("scriptWaves",out var packs)
+                ScriptWaves = N(b,"questBattleId") is 12 or 13 or 24 or 36 or 38 or 39 or 46 or 47 or 48 or 57 or 58 or 59 or 5060 && b.TryGetProperty("scriptWaves",out var packs)
                     ? packs.EnumerateArray().Select(w=>(IReadOnlyList<string>)w.EnumerateArray().Select(p=>p.GetString()!).ToArray()).ToArray() : [],
                 PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
                 RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
@@ -134,6 +134,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public Func<bool> Busy { get; set; } = () => false;
     public Func<bool> InOpening { get; set; } = () => false;
     public QuestBattleSpot? IfritDestination { get; init; }
+    public QuestBattleSpot? ArchonDestination { get; init; }
+    internal Func<Battle,BattleStageReceipt?>? TakeArchonReceipt { get; init; }
     public Func<int>? SourceTerritory { get; set; }
     /// <summary>The active server attempt, bound only after a successful private world entry.</summary>
     public Func<QuestContest.Attempt?>? ReadContestAttempt { get; set; }
@@ -152,6 +154,16 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
 
     /// <summary>The `quest-battle-enter` message of the last accepted entry (taken once, emitted right after the quest-result).</summary>
     public object? TakePendingEnter() { var p = pendingEnter; pendingEnter = null; return p; }
+
+    internal static bool ValidArchonBinding(QuestBattleInstanceDef def) =>
+        def is {QuestId:70057, QuestBattleId:5060, QuestLevel:49, HostTerritoryId:140, HostBg:"w1f1", TerritoryTypeId:1049,
+                Cfc:865, PromptSeq:3, BattleSeq:3, PromptScene:7, RequestKind:11, LevelSync:50, TimeLimitMin:60, Waive:true,
+                AllBound:true, ScriptAllies.Count:0, ProtectedAllyLevelRow:0,
+                ScriptWaves:[["opening"],["a","b","c","d"],["return"]]} &&
+        def.PromptActors.SequenceEqual([("eobj",2002252)]) &&
+        def.Enemies.Select(e=>(e.Param,e.LevelRow,e.BNpcBaseId,e.BNpcNameId,e.Boss)).SequenceEqual([
+            ("opening",4267191L,1439,2160,true),("a",4267201L,1872,2159,false),("b",4267202L,1872,2159,false),
+            ("c",4267203L,1872,2159,false),("d",4267204L,1872,2159,false),("return",4267191L,1439,2160,true)]);
 
     private static QuestOutcome No(int q, string reason) => new("battle-enter", q, false, reason, null, false, false, null, []);
 
@@ -343,6 +355,19 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             def is not {HostTerritoryId:148,TerritoryTypeId:233,Cfc:296,LevelSync:9,PromptSeq:1,BattleSeq:2} ||
             def.Enemies.Count!=13 || def.Enemies.Select(e=>e.LevelRow).Distinct().Count()!=13))
             return ("wrong-qb11-site",null,"");
+        if (id==70057)
+        {
+            if (!atBattle || !q.IsTrial || !quests.Battles.Served(id) || !runs.ArchonEntryReady(op("archon-ready")) ||
+                entry.Seq!=3 || step is not {Type:"quest-battle",QuestBattleId:5060} ||
+                (npc,eobj,instance)!=(0,2002252,4301817) || !step.TargetEobjPlacements.Contains((eobj,instance)) ||
+                SourceTerritory?.Invoke()!=140 || ArchonDestination is not { Territory:140 } || TakeArchonReceipt==null)
+                return ("wrong-archon-placement",null,"");
+            if (!ValidArchonBinding(def) || tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly) ||
+                tokens.Contains(TokenCandidates) || WavesOf?.Invoke(5060) is {Count:>0})
+                return ("wrong-archon-content",null,"");
+            prepared=Story(def,"bound",def.ScriptWaves);
+            if (PlacementReady?.Invoke(def,prepared)!=true) return ("quest-battle-no-floor",null,"");
+        }
         if (id==70058)
         {
             if (!q.IsTrial || !atBattle || entry.Seq!=6 || step.Type!="quest-battle" || step.QuestBattleId!=5061 ||
@@ -370,7 +395,11 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (def.PromptSeq == def.BattleSeq)
         {
             if (!atBattle || (step.Type != "quest-battle" && id!=QuestContest.Quest)) return ("not-a-battle-prompt-step", null, "");
-            if (id == 66057)
+            if (id == 70057)
+            {
+                if (prepared==null) return ("wrong-archon-content",null,"");
+            }
+            else if (id == 66057)
             {
                 if (!q.IsTrial || entry.Seq!=5 || questBattleId!=65 || npc!=0 || eobj!=2002376 || instance!=4305420 ||
                     !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-tower-gate",null,"");
@@ -460,7 +489,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (q.IsTrial && CompanyRescue.For(id)!=null && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([2,2,4,1]) ||
             story.Enemies.Count!=9 || story.Allies.Count!=3)) return No(id,"incomplete-company-roster");
         // Keep 5061 solo even when earlier adapted battles used the companion option.
-        bool companions=id!=QuestContest.Quest && story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061) && (id,questBattleId)!=(66196,44) && !(id==69398 && q.IsTrial);
+        bool companions=id!=70057 && id!=QuestContest.Quest && story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061) && (id,questBattleId)!=(66196,44) && !(id==69398 && q.IsTrial);
         var (refused, launch) = EnterWorld!(def, story, companions);
         if (refused is not null) return No(id, refused);
         var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies,
@@ -519,7 +548,17 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==70058)
+            if (b.Def.QuestId==70057)
+            {
+                // Only the current private field can issue this ticket. The return transaction
+                // closes the run first. Never accept an ordinary battle result for this route.
+                if (q is {IsTrial:true} && entry?.Seq==3 && b.Def.QuestBattleId==5060 && b.Launch.Territory==140 &&
+                    ArchonDestination is { Territory:140 } &&
+                    TakeArchonReceipt?.Invoke(b)?.Replay() is { Accepted:true,Entry.Seq:4 } accepted)
+                    applied.Add(accepted);
+                else b.Phase=outcome="lost";
+            }
+            else if (b.Def.QuestId==70058)
             {
                 // A disappeared or stale journal entry cannot yield a victory envelope.
                 if (q is {IsTrial:true} && entry?.Seq==6 && b.Def.QuestBattleId==5061 &&
@@ -611,7 +650,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         Current = null;
         if (b.Phase!="won") b.Attempt?.Cancel();
         var l = b is {Phase:"won",Def.QuestId:65879,Def.QuestBattleId:45} && quests.Find(65879)?.IsTrial==true
-            ? IfritDestination ?? b.Launch : b.Launch;
+            ? IfritDestination ?? b.Launch
+            : b is {Phase:"won",Def.QuestId:70057,Def.QuestBattleId:5060} ? ArchonDestination ?? b.Launch : b.Launch;
         return new { type = "duty-result", ctx = 0L, op = b.Phase == "abandoned" ? "abandon" : "leave", accepted = true, reason = (string?)null, action = "return",
             kind = "quest-battle", cfc = b.Def.Cfc, questBattleId = b.Def.QuestBattleId, outcome = b.Phase == "running" ? "abandoned" : b.Phase,
             returnTerritory = l.Territory, x = l.X, y = l.Y, z = l.Z, rot = l.Rot, mode = "alone", rule = Rule };
@@ -640,7 +680,9 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
         bool contest=(def.QuestId,def.QuestBattleId)==(QuestContest.Quest,QuestContest.Battle);
-        var source=contest ? "data/original-client/quest-battles/instance-qb59.json"
+        bool archon=(def.QuestId,def.QuestBattleId)==(70057,5060);
+        var source=archon ? "data/original-client/quest-battles/instance-qb5060.json"
+            : contest ? "data/original-client/quest-battles/instance-qb59.json"
             : def.QuestBattleId==13 && def.ScriptWaves.Count==2 ? "data/original-client/quest-battles/instance-qb13.json"
             : def.QuestBattleId==58 && def.ScriptAllies.Count==5 ? "data/original-client/quest-battles/instance-qb58.json"
             : def.QuestBattleId==57 && def.ScriptAllies.Count==2 ? "data/original-client/quest-battles/instance-qb57.json"
@@ -651,9 +693,9 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         bool Bound(QuestBattleInstanceEnemy e)=>enemies=="bound" || enemies is "qb57-candidate" or "qb58-candidate" && e.BoundNow;
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             Bound(e) ? e.BNpcNameId : e.CandidateId, Bound(e) && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
-            Bound(e) ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : enemies=="qb58-candidate" ? "OPEN 4252790 (OF_QB58_NAMES=candidate)" : enemies=="qb57-candidate" ? "OPEN 4261155 (OF_QB57_NAMES=candidate)" : "unbound-candidate (TEST TOKEN names=candidate)", source,
+            Bound(e) ? (archon ? "adapted historical w1f1_battle site and TC name, 1049 placement OPEN" : legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : enemies=="qb58-candidate" ? "OPEN 4252790 (OF_QB58_NAMES=candidate)" : enemies=="qb57-candidate" ? "OPEN 4261155 (OF_QB57_NAMES=candidate)" : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
-        if (contest || (def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872) || (def.QuestBattleId,def.QuestId) is (13,69398) or (38,66087) or (46,66216) or (47,66218) or (48,66217) or (57,66260) or (58,66318) && def.ScriptWaves.Count>0)
+        if (archon || contest || (def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872) || (def.QuestBattleId,def.QuestId) is (13,69398) or (38,66087) or (46,66216) or (47,66218) or (48,66217) or (57,66260) or (58,66318) && def.ScriptWaves.Count>0)
         {
             waves=def.ScriptWaves;
         }
@@ -662,6 +704,14 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);
         list = list.Select(e => e with { Wave = waveOf.GetValueOrDefault(e.Param) }).Where(e => e.Wave > 0).ToList();
+        if (archon)
+            return new StoryQuestBattle(def.QuestId,def.QuestName,def.QuestBattleId,def.TerritoryTypeId,def.TerritoryName,
+                def.HostBg,0,0,0,null,def.QuestLevel,"quest level (adapted stats rule)","isolated stage receipt trial",
+                def.StartX,def.StartY,def.StartZ,def.StartYaw,"walkable approach in shared terrain (INFERRED)",
+                groups.Select((w,i)=>new StoryBattleWave(i+1,i==0?"battle-start":"previous-wave-defeated",w,"adapted")).ToArray(),
+                list,["NO_ORDINARY_VICTORY"],"field stage receipt and survival","verified run result",
+                "player-ko or interruption leaves journal unchanged",$"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED)",
+                [],[],[],[],[source]);
         if (contest)
             return new StoryQuestBattle(def.QuestId,def.QuestName,def.QuestBattleId,def.TerritoryTypeId,def.TerritoryName,
                 def.HostBg,0,1,2,null,def.QuestLevel,"quest level (adapted stats rule)",$"{Rule}: rock contest",

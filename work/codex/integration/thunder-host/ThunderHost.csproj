@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Condition="'$(PackageDir)'==''" Include="../../../../src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PackageDir)'!=''">
+    <Reference Include="$(PackageDir)/Reimagined.OriginalFront.dll" />
+    <Reference Include="$(PackageDir)/Reimagined.Server.dll" />
+    <Reference Include="$(PackageDir)/Reimagined.Runs.dll" />
+    <Reference Include="$(PackageDir)/Reimagined.Combat.dll" />
+    <Reference Include="$(PackageDir)/Reimagined.Geometry.dll" />
+  </ItemGroup>
+</Project>

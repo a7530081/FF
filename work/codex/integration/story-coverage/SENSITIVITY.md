@@ -3,9 +3,26 @@
 From this directory with the existing Python environment, run
 `python -B scan.py --sensitivity` for a read-only check. Add `--self-test`
 for the slower independent comparison. Run `python -B test_sensitivity.py`
-for synthetic regression cases. No snapshot refresh is required.
+for synthetic regression cases. The sensitivity run already checks the
+snapshots. Use it without `--check` or `--write`.
 
-## Baseline at 8511c701
+## Current ARR trial sources
+
+The current inventory includes 70057 and 69421 alongside the 19 compiled
+routes. Of the same 1,035 rows, 311 have a source and 224 meet the merged
+prerequisite graph. The 2.0 graph includes 218 rows across all three cities.
+69421 still requires 66984, which is outside that closure. Its independent
+profile cannot extend a city route.
+
+Of 724 one-source simulations, only 66726 changes the closure. It connects
+14 existing rows in addition to itself. Of the 87 existing rows outside the
+closure, 73 remain outside after that addition. The first six layers gain
+14, 11, 11, 5, 2 and 1 existing rows. The last gain is at layer 580. The
+all-present simulation reaches every row in 684 layers, including 35 with
+parallel prerequisites. These are graph calculations. No client or host
+was launched and no progress was granted.
+
+## Historical baseline at 8511c701
 
 Of 1,035 graph rows, 309 have registered sources including trial and compiled
 entries. Of those, 213 satisfy the static prerequisite closure. Each of the

@@ -12,7 +12,20 @@ catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 internal static partial class Survey
 {
     static readonly string Root = Directory.GetCurrentDirectory();
-    static readonly string Work = Path.Combine(Root,"work/codex/integration/duty-availability/_out");
+    static readonly string Work = OutputDirectory();
+    static string OutputDirectory()
+    {
+        // Resolve from this build, never from a caller-supplied save path.
+        var dir = new DirectoryInfo(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../..")));
+        const string prefix = "finale-live-host-";
+        if (dir.FullName != Path.GetFullPath(Path.Combine(Root,"work/codex/integration/duty-availability/_out")) &&
+            !(dir.Name.StartsWith(prefix,StringComparison.Ordinal) && Guid.TryParseExact(dir.Name[prefix.Length..],"N",out _) &&
+              dir.Parent?.FullName == Path.GetFullPath(Path.Combine(Root,"work/e27/suite/results"))))
+            throw new InvalidDataException("Run duty-availability/check.ps1 from the project");
+        for (var part=dir; part!=null && part.FullName.Length>=Root.Length; part=part.Parent)
+            if (part.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new InvalidDataException("Unexpected output link");
+        return dir.FullName;
+    }
     static readonly int[] Base = [1,2,3,4,56,66];
     // Independently reviewed result sequences. The last two belong to the same quest.
     static readonly (int Cfc,int Quest,int Step)[] Results =
@@ -352,6 +365,18 @@ internal static partial class Survey
 
     static readonly List<object> Receipts=[];
     static readonly List<object> FaultResults=[];
+    // Reproduce a position report at the supplied contact after returning from a duty.
+    // This is a test positioning aid. It does not exercise client navigation.
+    static void StandAtFinaleContact(Bridge h, int zone, int npc, int instance)
+    {
+        if (Field<int>(h, "territory") != zone) throw new InvalidDataException("Wrong finale area");
+        using var table = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(Root,"data/original-client/npcs",$"{zone}.json")));
+        var point = table.RootElement.GetProperty("npcs").EnumerateArray().Single(row =>
+            row.GetProperty("enpcBaseId").GetInt32()==npc && row.GetProperty("instanceId").GetInt32()==instance)
+            .GetProperty("position");
+        h.Handle(new JsonObject {["type"]="pos",["x"]=point[0].GetDouble(),["y"]=point[1].GetDouble(),
+            ["z"]=point[2].GetDouble(),["rot"]=0.0});
+    }
     static bool Finish(Bridge h,QuestDef q,int step,int destination)
     {
         var id=q.Id;
@@ -386,6 +411,7 @@ internal static partial class Survey
             return false;
         }
         Need(npc==q.ReceiverNpc && zone==destination && q.Step(255) is {Type:"report"},$"unexpected report {id}");
+        if (id is 69409 or 70058) StandAtFinaleContact(h, zone, npc, actor);
         var path=Path.Combine(Root,"data/original-client");
         using var rows=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(path,"npcs",$"{zone}.json")));
         Need(rows.RootElement.GetProperty("npcs").EnumerateArray().Count(x=>

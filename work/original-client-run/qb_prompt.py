@@ -349,6 +349,43 @@ def captain_binding(b, env):
                     ('INIT_POP_03',4093961,956,1277,'bound'),('INIT_POP_04',4093962,956,1277,'bound')])
 
 
+def _archon_binding(b, env):
+    # The host verifies the individual bindings. Do not advertise an incomplete
+    # rehearsal, accept a skip-combat option, or fall back to the generic prompt.
+    if (not capability_on(env) or any(env.get(key) != '1' for key in (
+            'OF_QB5060', 'OF_SCENES_NEW', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_VARS'))
+            or '70057' not in (v.strip() for v in env.get('OF_QUEST_TRIAL', '').split(','))
+            or env.get('OF_DUTY_COMBAT') == '0' or env.get('OF_QB_BIND', '').strip().lower() == 'strict'
+            or {'check=none', 'yes=ct823'}.intersection(v.strip().lower() for v in env.get(WIRE, '').split(','))
+            or {'noenemies', 'seq=early', 'names=candidate'}.intersection(
+                v.strip().lower() for v in env.get('OF_QB_WIRE', '').split(','))):
+        return False
+    fields = ('questId', 'questBattleId', 'hostTerritoryId', 'territoryTypeId', 'cfc', 'levelSync',
+              'promptSeq', 'battleSeq', 'promptScene', 'requestKind')
+    if tuple(b.get(k) for k in fields) != (70057, 5060, 140, 1049, 865, 50, 3, 3, 7, 11):
+        return False
+    actors, enemies = b.get('promptActors'), b.get('enemies')
+    waves = [['opening'], ['a', 'b', 'c', 'd'], ['return']]
+    if (not isinstance(actors, list) or len(actors) != 1 or not isinstance(actors[0], dict)
+            or tuple(actors[0].get(k) for k in ('kind', 'id', 'levelRow')) != ('eobj', 2002252, 4301817)
+            or b.get('scriptWaves') != waves or not isinstance(enemies, list) or len(enemies) != 6):
+        return False
+    return (all(isinstance(e, dict) and e.get('status') == 'bound' and e.get('bindingLevel') == 'data'
+                and all(type(e.get(k)) is int and e[k] > 0 for k in ('levelRow', 'bnpcNameId', 'bnpcBaseId'))
+                and isinstance(e.get('param'), str) for e in enemies)
+            and {e['param'] for e in enemies} == {p for wave in waves for p in wave})
+
+
+def archon_prompt_ready(flow, s, run):
+    active = flow.mirror.active.get(70057) or {}
+    flags = active.get('vars') or []
+    return (quest_served(70057) and flow.mirror.level >= 49 and active.get('seq') == 3
+            and 70057 not in flow.mirror.completed and bool(flags) and not (flags[0] & 15)
+            and s.ctx.get('sceneMode') == 'archon-prompt' and flow.table.territory == 140
+            and (s.ctx.get('eobj'), s.ctx.get('eobjInstance')) == (2002252, 4301817)
+            and (run.q, run.cur, run.npc or 0, run.it.get('sequence')) == (70057, 7, 0, 3))
+
+
 def battle_entry_served(b, env=None):
     """Enemy gate of one instance-bindings.json battle entry, the same rule as QuestBattleInstanceHost.Enter: every enemy bound (status bound
     and a BNpcName id; with OF_QB_BIND=strict a data-level row (bindingLevel data, nameplate check OPEN) does not count), or names=candidate in OF_QB_WIRE and every enemy has a candidate id and name. Only the gated cookie trial can serve a closed binding.
@@ -356,6 +393,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId') == 70057 or b.get('questBattleId') == 5060:
+        return _archon_binding(b, env)
     if b.get('questId') == 66347 or b.get('questBattleId') == 59:
         return _contest_binding(b, env)
     if b.get('questId')==69398:
@@ -542,6 +581,16 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.handler == 70058 and (s.ctx.get('sceneMode') != 'finale-prompt' or t['check'] == 'none'
+                or (kind, qb, run.cur, run.npc, s.ctx.get('finaleInstance'), flow.table.territory) !=
+                   (11, 5061, 24, 1039201, 9164247, 1053)
+                or (flow.mirror.active.get(70058) or {}).get('seq') != 6 or not quest_served(70058)):
+            unlock(b, s, 'incorrect finale prompt or inactive stage')
+            return True
+        if s.handler == 70057 and ((kind, qb) != (11, 5060) or t['check'] == 'none'
+                                   or not archon_prompt_ready(flow, s, run)):
+            unlock(b, s, 'incorrect Archon prompt or inactive stage')
+            return True
         if s.handler == 66347:
             if (s.ctx.get('sceneMode') != 'contest' or t['check'] == 'none' or not quest_served(s.handler)
                     or (kind, qb, run.cur, run.npc, s.ctx.get('promptInstance'), flow.table.territory) !=
@@ -602,6 +651,8 @@ def on_client_trigger(b, p):
             msg['instance'] = s.ctx['promptInstance']
         if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit','wilred','contest'):
             msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
+        if s.handler in (70057, 70058):
+            msg['scene'] = run.cur
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
@@ -641,9 +692,10 @@ def on_rules(b, m):
             _log(b, 'battle-check answer for a superseded prompt ignored')
             return True
         # A malformed answer must not consume the outstanding request. Older isolated
-        # adapters omit questId. The stele and the contest require the host to echo it.
+        # adapters omit questId. The stele, contest and Archon require the host to echo it.
         if (type(m.get('accepted')) is not bool or
-                (('questId' in m or s.handler in (66079, 66347)) and
+                (s.handler in (70057, 70058) and any(m.get(k) for k in ('entry','updated','cleared','completeFlag','reward'))) or
+                (('questId' in m or s.handler in (66079, 66347, 70057, 70058)) and
                  (type(m.get('questId')) is not int or m['questId'] != s.handler))):
             _log(b, 'battle-check answer does not match the pending quest')
             return True

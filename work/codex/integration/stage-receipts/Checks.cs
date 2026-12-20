@@ -67,6 +67,21 @@ static int Run()
     Check(trial is { IsTrial: true, Rewards: { Gil: 3463, Items.Count: 0 } } &&
         trial.Rewards.OptionalItems.Select(i => (i.ItemId, i.Count)).SequenceEqual([(3183,1),(3191,1),(27677,1),(5826,2)]),
         "fixture reward projection");
+    var gate = new QuestRules(plain);
+    var eligibility = new ClientQuestLog { Completed={66058}, Active={ [66236]=new() } };
+    Check(gate.AcceptBlock(eligibility,trial,"GLA",49,1)=="personal-chocobo-required",
+        "an accepted chocobo quest does not confer the unlock");
+    eligibility.Active.Clear();
+    eligibility.Completed.Add(66237);
+    eligibility.Active.Add(66572,new());
+    Check(gate.AcceptBlock(eligibility,trial,"GLA",49,1)=="legacy-archon-active","active legacy quest");
+    eligibility.Active.Clear();
+    eligibility.Completed.Add(66572);
+    Check(gate.AcceptBlock(eligibility,trial,"GLA",49,1)==null,"completed legacy quest is allowed");
+    Check(gate.AcceptBlock(eligibility,trial,"GLA",48,1)=="level","entry level");
+    Check(gate.AcceptBlock(eligibility,trial,"BLU",49,36)=="class","limited job");
+    eligibility.Completed.Remove(66058);
+    Check(gate.AcceptBlock(eligibility,trial,"GLA",49,1)=="prerequisite","prior main quest required");
     var catalog = QuestCatalog.LoadOfflineContinuation(Environment.CurrentDirectory);
     int[] routes = [70057,66726,66897,69421,66992,65611,65620,65624,65899];
     foreach (int id in routes)
@@ -197,7 +212,7 @@ static int Run()
         Check(!service.QuestBattleResult(Op(), quest, 865, true).Accepted &&
             !service.QuestBattleResult(Op(), quest, 5060, true).Accepted, "no raw victory");
         Check(!service.QuestInteract(Op(), quest, 2002252, 4301817).Accepted &&
-            !service.QuestRoomArrival(Op(), quest, 140).Accepted, "marker and early return rejected");
+            !service.QuestRoomArrival(Op(), quest, 140, 4, 11).Accepted, "marker and early return rejected");
         var legacy=Op();
         Check(service.ReplayCastrum5060(legacy,Batch(legacy)) is { Accepted:true, Entry.Seq:4, Reward:null }
             && service.QuestAbandon(Op(),quest).Accepted, "unclaimed offline batch still works");
@@ -371,9 +386,13 @@ static int Run()
             "other character did not advance");
         Check(Current()==4 && Balance()==before && Begin()==null, "stage only, no award");
         Check(!service.QuestComplete(Op(),quest,1006578,3).Accepted &&
-            !service.QuestRoomArrival(Op(),quest,1049).Accepted, "must leave arena");
-        Check(service.QuestRoomArrival(Op(),quest,140).Accepted &&
-            !service.QuestRoomArrival(Op(),quest,140).Accepted && Current()==255, "exactly one return");
+            !service.QuestRoomArrival(Op(),quest,1049,4,11).Accepted &&
+            !service.QuestRoomArrival(Op(),quest,140).Accepted &&
+            !service.QuestRoomArrival(Op(),quest,140,3,11).Accepted &&
+            !service.QuestRoomArrival(Op(),quest,140,4,7).Accepted && Current()==4,
+            "must leave arena and present the correct return scene");
+        Check(service.QuestRoomArrival(Op(),quest,140,4,11).Accepted &&
+            !service.QuestRoomArrival(Op(),quest,140,4,11).Accepted && Current()==255, "exactly one return");
         Check(!service.QuestComplete(Op(),quest,1006633,3).Accepted &&
             !service.QuestComplete(Op(),quest,1006578,-1).Accepted && Balance()==before, "report and choice");
         report=Op();

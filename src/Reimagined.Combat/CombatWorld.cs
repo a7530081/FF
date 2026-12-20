@@ -507,6 +507,9 @@ public sealed partial class CombatWorld
         damage = Math.Max(0, damage);
         damage = MonsterLevelScale.Scale(damage, enemy.Definition.Level, actor.PermanentLevel);   // E20 hp-v3 (Level 0: unchanged)
         if (enemy.VulnerableUntil > Tick) damage = (int)Math.Min(int.MaxValue, Math.Round(damage * enemy.DamageTakenMultiplier));
+        // Cap before enmity, lifesteal, limit gain and event accounting.
+        if (encounterHold is { } hold && ReferenceEquals(hold.Enemy, enemy))
+            damage = Math.Min(damage, Math.Max(0, enemy.Health - 1));
         if (damage > 0) enemy.SleepUntil = 0;
         enemy.Enmity[actor.Id] = enemy.Enmity.GetValueOrDefault(actor.Id) +
             damage * actor.StanceEnmityMultiplier * Gameplay.Number(ability, "enmityMultiplier", 1);

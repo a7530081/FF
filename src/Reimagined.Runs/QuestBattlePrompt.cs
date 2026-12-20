@@ -45,6 +45,17 @@ public static class QuestBattlePrompt
         return File.Exists(p) ? p : null;
     }
 
+    // Archon has one reviewed solo scenario. Never permit an early prompt advance
+    // or a measurement mode to turn the entry marker into a victory.
+    public static bool ArchonTrial => On && !StrictBind && QuestVars.On && TrialSelected("70057") &&
+        Environment.GetEnvironmentVariable("OF_QB5060")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        !ParseWire(Environment.GetEnvironmentVariable(WireSwitch)).Overlaps(["check=none","yes=ct823"]) &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["seq=early","noenemies","names=candidate"]);
+
     // A same-stage contest must never be made playable by a generic binding,
     // an early prompt advance, a candidate name or a no-enemy measurement.
     public static bool ContestEnabled => On && !StrictBind &&
@@ -56,12 +67,19 @@ public static class QuestBattlePrompt
 
     // Both endpoints read the same reviewed UTF-8 binding. A missing or changed
     // sidecar closes only this route. The base catalog still loads normally.
-    private static JsonElement? ContestBinding(string path)
+    private static JsonElement? ContestBinding(string path) => PinnedBinding(path,"instance-qb59.json",
+        "ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6");
+
+    // Reviewed local trial: the last phase reuses the opening placement.
+    // Neither the old layout nor its four reinforcements proves a live TC clear.
+    private static JsonElement? ArchonBinding(string path) => PinnedBinding(path,"instance-qb5060.json",
+        "2b05d85e6c0970a07962e51d45f69ae15fe66ad797a4cf19918faf3f876e3ded");
+
+    private static JsonElement? PinnedBinding(string path,string basename,string digest)
     {
-        const string digest = "ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6";
         try
         {
-            var file=new FileInfo(Path.Combine(Path.GetDirectoryName(path)??"", "instance-qb59.json"));
+            var file=new FileInfo(Path.Combine(Path.GetDirectoryName(path)??"",basename));
             if (!file.Exists || file.Length is <=0 or >8192 || file.Attributes.HasFlag(FileAttributes.ReparsePoint)) return null;
             var bytes=File.ReadAllBytes(file.FullName);
             var content=Encoding.UTF8.GetString(bytes).Replace("\r\n","\n",StringComparison.Ordinal);
@@ -78,19 +96,20 @@ public static class QuestBattlePrompt
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var rows = doc.RootElement.GetProperty("battles");
-        bool reserved=false;
+        bool reserved=false, archonConflict=false;
         foreach (var row in rows.EnumerateArray())
         {
-            if (row.TryGetProperty("questId",out var quest) && quest.ValueKind==JsonValueKind.Number && quest.GetInt32()==66347 ||
-                row.TryGetProperty("questBattleId",out var battle) && battle.ValueKind==JsonValueKind.Number && battle.GetInt32()==59)
-            {
-                reserved=true;
-                continue;
-            }
-            yield return row;
+            int q=row.TryGetProperty("questId",out var quest) && quest.ValueKind==JsonValueKind.Number ? quest.GetInt32() : 0;
+            int b=row.TryGetProperty("questBattleId",out var battle) && battle.ValueKind==JsonValueKind.Number ? battle.GetInt32() : 0;
+            // A corrupted cross-pair can collide with both reserved routes.
+            bool isContest=q==66347 || b==59, isArchon=q==70057 || b==5060;
+            reserved|=isContest;
+            archonConflict|=isArchon;
+            if (!isContest && !isArchon) yield return row;
         }
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
         if (!reserved && ContestEnabled && ContestBinding(path) is {} contest) yield return contest;
+        if (!archonConflict && ArchonTrial && ArchonBinding(path) is {} archon) yield return archon;
         foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (13,69398), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (46,66216), (47,66218), (48,66217), (57,66260), (58,66318), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
@@ -423,6 +442,7 @@ public static class QuestBattlePrompt
         private bool CookieReady { get; init; }
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
             (questId==66347 ? ContestEnabled && g.QuestBattleId==59 && g.Waive && g.AllBound :
+             questId==70057 ? ArchonTrial && g.QuestBattleId==5060 && g.Waive && g.AllBound :
              questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
              CompanyRescue.For(questId) is {} route ? route.Enabled && g.Waive && g.QuestBattleId==route.Battle && g.AllBound :
              questId==69398 ? PursuitTrial && g.Waive && g.QuestBattleId==13 && g.AllBound :

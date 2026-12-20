@@ -2,10 +2,13 @@
 import argparse
 import hashlib
 import json
+import os
+from unittest.mock import patch
 from pathlib import Path
 import re
 import subprocess
 import sys
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[4]
 FRONT = Path("work/original-client-run")
@@ -34,6 +37,8 @@ def verify_helpers(session):
     pins = json.loads((session / "pin.json").read_bytes())
     helpers = [FRONT / name for name in (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
+        "event_flow.py", "quest_trial.py", "station_flow.py", "scene_flow.py", "qb_prompt.py",
+        "range_flow.py", "artisan_routes.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
         "duty_finder.py", "e27_loot_coffers_front.py", "event_packets.py", "flight_front.py", "travel_packets.py")]
     helpers.append(Path("work/lane-flight/flight_packets.py"))
@@ -41,6 +46,170 @@ def verify_helpers(session):
         need(digest(ROOT, rel) == pins["local"].get(rel.as_posix()) == digest(session, rel),
              "profile dependency missing or different: " + rel.as_posix())
     return pins
+
+
+EARLY_FLAGS = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1", OF_MOB_SKILLS="1",
+                   OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
+EARLY = {f"{city}-{duty}-check": cfc for city in ("uldah", "limsa", "gridania")
+         for duty, cfc in (("sastasha", 4), ("tamtara", 2), ("copperbell", 3))}
+LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale")}
+THUNDER = "thunder-check"
+# (territory, InstanceContent row), not the ContentFinderCondition itself.
+DUTIES = {2: (1037, 2), 3: (1038, 3), 4: (1036, 4), 15: (1043, 15),
+          16: (1044, 86), 830: (1048, 20082), 77: (374, 20022)}
+
+
+def build_events(bf, territory):
+    """Use the production table, resolver and event builder without opening a connection."""
+    context = SimpleNamespace(a=SimpleNamespace(territory=territory), evmirror=bf.evf.QuestMirror(),
+                              L=lambda message: None)
+    flow = bf.BridgeConn._events_build(context)
+    need(flow and flow.table.territory == territory and flow.scene_docs, f"no event flow in {territory}")
+    return flow
+
+
+def check_guide(bf, cfc):
+    qid, seq, territory, site, guide = {
+        4: (65781, 4, 138, 4374460, 1900548), 2: (66213, 2, 148, 4374469, 1900546),
+        3: (66196, 3, 140, 4374438, 1900547), 15: (69409, 2, 147, 4374399, 1900559),
+        16: (70058, 2, 147, 4374400, 1900806), 830: (70058, 4, 1053, 9168841, 1900807),
+    }[cfc]
+    flow = build_events(bf, territory)
+    flow.mirror.active[qid] = {"seq": seq - 1}
+    target = (1 << 32) | site
+    need(not flow.on_talk(target, guide).rules and not flow.open, f"premature duty {cfc}")
+    flow.mirror.active[qid]["seq"] = seq
+    step = flow.on_talk(target, guide)
+    need(step.rules == [{"type": "trial-duty-guide", "cfc": cfc}] and not flow.open,
+         f"wrong or missing duty request at {site}")
+
+
+def check_prompt(bf, qid, seq, level, territory, site, expected):
+    flow = build_events(bf, territory)
+    flow.mirror.active[qid] = {"seq": seq, "vars": [0] * 6}
+    flow.mirror.level = level
+    step = flow.on_talk((1 << 32) | site, qid)
+    session = flow.open.get(qid)
+    need(not step.rules and session and session.waiting == "return" and session.ctx.get("run") and
+         session.ctx["run"].cur == expected, f"battle prompt {qid}/{seq} unavailable or forced")
+
+
+def check_arrival(bf, handler, qid, seq, territory, scene):
+    """A scene can follow a host result but cannot substitute for one."""
+    flow = build_events(bf, territory)
+    flow.mirror.active[qid] = {"seq": seq - 1}
+    enter = getattr(flow, handler + "_arrival")
+    label = f"{qid}/{seq} return"
+    need(enter() is None and not flow.open, label + " before host progress")
+    flow.mirror.active[qid]["seq"] = seq
+    with patch.object(flow.table, "territory", 0):
+        need(enter() is None and not flow.open, label + " in unrelated territory")
+    response = enter()
+    session = flow.open.get(qid)
+    need(response and len(response.packets) == 2 and not response.rules and session and
+         session.waiting == "return" and session.arg == territory and session.ctx.get("seq") == seq,
+         label + " did not start the expected conversation")
+    run = session.ctx.get("run")
+    current = run.cur if run else (session.cur or {}).get("scene")
+    need(current == scene and enter() is None, label + " wrong or repeated scene")
+
+
+def check_plans(menu, bf, name, initial, result):
+    """Follow the front's in-memory plan path. Never load a character or create a socket."""
+    env = {**initial, **result}
+    if name in LATE:
+        # These checks use the same optional service selection as verify_host.
+        request = {**initial, menu.local_services.SELECTOR: "systems"}
+        resolved = menu.resolve(request)
+        need(resolved["OF_QUEST_TRIAL"] == result["OF_QUEST_TRIAL"], name + " service selection drift")
+        env = {**request, **resolved, **menu.local_services.resolve(request)}
+    source = ROOT / "data/original-client/quests"
+    with patch.dict(os.environ, env, clear=True):
+        plans = bf.evf.QuestPlans.load(str(source / "playable.json"))
+        base = set(plans.quests)
+        ids = [int(x) for x in result["OF_QUEST_TRIAL"].split(",")]
+        need(len(base) == 189 and len(ids) == len(set(ids)) and bf.qtr.ids() == ids,
+             name + " stale selection or duplicate trial")
+        added = bf.qtr.apply(plans)
+        if bf.stn.any_on():
+            bf.stn.apply(plans, bf.evf.served_capabilities())
+        docs = bf.qtr.scene_docs(bf.evf.sf.SceneDocs(str(source / "scenes")))
+        actual = set(plans.quests) - base
+        expected = set(ids)
+        if name in LATE:
+            artisan = set(bf.qtr.artisan_routes.ids())
+            need(len(artisan) == 22, name + " missing shared artisan trials")
+            expected.update(artisan)
+        need(actual == expected == set(added) and len(added) == len(actual),
+             f"{name} wrong front plans, missing {sorted(expected - actual)} unexpected {sorted(actual - expected)}")
+        if name == THUNDER:
+            need(ids == [69421] and env.get("OF_DUTY_THUNDER_TRIAL") == "1" and
+                 env.get("OF_QUEST_RANGE") == env.get("OF_QUEST_RANGE_FALLBACK") == "1" and
+                 env.get("OF_EXPANSION_TERRAIN") == "1" and not env.get("OF_THUNDER_REPLAY") and
+                 bf.qtr.thunder_route(plans.get(69421)),
+                 name + " non-isolated thunder route")
+            tokens = bf.dwr.tokens(env)
+            need(bf.dwr.dfn._allowed_selection(tokens, (77,)) and
+                 not bf.dwr.dfn._allowed_selection(tokens, (77, 4)) and
+                 not bf.dwr.dfn._allowed_selection(tokens, (4,)), name + " incorrect duty selection")
+            focus = {69421}
+            steps = ((69421, 5, "instance-entry", None, None), (69421, 6, "instance-entry", None, None))
+        elif name in LATE:
+            finale = name.endswith("-finale")
+            focus = {70057}
+            steps = ((70057, 3, "quest-battle", None, 5060), (70057, 4, "enter-area", None, None))
+            if finale:
+                focus.update((66573, 69408, 69409, 70058, 66711))
+                steps += ((69408, 2, "use-emote", None, None), (69409, 2, "instance-entry", 15, None),
+                          (70058, 2, "instance-entry", 16, None), (70058, 4, "instance-entry", 830, None),
+                          (70058, 6, "quest-battle", None, 5061))
+                need({66573, 66711} <= base and not {66573, 66711}.intersection(ids), name + " base route changed")
+            need({70057, 69408, 69409, 70058}.intersection(ids) == focus - {66573, 66711},
+                 name + " incomplete or premature finale")
+        else:
+            cfc = EARLY[name]
+            focus = {65781}
+            steps = ((65781, 4, "instance-entry", 4, None),)
+            if cfc in (2, 3):
+                focus.add(66213)
+                steps += ((66213, 2, "instance-entry", 2, None),)
+            if cfc == 3:
+                focus.add(66196)
+                steps += ((66196, 3, "instance-entry", 3, None), (66196, 5, "quest-battle", None, 44))
+            need({65781, 66213, 66196}.intersection(ids) == focus, name + " wrong early progression")
+        for qid in focus:
+            q = plans.get(qid)
+            scene = docs.get(qid)
+            need(q and q["questId"] == qid and (bool(q.get("trial")) == (qid not in base)) and
+                 scene and scene.get("questId") == qid and scene.get("interactions") and
+                 not set(q.get("capabilities", ())).difference(bf.evf.served_capabilities()) and
+                 not any(step.get("scenesBlocked") for step in q["steps"]), f"{name} unavailable plan {qid}")
+        for qid, seq, kind, cfc, qb in steps:
+            row = plans.step(qid, seq)
+            need(row and (row["type"], row.get("dutyClearCfcId"), row.get("questBattleId")) == (kind, cfc, qb),
+                 f"{name} invalid handoff {qid}/{seq}")
+            if qb is not None:
+                binding = bf.stn.instance_quests().get(qid, {})
+                need(binding.get("questBattleId") == qb and bf.qbp.quest_served(qid),
+                     f"{name} unresolved battle {qb}")
+        if name in LATE:
+            marker = bf.stn.encounter_entry(plans, 70057) or {}
+            sites = [(e["seq"], e["eobjBaseId"], p["territoryId"], p["instanceId"])
+                     for e in marker.get("eventObjects", ()) for p in e["placements"]]
+            need(sites == [(3, 2002252, 140, 4301817)], name + " Archon event object unavailable")
+            check_prompt(bf, 70057, 3, 49, 140, 4301817, 7)
+            check_arrival(bf, "archon", 70057, 4, 140, 11)
+            if finale:
+                for duty in (15, 16, 830):
+                    check_guide(bf, duty)
+                check_prompt(bf, 70058, 6, 50, 1053, 9164247, 24)
+                for seq, territory, scene in ((3, 1053, 10), (5, 1053, 19), (7, 212, 30)):
+                    check_arrival(bf, "finale", 70058, seq, territory, scene)
+        elif name == THUNDER:
+            check_arrival(bf, "thunder", 69421, 6, 152, 18)
+        else:
+            check_guide(bf, EARLY[name])
+        return sorted(actual)
 
 
 def catalog(folder):
@@ -52,10 +221,14 @@ def catalog(folder):
     need(bf.dwr is not None and bf.dwr.dfn is not None and bf.ddr is not None and bf.dsas is not None,
          "duty integration unavailable")
     probe = dict(type="duty-result", op="list", action="state", accepted=True, unlocked=[{"cfc": 4}])
-    need(bf.dwr.content_rows(probe) == {4}, "isolated catalog cannot resolve the first duty")
-    for cfc in (2, 3):
-        need(bf.dwr.content_rows(dict(probe, unlocked=[{"cfc": cfc}])) == {cfc},
-             f"isolated catalog cannot resolve follow-up duty {cfc}")
+    for cfc, (territory, row) in DUTIES.items():
+        info = bf.ddr.load_duty_info(cfc) or {}
+        need(info.get("territory") == territory and
+             bf.dwr.content_rows(dict(probe, unlocked=[{"cfc": cfc}])) == {row},
+             f"isolated catalog cannot resolve duty {cfc}")
+    for module in (bf.evf, bf.evf.sf, bf.qtr, bf.stn, bf.qbp):
+        need(module is not None and Path(module.__file__).resolve().parent == folder / FRONT,
+             "front quest dependency unavailable or loaded from another build")
     need(menu._ROOT == folder and menu._DATA == ROOT / "data/original-client", "wrong resolver root")
     defaults = {**menu.arr_profile._COMMON, "OF_STARTER_APPEARANCE": "1",
                 "OF_LOGIN_ATTUNE": "acs", "OF_ATTUNE_CAST": "acs"}
@@ -63,13 +236,14 @@ def catalog(folder):
     cases = {name: {menu.SELECTOR: name} for name in menu.PROFILES}
     cases.update({name: {menu.CONTENT: name} for name in menu.CHAPTER_PROFILES})
     need(len(cases) == len(menu.PROFILES) + len(menu.CHAPTER_PROFILES), "duplicate profile name")
+    need((EARLY.keys() | LATE | {THUNDER}) <= cases.keys(), "missing named service checks")
     observed = {}
     for name, request in cases.items():
         result = menu.resolve({**defaults, **request})
         need(result.get("OF_QUEST_LOCK_INTERIM") == "0", name + " temporary skills")
         if name.endswith("-sastasha-check"):
             old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
-            need(result == {**old, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1",
+            need(result == {**old, **EARLY_FLAGS, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1",
                             "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
         else:
             need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS"} & result.keys()), name + " leaked probe")
@@ -77,13 +251,19 @@ def catalog(folder):
             old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
             cfc = 2 if name.endswith("-tamtara-check") else 3
             wire = f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"
-            need(result == {**old, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}, name + " changed progression")
+            combat = {**EARLY_FLAGS, "OF_DUTY_CAST_TRIAL": "1"}
+            if cfc == 3:
+                combat["OF_COPPERBELL_ARENA"] = "1"
+            need(result == {**old, **combat, "OF_DUTY_WIRE": wire, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1"}, name + " changed progression")
             tk = bf.dwr.tokens({**defaults, **result})
             need(bf.dwr.dfn._allowed_selection(tk, (cfc,)) and
                  not bf.dwr.dfn._allowed_selection(tk, (cfc, 4)), name + " selection filter unavailable")
         else:
             need(not ({"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM"} & result.keys()), name + " leaked city desk")
-        observed[name] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+        admitted = None
+        if name in EARLY or name in LATE or name == THUNDER:
+            admitted = check_plans(menu, bf, name, {**defaults, **request}, result)
+        observed[name] = hashlib.sha256(json.dumps([result, admitted], sort_keys=True).encode()).hexdigest()
     return observed
 
 
@@ -101,7 +281,8 @@ def main():
     for side in ("project", "isolated"):
         cmd = [sys.executable, "-I", "-S", "-B", "-X", "utf8", str(Path(__file__).resolve()),
                args.session, "--worker", side]
-        results.append(json.loads(subprocess.check_output(cmd, cwd=ROOT, timeout=240)))
+        clean = {k: v for k, v in os.environ.items() if not k.upper().startswith("OF_")}
+        results.append(json.loads(subprocess.check_output(cmd, cwd=ROOT, env=clean, timeout=240)))
     a, b = results
     need(a == b, "profile differences: " + ", ".join(k for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)))
     need(pin == verify_helpers(session), "session changed during verification")

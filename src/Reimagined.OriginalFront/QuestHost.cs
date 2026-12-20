@@ -110,6 +110,131 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
         (zone is 129 or 132 or 133 or 212 ? TownPosition?.Invoke() : null);
 
+    private string? ArchonError(string action,JsonObject m)
+    {
+        if (!runs.ArchonReady || StationBattleEnter==null || StationBattleCheck==null) return "archon-off";
+        int I(string key)=>(int?)m[key]??0;
+        if (m["seq"]==null || m["scene"]==null || (bool?)m["cancelled"]==true || m["won"]!=null ||
+            I("eventItem")!=0 || I("action")!=0 || I("cfcId")!=0 ||
+            (action is "battle-check" or "room-arrival" ? (int?)m["result"] is not (null or 1) : I("result")!=1))
+            return "archon-context";
+        if (CurrentTerritory?.Invoke() is not {} zone || m["territory"]!=null && I("territory")!=zone)
+            return "archon-position";
+        var battle=action is "battle-enter" or "battle-check";
+        if (battle ? I("kind")!=11 || (int?)m["requestKind"] is not (null or 11) || I("questBattleId")!=5060 ||
+                     I("eobj")!=2002252 || I("npc")!=0
+                   : I("eobj")!=0 || I("questBattleId")!=0)
+            return "archon-context";
+        if (action=="room-arrival")
+            return (zone,I("seq"),I("scene"),I("npc"),I("instance"))==(140,4,11,0,0) ? null : "archon-context";
+
+        (int Zone,System.Numerics.Vector3 At)? site=(action,I("seq"),I("scene"),I("npc"),I("instance")) switch
+        {
+            ("accept",0,1,1006690,4259225) => (212,new(39.292f,1.205f,.809f)),
+            ("talk",1,2,1006578,4265821) => (140,new(-467.254f,22.997f,-475.189f)),
+            ("talk",2,3,1006633,4265831) => (140,new(-396.750f,27.874f,-739.284f)),
+            ("battle-check" or "battle-enter",3,7,0,4301817) => (140,new(-662.24f,62.3475f,-805.4759f)),
+            ("complete",255,12,1006578,4265821) when (int?)m["choice"] is >=0 and <=3 or 3183 or 3191 or 27677 or 5826
+                => (140,new(-467.254f,22.997f,-475.189f)),
+            _ => null
+        };
+        if (site is not {} target) return "archon-context";
+        if (zone!=target.Zone || QuestFeet(zone) is not {} feet ||
+            !(System.Numerics.Vector3.DistanceSquared(feet,target.At)<=36)) return "archon-position";
+        return battle && !runs.ArchonEntryReady(op("archon-entry-check")) ? "archon-entry" : null;
+    }
+
+    private bool ThunderSite(string action,JsonObject m)
+    {
+        if (!QuestRules.ThunderTrial || !runs.RangeAttached || CurrentTerritory?.Invoke()!=152 ||
+            m["seq"]==null || m["scene"]==null || (bool?)m["cancelled"]==true || m["won"]!=null ||
+            (int?)m["territory"] is not (null or 152) || (int?)m["eobj"] is not (null or 0) ||
+            (int?)m["questBattleId"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        if (action=="range")
+            return (I("seq"),I("scene"),I("levelRow"),I("npc"))==(4,12,8361398,0) &&
+                (int?)m["instance"] is null or 8361398 && (int?)m["listener"] is null or 5000000 &&
+                (int?)m["result"] is null or 1;
+        if (action=="scene-finished")
+            return (I("seq"),I("scene"),I("territory"),I("npc"))==(6,18,152,0) &&
+                (int?)m["instance"] is null or 374 && (int?)m["listener"] is null or 5020000 &&
+                (int?)m["result"] is null or 1;
+        if (I("result")!=1 || FieldPosition?.Invoke() is not {} feet) return false;
+        System.Numerics.Vector3? site=(action,I("seq"),I("scene"),I("npc"),I("instance")) switch
+        {
+            ("accept",0,1,1009097,4841613) => new(22.887f,-3.774f,211.170f),
+            ("talk",1,2,1009098,4867981) => new(262.721f,-8.996f,-77.906f),
+            ("talk",2,4,1033555,8361396) => new(193.598f,-22.343f,-399.890f),
+            ("talk",3,6,1009119,4841604) => new(106.883f,-27.519f,-366.368f),
+            ("complete",255,20,1009097,4841613) when (int?)m["choice"]==-1 => new(22.887f,-3.774f,211.170f),
+            _ => null
+        };
+        return site is {} at && System.Numerics.Vector3.DistanceSquared(feet,at)<=36;
+    }
+
+    // The finale crosses two fields and two interiors. A matching NPC ID or
+    // scene is not enough: the character must have reached that placement.
+    private bool FinaleSite(int quest,string action,JsonObject m)
+    {
+        int I(string key)=>(int?)m[key]??0;
+        if (CurrentTerritory?.Invoke() is not {} zone || m["seq"]==null || m["scene"]==null ||
+            m["territory"]!=null && I("territory")!=zone || (bool?)m["cancelled"]==true ||
+            (int?)m["result"] is not (null or 1) || m["won"]!=null || I("eobj")!=0 ||
+            I("eventItem")!=0 || I("action")!=0 || I("cfcId")!=0) return false;
+
+        int seq=I("seq"), scene=I("scene"), npc=I("npc"), instance=I("instance");
+        if (action=="room-arrival")
+            return quest==70058 && npc==0 && instance==0 && I("questBattleId")==0 &&
+                (zone,seq,scene) is (1053,3,10) or (1053,5,19) or (212,7,30);
+        if (action is "battle-check" or "battle-enter")
+        {
+            if (I("questBattleId")!=5061 || I("kind")!=11 || (int?)m["requestKind"] is not (null or 11) ||
+                action=="battle-enter" && I("result")!=1) return false;
+        }
+        else if (I("questBattleId")!=0) return false;
+        if (action=="complete" && (m["choice"]==null ||
+            (quest is 66573 or 70058 ? I("choice")!=-1 : I("choice")<0))) return false;
+
+        System.Numerics.Vector3? target=(quest,action,zone,seq,npc,instance,scene) switch
+        {
+            (66573,"accept",140,0,1006578,4265821,0 or 1) => new(-467.254f,22.997f,-475.189f),
+            (66573,"complete",147,255,1006638,4268906,2) or
+            (69408,"accept",147,0,1006638,4268906,0 or 1) => new(38.009f,4.054f,420.279f),
+            (69408,"talk",147,1,1006647,4269927,2) => new(-28.244f,46.922f,-17.655f),
+            (69408,"complete",147,255,1006646,4269938,25) or
+            (69409,"accept",147,0,1006646,4269938,0 or 1) => new(-29.937f,46.965f,32.560f),
+            (69409,"talk",147,1,1006657,4270118,2) or
+            (69409,"complete",147,255,1006657,4270118,13) or
+            (70058,"accept",147,0,1006657,4270118,0 or 1) => new(-294.790f,88,-225.148f),
+            (70058,"talk",147,1,1006668,4270160,2) => new(-115.185f,47.372f,28.674f),
+            (70058,"battle-check" or "battle-enter",1053,6,1039201,9164247,24) => new(-704,-185.661f,480),
+            (70058,"complete",212,255,1006692,4259227,36) => new(39.292f,1.205f,.809f),
+            (66711,"accept",212,0,1006693,4497337,0 or 1) => new(39.315f,1.215f,.823f),
+            (66711,"talk",212,1,1007533,4497361,2) => new(-.809f,-3,-47.776f),
+            (66711,"talk",212,1,1007534,4497356,3) => new(1.487f,-3,-48.704f),
+            (66711,"talk",212,1,1007531,4497357,4) => new(.185f,-3,-52.710f),
+            (66711,"talk",212,1,1007530,4309304,5) => new(1.297f,-3.006f,-52.243f),
+            (66711,"talk",212,1,1007478,4330030,6) => new(-2.823f,-3,-56.225f),
+            (66711,"complete",212,255,1007722,4497327,8) => new(2.515f,0,4.593f),
+            _ => null
+        };
+        var feet=QuestFeet(zone) ?? (zone==1053 ? TownPosition?.Invoke() : null);
+        return target is {} at && feet is {} observed && System.Numerics.Vector3.DistanceSquared(observed,at)<=36;
+    }
+
+    private bool MoraleEmoteSite(int npc)
+    {
+        if (CurrentTerritory?.Invoke()!=147 || FieldPosition?.Invoke() is not {} feet) return false;
+        System.Numerics.Vector3? site=npc switch
+        {
+            1006648 => new(-76.103f,49.987f,-59.495f),
+            1006649 => new(-34.521f,47f,32.743f),
+            1006650 => new(-85.173f,48f,-34.404f),
+            _ => null
+        };
+        return site is {} at && System.Numerics.Vector3.DistanceSquared(feet,at)<=36;
+    }
+
     private bool KeepsakeSite(string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke() is not {} zone || QuestFeet(zone) is not {} feet ||
@@ -2311,6 +2436,24 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        // Check both the client interaction and the host's own position before routing the op.
+                        _ when q==70057 && name is not ("abandon" or "battle-result") && ArchonError(name,m) is {} archonError =>
+                            new QuestOutcome(name,q,false,archonError,null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==77 && QuestRules.ThunderTrial && CurrentTerritory?.Invoke()==374 &&
+                            session is {Phase:DutyPhase.Cleared,Duty.Cfc:77,Duty.Territory:374,ThunderFieldCleared:true} =>
+                            runs.ThunderClear(op("thunder-clear"),session,374,session.Instance),
+                        "duty-cleared" when I("cfcId")==77 =>
+                            new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        _ when q==69421 && name!="abandon" && !ThunderSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-thunder-site",null,false,false,null,[]),
+                        "range" when q==69421 =>
+                            runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke()??0,FieldPosition?.Invoke()),
+                        "scene-finished" when q==69421 => runs.ThunderReturn(op("thunder-return"),152),
+                        _ when q is 66573 or 69408 or 69409 or 70058 or 66711 &&
+                            name!="abandon" && !(q==70058 && name=="battle-result") && !FinaleSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-finale-site",null,false,false,null,[]),
+                        "talk" when q is 70057 or 69421 or 69408 or 69409 or 70058 or 66711 =>
+                            runs.QuestTalk(op("quest-talk"),q,npc,I("seq")),
                         // QB59 uses a contest. A talk or a client result cannot prove its outcome.
                         _ when q == QuestContest.Quest && name != "abandon" && !runs.QuestContestReady =>
                             new QuestOutcome(name,q,false,"qb59-outcome-unavailable",null,false,false,null,[]),
@@ -2744,7 +2887,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 case "shop-op":
                 {
                     // E19: sell names (container, slot) as the client's shop window sends it ([2, container, slot], MEASURED); the whole stack is sold
-                    var o = name == "buy" ? runs.ShopBuy(op("shop-buy"), I("shopId"), I("index"), I("qty")) : name == "sell" ? runs.ShopSell(op("shop-sell"), I("shopId"), I("container"), I("slot"))
+                    // Null or malformed is different from an old request without an item.
+                    int? expectedItem = null;
+                    if (name == "buy" && m.TryGetPropertyValue("item", out var displayed))
+                        expectedItem = displayed is JsonValue value && value.TryGetValue<int>(out var item) &&
+                            m["index"] is not null ? item : 0;
+                    var o = name == "buy" ? runs.ShopBuy(op("shop-buy"), I("shopId"), I("index"), I("qty"), expectedItem) : name == "sell" ? runs.ShopSell(op("shop-sell"), I("shopId"), I("container"), I("slot"))
                         : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"), validateShop: Environment.GetEnvironmentVariable("OF_SHOP_BUYBACK_VALIDATE") == "1")
                         : name == "list" ? new ShopOutcome("list", true, null, I("shopId"), 0, 0, 0, [], 0, [])
                         : new ShopOutcome(name, false, "unknown-op", I("shopId"), 0, I("qty"), 0, [], 0, []);
@@ -2763,7 +2911,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
                     ArtisanHandIns?.Invalidate();
-                    if (ids.Contains(QuestContest.Quest) ||
+                    if (ids.Any(id=>id is 70057 or 66573 or 69408 or 69409 or 70058 or 66711) ||
+                        runs.ArchonReady && ids.Any(id=>id is 66058 or 66236 or 66237 or 66238) ||
+                        QuestRules.ThunderTrial && ids.Any(id=>id is 69421 or 66984) ||
+                        ids.Contains(QuestContest.Quest) ||
                         ids.Contains(QuestContest.Prerequisite) && runs.QuestContestReady ||
                         JobEvents is { } events && ids.Any(events.BlocksGrant) ||
                         ArtisanHandIns is { } handIns && ids.Any(handIns.BlocksGrant) ||
@@ -2857,6 +3008,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
                 // No quest-op shortcut: only an observed, targeted emote at the receiver.
+                if (a.Quest==69408 && (a.Seq!=2 || emote!=30 || !MoraleEmoteSite(npc))) continue;
                 if (a.Quest==66979 && (a.Seq!=255 || npc!=1009049 || emote!=35 || !UnrestNear(141,UnrestReceiver))) continue;
                 if (a.Quest==66251 && (a.Seq!=3 || npc!=1000580 || emote!=11 || !ContactNear(ContactReceiver))) continue;
                 if (OutsideRescueZone(LimsaRescueTrial, a.Quest, "emote", CurrentTerritory)) continue;

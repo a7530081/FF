@@ -34,7 +34,10 @@ def bridge(f):
     sent,posted,notes=[],[],[]
     b=SimpleNamespace(evflow=f,lock=RLock(),in_world=True,zoning=False,a=SimpleNamespace(territory=140),
                       link=SimpleNamespace(send=lambda **kw:sent.append(kw)),_events_apply=posted.append,
-                      L=notes.append,_events_rules=lambda msg:b.evflow.on_rules(msg))
+                      L=notes.append,_events_rules=lambda msg:b.evflow.on_rules(msg),content_requests=[])
+    # Use the real content gate. This actor has no live Finder subscription.
+    b._refresh_content=lambda:bf.BridgeConn._refresh_content(b)
+    b.link.request_content=b.content_requests.append
     return b,sent,posted,notes
 
 
@@ -87,12 +90,13 @@ def raid(seq):
                        npc=0,result=1,scene=scene,source='server-pos',ctx=0)],(sent,notes)
     reply=dict(type='quest-result',questId=Q,ctx=0,op='range',accepted=False)
     bf.BridgeConn.r_quest_result(b,reply)
-    assert not posted
+    assert not posted and not b.content_requests and len(sent)==1
     rg.on_pos(b,pos,3)
     assert len(sent)==2
     reply.update(accepted=True,entry=state(seq,1))
     bf.BridgeConn.r_quest_result(b,reply)
     bf.BridgeConn.r_quest_result(b,reply)
+    assert not b.content_requests and len(sent)==2
     assert len(posted)==1 and scenes(posted[0])==[scene] and not ret(f,Q,scene).rules
     for n in range(total):
         b.evflow=f=make(seq,1,n)

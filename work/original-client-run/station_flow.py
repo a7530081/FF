@@ -166,10 +166,10 @@ def instance_quests(path=None):
     p = path or QB_INSTANCE_PATH
     trials = []
     if os.path.basename(p) == 'instance-bindings.json':
-        for qb, quest in ((11, 65981), (12, 65983), (13, 69398), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (45, 65879), (46, 66216), (47, 66218), (48, 66217), (57, 66260), (58, 66318), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
+        for qb, quest in ((11, 65981), (12, 65983), (13, 69398), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (45, 65879), (46, 66216), (47, 66218), (48, 66217), (57, 66260), (58, 66318), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5060, 70057), (5061, 70058)):
             extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
-                    and (qb not in (11,35,38,45,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
+                    and (qb not in (11,35,38,45,63,65,86,5060) or os.environ.get('OF_QUEST_EOBJ') == '1')):
                 trials.append((qb, quest, extra))
         if os.environ.get('OF_QB59_CONTEST') == '1':
             extra = os.path.join(os.path.dirname(p), 'instance-qb59.json')
@@ -185,16 +185,19 @@ def instance_quests(path=None):
                 doc = json.load(f)
             _qb_cache.clear()
             entries = {int(b['questId']): b for b in doc.get('battles', [])}
+            entries.pop(70057, None)  # Only the separate opt-in rehearsal may supply this battle.
             for qb, quest, extra in trials:
                 if quest in entries:
                     continue
-                if qb == 59:
-                    # A missing or invalid optional contest cannot disable the other battles.
+                if qb in (59, 5060):
+                    # A bad optional trial must not disable other battles.
+                    if os.path.islink(extra):
+                        continue
                     try:
                         import hashlib
                         with open(extra, 'rb') as f:
                             raw = f.read(65536).replace(b'\r\n', b'\n')
-                        if hashlib.sha256(raw).hexdigest() != 'ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6':
+                        if qb == 59 and hashlib.sha256(raw).hexdigest() != 'ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6':
                             continue
                         rows = json.loads(raw)['battles']
                         if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) and (
@@ -254,7 +257,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65618, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65618, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406, 70057):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -350,7 +353,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65605,65610,65613,65618,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65605,65610,65613,65618,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391,70057):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -493,6 +496,11 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        tail = getattr(table, 'archon_spawn', None)
+        if tail and (terr != 140 or (flow.mirror.active.get(70057) or {}).get('seq') != 3
+                     or not encounter_entry(flow.plans, 70057)):
+            retire(*tail)
+            table.archon_spawn = None
         tail=getattr(table,'scholar_spawn',None)
         if tail and ((flow.mirror.active.get(65618) or {}).get('seq')!=tail[0] or terr!=156 or not (flow.plans.get(65618) or {}).get('trial')):
             retire(*tail[1:])
@@ -598,6 +606,8 @@ def spawn_objects(front):
                     front.c.ipc('ObjectSpawn', pl, opcode=opc, src=aid)
                     table.spawned[aid] = ('eobj', row)
                     table.entity_of[('eobj', inst)] = aid
+                    if qid == 70057:
+                        table.archon_spawn = (inst, aid, idx)
                     if qid==65618:
                         table.scholar_spawn=(act['seq'],inst,aid,idx)
                     if qid==65613:
@@ -692,6 +702,15 @@ def field_cast_ready(flow,s):
 
 
 def encounter_entry(plans, qid):
+    if qid == 70057:
+        import qb_prompt
+        q = plans.get(qid)
+        if not q or not q.get('trial') or not eobj_spawn_on() or not qb_prompt.quest_served(qid):
+            return None
+        site = plans.step(qid, 3)['targetEobj'][0]
+        placement = dict(territoryId=140, instanceId=4301817, position=site['position'])
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=3, eobjBaseId=2002252, name=site['name'], placements=[placement])])
     if qid == 67128:
         import expansion_fields
         return expansion_fields.station_entry(plans)
@@ -1202,6 +1221,14 @@ def route_quest_eobj(flow, s, step, entry):
                 or [p['scene'] for p in it['playPlan']]!=[scenes[0]['scene']]
                 or not evf.speech_ready(flow,s,seq,base,inst,scenes[0]['scene'])):
             return stop('wrong speech site or already credited')
+    elif qid == 70057:
+        if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (140, 3, 2002252, 4301817)
+                or s.target not in ((1 << 32) | inst, flow.table.entity_of.get(('eobj', inst)))
+                or flow.mirror.level < 49 or qid in flow.mirror.completed or not act.get('vars') or act['vars'][0] & 15
+                or st['type'] != 'quest-battle' or st.get('questBattleId') != 5060 or it.get('completesStep') is not False
+                or [(sc['scene'], sc['role'], sc.get('requestKind')) for sc in scenes] != [(7, 'quest-battle-prompt', 11)]
+                or [p['scene'] for p in it['playPlan']] != [7] or not instance_prompt(qid, st, it)):
+            return stop('incorrect Archon battle site or unavailable prompt')
     elif qid == 65879:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(145,2,2001592,4092602)
                 or st['type']!='quest-battle' or act['vars'][0]&15 or it.get('completesStep')
@@ -1329,7 +1356,7 @@ def route_quest_eobj(flow, s, step, entry):
     cast = cast_plan(flow, qid) if not prompt else None
     if cast is not None:
         return cast_start(flow, s, step, it, st['type'], cast)
-    flow._scene_begin(s, step, it, {66087:'uldah-qb38',65879:'ifrit-qb45'}.get(qid,st['type']))
+    flow._scene_begin(s, step, it, {66087:'uldah-qb38',65879:'ifrit-qb45',70057:'archon-prompt'}.get(qid,st['type']))
 
 
 def rewrite_rules(s, sst):
@@ -1448,6 +1475,15 @@ def emote_target(front, tgt):
             placed = routes.emote_target(flow, tgt, got)
             if placed is not NotImplemented:
                 return placed
+        if (flow.mirror.active.get(69408) or {}).get('seq') == 2:
+            soldiers = {1006648:4269961, 1006649:4269983, 1006650:4269984}
+            base = got[1].get('enpcBaseId') if got and got[0] == 'npc' else None
+            site = soldiers.get(base)
+            if site is not None or str(old) in ('1006648', '1006649', '1006650'):
+                if (not site or flow.table.territory != 147 or got[1].get('instanceId') != site
+                        or tgt not in ((1 << 32) | site, flow.table.entity_of.get(('npc', site)))):
+                    return None
+                return str(base)
         # The generic resolver also accepts a base id or a truncated layout. Neither proves
         # that the player targeted the particular man at No Hope for the Unrest trial.
         if (os.environ.get('OF_UNREST')=='1' and (flow.plans.get(66979) or {}).get('trial')

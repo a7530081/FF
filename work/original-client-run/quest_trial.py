@@ -145,6 +145,110 @@ def load(qid, root=None):
     return q if isinstance(q, dict) and q.get('questId') == int(qid) and isinstance(q.get('trial'), dict) else None
 
 
+def archon_route(q, root=None):
+    """Use only the reviewed trial order. The base scene order is unresolved."""
+    import qb_prompt
+    trial_root = root or TRIAL_DIR
+    if (not qb_prompt.quest_served(70057) or os.environ.get('OF_NO_TRAVEL') == '1'
+            or not os.path.isfile(os.path.join(trial_root, '..', '..', 'bnpc-models-trials.json'))):
+        return False
+    try:
+        with open(os.path.join(trial_root, 'scenes', '70057.json'), encoding='utf-8') as f:
+            doc = json.load(f)
+        route = [(0, 'accept', 1006690, [0, 1]), (1, 'talk', 1006578, [2]), (2, 'talk', 1006633, [3]),
+                 (3, 'quest-battle', 2002252, [7]), (4, 'enter-area', 5020000, [11]), (255, 'report', 1006578, [12])]
+        steps, interactions = q['steps'], doc['interactions']
+        if (doc['questId'] != 70057 or q['level'] != 49 or q['requirements']['previous'] != [66058]
+                or [(s['seq'], s['type'], s['interactions'][0]['actorId'], [x['scene'] for x in s['scenes']])
+                    for s in steps] != route or any(len(s['interactions']) != 1 for s in steps)
+                or any([(i['sequence'], i['stepType'], i['actor']['id'], [x['scene'] for x in i[k]])
+                        for i in interactions] != route for k in ('scenes', 'playPlan'))):
+            return False
+        site, prompt, arrival = steps[3]['targetEobj'], interactions[3], interactions[4]
+        sc = prompt['scenes'][0]
+        return (len(site) == 1 and (site[0]['territoryId'], site[0]['eobjId'], site[0]['levelRow']) == (140, 2002252, 4301817)
+                and steps[3]['questBattleId'] == sc['startsQuestBattle']['questBattleId'] == 5060
+                and sc['requestKind'] == 11 and sc['role'] == 'quest-battle-prompt'
+                and prompt['trigger'] == 'interact-eobj' and prompt['completesStep'] is False
+                and steps[4]['arrivalTerritory'] == 140 and arrival['trigger'] == 'duty-entry'
+                and arrival['completesStep'] is False)
+    except (OSError, ValueError, TypeError, KeyError, IndexError):
+        return False
+
+
+THUNDER_NPCS = {
+    0: (152, 1009097, 4841613, [0, 1]),
+    1: (152, 1009098, 4867981, [2]),
+    2: (152, 1033555, 8361396, [4]),
+    3: (152, 1009119, 4841604, [6]),
+    255: (152, 1009097, 4841613, [20]),
+}
+
+
+def thunder_enabled():
+    return (all(os.environ.get(k) == '1' for k in ('OF_DUTY_THUNDER_TRIAL', 'OF_DUTY', 'OF_SCENES_NEW', 'OF_QUEST_RANGE'))
+            and os.environ.get('OF_DUTY_COMBAT') != '0' and os.environ.get('OF_QUEST_RANGE_FALLBACK') != '0'
+            and os.environ.get('OF_NO_TRAVEL') != '1'
+            and '69421' in (v.strip() for v in os.environ.get(SWITCH, '').split(',')))
+
+
+def thunder_route(q, root=None):
+    """Require the supplied trial map and distinguish the field trigger, duty result and return."""
+    def read(*parts):
+        with open(os.path.join(root or TRIAL_DIR, *parts), encoding='utf-8') as src:
+            return json.load(src)
+
+    try:
+        if (not thunder_enabled() or q['questId'] != 69421 or q['trial']['switch'] != 'OF_DUTY_THUNDER_TRIAL'
+                or q['level'] != 50 or q['requirements']['previous'] != [66984] or q['requirements']['categoryId'] != 142
+                or q['rewards']['optionalItems'] or any(st['targetEobj'] for st in q['steps'])
+                or [st['seq'] for st in q['steps']] != [0, 1, 2, 3, 4, 5, 6, 255]):
+            return False
+        steps = {st['seq']: st for st in q['steps']}
+        if ([(steps[n]['type'], [s['scene'] for s in steps[n]['scenes']]) for n in (4, 5, 6)] != [
+                ('enter-area', [11, 12]), ('instance-entry', []), ('instance-entry', [18])]
+                or steps[4]['rangeLevelRow'] != 8361398 or any(steps[n].get('dutyClearCfcId') is not None for n in (5, 6))
+                or [(i['cfcId'],i['territoryId']) for i in q['instances']] != [(77,374)]
+                or steps[5]['interactions'] or steps[6]['arrivalTerritory'] != 152):
+            return False
+        doc = read('scenes', '69421.json')
+        if doc['questId'] != 69421:
+            return False
+        for n, (zone, npc, row, _) in THUNDER_NPCS.items():
+            if [(t['territoryId'], t['enpcBaseId'], t['levelRow']) for t in steps[n]['targetEnpc']] != [(zone, npc, row)]:
+                return False
+        expected = {n: (npc, scenes) for n, (_, npc, _, scenes) in THUNDER_NPCS.items()}
+        expected.update({4: (5000000, [11, 12]), 6: (5020000, [18])})
+        for n, (actor, scenes) in expected.items():
+            items = [it for it in doc['interactions'] if it['sequence'] == n and it['completesStep']]
+            if (len(items) != 1 or items[0]['actor']['id'] != actor or items[0]['headScene'] != scenes[0]
+                    or [sc['scene'] for sc in items[0]['scenes']] != scenes
+                    or [p['scene'] for p in items[0]['playPlan']] != scenes
+                    or [(it['actorId'], it['headScene']) for it in steps[n]['interactions'] if it['completesStep']]
+                    != [(actor, scenes[0])]):
+                return False
+            if n == 0:
+                tail = items[0]['playPlan'][1]
+                gate = tail['when']
+                if (tail['playAfter'], gate['returnIndex'], gate['op'], gate['value']) != (0, 0, '==', 1):
+                    return False
+        points = [r for r in read('..', 'range-triggers.json')['rows'] if r['questId'] == 69421]
+        actor = read('..', '..', 'bnpc-models-trials.json')['bases']['2987']
+        if (actor['modelChara'], actor['npcEquip']) != (345, 795):
+            return False
+        duty = read('..', '..', 'duties', 'cfc-77.json')['duty']
+        result = read('..', '..', 'duties', 'result-contracts', '77.json')
+        return ([(r['seq'], r['levelRow'], r['territory'], r['eventType'], r['shape'], r['counter'], r['threshold'])
+                 for r in points] == [(4, 8361398, 152, 10, 'cylinder', 'UI8AL', 1)]
+                and (duty['cfc'], duty['territoryType'], duty['instanceContentRow'], duty['totalPlayers']) == (77, 374, 20022, 8)
+                and (result['quest'], result['cfc'], result['territory'], result['partySize'], result['clearSequence'])
+                    == (69421, 77, 374, 8, [5])
+                and [(r['seq'], r['result'], r['territories'], r['acceptsClear']) for r in result['objectives']]
+                    == [(5, 5010000, [374], True), (6, 5020000, [152], False)])
+    except (OSError, KeyError, IndexError, TypeError, ValueError):
+        return False
+
+
 def cookie_route(q, doc):
     """SubWil066. The legacy trade-only definition is insufficient for an offer."""
     try:
@@ -267,6 +371,9 @@ def apply(plans, log=None, root=None):
                              or os.environ.get('OF_DUTY_COMBAT') == '0'
                              or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','69409.json'))):
             log('TRIAL 69409 needs Castrum combat and scenes')
+            continue
+        if qid == 70057 and not archon_route(load(qid, root), root):
+            log('TRIAL 70057 needs the isolated Archon scenes and enabled QB5060 host')
             continue
         if qid == 70058:
             import qb_prompt
@@ -1051,6 +1158,14 @@ def apply(plans, log=None, root=None):
                     or [r.get('scene') for r in q['steps'][5]['scenes']]!=[12]):
                 log('TRIAL 65620 requires CFC79 and a distinct host-confirmed return')
                 continue
+        if qid == 69421:
+            if not thunder_route(q, root):
+                log('TRIAL 69421 requires enabled travel, EVENTRANGE0, trial actor 2987, CFC 77 and a distinct return to 152')
+                continue
+            plans.thunder_enabled = thunder_enabled
+            plans.thunder_sites = THUNDER_NPCS
+            # There is no EObj in this definition. The host alone accepts the eight-player clear.
+            q['capabilities'] = [c for c in q['capabilities'] if c not in ('eobj-interact', 'instance-duty')]
         if qid==65611:
             if (any(os.environ.get(k)!='1' for k in ('OF_SNOW','OF_DUTY','OF_SCENES_NEW','OF_QUEST_VARS'))
                     or os.environ.get('OF_DUTY_COMBAT')=='0' or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -1161,6 +1276,8 @@ def apply(plans, log=None, root=None):
                 continue  # The field host confirms the kill. Neither warning nor denial is a receipt.
             if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
                 continue  # Range and recovery, gate, duty and return are not NPC dialogue.
+            if qid == 69421 and st['seq'] in (4, 5, 6):
+                continue  # Server-position entry, real duty clear and return are not NPC interactions.
             if qid in (65611,65620) and st['seq'] in (4,5):
                 continue  # No local clear. Only a host-issued seq 5 can play the return.
             if qid==66050 and st['seq'] in (2,3):
@@ -1215,6 +1332,8 @@ def apply(plans, log=None, root=None):
                 continue  # During a dungeon step, dialogue is reminder-only.
             if qid == 69409 and st['seq'] == 2:
                 continue  # Duty guide only, no talk credit.
+            if qid == 70057 and st['seq'] in (3, 4):
+                continue  # Battle prompt and verified return have no NPC action.
             if qid == 70058 and st['seq'] in (2,3,4,5,6,7):
                 continue  # Guide, arrival and exact ACTOR5 prompt have dedicated handlers.
             if qid == 69406 and st['seq']==2 and st['type']=='kill' and not st.get('targetEnpc'):
@@ -1260,6 +1379,12 @@ def scene_docs(base_docs, root=None):
 
     class TrialSceneDocs(cls):
         def get(self, quest_id):
+            if quest_id == 69421 and (not thunder_enabled() or (quest_id not in self._cache
+                    and (quest_id not in ids() or not thunder_route(load(quest_id, root), root)))):
+                return None
+            if quest_id == 70057 and quest_id not in self._cache and (
+                    quest_id not in ids() or not archon_route(load(quest_id, root), root)):
+                return None
             if quest_id not in self._cache and quest_id in ids():
                 p = os.path.join(trial_root, '%d.json' % quest_id)
                 if quest_id in (65665,65697):

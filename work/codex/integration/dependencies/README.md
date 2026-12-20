@@ -1,6 +1,20 @@
 # 候選版本的外部檔案核對
 
-`integration-external-v13` 比對 Codex 專案中 1,215 份靜態輸入，另查 129 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+`integration-external-v14` 比對 Codex 專案中 1,243 份靜態輸入，另查 139 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+
+## v14 與舊版資料如何分開核對
+
+v14 新增 28 個輸入。70057 及 69421 各自使用試驗任務及專用場景，並交叉核對主線資料。70057 按 QB5060 單人任務戰處理，70058 沿用 QB5061。兩份歷史記錄 CFC 865、867 只供核對。測試會解析 `content_profiles.py` 中固定的讀檔路徑及任務戰和副本設定，核對兩筆任務戰綁定的摘要，過程不會執行該模組。69421 需先完成 66984，CFC 77 的通關與返場由兩個不同的結果判定。最終章另核對 1043、1044、1048 三張場地。所有模型與等級表都只比對靜態資料，角色進度及地形快取不在這個檢查內。
+
+v1 到 v13 都禁止 `data/original-client/quests/trial/scenes/70057.json`。v14 必須有它，另新增 11 個必須不存在的路徑。將舊版啟動器指向現行共用目錄，應在開檔前報 `Unexpected override`。既有版本只能用原有隔離資料和原始摘要重驗，不可移除檔案或改寫舊版清單來通過。
+
+升版工具可呼叫 `verify.upgrade_from_v13(old_release, expected_old_sha256, new_release, prior_helpers)`。兩個版本代號必須不同。呼叫方需先驗證舊封裝與隔離來源，從可信紀錄取得舊版摘要，並將變動過的舊前端檔案按 `verify.MIGRATION_FRONT` 的專案相對路徑及原始位元組組成字典。只接受 `work/original-client-run/` 的 `content_profile.ps1`（startup）以及 `content_profiles.py`、`quest_trial.py`、`event_flow.py`、`station_flow.py`、`bridge_front.py`、`range_flow.py`、`qb_prompt.py`（bridge）。請保留原換行。使用檔名取代原始位元組、傳入 `Play-Original.ps1`、`duty_finder.py` 或任何資料表都會被拒絕。
+
+工具先掃描完整 v14，再用共用檔摘要及舊前端原始內容在記憶體重建 v13 索引，逐項包含原先的 1,215 個檔案與 129 個禁用路徑。只有符合已知 v13 摘要才回傳 v14 候選索引。這一步能證明沿用的共用檔一致。新增依賴與修改過的前端仍須獨立驗收，通過後才留存新摘要。函式不會核准啟動、寫檔或更換任一版本的既有摘要。
+
+## 歷史清單
+
+以下舊版命令都以相符的隔離資料為前提。
 
 v13 核對 66503 至 66058 的十九站，前五站加入十一份來源，後十四站沿用既有清單。加入 156 區生成表、CFC 58 的 1047 場地、QB86 與 QB62–65 的五份波次表與五份歷史證據。排除七份同名試驗替代檔與 1047.hp.json。核對舊版可用 `--profile integration-external-v12`（1,192 檔，121 筆不得存在）。
 
@@ -25,7 +39,7 @@ v7 納入共用啟動設定、66347 競賽、後續宴會任務、金碟機台�
 ```powershell
 $py = 'work/original-client-study/venv/Scripts/python.exe'
 $check = 'work/codex/integration/dependencies/verify.py'
-$profile = 'integration-external-v13'
+$profile = 'integration-external-v14'
 $release = 'v2-0123456789abcdef'  # 範例，請替換為受測版本
 & $py -I -S -B work/codex/integration/dependencies/test_verify.py
 if ($LASTEXITCODE) { throw '靜態測試未通過' }
@@ -54,7 +68,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 
 ### 核對已封存的 v5
 
-新版的 `test_verify.py` 會驗全部版本，單獨複驗 v5 請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
+新版的 `test_verify.py` 以記憶體中的測試檔案核對各版路徑、摘要及升版結果，再於現行目錄中實際掃描 v14 兩次，並驗證此目錄拒絕全部舊版。歷史測試資料只驗證檢查程式的行為，實際核版仍需原始摘要與來源。要在原始隔離資料中單獨複驗 v5，請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
 
 ```powershell
 $index | & $py -I -S -B $check --profile integration-external-v5 --release $release --expect $digest --compare
@@ -76,12 +90,12 @@ v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共�
 | 分組 | 檔案數 | 取用依據與限制 |
 |---|---:|---|
 | startup | 2 | `Play-Original.ps1` 和 `content_profile.ps1`，僅這兩個固定路徑 |
-| bridge | 51 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含 `content_profiles`、`qb_prompt`、`compiled_routes` |
+| bridge | 52 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含 `content_profiles`、`qb_prompt`、`compiled_routes`、`duty_finder` |
 | expansion-routes | 77 | 共用路線索引和 19 筆任務各自的定義、場景對應、主線資料與原始場景 |
 | banquet | 27 | 16 份任務場景、9 份試驗定義、66391 的優先場景與 1041 的戰鬥場地 |
 | terrain | 1 | 地形索引，保留 SHA-256 及位元組數，地形檔由主機另驗 |
 | contest | 7 | QB59 實例、戰鬥定義、場地配置、敵人位置對照、任務場景對應、原始場景和主線任務 |
-| common | 29 | 物品、商店、商城、市場、任務、等級及移動表 |
+| common | 31 | 物品、商店、商城、市場、任務、等級、移動表，以及共用與試驗兩份怪物模型 |
 | activities | 27 | 成就、友好部族、陸行鳥、收藏、軍團、狩獵、理符、雇員、尋寶、房屋、外觀、修理、採集、製作、釣魚與天氣 |
 | artisan-intros | 23 | 11 職入門的 22 份場景及共用計畫 |
 | artisan-handins | 33 | 32 筆單階段交件場景及 `artisan-front/handin-plans.json` |
@@ -96,17 +110,31 @@ v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共�
 | salon-prerequisites | 2 | 理髮前置 66746、67109，商城目錄和 128 到 133 的 NPC 表分別列在 common 和 npcs |
 | arr | 118 | 三城 37 個試驗選項的定義、基底場景、覆蓋場景及 24 份任務戰鬥綁定，含 `QuestTrial.Resolve` 與 `quest_trial.load` 的特殊來源 |
 | arr-late | 39 | 66514 至 70058 路線的 19 份指定場景和 20 份候選資料，未認定均能進場 |
+| titan | 3 | 66393 試驗任務、原場景與 1046 的戰鬥資料 |
+| aftermath | 7 | 66053 至 66414 的任務與場景 |
+| highlands | 21 | 66054 至 66447 階段的任務與場景 |
+| vigil | 26 | 66448 至 66488 的任務與場景、155 區 NPC 及生成表、1042 戰鬥資料、QB60 與 QB61 |
+| vigil-evidence | 2 | QB60 與 QB61 的歷史記錄 |
+| return | 10 | 66489 至 66499 的原場景及 66492 專用定義與場景 |
+| garuda | 18 | 任務、場景、156 區生成表、1047 戰鬥資料及五份波次表 |
+| garuda-evidence | 5 | QB86 及 QB62 到 QB65 的歷史記錄 |
+| archon | 4 | 70057 試驗任務、專用場景、QB5060 綁定及原始提案 |
+| archon-evidence | 4 | CFC 865 記錄、陸行鳥解鎖表、70057 主線資料與原始場景 |
+| finale | 7 | 1043、1044、1048 三份戰鬥資料、147 區 NPC 及生成表、QB5061 提案、66711 場景 |
+| finale-evidence | 1 | CFC 867 對照 70058、QB5061 及 1052 場地 |
+| thunder | 6 | 69421 試驗任務及兩份場景、CFC 77 的首領、結果和遭遇表 |
+| thunder-evidence | 2 | 69421 主線資料與原始場景 |
 | expansion-quests | 56 | 16 個主線試驗的定義、場景、主線表，另含計畫、經驗表及 67121、67122、67128、67129、67149、67778 原始場景 |
 | expansion-fields | 4 | 野外互動點清單、敵人對照表、397 區觀察位置與 401 區位置核對用表 |
 | scene-proof | 3 | 69546、69550 的原始場景與 `scene-review-5x/clips.json`。兩份任務定義、派送表與主線表列在 expansion-quests |
 | mist-ferry | 2 | 339 區 NPC 與前置任務 66750。129、135 區 NPC 及渡輪、區域、出口表已列在 npcs 和 common |
 | field-398 | 2 | 398 區 NPC 及 `e27-xter-hw/served-expected.json`，既有區域索引列在 host |
-| duty-stats | 2 | 玩家傷害特性與隊友裝備參考，物品及屬性上限表列在 common |
+| duty-stats | 3 | 玩家傷害特性、隊友裝備參考與等級參數，物品及屬性上限表列在 common |
 | flight-progress | 2 | `work/codex/integration/flight-progress/main.json` 與 `data/original-client/travel/flight.json` |
 | unlocks | 10 | 3 個外觀解鎖任務的定義、場景、原任務資料和計畫 |
 | duties | 58 | 23 份主線副本、2.x 候選、高難編制及共用目錄 |
 | expansion-duties | 60 | 五組登記表及 55 筆候選，另 17 筆只在登記表 |
-| jobs | 129 | 職業主目錄與 13 份輸入、31 份動作表、19 職各四份設定 |
+| jobs | 121 | 職業主目錄與 13 份輸入、31 份動作表、19 職各四份設定 |
 | skill-options | 20 | 特性、職業選用設定、四個高等技能包的指定檔案 |
 | optional-jobs | 57 | 十職的 12 種選項共用 56 份資料，另含一份職能技能延伸表 |
 | saucer | 5 | 金碟遊戲與卡牌目錄、兩種機台位置表、含 65973 的任務獎勵表、八條航線與回程 NPC 合併表 |

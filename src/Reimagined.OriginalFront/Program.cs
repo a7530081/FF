@@ -307,6 +307,10 @@ public sealed partial class Bridge : IDisposable
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1041.json")) &&
             territories.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地");
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
+        bool thunderTrial = PrepareThunder(project);
+        bool archonTrial = PrepareArchon(project);
+        if (QuestTrialIds.Contains(70057) && !archonTrial)
+            Say("Quest 70057 requires its isolated combat, placement, terrain and return checks.");
         bool finaleTrial = QuestTrialIds.Contains(70058) && DutyCombat && a.SpawnDataset &&
             new[]{"OF_DUTY","OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QB5061","OF_SCENES_NEW"}
                 .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
@@ -322,7 +326,7 @@ public sealed partial class Bridge : IDisposable
             QuestTrialIds.Where(id=>(id<67116 || id>67119) && id!=65611 && id!=65620 && id!=65624 && id!=65899 && (id<65957 || id>65960) && id!=65962 && id!=65963 && id!=65956 && id!=65965 && id!=70127 && id!=65905 && id!=65902 && id!=65954 && id!=65904 && id!=65901 && id!=65900 && (id!=66337 || manorTrial) && (id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
                 (id!=66318 || territories.QuestBattleHost(id,58,306,146)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
-                    territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+                    territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=69421 || thunderTrial) && (id!=70057 || archonTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         string? supplyDataset = null;
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
@@ -559,7 +563,8 @@ public sealed partial class Bridge : IDisposable
                 castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled,quests?.Find(65781)?.IsTrial==true,
                 tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
                 copperbellTrial && quests?.Find(66196)?.IsTrial==true,
-                ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true);
+                ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true,
+                thunderCombat:thunderTrial && quests?.Find(69421)?.IsTrial==true);
             if (DutyCombat) loadedDuties = loadedDuties.BindFieldFinals(dutyData, Console.WriteLine);
             dutyHost = new DutyHost(loadedDuties, runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
@@ -640,11 +645,12 @@ public sealed partial class Bridge : IDisposable
             CompanionFormation = true,          // FieldWorlds.CompanionFormationRule (E6 implementation_choice)
             EngageSameGround = true,            // E7: notice/auto-engage only within 6 m height and line of sight (run e6b stall)
             AutoAttacks = a.AutoAttacks,        // E8 item 3: CombatWorld.AutoAttacks (physical allies swing; implementation_choice)
-            LevelHealth = a.LevelHp ? LoadLevelHealth(project) : null,  // E8 item 2: data/original-client/level-health.json
+            LevelHealth = a.LevelHp ? LoadLevelHealth(project, OriginalStats) : null,  // E8 item 2: data/original-client/level-health.json
             // Fixed scenarios must be deterministic without reusing an operation
             // ID after returning to a territory. A normal host still uses GUIDs.
             NonceSource = fixedSeed is null ? null : VisitSequence(fixedSeed)
         };
+        AttachThunderCombat(project);
         if (dutyHost is not null && DutyCombat)
         {
             // Inspect the static placements. Later phases need not be alive at registration.
@@ -652,6 +658,11 @@ public sealed partial class Bridge : IDisposable
             var verified = new HashSet<DutyDef>();
             foreach (var d in dutyHost.Catalog.Duties.Values.Where(d => fields.IsField(d.Territory)))
             {
+                if (d.Cfc == 77)
+                {
+                    if (VerifyThunderField(d)) verified.Add(d);
+                    continue;
+                }
                 var spawns = fields.Territories[d.Territory].Spawns;
                 var finals = d.Bosses.Where(b => b.Role == "final").Select(b => b.BNpcNameId).ToHashSet();
                 if (d.Cfc is 1 or 2 or 3 or 4 or 56 &&
@@ -705,13 +716,29 @@ public sealed partial class Bridge : IDisposable
     // ------------------------------------------------------------------ E8 item 2: level-scaled max HP (implementation_choice)
     public static Func<string, int, int>? LoadLevelHealth(string project)
     {
+        var lazy = new Lazy<PlayerStatPipeline?>(() => PlayerStatPipeline.LoadForOriginalHost(project, Console.WriteLine));
+        return LoadLevelHealth(project, () => lazy.Value);
+    }
+
+    private static Func<string, int, int>? LoadLevelHealth(string project, Func<PlayerStatPipeline?> resolve)
+    {
         var path = Path.Combine(project, "data/original-client/level-health.json");
         if (!File.Exists(path)) { Console.WriteLine("LEVEL HP: level-health.json missing; rules default 1000 + gear"); return null; }
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var table = doc.RootElement.GetProperty("maxHp").EnumerateObject()
             .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray(), StringComparer.OrdinalIgnoreCase);
         Console.WriteLine($"LEVEL HP: {doc.RootElement.GetProperty("rule").GetString()} ({doc.RootElement.GetProperty("tier").GetString()}) for {table.Count} jobs; THM Lv24 {table["THM"][23]}, Lv35 {table["THM"][34]}");
-        return (job, level) => table.TryGetValue(job, out var row) ? row[Math.Clamp(level, 1, row.Length) - 1] : 1000;
+        return (job, level) =>
+        {
+            if (!table.TryGetValue(job, out var row)) return 1000;
+            if (level > row.Length && resolve() is { } pipeline)
+            {
+                int effective = pipeline.StatLevel(level);
+                if (effective > row.Length && pipeline.Knows(job, effective))
+                    return Math.Max(1, pipeline.HpFor(job, effective, pipeline.BaseAttributes(job, effective, 0)["VIT"]));
+            }
+            return row[Math.Clamp(level, 1, row.Length) - 1];
+        };
     }
 
     // ------------------------------------------------------------------ E5 (2026-12-06): sheet cast times, start point, levels
@@ -2859,6 +2886,8 @@ public sealed partial class Bridge : IDisposable
             Now = () => tick / (double)CombatWorld.TicksPerSecond,
             IfritDestination = quests?.Find(65879)?.IsTrial==true && territories.IfritReturn(3,339,275) is {} camp
                 ? new QuestBattleSpot(146,camp.Pop.Position.X,camp.Pop.Position.Y,camp.Pop.Position.Z,camp.Pop.Facing) : null,
+            ArchonDestination = archonDestination,
+            TakeArchonReceipt = CollectArchonVictory,
             SourceTerritory = () => territory,
             ReadContestAttempt = () => contestAttempt,
             EnterWorld = QuestBattleWorldEnter,
@@ -2881,6 +2910,10 @@ public sealed partial class Bridge : IDisposable
         var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
         if (def.QuestBattleId==5061 && (companions || territory!=1053 || territories.FinaleReturn(7,867,1052)==null))
             return ("quest-battle-finale-unavailable",none);
+        bool archon = def.QuestId==70057;
+        if (archon && (def.QuestBattleId!=5060 || archonDestination==null || companions || territory!=140 ||
+            !fields.CanInteract(CharacterId) || fields.TerritoryOf(CharacterId)!=140 || !runs.ArchonEntryReady(Op("archon-ready"))))
+            return ("quest-battle-archon-unavailable",none);
         bool contest = def.QuestId == QuestContest.Quest;
         if (contest && (def is not { QuestBattleId: QuestContest.Battle, HostTerritoryId: QuestContest.From,
                 TerritoryTypeId: QuestContest.Arena } || companions || territory != QuestContest.From ||
@@ -2911,16 +2944,17 @@ public sealed partial class Bridge : IDisposable
                     ?? throw new RuleException("contest-entry-refused", "Quest contest is not available.");
                 fields.StartQuestContest(career, story, host, launch, tick, contestAttempt);
             }
+            else if (archon) fields.StartArchon(career,story,host,launch,tick);
             else fields.StartQuestBattleInstance(career, story, host, launch, tick, companions);
         }
         catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
         {
-            if (contest)
+            if (contest || archon)
             {
-                DiscardQuestContest();
+                if (contest) DiscardQuestContest();
                 fields.LevelSync.Remove(def.TerritoryTypeId);
                 if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == def.TerritoryTypeId)
-                    fields.Leave(CharacterId, "contest-refused", tick, launch);
+                    fields.Leave(CharacterId, archon ? "archon-refused" : "contest-refused", tick, launch);
             }
             Console.WriteLine($"QB WORLD refused {error.Message}; back at the launch point");
             ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "quest battle refused");
@@ -2946,7 +2980,8 @@ public sealed partial class Bridge : IDisposable
             var outcome = fields.QuestBattleOutcome(CharacterId);
             if (outcome is null && qbInstance.Due() is { } due && fields.EndQuestBattle(CharacterId, due, tick)) outcome = due;
             if (outcome is null && !fields.InQuestBattle(CharacterId)) outcome = "abandoned";      // the session is gone (left by another path)
-            if (outcome is not null) QuestBattleEnded(outcome);
+            // The 5060 receipt is collected at the end of the field's return delay.
+            if (outcome is not null && !(cur.Def.QuestBattleId==5060 && outcome=="won")) QuestBattleEnded(outcome);
             else if (cur.Def.QuestBattleId==60 && !cur.PickupSent && fields.InquestReady(CharacterId))
             {
                 var p=InquestPickup.Position;
@@ -2956,7 +2991,13 @@ public sealed partial class Bridge : IDisposable
             }
         }
         foreach (var done in fields.TakeFinishedQuestBattles(tick))
-            if (done.CharacterId == CharacterId) { QuestBattleReturn(done.Launch, done.Outcome); return; }
+            if (done.CharacterId == CharacterId)
+            {
+                if (cur is {Phase:"running",Def.QuestId:70057,Def.QuestBattleId:5060} && done.Outcome=="won")
+                    QuestBattleEnded(done.Outcome);
+                QuestBattleReturn(done.Launch,cur.Def.QuestBattleId==5060 ? cur.Phase : done.Outcome);
+                return;
+            }
         if (qbInstance.Current is { Phase: not "running" } && !fields.InQuestBattle(CharacterId))
         {
             var l = qbInstance.Current.Launch;
@@ -2986,6 +3027,8 @@ public sealed partial class Bridge : IDisposable
         var battle=qbInstance!.Current;
         if (battle is {Phase:"won",Def.QuestId:65879,Def.QuestBattleId:45} && qbInstance.IfritDestination is {} camp)
             launch=new TownLocation(camp.Territory,camp.X,camp.Y,camp.Z,camp.Rot);
+        if (battle is {Phase:"won",Def.QuestId:70057,Def.QuestBattleId:5060} && qbInstance.ArchonDestination is {} archon)
+            launch=new TownLocation(archon.Territory,archon.X,archon.Y,archon.Z,archon.Rot);
         if (qbInstance.Return() is not { } end) return;
         Emit(end);
         Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
@@ -3040,7 +3083,8 @@ public sealed partial class Bridge : IDisposable
         var outcome = sub switch { "win" => "won", "lose" => "lost", "leave" => "abandoned", "timeout" => "timeout", _ => null };
         if (outcome is not null)
         {
-            var ended = qbInstance!.Current is { Phase: "running" } && fields.EndQuestBattle(CharacterId, outcome, tick);
+            var ended = qbInstance!.Current is { Phase: "running" } active &&
+                (active.Def.QuestBattleId!=5060 || outcome!="won") && fields.EndQuestBattle(CharacterId, outcome, tick);
             Say($"qb {sub} (TEST AID): {(ended ? "battle ended " + outcome : "no running battle")}");
             return;
         }
@@ -3369,7 +3413,7 @@ public sealed partial class Bridge : IDisposable
                 break;
             case "release":
                 if (dutyHost?.Active?.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]}) return;
-                if (dutyHost?.Active?.Duty.Cfc is 11 or 15 or 16 or 57 or 58 or 830) return;
+                if (dutyHost?.Active?.Duty.Cfc is 11 or 15 or 16 or 57 or 58 or 77 or 830) return;
                 var ids = (m["layouts"] as JsonArray ?? []).Select(x => (long)x!).ToArray();
                 var n = fields.ReleasePlacements(CharacterId, ids, tick);
                 Console.WriteLine($"DUTY DIRECTOR release [{string.Join(",", ids)}] -> {n} spawned (tick {tick})");
@@ -3627,10 +3671,11 @@ public sealed partial class Bridge : IDisposable
     private readonly List<CombatEvent> events = [];
     private readonly List<(string? Id, object Msg)> deferredIntents = [];
 
-    private object? DutyDefeat(FieldSpawn spawn, int nameId)
+    private object? DutyDefeat(FieldSpawn spawn, int nameId, FieldKillView? kill = null)
     {
         // Only confirmed deaths reach here. Retreats never enter the session receipt window.
         if (dutyHost?.Active == null || spawn.BNpcNameId != nameId) return null;
+        if (dutyHost.Active.Duty.Cfc == 77) return ThunderFieldDefeat(spawn, kill);
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
             trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId))
         {
@@ -3749,7 +3794,7 @@ public sealed partial class Bridge : IDisposable
             }
         if (dutyInstance.HasValue)
             foreach (var (kill, spawn) in confirmed)
-                if (DutyDefeat(spawn, kill.BNpcNameId) is { } ans)
+                if (DutyDefeat(spawn, kill.BNpcNameId, kill) is { } ans)
                 {
                     Console.WriteLine($"DUTY WORLD boss down {kill.BNpcNameId} (tick {tick})");
                     DutyAnswer(ans);
@@ -3916,19 +3961,14 @@ public sealed partial class Bridge : IDisposable
     private PlayerStatsResult? CurrentStats(long now)
     {
         if (Environment.GetEnvironmentVariable("OF_PLAYER_STATS") == "0") return null;
-        if (!statPipelineTried)
-        {
-            statPipelineTried = true;
-            statPipeline = PlayerStatPipeline.Load(a.ProjectRoot);
-            Console.WriteLine(statPipeline is null ? "PLAYER STATS: pipeline not loaded (level-health.json v3 or thm-progression.json missing)" : $"PLAYER STATS: {PlayerStatPipeline.Rule}");
-        }
-        if (statPipeline is null) return null;
+        var stats = OriginalStats();
+        if (stats is null) return null;
         var career = Career();
         var job = career.SelectedJobId;
-        var lvl = Math.Clamp(TrackProgress(career,job)?.Level ?? 1, 1, 50);
+        var lvl = stats.StatLevel(TrackProgress(career,job)?.Level ?? 1);
         if (fields.Present(CharacterId) && runs.GetCharacter(Owner, CharacterId).Run is { } fieldRun)
-        { job = fieldRun.JobId; lvl = Math.Clamp(fieldRun.PermanentLevelAtEntry, 1, 50); }   // the field actor's own level (as ApplyFoodHp)
-        if (!statPipeline.Knows(job, lvl)) return null;
+        { job = fieldRun.JobId; lvl = stats.StatLevel(fieldRun.PermanentLevelAtEntry); }   // RunService already applied the field sync
+        if (!stats.Knows(job, lvl)) return null;
         var (gear, tribe) = runs.EquippedGear(Owner, CharacterId);
         IReadOnlyList<FoodBonus>? food = null;
         var active = foodRow > 0 && eventStatuses.TryGetValue(CharacterId, out var d) && d.TryGetValue(48, out var st) && st.Until > now;
@@ -3938,7 +3978,7 @@ public sealed partial class Bridge : IDisposable
         // re-apply picks up KO wear and repairs (the stats key changes when a piece drops out)
         var rows = gear.Where(g => g.Condition > 0).Select(g => (Row: runs.FindItem(g.ItemId), g.Hq)).Where(g => g.Row is not null).Select(g => (g.Row!, g.Hq)).ToList();
         if (TestLevelGear(job, lvl) is { } levelGear) rows = levelGear;
-        return statPipeline.Compute(job, lvl, tribe, rows, food, CurrentItemSync());
+        return stats.Compute(job, lvl, tribe, rows, food, CurrentItemSync());
     }
 
     /// <summary>E22 TEST AID (labelled; experiment saves only): OF_TEST_GEAR=level computes the stats with the level-typical recommended set
@@ -4005,7 +4045,7 @@ public sealed partial class Bridge : IDisposable
             // Bind stats to this active combat run. A dismissal followed by recruitment
             // can reuse the companion id and job in the same world.
             if (fields.CompanionRunLevel(CharacterId, c.Id, c.JobId, w, c.RunId) is not int active) continue;
-            int lvl = Math.Clamp(active, 1, 50);
+            int lvl = statPipeline.StatLevel(active);
             var key = $"{c.JobId}/{lvl}/{hash}/{c.RunId}/{currentSync?.Limit ?? 0}";
             if (companionStatsKeys.TryGetValue(c.Id, out var k0) && k0 == key) continue;
             companionStatsKeys[c.Id] = key;
@@ -4030,7 +4070,10 @@ public sealed partial class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_FOOD_VIT") == "0" || !fields.Present(CharacterId) || fields.LevelHealth is not { } lh) return;
         var view = runs.GetCharacter(Owner, CharacterId);
         if (view.Run is not { } run) return;
-        var job = run.JobId; var lvl = Math.Clamp(run.PermanentLevelAtEntry, 1, 50);
+        var job = run.JobId;
+        var extended = run.PermanentLevelAtEntry > 50 ? OriginalStats() : null;
+        int lvl = extended?.StatLevel(run.PermanentLevelAtEntry) ?? Math.Clamp(run.PermanentLevelAtEntry, 1, 50);
+        if (lvl > 50 && !extended!.Knows(job, lvl)) lvl = 50;
         var active = foodRow > 0 && eventStatuses.TryGetValue(CharacterId, out var d) && d.TryGetValue(48, out var st) && st.Until > now;
         var me = fields.WorldOf(CharacterId).Snapshot().Actors.FirstOrDefault(x => x.Id == CharacterId);
         if (me is null || me.Health <= 0) return;
@@ -4038,7 +4081,17 @@ public sealed partial class Bridge : IDisposable
         if (key == foodHpKey) return;
         var want = lh(job, lvl);
         var vit = 0;
-        if (active)
+        if (active && lvl > 50 && extended is not null)
+        {
+            if (FoodRows().TryGetValue(foodRow, out var row))
+            {
+                // Naked fallback only. Use the same VIT and HP formula without gear or tribe.
+                var fed = extended.Compute(job, lvl, 0, [], PlayerStatPipeline.FoodOf(row, foodHq));
+                vit = fed.Values["VIT"] - extended.BaseAttributes(job, lvl, 0)["VIT"];
+                want = fed.MaxHp;
+            }
+        }
+        else if (active)
         {
             levelHealthDoc ??= JsonDocument.Parse(File.ReadAllBytes(Path.Combine(a.ProjectRoot, "data/original-client/level-health.json"))).RootElement.Clone();
             if (foodRows is null)

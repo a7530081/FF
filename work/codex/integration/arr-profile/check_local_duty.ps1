@@ -1,11 +1,33 @@
 # Preflight only. This command never starts a game or host.
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='CityDuty',PositionalBinding=$false)]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^live-[0-9a-f]{8}$')][string]$Session,
-    [Parameter(Mandatory)][ValidateSet('uldah','gridania','limsa')][string]$City,
-    [ValidateSet('sastasha','tamtara','copperbell')][string]$Duty = 'sastasha'
+    [Parameter(Mandatory,Position=0)][ValidatePattern('\Alive-[0-9a-f]{8}\z')][string]$Session,
+    [Parameter(Mandatory,ParameterSetName='CityDuty',Position=1)]
+    [ValidateSet('uldah','gridania','limsa')][string]$City,
+    [Parameter(ParameterSetName='CityDuty',Position=2)]
+    [ValidateSet('sastasha','tamtara','copperbell')][string]$Duty = 'sastasha',
+    [Parameter(Mandatory,ParameterSetName='Route')]
+    [ValidateSet('uldah-archon','gridania-archon','limsa-archon',
+                 'uldah-finale','gridania-finale','limsa-finale','thunder-check',IgnoreCase=$false)]
+    [string]$Route
 )
 $ErrorActionPreference = 'Stop'
+
+function Test-LocalDutyResult {
+    param([string]$Selector, [string]$Text, [int]$ExitCode)
+    if ($ExitCode -ne 0) { return $false }
+    $expected = if ($Selector.EndsWith('-sastasha-check')) { "Selected first duty check $Selector" }
+                elseif ($Selector -cmatch '-(tamtara|copperbell)-check$') { "Selected follow-up duty check $Selector" }
+                else { "Selected ARR route $Selector" }
+    # Require one complete selection line and the final no-start confirmation,
+    # in order. A different city, a partial name or an extra selection fails.
+    $markers = @($Text -split '\r?\n' | Where-Object { $_ -match '^(Selected |PASS preflight)' })
+    return ($markers.Count -eq 2 -and $markers[0] -ceq $expected -and
+            $markers[1] -ceq 'PASS preflight only. No host or client started.')
+}
+
+$selector = if ($PSCmdlet.ParameterSetName -eq 'Route') { $Route }
+            else { "$($City.ToLowerInvariant())-$($Duty.ToLowerInvariant())-check" }
 $root = (Resolve-Path -LiteralPath "$PSScriptRoot/../../../..").Path
 $dir = Join-Path $root "work/codex/cache/$Session"
 $python = Join-Path $root 'work/original-client-study/venv/Scripts/python.exe'
@@ -17,8 +39,6 @@ foreach ($path in @("$root/work", "$root/work/codex", "$root/work/codex/cache", 
 }
 & $python -I -S -B -X utf8 "$dir/check.py"
 if ($LASTEXITCODE) {throw 'Session pin check failed'}
-$selector = "$($City.ToLowerInvariant())-$($Duty.ToLowerInvariant())-check"
-$label = if ($Duty -eq 'sastasha') { 'first' } else { 'follow-up' }
 # Isolate this check from the caller, including any stale duty or quest options.
 # Start the checked wrapper only with -CheckOnly. Preserve the normal launcher.
 $start = [Diagnostics.ProcessStartInfo]::new()
@@ -40,8 +60,7 @@ try {
     $process.WaitForExit()
     $text = $output.GetAwaiter().GetResult()
     $err = $errors.GetAwaiter().GetResult()
-    if ($process.ExitCode -ne 0 -or -not $text.Contains("Selected $label duty check $selector") -or
-        $text -notmatch 'PASS preflight only\. No host or client started\.') {
+    if (-not (Test-LocalDutyResult -Selector $selector -Text $text -ExitCode $process.ExitCode)) {
         throw "Preflight failed for $selector (exit $($process.ExitCode)). $err"
     }
     Write-Output "PASS $selector isolated preflight only. No host or client started."

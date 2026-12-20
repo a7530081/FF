@@ -269,6 +269,38 @@ def load_json(name):
         return json.load(f)
 
 
+def trial_bnpc_models(models, env, load):
+    """Add only the actors selected for this local trial. A duplicate must not override a normal model."""
+    selected = {s.strip() for s in env.get('OF_QUEST_TRIAL', '').split(',')}
+    need = {}
+    if '70057' in selected and env.get('OF_QB5060') == '1':
+        need.update({1439: (546, 596), 1872: (0, 379)})
+    if '69421' in selected and env.get('OF_DUTY_THUNDER_TRIAL') == '1':
+        need[2987] = (345, 795)
+    if not need:
+        return models
+    rows = load('bnpc-models-trials.json')['bases']
+    if not isinstance(rows, dict) or set(rows) != {'1439', '1872', '2987'}:
+        raise ValueError('unexpected trial actor set')
+
+    def valid_array(values, count, maximum):
+        return isinstance(values, list) and len(values) == count and all(
+            type(n) is int and 0 <= n <= maximum for n in values)
+
+    out = dict(models)
+    for key, (model, equipment) in need.items():
+        row = rows[str(key)]
+        if (key in out or not isinstance(row, dict) or
+                type(row.get('modelChara')) is not int or row['modelChara'] != model or
+                type(row.get('npcEquip')) is not int or row['npcEquip'] != equipment or
+                not valid_array(row.get('gear'), 10, 0xffffffff) or
+                not valid_array([row.get('main'), row.get('off')], 2, 0xffffffffffffffff) or
+                (model == 0 and not valid_array(row.get('customize26'), 26, 255))):
+            raise ValueError('invalid or conflicting trial actor %d' % key)
+        out[key] = row
+    return out
+
+
 def gear_u32(entry):
     if not entry:
         return 0
@@ -714,7 +746,8 @@ class BridgeConn(e3.E3):
     def __init__(self, conn):
         super().__init__(conn)
         self.link = LINK
-        self.models = {int(k): v for k, v in load_json('bnpc-models.json')['bases'].items()}
+        self.models = trial_bnpc_models({int(k): v for k, v in load_json('bnpc-models.json')['bases'].items()},
+                                        os.environ, load_json)
         from field_model_lookup import FieldModelLookup
         self.field_models = FieldModelLookup()
         self.actors = {}          # rules id -> dict(id, index, kind, pos, rot, name, job, hp, hp_max)
@@ -2856,8 +2889,13 @@ class BridgeConn(e3.E3):
         self._events_spawn()
         if rwp is not None and rwp.spawn_on():     # E26-ranges: OF_ROOM_WARP_SPAWN=1 only (door EObjs, in case the client does not place them)
             rwp.spawn_doors(self)
-        if fresh_flow and not m.get('error') and (66282 in self.evmirror.active or 66337 in self.evmirror.active or 65620 in self.evmirror.active or 65611 in self.evmirror.active or 66050 in self.evmirror.active or 66053 in self.evmirror.active or 66488 in self.evmirror.active or 66055 in self.evmirror.active or 66057 in self.evmirror.active or 70058 in self.evmirror.active):
-            arrival = self.evflow.letter_arrival() or self.evflow.manor_arrival() or self.evflow.toto_arrival() or (65611 in self.evmirror.active and self.evflow.snow_arrival()) or (65620 in self.evmirror.active and self.evflow.ice_arrival()) or self.evflow.sands_arrival() or self.evflow.vigil_arrival() or self.evflow.garuda_arrival() or self.evflow.escape_arrival() or self.evflow.finale_arrival()
+        if fresh_flow and not m.get('error') and (66282 in self.evmirror.active or 66337 in self.evmirror.active or 65620 in self.evmirror.active or 65611 in self.evmirror.active or 66050 in self.evmirror.active or 66053 in self.evmirror.active or 66488 in self.evmirror.active or 66055 in self.evmirror.active or 66057 in self.evmirror.active or 70057 in self.evmirror.active or 70058 in self.evmirror.active):
+            arrival = self.evflow.letter_arrival() or self.evflow.manor_arrival() or self.evflow.toto_arrival() or (65611 in self.evmirror.active and self.evflow.snow_arrival()) or (65620 in self.evmirror.active and self.evflow.ice_arrival()) or self.evflow.sands_arrival() or self.evflow.vigil_arrival() or self.evflow.garuda_arrival() or self.evflow.escape_arrival() or (70057 in self.evmirror.active and self.evflow.archon_arrival()) or self.evflow.finale_arrival()
+            if arrival is not None:
+                self._events_apply(arrival)
+
+        if fresh_flow and not m.get('error') and 69421 in self.evmirror.active and not self.evflow.open:
+            arrival = self.evflow.thunder_arrival()
             if arrival is not None:
                 self._events_apply(arrival)
 

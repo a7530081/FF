@@ -190,6 +190,7 @@ public sealed partial class QuestCatalog
     public bool ServedFor(QuestDef q, string capability) =>
         q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q) :
         q.Id==67129 && capability=="emote" || q.Id==67122 && capability=="hand-over" ? ExpansionInteractions.Ready(q) :
+        capability is "quest-battle" or "eobj-interact" && q.Id==70057 ? QuestRules.ArchonShape(q) && Battles.Served(q.Id) :
         capability is "instance-duty" or "eobj-interact" && q.Id==69421 && q.IsTrial ? QuestRules.ThunderReady(q) :
         capability=="eobj-interact" && q.Id is >=65957 and <=65960 && q.IsTrial ? QuestRules.ForkReady(q) :
         capability=="eobj-interact" && q.Id==65962 && q.IsTrial ? QuestRules.BanquetReady(q) :
@@ -952,9 +953,26 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
         QuestBattlePrompt.TrialSelected("65905");
 
-    // Isolated catalog only. No production trial loader or live registration.
-    internal static bool ThunderReady(QuestDef q) =>
-        Environment.GetEnvironmentVariable("OF_THUNDER_REPLAY")=="1" && QuestRangeTable.SwitchOn &&
+    internal static bool ArchonShape(QuestDef q) =>
+        q is {Id:70057, IsTrial:true, Level:49, Previous:[66058], PreviousJoin:"all", QuestBattleIds:[5060], InstanceCfcIds:[],
+            Rewards:{Gil:3463,ExpFactor:400,Items:[],OptionalItems:[{ItemId:3183,Count:1},{ItemId:3191,Count:1},
+                {ItemId:27677,Count:1},{ItemId:5826,Count:2}]},
+            IssuerNpc:1006690, ReceiverNpc:1006578, IssuerTerritory:212, ReceiverTerritory:140, Trade:null,
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1006690]}, {Seq:1,Type:"talk",TargetNpcs:[1006578]},
+                {Seq:2,Type:"talk",TargetNpcs:[1006633]},
+                {Seq:3,Type:"quest-battle",QuestBattleId:5060,TargetEobjs:[2002252]},
+                {Seq:4,Type:"enter-area",ArrivalTerritory:140}, {Seq:255,Type:"report",TargetNpcs:[1006578]}]} &&
+        q.Steps[3].TargetEobjPlacements.SetEquals([(2002252,4301817)]) &&
+        q.Capabilities.Order().SequenceEqual(["cutscene","eobj-interact","quest-battle"]);
+
+    // Trial admission and isolated replay share the same immutable stage contract.
+    public static bool ThunderTrial => Environment.GetEnvironmentVariable("OF_DUTY_THUNDER_TRIAL")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" && QuestBattlePrompt.TrialSelected("69421") &&
+        QuestRangeTable.SwitchOn;
+
+    public static bool ThunderReady(QuestDef q) =>
+        (Environment.GetEnvironmentVariable("OF_THUNDER_REPLAY")=="1" || ThunderTrial) && QuestRangeTable.SwitchOn &&
         q is {Id:69421, IsTrial:true, Level:50, Previous:[66984], IssuerNpc:1009097, ReceiverNpc:1009097,
             Trade:null, InstanceCfcIds:[77], QuestBattleIds:[],
             Steps:[{Seq:0,Type:"accept",TargetNpcs:[1009097]}, {Seq:1,Type:"talk",TargetNpcs:[1009098]},
@@ -1293,9 +1311,13 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
-        // Operation Archon has an additional OR group outside PreviousQuest.
+        // Scene 0 cancels for an active legacy quest, not for its completed record.
+        // Accepted chocobo quests select reminder dialogue. They are not unlocks.
+        if (q.Id==70057 && log.Active.ContainsKey(66572)) return "legacy-archon-active";
         if (q.Id==70057 && !log.Completed.Overlaps([66236,66237,66238]))
             return "personal-chocobo-required";
+        if (q.Id==70057 && !log.Completed.Contains(66058)) return "prerequisite";
+        if (q.Id==70057 && jobAbbr=="BLU") return "class";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
         if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q)))
             return "qb59-outcome-unavailable";

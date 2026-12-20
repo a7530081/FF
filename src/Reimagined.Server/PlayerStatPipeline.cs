@@ -64,7 +64,14 @@ public sealed partial class PlayerStatPipeline
     public static readonly IReadOnlySet<string> RulesApplyTrait = new HashSet<string>(StringComparer.Ordinal) { "THM", "BLM" };
 
     /// <summary>k_ref(job, L): the at-level reference damage per potency the output scale divides by (level-health.json).</summary>
-    public double ReferenceK(string job, int level) => kRef.TryGetValue(job, out var kr) && level <= kr.Length ? kr[level - 1] : 0;
+    public double ReferenceK(string job, int level)
+    {
+        if (level < 1 || !kRef.TryGetValue(job, out var kr)) return 0;
+        // Above the last weapon reference keep the same denominator as field growth:
+        // MonsterLevelScale.G also stops at Lv50. Do not silently reset all gear to x1.
+        if (level > kr.Length && kr.Length == OriginalCap && level <= PlayableLevelCap) return kr[^1];
+        return level <= kr.Length ? kr[level - 1] : 0;
+    }
 
     /// <summary>E24: the ClassJob modifier of the job's main stat (TC ClassJob, thm-progression.json modifiers); jobAttr (old constant 115) only when unknown.</summary>
     public int JobModFor(string job) => mods.TryGetValue(job, out var m) && m.TryGetValue(MainOf.GetValueOrDefault(job, "STR"), out var v) ? v : jobAttr;
@@ -203,7 +210,7 @@ public sealed partial class PlayerStatPipeline
         // fATK slope 75, tanks 56 at Lv50 (planner LEVEL_STATS 50 mainStatPowerMod); tank slope below 50 has no source: 75 kept (INFERRED).
         // fWD = floor(MAIN x ClassJob modifier of the job's main stat / 1000) + WD (planner wdMulti; modifier T1 TC ClassJob, THM 105, BLM 115).
         // fDET 140 (planner detMulti, 7.x; was 130 from the 5.x Akh Morning text).
-        var slope = tanks.Contains(job) && level >= 50 ? 56.0 : 75.0;
+        var slope = AttackSlope(job, level);
         var fAtk = Math.Floor(slope * (ap - l.Main) / l.Main) + 100;
         var fWd = Math.Floor(l.Main * JobModFor(job) / 1000.0) + wd;
         var fDet = Math.Floor(140.0 * (v["Determination"] - l.Main) / l.Div + 1000);
@@ -214,7 +221,7 @@ public sealed partial class PlayerStatPipeline
             return (1 + p * (m - 1)) * (1 + 0.25 * d);
         }
         var k = fAtk / 100 * fWd / 100 * fDet / 1000 * CritDh(v["CriticalHit"], v["DirectHit"]) / CritDh(l.Sub, l.Sub) * TraitMultiplier(job, level);
-        var reference = kRef.TryGetValue(job, out var kr) && level <= kr.Length ? kr[level - 1] : 0;
+        var reference = ReferenceK(job, level);
         var scaleK = RulesApplyTrait.Contains(job) ? k / TraitMultiplier(job, level) : k;
         var scale = reference > 0 ? Math.Clamp(scaleK / reference, 0.2, 5) : 1;
         double Taken(int def) => Math.Clamp(1 - Math.Floor(15.0 * def / l.Div) / 100, 0.1, 1);

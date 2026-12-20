@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../archon-live-host/ArchonHost.csproj" />
+    <ProjectReference Include="../../../../src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj"
+                      Condition="'$(HostPackage)' == ''" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HostPackage)' != ''">
+    <Reference Include="Reimagined.OriginalFront" HintPath="$(HostPackage)/Reimagined.OriginalFront.dll" />
+    <Reference Include="Reimagined.Server" HintPath="$(HostPackage)/Reimagined.Server.dll" />
+    <Reference Include="Reimagined.Combat" HintPath="$(HostPackage)/Reimagined.Combat.dll" />
+    <Reference Include="Reimagined.Geometry" HintPath="$(HostPackage)/Reimagined.Geometry.dll" />
+    <Reference Include="Reimagined.Runs" HintPath="$(HostPackage)/Reimagined.Runs.dll" />
+  </ItemGroup>
+</Project>

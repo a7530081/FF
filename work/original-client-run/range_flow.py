@@ -243,6 +243,8 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
+        if k[0] == 69421:
+            return  # Never give stage credit for a raw client range event.
         if k[0] in (65589,65610,65613,66728,66883,66895,66995) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399),(66894,2,4628585)):
@@ -301,6 +303,27 @@ def recheck(bridge, now=None, table=None):
 
 
 WHITE_TRAIL={2:(4502916,4),3:(4502918,9),4:(4502919,14),5:(4502920,19),6:(4502921,24)}
+
+
+def _thunder(bridge, rows, pos):
+    # Only a forwarded movement in the measured cylinder starts the scene.
+    # Re-entering after an abort is a new attempt, standing still is not.
+    flow = bridge.evflow
+    key = (69421, 4, 8361398)
+    point = next((r for r in rows if key_of(r) == key and r['eventType'] == TYPE_WITHIN), None)
+    if (not point or not point.get('_inv') or point.get('shape') != 'cylinder' or not fallback_on()
+            or not (flow.plans.get(69421) or {}).get('trial') or flow.table.territory != 152):
+        return
+    tracker = tracker_of(flow)
+    if not contains(point, pos):
+        tracker.sent.pop(key, None)
+        return
+    if key in tracker.sent or flow.open or _counter_done(flow.mirror, point):
+        return
+    step = flow.thunder_range()
+    if step is not None:
+        tracker.sent[key] = 'thunder-scene'
+        bridge._events_apply(step)
 
 
 def _inquiry(bridge,rows,pos,*,offline=False):
@@ -447,7 +470,9 @@ def _evaluate(bridge, pos, now, table):
                 if tag not in active.sent:
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
-    rows = [r for r in rows if r['questId'] != 66541]
+    if territory == 152 and 69421 in flow.mirror.active:
+        _thunder(bridge, rows, pos)
+    rows = [r for r in rows if r['questId'] not in (66541, 69421)]
     if territory==131 and (flow.plans.get(66883) or {}).get('trial'):
         _inquiry(bridge,rows,pos)
         rows=[r for r in rows if r['questId']!=66883]

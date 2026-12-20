@@ -1,12 +1,23 @@
 # Isolated offline build. The executable calls Bridge.Load/Handle directly.
-param([switch]$Combat,[switch]$Adjusted,[switch]$Equipment,[switch]$Synced,[switch]$Titan,[switch]$TitanSystems,[switch]$VigilSystems,[switch]$VigilRewardWeapon,[switch]$WindSystems,[switch]$Leviathan,[switch]$FinaleRelay)
+param([switch]$Combat,[switch]$Adjusted,[switch]$Equipment,[switch]$Synced,[switch]$Titan,[switch]$TitanSystems,[switch]$VigilSystems,[switch]$VigilRewardWeapon,[switch]$WindSystems,[switch]$Leviathan,[switch]$FinaleRelay,[switch]$Isolated)
 if ((@($Combat,$Adjusted,$Equipment,$Synced,$Titan,$TitanSystems,$VigilSystems,$VigilRewardWeapon,$WindSystems,$Leviathan,$FinaleRelay) | Where-Object {$_}).Count -gt 1) {throw 'Choose one mode'}
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 $net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
 $feed = Join-Path $root 'work/engine_route/nuget'
-$out = Join-Path $PSScriptRoot '_out'
-[void][IO.Directory]::CreateDirectory($out)
+if ($Isolated) {
+    foreach ($part in 'work','work/e27','work/e27/suite','work/e27/suite/results') {
+        $folder=Get-Item -LiteralPath (Join-Path $root $part)
+        if (-not $folder.PSIsContainer -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Unexpected suite directory' }
+    }
+    $out=Join-Path $root ('work/e27/suite/results/finale-live-host-'+[guid]::NewGuid().ToString('N'))
+    $created=New-Item -ItemType Directory -Path $out
+    if ($created.FullName -ne $out) { throw 'Wrong suite output path' }
+    Write-Output $created.Name
+} else {
+    $out = Join-Path $PSScriptRoot '_out'
+    [void][IO.Directory]::CreateDirectory($out)
+}
 if ((Get-Item -LiteralPath $out).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Unexpected output link'}
 $set = @{
     DOTNET_CLI_HOME=$out; DOTNET_CLI_TELEMETRY_OPTOUT='1'; DOTNET_NOLOGO='1'

@@ -8,17 +8,87 @@ $ast = [Management.Automation.Language.Parser]::ParseFile($launcher,[ref]$null,[
 if ($errors.Count) { throw 'Launcher syntax error' }
 $commands = @($ast.FindAll({param($n) $n -is [Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'Invoke-WithProjectContent'}, $true))
 if ($commands.Count -ne 2) { throw 'Host and front must use the same profile.' }
+# Bind only the public parameters and evaluate the pure selector and result
+# checker. Never execute the session wrapper, the pin checker or the child.
+$preflight = "$PSScriptRoot/../codex/integration/arr-profile/check_local_duty.ps1"
+$checkAst = [Management.Automation.Language.Parser]::ParseFile($preflight,[ref]$null,[ref]$errors)
+if ($errors.Count) { throw 'Preflight syntax error.' }
+$checkBody = $checkAst.EndBlock.Statements
+$checker = @($checkBody | Where-Object { $_ -is [Management.Automation.Language.FunctionDefinitionAst] -and $_.Name -ceq 'Test-LocalDutyResult' })
+$selectorLine = @($checkBody | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -ceq '$selector' })
+$childArgs = @($checkBody | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -ceq '$start.Arguments' })
+if ($checker.Count -ne 1 -or $selectorLine.Count -ne 1 -or $childArgs.Count -ne 1 -or
+    $childArgs[0].Right.Extent.Text -cne "'/d /c Play-Trial.cmd -CheckOnly'") { throw 'Preflight contract changed.' }
+$checkResult = $checker[0].Body.GetScriptBlock()
+$bind = [scriptblock]::Create(($checkAst.ParamBlock.Extent.Text,$selectorLine[0].Extent.Text,'$selector') -join [Environment]::NewLine)
+$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','thunder-check'
+foreach ($session in 'live-65781004','live-ced46277') {
+    foreach ($routeName in $routes) {
+        if ((& $bind -Session $session -Route $routeName) -cne $routeName) { throw 'Bad explicit route binding.' }
+    }
+    foreach ($cityName in 'uldah','gridania','limsa') {
+        if ((& $bind -Session $session -City $cityName) -cne "$cityName-sastasha-check") { throw 'Changed default duty.' }
+        foreach ($dutyName in 'sastasha','tamtara','copperbell') {
+            if ((& $bind $session $cityName $dutyName) -cne "$cityName-$dutyName-check") { throw 'Changed positional duty.' }
+        }
+    }
+}
+foreach ($invalid in (@{Route='all'},@{Route='uldah-council'},@{Route='THUNDER-CHECK'},
+                      @{Route='uldah-finale,limsa-finale'},@{Route='thunder-check';City='limsa'},
+                      @{Route='limsa-archon';Duty='sastasha'},@{Route='uldah-archon';City='uldah';Duty='tamtara'})) {
+    try {
+        $null = & $bind -Session live-65781004 @invalid
+        throw 'Unexpected route accepted.'
+    } catch [Management.Automation.ParameterBindingException] {}
+}
+try {
+    $null = & $bind live-65781004 'limsa-archon'
+    throw 'Positional route accepted.'
+} catch [Management.Automation.ParameterBindingException] {}
+$done = 'PASS preflight only. No host or client started.'
+$marker = 'Selected ARR route limsa-finale'
+$nl = [Environment]::NewLine
+foreach ($bad in ($done, $marker, "$marker-extra$nl$done", "$done$nl$marker", "$marker$nl$marker$nl$done",
+                  "$marker$nl$done$nl$done", "Selected ARR route uldah-finale$nl$done",
+                  "Selected first duty check limsa-finale$nl$done")) {
+    if (& $checkResult 'limsa-finale' $bad 0) { throw 'Mismatched preflight output accepted.' }
+}
+if (& $checkResult 'limsa-finale' "$marker$nl$done" 2) { throw 'Failed preflight accepted.' }
+
 $env:OF_CONTENT_PROFILE = $null
 $env:OF_QB59_CONTEST = $null
 $env:OF_ARR_PROFILE = $null
 $env:OF_QUEST_TRIAL = $null
 $env:OF_QUEST_LOCK_INTERIM = '0'
 if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selected.' }
-foreach ($name in 'uldah-envoy','uldah-sastasha-check','limsa-sastasha-check','gridania-sastasha-check','uldah-tamtara-check','gridania-tamtara-check','limsa-tamtara-check','uldah-copperbell-check','gridania-copperbell-check','limsa-copperbell-check','gridania-copperbell','limsa-coast','limsa-contest','limsa-banquet','limsa-titan','limsa-aftermath','limsa-highlands','limsa-vigil','limsa-return','limsa-campfire','limsa-wind','limsa-breakout','limsa-council') {
+# Keep the review list independent from the resolver and exercise every city.
+$cityStages = @(
+    'sastasha','tamtara','copperbell','camp','ifrit','companies','sylph','sylph-rescue','wine','toto',
+    'wilred','manor','coast','contest','banquet','titan','aftermath','highlands','vigil','return',
+    'campfire','wind','breakout','council','archon','finale','sastasha-check','tamtara-check','copperbell-check'
+)
+$profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check')
+foreach ($city in 'uldah','gridania','limsa') {
+    foreach ($stage in $cityStages) { $profiles += "$city-$stage" }
+}
+$listed = & $py -I -S -B -X utf8 "$PSScriptRoot/content_profiles.py" --list
+if ($LASTEXITCODE -ne 0 -or -not $listed) { throw 'Preset list unavailable.' }
+$actual = $listed | ConvertFrom-Json
+if ($profiles.Count -ne 91 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
+    throw 'Unreviewed preset list.'
+}
+foreach ($name in $profiles) {
     $env:OF_ARR_PROFILE = $name
-    $settings = Get-ProjectContentOverlay $py
-    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected contest selection.' }
-    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected Titan selection.' }
+    $report = @(Get-ProjectContentOverlay $py 6>&1)
+    $settings = $report[-1]
+    $messages = @($report | Where-Object { $_ -is [Management.Automation.InformationRecord] })
+    if ($name -in $routes -or $name -cmatch '-(sastasha|tamtara|copperbell)-check$') {
+        if ($messages.Count -ne 1 -or -not (& $checkResult $name "$($messages[0])$nl$done" 0)) {
+            throw "Missing or incorrect selection line for $name"
+        }
+    } elseif ($messages.Count) { throw 'Unexpected preflight marker.' }
+    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale)$')) { throw 'Unexpected contest selection.' }
+    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
     if ($name -match '-(tamtara|copperbell)-check$') {
@@ -32,16 +102,58 @@ foreach ($name in 'uldah-envoy','uldah-sastasha-check','limsa-sastasha-check','g
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
             $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
     }
+    $archon = $name -cmatch '-(archon|finale)$'
+    $finale = $name.EndsWith('-finale')
+    $thunder = $name -ceq 'thunder-check'
+    if (($settings.OF_QB5060 -ceq '1') -ne $archon) { throw 'Archon setting missing or leaked.' }
+    foreach ($key in 'OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL','OF_DUTY_ULTIMA_TRIAL','OF_QB5061') {
+        if (($settings[$key] -ceq '1') -ne $finale) { throw "Finale setting missing or leaked: $key" }
+    }
+    if ($archon) {
+        $tail = if ($finale) { ',66058,70057,69408,69409,70058' } else { ',66058,70057' }
+        if (-not $settings.OF_QUEST_TRIAL.EndsWith($tail) -or $settings.OF_QUEST_TRIAL -match '(^|,)(66573|66711|69421)(,|$)') {
+            throw 'Incorrect end-of-ARR trial order.'
+        }
+    }
+    if (($settings.OF_DUTY_THUNDER_TRIAL -ceq '1') -ne $thunder -or
+        ($settings.OF_EXPANSION_TERRAIN -ceq '1') -ne $thunder) { throw 'Unexpected Thunder selection.' }
+    if ($thunder -and ($settings.OF_QUEST_TRIAL -cne '69421' -or $settings.OF_QUEST_RANGE -cne '1' -or
+        $settings.OF_QUEST_RANGE_FALLBACK -cne '1' -or $settings.OF_DUTY_COMBAT -cne '1' -or
+        $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929,finder-only-77' -or
+        $settings.ContainsKey('OF_THUNDER_REPLAY'))) { throw 'Incomplete Thunder selection.' }
+    if ($name -in $routes) {
+        $key = if ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
+        foreach ($wrong in ($key,'OF_QUEST_TRIAL','OF_DUTY_WIRE')) {
+            $incomplete = $settings.Clone()
+            $incomplete[$wrong] = '0'
+            $refused = $false
+            try { Assert-ProjectStoryRoute $name $incomplete } catch { $refused = $true }
+            if (-not $refused) { throw "Bad $wrong accepted for $name" }
+        }
+    }
     $values = 1..2 | ForEach-Object {
-        Invoke-WithProjectContent $settings { "$env:OF_QUEST_TRIAL/$env:OF_QUEST_LOCK_INTERIM" }
+        Invoke-WithProjectContent $settings {
+            foreach ($key in $settings.Keys) {
+                if ([Environment]::GetEnvironmentVariable($key, 'Process') -cne $settings[$key]) {
+                    throw "Host/front option mismatch: $key"
+                }
+            }
+            "$env:OF_QUEST_TRIAL/$env:OF_QUEST_LOCK_INTERIM"
+        }
     }
     if ($values.Count -ne 2 -or $values[0] -ne $values[1] -or $values[0] -notmatch '^\d{5}(,\d{5})*/0$') { throw 'Split profile.' }
     try {
         Invoke-WithProjectContent $settings { throw 'simulate startup refusal' }
     } catch { if ($_.Exception.Message -ne 'simulate startup refusal') { throw } }
     if ((Test-Path Env:OF_QUEST_TRIAL) -or (Test-Path Env:OF_QB59_CONTEST) -or $env:OF_QUEST_LOCK_INTERIM -ne '0') { throw 'Profile leaked.' }
-    if ((Get-ProjectContentOverlay $py).Count -ne $settings.Count) { throw 'Repeated resolution changed.' }
+    $again = Get-ProjectContentOverlay $py
+    if ($again.Count -ne $settings.Count) { throw 'Repeated resolution changed.' }
+    foreach ($key in $settings.Keys) {
+        if ($again[$key] -cne $settings[$key]) { throw "Setting changed after rollback: $key" }
+    }
 }
+'PASS preflight parameter binding for both sessions and exact no-start markers (no wrapper invoked)'
+"PASS $($profiles.Count) paired profiles including Archon, finale and Thunder"
 foreach ($city in $null,'limsa-banquet') {
     $env:OF_ARR_PROFILE = $city
     foreach ($profile in 'chapters','chapters-scenes') {

@@ -93,16 +93,20 @@ def profile_ids():
 def possible(allowed, chain, aliases):
     """Least fixed point for prerequisite IDs alone, not a path for one character."""
     seen = set()
+    # Consume proven prerequisites immediately in story order. Revisit until
+    # stable for unordered rows, aliases and cycles. Only waves() counts layers.
+    ordered = sorted(allowed, key=lambda q: chain[q].get('order', 0))
     while True:
-        more = set()
-        for i in allowed - seen:
+        previous = len(seen)
+        for i in ordered:
+            if i in seen:
+                continue
             row = chain[i]
             test = any if row['prevJoin'] == 'any' else all
             if not row['prev'] or test(({p} | aliases.get(p, set())) & seen for p in row['prev']):
-                more.add(i)
-        if not more:
+                seen.add(i)
+        if len(seen) == previous:
             return seen
-        seen |= more
 
 
 def vanilla_blockers(registered):
@@ -713,6 +717,9 @@ def interaction_screen(routes, lanes, simple, complete, scenes, banned, availabl
 
 # Cross-check the actual resolver against the MSQ ordering and the per-stage
 # switches. These are milestones, not alternate sources for the quest data.
+# Direct trials added since the immutable counts.json baseline. The other
+# finale quests already had a source, even before they had a named profile.
+ARR_ADDITIONS = {70057, 69421}
 ARR_STAGES = (
     ('contest', 66347, ('QB59_CONTEST',)),
     ('banquet', 66392, ('DUTY_BRAY_TRIAL',)),
@@ -725,23 +732,63 @@ ARR_STAGES = (
     ('wind', 66516, ('DUTY_GARUDA_TRIAL', 'SPARK_REPORT')),
     ('breakout', 69407, ('QB62',)),
     ('council', 66058, ('QB63', 'QB64', 'QB65', 'WORKSHOP_TRIAL')),
+    ('archon', 70057, ('QB5060',)),
+    ('finale', 66711, ('DUTY_CASTRUM_TRIAL', 'DUTY_PRAETORIUM_TRIAL', 'DUTY_ULTIMA_TRIAL', 'QB5061')),
 )
+EARLY_COMBAT = dict(OF_DUTY_HP_REFERENCE='1', OF_DUTY_HP_ESTIMATES='1', OF_MOB_SKILLS='1',
+                    OF_FIELD_ACTION_RANGE='1', OF_DUTY_COMPANION_DODGE='1')
 DUTY_CHECKS = {
-    'sastasha': dict(OF_DUTY_SASTASHA_GATE='1', OF_DUTY_EOBJ_HANDLER='coral',
+    'sastasha': dict(EARLY_COMBAT, OF_DUTY_SASTASHA_GATE='1', OF_DUTY_EOBJ_HANDLER='coral',
                      OF_DUTY_ENTER_ARG='1', OF_SASTASHA_PRESENCE='1', OF_E27_LOOT_COFFERS='1',
                      OF_DUTY_WIRE='spawnid,acs-late,finder'),
-    **{name: dict(OF_CITY_FLIGHT='1', OF_CITY_FLIGHT_CONFIRM='1',
+    **{name: dict(EARLY_COMBAT, OF_CITY_FLIGHT='1', OF_CITY_FLIGHT_CONFIRM='1', OF_DUTY_CAST_TRIAL='1',
+                  **({'OF_COPPERBELL_ARENA': '1'} if cfc == 3 else {}),
                   OF_DUTY_WIRE=f'spawnid,acs-late,finder,finder-929,finder-only-{cfc}')
        for name, cfc in (('tamtara', 2), ('copperbell', 3))}
 }
+THUNDER_CHECK = dict(OF_OPENING='1', OF_SCENES_NEW='1', OF_QUEST_INTRO='1', OF_QUEST_CUTSCENE_FLAGS='0',
+                     OF_QUEST_SCENE_FLAGS='1', OF_QUEST_VARS='1', OF_QUEST_ALLOW_HANDOVER='1',
+                     OF_QB_PROMPT='1', OF_QUEST_BATTLE='instance', OF_DUTY='1', OF_DUTY_COMBAT='1',
+                     OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929,finder-only-77',
+                     OF_QUEST_TRIAL='69421', OF_QUEST_LOCK_INTERIM='0', OF_DUTY_THUNDER_TRIAL='1',
+                     OF_QUEST_RANGE='1', OF_QUEST_RANGE_FALLBACK='1', OF_EXPANSION_TERRAIN='1')
+
+
+def late_arr_contract(chain):
+    """Verify static trial admission separately from the historical replay and default duty list."""
+    front = read(PY / 'quest_trial.py')
+    host = read(HOST / 'QuestTrial.cs')
+    program = read(HOST / 'Program.cs')
+    rules = read(ROOT / 'src/Reimagined.Runs/ClientQuests.cs')
+    for q, gate in ((70057, 'archon'), (69409, 'castrum'), (70058, 'finale'), (69421, 'thunder')):
+        require(f'(id!={q} || {gate}Trial)' in program, f'Review conditional host admission {q}')
+    require('not archon_route(load(qid, root), root)' in front and '!QuestBattlePrompt.ArchonTrial' in host and
+            'q.Id==70057 && !log.Completed.Overlaps([66236,66237,66238])' in rules and
+            'q.Id==70057 && !log.Completed.Contains(66058)' in rules, 'Review Archon prerequisites')
+    require('not thunder_route(q, root)' in front and '!QuestRules.ThunderTrial' in host and
+            'QuestBattlePrompt.TrialSelected("69421")' in rules and 'PrepareThunder(project)' in program and
+            'AttachThunderCombat(project)' in program, 'Review Thunder admission')
+    require(all(key in front and key in host for key in ('OF_DUTY_CASTRUM_TRIAL', 'OF_DUTY_PRAETORIUM_TRIAL',
+            'OF_DUTY_ULTIMA_TRIAL', 'OF_QB5061')), 'Review finale trial switches')
+    for q, previous in ((70057, 66058), (69408, 66573), (69409, 69408), (70058, 69409), (69421, 66984)):
+        req = doc(Q / 'trial' / f'{q}.json')['requirements']
+        require(req['previous'] == chain[q]['prev'] == [previous] and
+                req['previousJoin'] == chain[q]['prevJoin'] == 'all', f'Review trial prerequisite {q}')
+    contract = doc(CLIENT / 'duties/result-contracts/77.json')
+    require((contract['cfc'], contract['quest'], contract['territory'], contract['partySize'],
+             contract['clearSequence']) == (77, 69421, 374, 8, [5]) and contract['registered'] is False and
+            [(o['seq'], o['territories'], o['acceptsClear']) for o in contract['objectives']] ==
+            [(5, [374], True), (6, [152], False)], 'Review Thunder clear and return')
 
 
 def route_stages(chain, default):
     # The two branches split after 66522 and must BOTH finish before 66540.
-    ordered = [qid for qid, row in chain.items() if 144 <= row['order'] <= 212]
+    ordered = [qid for qid, row in chain.items() if 144 <= row['order'] <= 218]
     ordered.sort(key=lambda q: chain[q]['order'])
-    require([chain[q]['order'] for q in ordered] == list(range(144, 213)) and
-            ordered[0] == 66347 and ordered[-1] == 66058 and 66347 in default,
+    require([chain[q]['order'] for q in ordered] == list(range(144, 219)) and
+            ordered[0] == 66347 and 66347 in default and
+            ordered[-7:] == [66058, 70057, 66573, 69408, 69409, 70058, 66711] and
+            default.intersection(ordered[-6:]) == {66573, 66711},
             'Review ARR continuation order')
     previous = 66346
     for q in ordered:
@@ -755,9 +802,11 @@ def route_stages(chain, default):
 def check_arr_overlays(overlays, cities, known, ordered, default):
     stages = {f'{city}-{phase}' for city in cities for phase, _, _ in ARR_STAGES}
     probes = {f'{city}-{duty}-check' for city in cities for duty in DUTY_CHECKS}
-    require(set(overlays) == set(known) | stages | probes and
-            len(overlays) == len(known) + len(stages) + len(probes), 'Review named selections')
+    require(set(overlays) == set(known) | stages | probes | {'thunder-check'} and
+            len(overlays) == len(known) + len(stages) + len(probes) + 1, 'Review named selections')
+    require(overlays['thunder-check'] == THUNDER_CHECK, 'Review independent thunder-check')
     controlled = {'OF_' + key for _, _, keys in ARR_STAGES for key in keys}
+    controlled.add('OF_DUTY_THUNDER_TRIAL')
     controlled.update(set().union(*DUTY_CHECKS.values()) - {'OF_DUTY_WIRE'})
     for name in known:
         require(not (overlays[name].keys() & controlled), f'Named switch leaked into {name}')
@@ -806,6 +855,9 @@ def joint_profiles(trial, presets, continuation, default, chain, aliases):
             'Review banquet sources')
     extra = set(ordered) - default
     require(not extra & (presets | continuation) and extra <= trial, 'Repeated or unavailable ARR trial')
+    union = set().union(*plans.values())
+    require(69421 not in presets | continuation | extra and union == presets | continuation | extra | {69421},
+            'Review independent ARR selection')
     by_city = {}
     for city in stages.CITIES:
         prior = possible((default | plans[city + '-coast']) - {66347}, chain, aliases)
@@ -813,14 +865,14 @@ def joint_profiles(trial, presets, continuation, default, chain, aliases):
         counts = {'coast': len(prior)}
         for phase, through, _ in ARR_STAGES:
             actual = possible(default | plans[f'{city}-{phase}'], chain, aliases)
-            # Two base quests following Vigil are already reachable before
-            # the return preset adds the next trial (66492).
-            end = 66491 if phase == 'vigil' else through
+            # The following base quests do not wait for the next profile.
+            end = {'vigil': 66491, 'archon': 66573}.get(phase, through)
             require(actual == prior | set(ordered[:ordered.index(end) + 1]),
                     f'Profile reachability drift {city}-{phase}')
             counts[phase] = len(actual)
         by_city[city] = counts
-    return dict(count=len(plans), named_trial_ids=sorted(set().union(*plans.values())),
+    return dict(count=len(plans), named_trial_ids=sorted(union),
+                independent_profiles={'thunder-check': dict(quest=69421, previous=66984, cfc=77)},
                 city_id_closure=by_city, shared_gain=ordered, extensions=sorted(extra),
                 banquet_steps=len(profiles.BANQUET), through=ordered[-1], observation_profiles=probes,
                 trial_counts={k: len(plans[k]) for k in sorted(plans)})
@@ -933,6 +985,17 @@ def compiled_settings(front, plans):
                 profiles={k: list(v) for k, v in named.items()})
 
 
+def missing_frontier(chain, aliases, available, reachable):
+    """Missing sources whose prerequisites are already met in this specific inventory."""
+    frontier = set()
+    for i in chain.keys() - available:
+        previous = chain[i]['prev']
+        gate = any if chain[i]['prevJoin'] == 'any' else all
+        if not previous or gate(({p} | aliases.get(p, set())) & reachable for p in previous):
+            frontier.add(i)
+    return frontier
+
+
 def current_catalog(base, chain, aliases, lanes, groups, statuses, available, served, named):
     """Build a separate delta so an old release pin is never repurposed as a current count."""
     manifest, maps = compiled_contract()
@@ -976,15 +1039,30 @@ def current_catalog(base, chain, aliases, lanes, groups, statuses, available, se
                        for rows_ in terminal.values() for s in rows_)
     routes = [s for plan in plans.values() for s in plan['steps']]
     terrain = {s['territory'] for s in routes}
-    now = available | compiled
+    require(ARR_ADDITIONS <= statuses['arr_no_source'], 'Unexpected ARR baseline overlap')
+    now = available | compiled | ARR_ADDITIONS
     baseline = possible(available, chain, aliases)
     linked = possible(now, chain, aliases)
     require(len(available) == base['source_entries'] and len(baseline) == base['source_id_closure'],
             'Historical baseline drift')
-    categories = dict(statuses, compiled_standard=compiled-proof, compiled_proof=proof,
+    categories = dict(statuses, trial_source=statuses['trial_source'] | ARR_ADDITIONS,
+                      arr_no_source=statuses['arr_no_source'] - ARR_ADDITIONS,
+                      compiled_standard=compiled-proof, compiled_proof=proof,
                       xdef_only=statuses['xdef_only']-compiled)
     require(set.union(*categories.values()) == chain.keys() and
             sum(map(len, categories.values())) == len(chain), 'Current categories must form a partition')
+
+    frontier = missing_frontier(chain, aliases, now, linked)
+    require(69421 not in linked and 66984 not in linked, 'Review Thunder prerequisite reachability')
+    # A trial file may exist without any named menu selecting it. Do not
+    # tell the player the first missing source is also the next menu gap.
+    menu = categories['default'] | set(named['named_trial_ids'])
+    menu_linked = possible(menu, chain, aliases)
+    menu_frontier = missing_frontier(chain, aliases, menu, menu_linked)
+    unnamed = categories['trial_source'] - menu
+    require(unnamed <= groups['2.x'] and menu_frontier == {69410} and menu_frontier <= unnamed and
+            chain[69410]['prev'] == [named['through']] and
+            doc(Q / 'trial/69410.json')['trial']['switch'] == 'OF_CHASE', 'Review first ARR menu gap')
 
     def counts(ids):
         return {'total': len(ids), **{k: len(v & ids) for k, v in categories.items()},
@@ -997,6 +1075,18 @@ def current_catalog(base, chain, aliases, lanes, groups, statuses, available, se
     return {
         'schema': 1, 'all': counts(set(chain)), 'versions': {k: counts(v) for k, v in groups.items()},
         'baseline_source_entries': len(available), 'closure_gain': sorted(linked - baseline),
+        'scope': 'static sources and prerequisite IDs only',
+        'arr': {
+            'added_trial_sources': sorted(ARR_ADDITIONS), 'trial_file': base['trial_file'] + len(ARR_ADDITIONS),
+            'arr_no_source': sorted(categories['arr_no_source']),
+            'without_named_profile': sorted(unnamed), 'named_frontier': sorted(menu_frontier),
+            'named_id_closure': len(menu_linked),
+            'remaining_arr_20': sorted(groups['2.0'] - linked),
+            'excluding_qb59_closure': len(possible(now - {66347}, chain, aliases)),
+            'frontier': sorted(frontier),
+            'closure_gain_if_formalized': {str(i): sorted(possible(now | {i}, chain, aliases) - linked)
+                                          for i in sorted(frontier)},
+        },
         'named_arr': named, 'selection': selection,
         'compiled': {
             'ids': sorted(compiled), 'proof': sorted(proof), 'standard': sorted(compiled-proof),
@@ -1044,6 +1134,11 @@ def scan(*, include_current=False, sensitivity=None):
     caps, blocked_scenes = vanilla_blockers(registered)
     no_flags = default - caps - blocked_scenes
     direct, special = trial_sources(msq)
+    # Recompute the old index with its original sources. These are the only
+    # direct files added since that pin. They re-enter the current inventory
+    # once, regardless of how many profiles select them.
+    require(ARR_ADDITIONS <= direct & arr, 'Missing new ARR trial sources')
+    direct -= ARR_ADDITIONS
     trial = direct | special
     host = read(HOST / 'Program.cs')
     banned = exclusions(host)
@@ -1100,12 +1195,7 @@ def scan(*, include_current=False, sensitivity=None):
                     conversation_trial=expansion - interactions - field, interaction_trial=interactions, field_trial=field,
                     source_entries=available, unregistered=msq - available,
                     excluding_qb59_closure=without_contest)
-    frontier = set()
-    for i in msq - available:
-        previous = chain[i]['prev']
-        gate = any if chain[i]['prevJoin'] == 'any' else all
-        if not previous or gate(({p} | aliases.get(p, set())) & reachable for p in previous):
-            frontier.add(i)
+    frontier = missing_frontier(chain, aliases, available, reachable)
     require(all((Q / 'scenes' / f'{i}.json').is_file() for i in statuses['arr_no_source']),
             'Recheck ARR gap scenes')
 
@@ -1136,11 +1226,12 @@ def scan(*, include_current=False, sensitivity=None):
     }
     if not include_current:
         return fixed
-    named = joint_profiles(statuses['trial_source'], presets, continuation, default, chain, aliases)
+    late_arr_contract(chain)
+    named = joint_profiles(statuses['trial_source'] | ARR_ADDITIONS, presets, continuation, default, chain, aliases)
     current = current_catalog(fixed['all'], chain, aliases, lanes, groups, statuses, available, served, named)
     if sensitivity is not None:
         analyzer = read_module(HERE / 'sensitivity.py')
-        sources = available | set(current['compiled']['ids'])
+        sources = available | ARR_ADDITIONS | set(current['compiled']['ids'])
         result = analyzer.summary(chain, aliases, sources, statuses, possible if sensitivity.get('verify') else None)
         require(result['linked'] == current['all']['source_id_closure'] and
                 result['missing'] == current['all']['unregistered'], 'Dependency audit differs from current inventory')
@@ -1154,6 +1245,7 @@ def ids(values):
 
 def render(report, current):
     total, updated = report['all'], current['all']
+    arr = current['arr']
     named, filters, compiled = current['named_arr'], current['selection'], current['compiled']
     fades = compiled['terminal_fade_by_action']
     links = '、'.join(f'{req[0]} → {i}' for i, req in compiled['direct_links'].items()) or '無'
@@ -1169,18 +1261,23 @@ def render(report, current):
     proof = report['scene_proof']
     zone_head = '、'.join(f"{z} 區 {len(qs)} 筆" for z, qs in list(report['single_zone_rechecks'].items())[:3])
     candidates = '額外待審 ID 為 ' + ids(cases['candidate']) if cases['candidate'] else '未發現可直接增列的額外項目'
+    arr20 = current['versions']['2.0']
     lines = [
         '# 2.0 至 7.3 主線接入盤點',
         '',
-        f"在 {updated['total']:,} 個主線 ID 中，有登錄或可選來源的任務由 {total['source_entries']} 增至 "
-        f"**{updated['source_entries']}**，仍有 {updated['unregistered']} 筆缺入口。"
+        f"在 {updated['total']:,} 個主線 ID 中，有登錄或試驗來源的任務由 "
+        f"{updated['source_entries'] - len(arr['added_trial_sources'])} 增至 **{updated['source_entries']}**。"
         f"其中 {updated['default']} 筆在預設目錄、{updated['trial_source']} 筆有 ARR 試驗來源且未遭主機直接排除，"
         f"{updated['expansion_trial']} 筆屬原資料片指定試驗。"
         f"新增的 {len(compiled['ids'])} 筆編譯路線都只在 `chapters-scenes` 設定中選用。"
+        f"其餘 {updated['unregistered']} 筆包含 {updated['host_deny']} 筆主機排除。"
         f"`chapters` 可選 {filters['combined_without_proof']} 筆資料片試驗，"
         f"`chapters-scenes` 可選 {filters['combined']} 筆。",
         '',
-        f"三城從海岸設定換到議會設定，前置可串的主線各多 **{len(named['shared_gain'])} 筆**。"
+        f"三城從海岸設定換到 `*-finale`，前置可串的主線各多 **{len(named['shared_gain'])} 筆**。"
+        f"舊索引的 {total['source_entries']} 筆加上 {len(compiled['ids'])} 筆編譯路線後，"
+        f"本輪另加入 ARR 試驗來源 {ids(arr['added_trial_sources'])}。"
+        "本次只查檔案、設定與前置圖，未啟動主機或客戶端。"
         "角色條件、地形、事件、戰鬥與場景仍須逐項通過。"
         "可選來源數與前置圖都不能當成實機通關率。"
         "詳見[本輪摘要](current.json)。[既有數表](counts.json)保留給舊索引核對。",
@@ -1199,7 +1296,7 @@ def render(report, current):
     lines += [
         '',
         f"- playable.json 共 {report['catalog_entries']} 筆，其中 {report['catalog_entries'] - total['default']} 筆在主線之外。"
-        f"主線試驗檔 {total['trial_file']} 筆加上 {total['special_source']} 筆特殊載入來源，已扣除主機明確排除的 {total['host_deny']} 筆才計入 ARR 試驗。",
+        f"主線試驗檔 {arr['trial_file']} 筆加上 {total['special_source']} 筆特殊載入來源，已扣除主機明確排除的 {updated['host_deny']} 筆才計入 ARR 試驗。",
         "- 65902、65905 同時受前端 quest_trial.py 與主機 Program.cs 排除，各計一次。"
         "65620 的前端與規則載入器均核對副本 79。第 4 段才接受 377 區通關，第 5 段要回到 155 區。"
         "結果表仍標為未登錄，主機也排除此任務。三筆均在表內的主機排除欄。",
@@ -1207,9 +1304,10 @@ def render(report, current):
         f"統一選擇器 `OF_ARR_PROFILE` 實際可解析 {named['count']} 組，合併去重涵蓋 {len(named['named_trial_ids'])} 個試驗 ID。"
         f"原有 {report['profiles']} 組與接續的 {report['continuation_profiles']} 組涵蓋 "
         f"{total['preset_union'] + total['continuation_added']} 個試驗 ID。"
-        f"每城另有 {len(ARR_STAGES)} 組從競賽延伸至議會，"
+        f"每城另有 {len(ARR_STAGES)} 組從競賽延伸至 `*-finale`，"
         f"依次加入 {len(named['extensions'])} 個試驗 ID。"
         f"三城合計 {len(named['observation_profiles'])} 組副本觀察設定沿用原有任務。"
+        "獨立的 `thunder-check` 只選 69421 一筆。"
         f"另計 `OF_CONTENT_PROFILE` 的 {len(filters['profiles'])} 組，兩個選單共 "
         f"{named['count'] + len(filters['profiles'])} 組。"
         "其他來源另需逐筆檢查 OF_QUEST_TRIAL、戰鬥、地形和事件條件。",
@@ -1232,12 +1330,21 @@ def render(report, current):
         lines.append(f"| `{phase}` | {last} | {values[0]} | {values[1]} | {values[2]} | {gain} |")
     lines += [
         '',
-        f"從競賽 66347 到議會 {named['through']} 共 {len(named['shared_gain'])} 筆。"
+        f"從競賽 66347 到 {named['through']} 共 {len(named['shared_gain'])} 筆。"
         "石衛塔後的 66489、66491 已在預設目錄，故 `vigil` 能多串這兩筆，`return` 才加入 66492。"
         "66522 後分成兩路，66540 要求 66537 與 69407 都完成。",
         '',
+        '- `*-archon` 承接議會 66058，新增 70057 與 QB5060。66573 已在預設目錄，故前置圖多串兩筆。'
+        '主機接取 70057 另要求完成 66236、66237 或 66238 其中一筆，圖上未計這項條件。',
+        '- `*-finale` 承接 `*-archon`，依序經過 66573、69408、69409、70058、66711。'
+        '其中 66573、66711 來自預設目錄，另外三筆已有試驗來源。選單加開三個副本試驗與 QB5061。'
+        '上述五筆不重複增加來源數。',
+        '- `thunder-check` 是獨立的 2.x 試驗。69421 需要 66984，合併全部來源仍無法從前置圖串到這裡。'
+        'CFC 77 的一般結果表仍標為未登錄。選單另有條件式主機入口，第 5 段在 374 區通關，第 6 段返回 152 區。'
+        '未計入三城增量，也沒有授予前置資格。',
+        '',
         '三城的 `*-sastasha-check`、`*-tamtara-check` 和 `*-copperbell-check` '
-        '逐一與同城對應設定比對。只容許指定的觀察、報名及交通開關改變，任務 ID 和順序須完全相同。'
+        '逐一與同城對應設定比對。只容許指定的觀察、報名、戰鬥及交通開關改變，任務 ID 和順序須完全相同。'
         '這些設定不會補發使節資格。詳見[交通與隔離驗證](../arr-profile/README.md)。',
         '',
         '## 主線斷點與優先順序',
@@ -1246,17 +1353,21 @@ def render(report, current):
         f"若忽略單一設定的限制，合併全部未排除的試驗及編譯來源，依賴圖可串 {updated['source_id_closure']} 筆。"
         f"相對既有聯集增加 {len(current['closure_gain'])} 筆。"
         "不同起始城、互斥分支與設定組合併計算，僅檢查前置 ID，未代入角色、職業或通關結果。",
-        "- 66347 從 `*-contest` 至 `*-council` 皆啟用 QB59。"
+        "- 66347 從 `*-contest` 至 `*-finale` 皆啟用 QB59。"
         "試驗路徑要求勝利後返回 135 區，再到 137 區交件。"
         "[離線主機驗證](../route-qb59/host/README.md)涵蓋敗北、重試、勝利返回及拒絕重複領獎。"
         "關閉時只允許放棄。從前置圖排除它後只剩 "
-        f"{total['excluding_qb59_closure']} 筆可能串起。此數仍未扣除其他執行條件。"
+        f"{arr['excluding_qb59_closure']} 筆可能串起。此數仍未扣除其他執行條件。"
         "後段用預置進度重播，不能當作自然連續通關。",
-        f"- 第一批缺入口的 ID 為 {ids(cases['frontier'])}。2.0 未串起的 ID 為 {ids(cases['remaining_arr_20'])}。",
-        f"- ARR 缺入口的 {total['arr_no_source']} 筆為 {ids(cases['arr_no_source'])}。"
+        f"- 只合併預設目錄與 ARR 命名選單，前置圖可串 {arr['named_id_closure']} 筆。"
+        f"另有 {len(arr['without_named_profile'])} 筆 2.x 試驗來源沒有命名選單。"
+        f"第一個選單斷點是 {named['through']} 後的 {ids(arr['named_frontier'])}，其試驗檔列出 `OF_CHASE` 條件。",
+        f"- 合併全部來源後，2.0 的 {arr20['total']} 筆中，前置圖可串 {arr20['source_id_closure']} 筆。"
+        f"2.x 可串 {current['versions']['2.x']['source_id_closure']} 筆，第一批缺來源的 ID 為 {ids(arr['frontier'])}。",
+        f"- ARR 缺入口的 {updated['arr_no_source']} 筆為 {ids(arr['arr_no_source'])}。"
         "皆有場景索引，仍缺正式登錄或一般試驗載入入口。不能單憑場景檔推定任務條件已完成。",
     ]
-    for i, more in report['closure_gain_if_formalized'].items():
+    for i, more in arr['closure_gain_if_formalized'].items():
         lines.append(f"- 若 {i} 經驗收並正式接入，僅按前置圖可多串 {len(more)} 筆，含該任務本身。"
                      "這是記憶體內的圖計算，沒有授予任務或更動進度。")
     lines += [
@@ -1374,7 +1485,7 @@ def render(report, current):
         'ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、'
         'ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion_scene_proof.py、'
         'scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。'
-        '新增項目核對 content_profiles.py、QuestContest.cs、compiled_routes.py、'
+        '新增項目核對 content_profiles.py、QuestContest.cs、ClientQuests.cs、duties/result-contracts/77.json、compiled_routes.py、'
         'ExpansionQuestTrials.Compiled.cs 與 Territories.Expansion.cs。',
     ]
     return '\n'.join(lines) + '\n'
@@ -1491,6 +1602,17 @@ def self_test():
     known = profiles.arr_profile.PROFILES + profiles.continuation.PROFILES
     chain = rows(doc(MSQ / 'chain.json')['quests'])
     default = set(rows(doc(Q / 'playable.json')['quests'], 'questId'))
+    def late_contract():
+        late_arr_contract(chain)
+
+    for quest, gate in ((70057, 'archon'), (69409, 'castrum'), (70058, 'finale'), (69421, 'thunder')):
+        reject(late_contract, HOST / 'Program.cs', f'(id!={quest} || {gate}Trial)', 'true',
+               f'Review conditional host admission {quest}')
+    reject(late_contract, runs / 'ClientQuests.cs', 'q.Id==70057 && !log.Completed.Overlaps([66236,66237,66238])',
+           'false', 'Review Archon prerequisites')
+    reject(late_contract, PY / 'quest_trial.py', 'not thunder_route(q, root)', 'False', 'Review Thunder admission')
+    reject(late_contract, CLIENT / 'duties/result-contracts/77.json', '"acceptsClear": false',
+           '"acceptsClear": true', 'Review Thunder clear and return')
     ordered = route_stages(chain, default)
     overlays = {name: profiles.resolve({profiles.SELECTOR: name}) for name in profiles.PROFILES}
     check_arr_overlays(overlays, cities, known, ordered, default)
@@ -1500,6 +1622,24 @@ def self_test():
         ('gridania-vigil', {'OF_DUTY_VIGIL_TRIAL': '0'}, 'Review named profile gridania-vigil'),
         ('uldah-council', {'OF_QUEST_TRIAL': overlays['uldah-breakout']['OF_QUEST_TRIAL']},
          'Review named profile uldah-council'),
+        ('uldah-council', {'OF_QB5060': '1'}, 'Review named profile uldah-council'),
+        ('limsa-archon', {'OF_QB5060': '0'}, 'Review named profile limsa-archon'),
+        ('gridania-archon', {'OF_QUEST_TRIAL': overlays['gridania-archon']['OF_QUEST_TRIAL'] + ',70057'},
+         'Review named profile gridania-archon'),
+        ('uldah-finale', {'OF_QUEST_TRIAL': overlays['uldah-finale']['OF_QUEST_TRIAL'] + ',66711'},
+         'Review named profile uldah-finale'),
+        ('gridania-finale', {'OF_DUTY_ULTIMA_TRIAL': '0'}, 'Review named profile gridania-finale'),
+        ('limsa-finale', {'OF_QB5061': '0'}, 'Review named profile limsa-finale'),
+        ('limsa-finale', {'OF_DUTY_THUNDER_TRIAL': '1'}, 'Review named profile limsa-finale'),
+        ('thunder-check', None, 'Review named selections'),
+        ('thunder-check', {'OF_QUEST_TRIAL': '66984,69421'}, 'Review independent thunder-check'),
+        ('thunder-check', {'OF_QB5060': '1'}, 'Review independent thunder-check'),
+        ('thunder-check', {'OF_DUTY_WIRE': DUTY_CHECKS['tamtara']['OF_DUTY_WIRE']},
+         'Review independent thunder-check'),
+        ('thunder-check', {'OF_DUTY_THUNDER_TRIAL': '0'}, 'Review independent thunder-check'),
+        ('limsa-copperbell-check', {'OF_COPPERBELL_ARENA': '0'}, 'Review observation profile limsa-copperbell'),
+        ('gridania-tamtara-check', {'OF_DUTY_CAST_TRIAL': '0'}, 'Review observation profile gridania-tamtara'),
+        ('uldah-sastasha-check', {'OF_DUTY_HP_REFERENCE': '0'}, 'Review observation profile uldah-sastasha'),
         ('gridania-sastasha-check', {'OF_QUEST_TRIAL': '65781'}, 'Review observation profile gridania-sastasha'),
         ('limsa-tamtara-check', {'OF_CITY_FLIGHT_CONFIRM': '0'}, 'Review observation profile limsa-tamtara'),
         ('uldah-copperbell-check', {'OF_DUTY_WIRE': DUTY_CHECKS['tamtara']['OF_DUTY_WIRE']},
@@ -1517,7 +1657,8 @@ def self_test():
             refused += 1
         else:
             raise ValueError(f'Unexpected profile acceptance {name}')
-    for q, change in ((66538, dict(prev=[66537])), (66540, dict(prevJoin='any'))):
+    for q, change in ((66538, dict(prev=[66537])), (66540, dict(prevJoin='any')),
+                      (70057, dict(prev=[66057])), (66711, dict(prev=[69409]))):
         try:
             route_stages(chain | {q: chain[q] | change}, default)
         except ValueError as error:

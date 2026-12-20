@@ -1743,8 +1743,8 @@ public sealed partial class FieldWorlds
         m.State = MonsterState.Dead; m.Health = 0; m.Moving = false;
         // E24 duty-instance-map-v1: nothing respawns inside a duty instance
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
-        // Contest objectives have a dedicated post-tick judge. No field kills, loot or quest credit.
-        if (s.Battle?.Contest != null) return;
+        // Dedicated post-tick judges. No field kills, loot or quest credit.
+        if (s.Battle?.Contest != null || s.Battle?.Archon != null) return;
         if (s.Sastasha is { } encounter)
         {
             encounter.End(s, m.Spawn.InstanceId);
@@ -2200,6 +2200,7 @@ public sealed partial class FieldWorlds
         var moved = dxz > 0.15f || Math.Abs(feet.Y - s.Feet.Y) > 0.5f;
         s.Facing = facing; s.Dx = s.Dz = s.Dy = 0;
         if (!moved) return true;
+        if (s.Battle?.Archon != null && s.World.EncounterBound(s.Id, ArchonRun.ReturnId)) return false;
         s.Feet = feet;
         s.World.PlaceActor(s.Id, ToCombat(feet));
         s.Unsaved = true;
@@ -2274,6 +2275,7 @@ public sealed partial class FieldWorlds
         var moved = dxz > 0.15f || Math.Abs(feet.Y - s.Feet.Y) > 0.5f;
         s.Facing = facing; s.Dx = s.Dz = s.Dy = 0;
         if (!moved) return false;
+        if (s.Battle?.Archon != null && s.World.EncounterBound(s.Id, ArchonRun.ReturnId)) return false;
         s.Feet = feet;
         s.World.NoteClientWalk(s.Id, ToCombat(feet), holdSeconds);
         s.Unsaved = true;

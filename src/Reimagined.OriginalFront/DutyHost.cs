@@ -23,7 +23,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     internal Func<DutyDef, int>? EquipmentSyncLimit { get; set; }
     public const string FieldRefusal = "duty-field-unavailable";
     public bool CanEnterField(DutyDef duty) => duty.Cfc==77
-        ? duty.ThunderObservation!=null && EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
+        ? (duty.ThunderObservation!=null ^ duty.ThunderCombat!=null) &&
+          EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
         : FieldAvailable?.Invoke(duty) ?? true;
     public Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?>? FinaleLanding { get; set; }
 
@@ -101,6 +102,31 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     {
         ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "SCH"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
     };
+
+    private object Award(long ctx, string name, DutySession s)
+    {
+        var first = Cleared.Add(s.Duty.Cfc);
+        StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");
+        long gil = 0;
+        if (first && s.Duty.ClearGil > 0) { runs.ChangeGil(op("duty-clear-gil"), s.Duty.ClearGil); gil = s.Duty.ClearGil; }
+        long exp = 0;
+        if (ClearExp.TryGetValue(s.Duty.Cfc, out var ce) && ce > 0)
+        {   // E22 original-duty-clear-exp-v1: every clear, to the player's current job
+            runs.GrantDutyClearExperience(op("duty-clear-exp"), ce, originalUnits: true); exp = ce;   // E24: TC units -> career units   // field-run safe (the launch field run stays open)
+            say($"duty clear EXP {ce} ({s.Duty.Name}, InstanceContent T1)");
+        }
+        return Result(ctx, name, true, null, "award", new { firstClear = first, gil, exp, coffers = s.Duty.Coffers.Count });
+    }
+
+    // Internal bridge path only. A matching name or placement from a duty-op is insufficient.
+    internal object? OnThunderFieldDefeat(DutySession session, Func<bool> verify)
+    {
+        if (!ReferenceEquals(Active,session) || session.Phase!=DutyPhase.Entered ||
+            session.Duty.ThunderCombat==null || !MatchesRegistration(session,new JsonObject()) ||
+            !CanEnterField(session.Duty) || !verify() || !session.ThunderFieldCleared ||
+            session.Phase!=DutyPhase.Cleared) return null;
+        return Award(0,"event",session);
+    }
 
     public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick, long placement=0, int baseId=0)
     {
@@ -237,7 +263,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
                     if (InOpening is not null && InOpening()) return Result(ctx, name, false, OpeningRefusal);   // E26-duty
                     var w = who();
-                    if (!skipUnlock && !Eligible(d, w.Level, w.QuestsSeen)) return Result(ctx, name, false, "duty-locked");
+                    if ((!skipUnlock || d.ThunderCombat!=null) && !Eligible(d, w.Level, w.QuestsSeen)) return Result(ctx, name, false, "duty-locked");
                     // Test aids may skip quest eligibility, never the field or party identity.
                     if (!CanEnterField(d)) return Result(ctx, name, false, FieldRefusal);
                     if (EquipmentRefusal?.Invoke(d) is { } equipment)
@@ -246,7 +272,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var registration = new DutySession(d, nextInstance++, plan, w.Here);
                     if (DutyDifficultyRegistration.Capture(registration) is not { } identity)
                         return Result(ctx, name, false, "invalid-duty-registration");
-                    if (d.Cfc==77 && (d.ThunderObservation==null ||
+                    if (d.Cfc==77 && ((d.ThunderObservation==null && d.ThunderCombat==null) ||
                         !runs.RegisterThunder(op("thunder-registration"),registration)))
                         return Result(ctx, name, false, "thunder-registration-required");
                     if (registration.TotoBound) runs.RegisterToto(op("toto-registration"),registration);
@@ -309,17 +335,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var error=s.Duty.Cfc is 15 or 16 or 830 ? s.TrialDefeat(nameId,placement,baseId) : s.BossDown(nameId,placement,baseId);
                     if (error!=null) return Result(ctx,name,false,error);
                     if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");
-                    var first = Cleared.Add(s.Duty.Cfc);
-                    StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");
-                    long gil = 0;
-                    if (first && s.Duty.ClearGil > 0) { runs.ChangeGil(op("duty-clear-gil"), s.Duty.ClearGil); gil = s.Duty.ClearGil; }
-                    long exp = 0;
-                    if (ClearExp.TryGetValue(s.Duty.Cfc, out var ce) && ce > 0)
-                    {   // E22 original-duty-clear-exp-v1: every clear, to the player's current job
-                        runs.GrantDutyClearExperience(op("duty-clear-exp"), ce, originalUnits: true); exp = ce;   // E24: TC units -> career units   // field-run safe (the launch field run stays open)
-                        say($"duty clear EXP {ce} ({s.Duty.Name}, InstanceContent T1)");
-                    }
-                    return Result(ctx, name, true, null, "award", new { firstClear = first, gil, exp, coffers = s.Duty.Coffers.Count });
+                    return Award(ctx,name,s);
                 }
                 case "coffer":
                 {

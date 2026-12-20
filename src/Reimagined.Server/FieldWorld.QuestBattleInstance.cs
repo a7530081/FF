@@ -39,14 +39,22 @@ public sealed partial class FieldWorlds
     /// <summary>Start an instanced quest battle. The caller has already left the launch field (its saved location = <paramref name="launch"/>).</summary>
     public void StartQuestBattleInstance(Career career, StoryQuestBattle def, TerritoryMap host, TownLocation launch, long tick, bool companions)
     {
+        StartQuestBattleInstance(career, def, host, launch, tick, companions, null);
+    }
+
+    private void StartQuestBattleInstance(Career career, StoryQuestBattle def, TerritoryMap host, TownLocation launch, long tick,
+        bool companions, ArchonRun? archon)
+    {
+        if ((def.QuestId == 70057 || def.QuestBattleId == 5060) && archon == null) throw ArchonRequired();
         if (sessions.ContainsKey(career.CharacterId)) throw new RuleException("quest-battle-busy", "請先離開目前的區域。");
         var field = BattleField(def, host);
         var feet = FieldTerritory.Stand(field.Map.Collision, new Vector3((float)def.StartX, (float)def.StartY, (float)def.StartZ))
             ?? throw new RuleException("quest-battle-no-floor", $"QuestBattle {def.QuestBattleId}: no standable floor at the start point.");
         PrepareBattleRoutes(field, def, feet);
-        var battle = new QuestBattleRun { Def = def, TodoIndex = 0, Launch = launch, StartedAt = tick, Instance = true };
+        var battle = new QuestBattleRun { Def = def, TodoIndex = 0, Launch = launch, StartedAt = tick, Instance = true, Archon = archon };
         if (def is {QuestBattleId:60,QuestId:66448,TerritoryTypeId:301}) battle.Pickup=new InquestPickup();
         Start(career, field, feet, def.StartYaw, tick, null, null, companions: companions && def.Allies.Count==0, battle: battle);
+        archon?.Attach(sessions[career.CharacterId]);
         foreach (var ally in def.Allies.Where(a=>a.Wave<=1)) AddBattleAlly(sessions[career.CharacterId],def,ally,tick);
     }
 
@@ -59,7 +67,7 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.TryGetValue(characterId, out var s) || s.Battle is not { Outcome: null } b) return false;
         // Only world ticks can award the contest or the solo finale.
-        if ((b.Def.QuestBattleId == QuestContest.Battle || b.Def is {QuestId:70058,QuestBattleId:5061}) &&
+        if ((b.Archon != null || b.Def.QuestBattleId == QuestContest.Battle || b.Def is {QuestId:70058,QuestBattleId:5061}) &&
             outcome is not ("lost" or "timeout" or "abandoned")) return false;
         Finish(s, b, outcome, tick);
         if (outcome == "abandoned") b.EndsAt = tick;

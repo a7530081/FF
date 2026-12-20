@@ -535,6 +535,11 @@ class NpcTable:
                 out.append(n)
             elif p == 'quest-gated':
                 qs = n['spawn']['questIds']
+                # The original placement lists the older quests only. Keep it available for this issuer and report.
+                if (self.territory == 152 and n.get('instanceId') == 4841613 and n.get('enpcBaseId') == 1009097
+                        and 69421 not in qs and getattr(plans, 'thunder_enabled', None) and plans.thunder_enabled()
+                        and (mirror.active.get(69421) or {}).get('seq', 0) in (0, 255)):
+                    qs = [*qs, 69421]
                 if (self.territory == 139 and n.get('instanceId') == 4250526 and 69397 not in qs
                         and _wine_actor(self, n, mirror, plans)):
                     qs = [*qs, 69397]
@@ -712,8 +717,15 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid == 70057 and (not q.get('trial') or qbp is None or not qbp.quest_served(qid)
+                         or 66572 in mirror.active or 66058 not in mirror.completed
+                         or not any(mount in mirror.completed for mount in (66236, 66237, 66238))):
+        return False
     if qid == 66347 and not _contest_ready(plans):
         return False
+    if qid == 69421:
+        if not getattr(plans, 'thunder_enabled', None) or not plans.thunder_enabled() or not q.get('trial') or 66985 in mirror.active:
+            return False
     if qid==65899 and _PILLARS_OFFLINE_ONLY:
         return False
     if qid==65624 and _MARSHAL_OFFLINE_ONLY:
@@ -1515,12 +1527,47 @@ _PILLARS_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010844,5580789,[3]),255:(14
 _MARSHAL_OFFLINE_ONLY=True
 _MARSHAL_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010045,5041832,[2]),
                2:(147,1010533,5110417,[5]),3:(147,1010046,5041818,[6]),255:(147,1010063,5041822,[11,12])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS,65899:_PILLARS_NPCS}
+def _thunder_ready(flow, seq):
+    active = flow.mirror.active.get(69421) or {}
+    if (not getattr(flow.plans, 'thunder_enabled', None) or not flow.plans.thunder_enabled()
+            or flow.table.territory != 152 or 69421 in flow.mirror.completed
+            or not (flow.plans.get(69421) or {}).get('trial') or active.get('seq', 0) != seq):
+        return False
+    if seq in (1, 2, 3, 4):
+        values = active.get('vars')
+        return bool(values and type(values[0]) is int and 0 <= values[0] <= 255 and not values[0] & 15)
+    return seq in (0, 5, 6, 255)
+
+
+def _thunder_reply(s, msg):
+    # A duty result is a separate, host-owned update. Never turn a delayed
+    # scene or a repeated finish into a second journal change.
+    if (not s or s.handler != 69421 or s.waiting != 'rules' or type(msg.get('ctx')) is not int
+            or msg.get('questId') != 69421 or type(msg.get('accepted')) is not bool):
+        return False
+    op, nxt = {0: ('accept', 1), 1: ('talk', 2), 2: ('talk', 3), 3: ('talk', 4),
+               4: ('range', 5), 6: ('scene-finished', 255), 255: ('complete', None)}.get(s.ctx.get('seq'), (None, None))
+    entry = msg.get('entry')
+    if op is None or msg.get('op') != op:
+        return False
+    if not msg['accepted']:
+        return entry is None and not msg.get('cleared') and not msg.get('completeFlag')
+    if nxt is None:
+        return entry is None and msg.get('cleared') is True and msg.get('completeFlag') is True
+    return (isinstance(entry, dict) and entry.get('quest') == 69421 and type(entry.get('seq')) is int
+            and entry['seq'] == nxt and not msg.get('cleared') and not msg.get('completeFlag'))
+
+
+_TRIAL_DIALOGUES={69421:{},69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS,65899:_PILLARS_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid == 69421:
+        if not _thunder_ready(flow, seq):
+            return None
+        row = flow.plans.thunder_sites.get(seq)
     if qid==65589 and seq==3:
         active=flow.mirror.active.get(qid) or {}
         if (active.get('fourthRange'),active.get('fourthKills'),active.get('fourthMask'))!=(5045803,3,0) or active['vars'][0]!=3:
@@ -1815,6 +1862,125 @@ _CONTEST_SITES = {
 }
 
 
+# These are the advancing NPC interactions only. Reminders, separate duty guides,
+# return scenes, and the three quest emotes do not provide NPC completion receipts.
+_FINALE_NPCS = {
+    (66573, 0, 1006578): (140, 4265821, 0),
+    (66573, 255, 1006638): (147, 4268906, 2),
+    (69408, 0, 1006638): (147, 4268906, 0),
+    (69408, 1, 1006647): (147, 4269927, 2),
+    (69408, 255, 1006646): (147, 4269938, 25),
+    (69409, 0, 1006646): (147, 4269938, 0),
+    (69409, 1, 1006657): (147, 4270118, 2),
+    (69409, 255, 1006657): (147, 4270118, 13),
+    (70058, 0, 1006657): (147, 4270118, 0),
+    (70058, 1, 1006668): (147, 4270160, 2),
+    (70058, 255, 1006692): (212, 4259227, 36),
+    (66711, 0, 1006693): (212, 4497337, 0),
+    (66711, 1, 1007533): (212, 4497361, 2),
+    (66711, 1, 1007534): (212, 4497356, 3),
+    (66711, 1, 1007531): (212, 4497357, 4),
+    (66711, 1, 1007530): (212, 4309304, 5),
+    (66711, 1, 1007478): (212, 4330030, 6),
+    (66711, 255, 1007722): (212, 4497327, 8),
+}
+_FINALE_QUESTS = frozenset(row[0] for row in _FINALE_NPCS)
+
+
+def _finale_npc_action(flow, s, msg):
+    qid, npc, op = msg.get('questId'), msg.get('npc'), msg.get('op')
+    seq = {'accept': 0, 'talk': 1, 'complete': 255}[op]
+    row = _FINALE_NPCS.get((qid, seq, npc))
+    scene, values = s.ctx.pop('finaleReturn', (None, []))
+    if (not row or s.handler != qid or s.ctx.get('quest') != qid or s.ctx.get('base') != npc
+            or (flow.table.territory, (s.ctx.get('npc') or {}).get('instanceId'), scene) != row
+            or s.target not in ((1 << 32) | row[1], flow.table.entity_of.get(('npc', row[1])))
+            or (not seq and (values != [1] or not _available(flow.plans, flow.mirror, qid)))
+            or (seq and (flow.mirror.active.get(qid) or {}).get('seq') != seq)
+            or (seq == 1 and (values or msg.get('seq') != seq))
+            or qid in flow.mirror.completed):
+        return False
+    if op == 'complete':
+        options = [v['itemId'] for v in flow.plans.get(qid)['rewards']['optionalItems']]
+        if options:
+            if (len(values) != 2 or values[0] != 1 or values[1] != msg.get('choice')
+                    or not (0 <= values[1] < len(options) or values[1] in options)):
+                return False
+        elif values in ([1], [1, 0], [1, 0xffffffff]):
+            msg['choice'] = -1
+        else:
+            return False
+    msg.update(seq=seq, instance=row[1], scene=scene, result=1)
+    return True
+
+
+_ARCHON_SITES = {
+    0: (212, 1006690, 4259225, [0, 1], 'accept'),
+    1: (140, 1006578, 4265821, [2], 'talk'),
+    2: (140, 1006633, 4265831, [3], 'talk'),
+    255: (140, 1006578, 4265821, [12], 'complete'),
+}
+
+
+def _archon_site(flow, s, seq):
+    row = _ARCHON_SITES.get(seq)
+    if (not row or not flow.scene_docs or not (flow.plans.get(70057) or {}).get('trial')
+            or qbp is None or not qbp.quest_served(70057) or 70057 in flow.mirror.completed
+            or (not seq and not _available(flow.plans, flow.mirror, 70057))
+            or (seq and (flow.mirror.active.get(70057) or {}).get('seq') != seq)
+            or (flow.table.territory, s.ctx.get('base'), (s.ctx.get('npc') or {}).get('instanceId')) != row[:3]
+            or s.target not in ((1 << 32) | row[2], flow.table.entity_of.get(('npc', row[2])))):
+        return None
+    return row
+
+
+def _archon_confirmed(flow, s, scene, params):
+    # The two trailing words belong to the quest handler, never a confirmation.
+    if len(params) < 2 or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params):
+        return False
+    values = list(params[:-2])
+    if scene == 7:
+        # A positive client return is still to be measured. No empty/implicit Yes.
+        reply = s.ctx.get('qbPrompt') or {}
+        return (values == [1] and qbp is not None and qbp.archon_prompt_ready(flow, s, s.ctx['run'])
+                and reply.get('phase') == 'replied' and reply.get('accepted') is True
+                and type(reply.get('ctx')) is int and (reply.get('kind'), reply.get('qb'), reply.get('scene')) == (11, 5060, 7))
+    if scene == 12:
+        return len(values) == 2 and values[0] == 1 and values[1] in (0, 1, 2, 3, 3183, 3191, 27677, 5826)
+    return (scene == 0 and values == [1]) or (scene in (1, 2, 3, 11) and not values)
+
+
+def _archon_action(flow, s, sst):
+    seq, run = s.ctx['seq'], s.ctx['run']
+    if seq == 3:
+        if len(sst.rules) != 1 or not run.done:
+            return False
+        op = sst.rules[0]
+        if tuple(op.get(k) for k in ('op', 'questId', 'questBattleId', 'seq', 'eobj', 'instance')) != (
+                'battle-enter', 70057, 5060, 3, 2002252, 4301817):
+            return False
+        op.update(npc=0, kind=11, scene=7, result=1)
+        return True
+    row = _archon_site(flow, s, seq)
+    if not row:
+        return False
+    if seq == 0 and not run.done and run.cur == 1 and run.outcome.get('offerAccepted'):
+        # Keep the offer pending until the actual QuestAccepted scene returns.
+        if len(sst.rules) != 1 or sst.rules[0].get('op') != 'accept':
+            return False
+        s.ctx['archonOffer'] = sst.rules.pop()
+        return True
+    if seq == 0 and run.done and not sst.rules and 'archonOffer' in s.ctx:
+        sst.rules.append(s.ctx.pop('archonOffer'))
+    if not run.done or len(sst.rules) != 1:
+        return False
+    op = sst.rules[0]
+    if (op.get('questId'), op.get('op'), op.get('npc')) != (70057, row[4], row[1]):
+        return False
+    op.update(seq=seq, scene=row[3][-1], instance=row[2], result=1)
+    return True
+
+
 def _contest_ready(plans):
     docs = getattr(plans, 'scene_docs', None)
     if not docs or qbp is None or not qbp.quest_served(66347):
@@ -2015,6 +2181,20 @@ class EventFlow:
         """Merge a SceneStep. Rules messages are sent one at a time (each with a ctx, like _rules); the packets the run produced after them
         (next EventPlay or its EventFinish) are held until the rules host accepts, so a refusal can still end the event with result 0."""
         run = s.ctx['run']
+        if s.handler == 69421 and s.ctx.get('seq') == 0:
+            # Scene 0 is the offer. Commit only after the accepted scene (1) returns.
+            if sst.rules:
+                if (run.cur != 1 or run.done or not run.outcome.get('offerAccepted')
+                        or [op['op'] for op in sst.rules] != ['accept']):
+                    self._finish(s, step, result=0)
+                    return
+                s.ctx['thunderOffer'] = sst.rules.pop()
+            elif run.done:
+                offer = s.ctx.pop('thunderOffer', None)
+                if not offer or not sst.finished:
+                    self._finish(s, step, result=0)
+                    return
+                sst.rules.append(offer)
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
         if s.ctx.get('quest') == 66087 and not s.ctx.get('eobj') and (sst.rules or sst.outcome.get('guideConfirmed')):
@@ -2174,6 +2354,9 @@ class EventFlow:
             op.update(seq=seq,instance=row[1],scene=row[2][0])
             if seq==_AMBUSH_STAGE[qid]:
                 op.update(result=1)
+        if s.ctx.get('quest') == 70057 and (sst.rules or run.done) and not _archon_action(self, s, sst):
+            self._finish(s, step, result=0)
+            return
         if s.ctx.get('quest') == 66347 and sst.rules:
             seq = s.ctx['seq']
             row = _contest_route(self, s, seq)
@@ -2401,7 +2584,7 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
-            if s.handler==65899 and seq==0:
+            if s.handler in (65899, 69421) and seq == 0:
                 op.update(previousScene=0,scene=1)
             if s.handler==65624 and seq==255:
                 op.update(scene=12,previousScene=11)
@@ -2752,12 +2935,16 @@ class EventFlow:
                     sst.rules[0]['npc']=0
         if s.ctx.get('sceneMode') == 'finale-prompt' and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
-            if (reply.get('phase')!='replied' or not reply.get('accepted') or reply.get('kind')!=11
-                    or reply.get('qb')!=5061 or reply.get('ctx') is None):
-                sst.rules.clear()
-            else:
-                for rule in sst.rules:
-                    rule['instance'] = s.ctx['finaleInstance']
+            if (reply.get('phase') != 'replied' or reply.get('accepted') is not True or reply.get('kind') != 11
+                    or reply.get('qb') != 5061 or reply.get('scene') != 24 or type(reply.get('ctx')) is not int
+                    or self.table.territory != 1053 or s.ctx.get('finaleInstance') != 9164247
+                    or (self.mirror.active.get(70058) or {}).get('seq') != 6
+                    or s.ctx.get('finaleReturn') != (24, [1]) or len(sst.rules) != 1
+                    or tuple(sst.rules[0].get(k) for k in ('op', 'questId', 'questBattleId', 'npc', 'seq')) !=
+                        ('battle-enter', 70058, 5061, 1039201, 6)):
+                self._finish(s, step, result=0)
+                return
+            sst.rules[0].update(instance=s.ctx['finaleInstance'], eobj=0, kind=11, scene=24, result=1)
         if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest') in (66043,66064,66082) and run.done and sst.finished
                 and not sst.rules and sst.outcome.get('envoyArrival') and
                 self.table.territory == run.it['pendingArrival']['origin'] and
@@ -2784,6 +2971,17 @@ class EventFlow:
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
+        if s.handler == 69421 and s.ctx.get('seq') in (4, 6) and run.done:
+            seq = s.ctx['seq']
+            if sst.rules or not sst.finished or not _thunder_ready(self, seq):
+                self._finish(s, step, result=0)
+                return
+            op = dict(type='quest-op', questId=69421, seq=seq, npc=0, result=1, territory=152)
+            if seq == 4:
+                op.update(op='range', scene=12, listener=5000000, levelRow=8361398, instance=8361398, source='server-pos')
+            else:
+                op.update(op='scene-finished', scene=18, listener=5020000, instance=374)
+            sst.rules.append(op)
         rules = list(sst.rules)
         if rules:
             s.ctx['ruleQueue'] = rules[1:]
@@ -2983,6 +3181,11 @@ class EventFlow:
         return step
 
     def _rules(self, s, step, msg):
+        if (msg.get('type') == 'quest-op' and msg.get('questId') in _FINALE_QUESTS
+                and msg.get('op') in ('accept', 'talk', 'complete') and not _finale_npc_action(self, s, msg)):
+            step.notes.append('finale NPC, placement, stage or return mismatch')
+            self._finish(s, step, result=0)
+            return
         if msg.get('type') == 'aetheryte-op' and msg.get('op') == 'attune' and msg['id'] not in self.mirror.attuned:
             mode = os.environ.get('OF_ATTUNE_CAST', '').strip().lower()
             if mode in ('ac', 'acs'):
@@ -3055,6 +3258,12 @@ class EventFlow:
             return step
         if handler in (65605,65610,65613,65618) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
+        if handler in _FINALE_QUESTS and handler in self.open and self.open[handler].waiting == 'rules':
+            return step
+        if handler == 69421 and handler in self.open:
+            return step
+        if handler == 70057 and handler in self.open:
+            return step  # A second click cannot replace an in-flight prompt or arrival.
         if handler in (66347,66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
@@ -3130,9 +3339,29 @@ class EventFlow:
             step.notes.append('return for handler %#x with no open session ignored (already finished)' % handler)
             return step
         try:
+            if handler == 69421:
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or not run or run.cur != scene:
+                    step.notes.append('69421 ignored late scene %s' % scene)
+                    return step
+                seq = s.ctx.get('seq')
+                count = (3,) if scene == 0 else (3, 4) if scene == 20 else (2,)
+                if (not status and (len(params) not in count
+                        or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params)
+                        or not _thunder_ready(self, seq)
+                        or (seq not in (4, 6) and not _trial_dialogue_site(self, s, seq)))):
+                    self._finish(s, step, result=0)
+                    return step
             trial_route = _trial_route(self.plans, handler)
             if trial_route is not None:
                 return trial_route.scene_return(self, s, step, scene, status, params)
+            if handler in _FINALE_QUESTS and s.waiting == 'rules':
+                return step
+            if handler == 70057:
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or scene != (run.cur if run else (s.cur or {}).get('scene')):
+                    step.notes.append('late Archon scene %s ignored' % scene)
+                    return step
             if handler == 70058 and s.ctx.get('mode') == 'trial-arrival':
                 # A late abort belongs to its old scene too. Keep the new scene or pending host reply intact.
                 if s.waiting == 'rules' or any(old_seq < s.ctx['seq'] and old_scene == scene
@@ -3145,6 +3374,19 @@ class EventFlow:
             if status:
                 step.notes.append('return status %#x for handler %#x scene %s: client aborted, session finished, params %s ignored'
                                   % (status, handler, scene, list(params)))
+                self._finish(s, step, result=0)
+                return step
+            if handler in _FINALE_QUESTS and s.ctx.get('mode') != 'trial-arrival':
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or scene != (run.cur if run else (s.cur or {}).get('scene')):
+                    return step
+                if (len(params) < 2 or any(type(v) is not int or not 0 <= v <= 0xffffffff for v in params)
+                        or (s.ctx.get('sceneMode') == 'finale-prompt' and list(params[:-2]) != [1])):
+                    self._finish(s, step, result=0)
+                    return step
+                s.ctx['finaleReturn'] = (scene, list(params[:-2]))
+            if handler == 70057 and not _archon_confirmed(self, s, scene, params):
+                step.notes.append('Archon scene %s cancelled or missing confirmation' % scene)
                 self._finish(s, step, result=0)
                 return step
             if handler == 66347 and s.waiting != 'rules':
@@ -3479,7 +3721,23 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        if (t == 'quest-result' and ((s and s.handler == 69421) or
+                (msg.get('questId') == 69421 and msg.get('op') in ('accept', 'talk', 'range', 'scene-finished', 'complete')))
+                and not _thunder_reply(s, msg)):
+            step.ignored_reply = True
+            step.notes.append('69421 stale or inconsistent quest reply ignored')
+            return step
         # The prompt is only a request to enter. Never consume a journal change with it.
+        if t == 'quest-result' and ((s and s.handler == 70057) or
+                (msg.get('questId') == 70057 and msg.get('op') in ('accept','talk','complete','battle-enter','room-arrival'))):
+            expected = {0:'accept', 1:'talk', 2:'talk', 3:'battle-enter', 4:'room-arrival', 255:'complete'}
+            if (not s or s.handler != 70057 or msg.get('questId') != 70057 or s.waiting != 'rules'
+                    or type(msg.get('ctx')) is not int or type(msg.get('accepted')) is not bool
+                    or msg.get('op') != expected.get(s.ctx.get('seq'))
+                    or (msg.get('op') == 'battle-enter' and (s.ctx.get('sceneMode') != 'archon-prompt'
+                        or entry is not None or any(msg.get(k) for k in ('reward', 'cleared', 'completeFlag', 'updated'))))):
+                step.ignored_reply = True
+                return step
         if t == 'quest-result' and msg.get('questId') == 66347 and msg.get('op') == 'battle-enter':
             if (not s or s.handler != 66347 or s.waiting != 'rules' or s.ctx.get('sceneMode') != 'contest'
                     or type(msg.get('ctx')) is not int or type(msg.get('accepted')) is not bool or entry is not None
@@ -4246,6 +4504,16 @@ class EventFlow:
             # Request a talk on the ambush scene. The host keeps the same sequence until every defeat.
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,dict(it,completesStep=True),'ambush')
+            return
+        if qid == 70057:
+            seq = act['seq'] if act else 0
+            row = _archon_site(self, s, seq)
+            it = self.scene_docs.interaction(qid, seq, actor_id=base) if row else None
+            if not it or any([x['scene'] for x in it[k]] != row[3] for k in ('scenes', 'playPlan')):
+                self._finish(s, step, result=0)
+                return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, it['stepType'])
             return
         if qid == 66347:
             seq = act['seq'] if act else 0
@@ -5200,10 +5468,12 @@ class EventFlow:
                     return
                 self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66050,seq=3,
                                         scene=4,npc=0,listener=5020000,instance=1039,result=1))
-            elif mode == 'trial-arrival' and s.handler == 70058:
+            elif mode == 'trial-arrival' and s.handler in (70057, 70058):
                 seq = s.ctx['seq']
+                destinations = {4: (140, 11)} if s.handler == 70057 else self._FINALE_ARRIVALS
                 if (s.ctx['quest'] != s.handler or (self.mirror.active.get(s.handler) or {}).get('seq') != seq
-                        or self.table.territory != s.arg or self._FINALE_ARRIVALS.get(seq) != (s.arg, cur['scene'])):
+                        or self.table.territory != s.arg or destinations.get(seq) != (s.arg, cur['scene'])
+                        or (s.handler == 70057 and (qbp is None or not qbp.quest_served(70057) or 70057 in self.mirror.completed))):
                     self._finish(s, step, result=0)
                     return
                 self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=s.handler,
@@ -5509,6 +5779,9 @@ class EventFlow:
                 return step
             if d['emote']!=11 and _contact_feedback(self,step,6,d['emote']):
                 return step
+        if (d.get('handler') == 69421 and 69421 in self.open and
+                k in ('WithinRange?', 'OutsideRange?', 'EnterTerritory?')):
+            return Step()  # The matching server-initiated scene already owns this event and its finish.
         if k in ep.CLIENT_START_KINDS:
             # E14 Bug B safety net: every other client-initiated start (emote, range, territory, say...) has no route yet; never leave it unanswered
             if d.get('handler') in self.open:
@@ -5543,6 +5816,32 @@ class EventFlow:
         self._start(s, step)
         s.scenes = [dict(scene=scene if scene is not None else {66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
+        return step
+
+    def thunder_range(self):
+        return self._thunder_scene(4, 5000000, [11, 12], 'WithinRange', 8361398)
+
+    def thunder_arrival(self):
+        return self._thunder_scene(6, 5020000, [18], 'EnterTerritory', 152)
+
+    def _thunder_scene(self, seq, actor, chain, event, arg):
+        if self.open or not _thunder_ready(self, seq) or not self.scene_docs:
+            return None
+        st = self.plans.step(69421, seq)
+        it = self.scene_docs.interaction(69421, seq, actor_id=actor)
+        field = 'rangeLevelRow' if seq == 4 else 'arrivalTerritory'
+        if (not st or st.get(field) != arg or not it or it.get('headScene') != chain[0]
+                or [sc['scene'] for sc in st['scenes']] != chain
+                or any([sc['scene'] for sc in it[k]] != chain for k in ('scenes', 'playPlan'))
+                or [(x['playAfter'], x['when']) for x in it['playPlan']] != [(prev, None) for prev in [None] + chain[:-1]]):
+            return None
+        step = Step()
+        s = Session('Quest', 69421, self.player_id, ev_type=ep.EVENT_TYPE[event], arg=arg)
+        s.ctx.update(quest=69421, seq=seq, base=0)
+        self._start(s, step)
+        # Keep cutscene holds, timeout handling and the normal finish/abort path.
+        # No NPC talk, automatic travel or duty credit is inferred from a fade.
+        self._scene_begin(s, step, dict(it, completesStep=False), 'thunder-' + event)
         return step
 
     def letter_arrival(self):
@@ -5588,6 +5887,11 @@ class EventFlow:
     def escape_arrival(self):
         return self._trial_arrival(66057, 130, 6, 40)
 
+    def archon_arrival(self):
+        # Fresh host state after a verified victory (or reconnect). No NPC or
+        # client scene may synthesize seq 4, and scene 8 is not a win signal.
+        return self._trial_arrival(70057, 140, 4, 11)
+
     def _trial_arrival(self, qid, territory, seq, scene):
         active = self.mirror.active.get(qid)
         if self.table.territory != territory or self.open or not active or active.get('seq') != seq:
@@ -5596,7 +5900,10 @@ class EventFlow:
         st = self.plans.step(qid, seq) if q and q.get('trial') else None
         if not st or st.get('arrivalTerritory') != territory or [x['scene'] for x in st['scenes']] != [scene]:
             return None
-        if qid == 70058 and st.get('type') != 'enter-area':
+        if qid == 70057 and ((territory, seq, scene) != (140, 4, 11) or qid in self.mirror.completed
+                             or qbp is None or not qbp.quest_served(qid)):
+            return None
+        if qid in (70057, 70058) and st.get('type') != 'enter-area':
             return None
         step = Step()
         s = Session('Quest', qid, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=territory)

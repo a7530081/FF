@@ -157,6 +157,7 @@ internal static class LocalIntegrationCheck
                 attached = snapshot, requested = host.QuestTrialIds, checks = evidence,
                 chapterRegistered = (int?)story["registered"] ?? 0,
                 terrain398 = host.IntegrationTerrain398, contest = host.IntegrationContest,
+                archonBound = host.IntegrationArchon, archonReturn = host.IntegrationArchonReturn,
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -176,6 +177,10 @@ public sealed partial class Bridge
     internal long IntegrationRevision => runs.Revision;
     internal bool IntegrationTerrain398 => territories.Map(398) != null;
     internal bool IntegrationContest => runs.QuestContestReady;
+    internal bool IntegrationArchon => runs.ArchonReady && quests?.Find(70057)?.IsTrial==true &&
+        qbInstance is { ArchonDestination.Territory:140, TakeArchonReceipt:not null } && archonDestination==qbInstance.ArchonDestination;
+    internal object? IntegrationArchonReturn => IntegrationArchon
+        ? new { territory = archonDestination!.Territory, pop = ArchonReturnPop } : null;
 
     internal void IntegrationCounters()
     {
@@ -205,9 +210,13 @@ public sealed partial class Bridge
         {
             if (!fields.Territories.TryGetValue(d.Territory, out var field)) continue;
             var seen = field.Spawns;
+            var thunder = d.Cfc==77 && VerifyThunderField(d) && seen.Count==1 ? seen.Single() : null;
             rows.Add(new
             {
                 cfc = d.Cfc, territory = d.Territory, placements = seen.Count,
+                thunderBound = thunder!=null,
+                thunderTarget = thunder==null ? null : new { site=thunder.InstanceId, hp=thunder.Template.MaxHealth,
+                    actions=thunder.Template.Attacks?.Select(a=>a.ActionId).ToArray() },
                 hpOverrides = seen.Count(s => s.StatSource.Contains("duty-hp-reference-v1", StringComparison.Ordinal)),
                 castKits = seen.Count(s => s.StatSource.Contains("duty-cast-trial-v1", StringComparison.Ordinal)),
                 adjustedFloor = d.Cfc == 3 && seen.Any(s => s.InstanceId == 2790179 && s.BNpcBaseId == 107),

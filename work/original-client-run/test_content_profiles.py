@@ -15,6 +15,10 @@ IDS = "OF_QUEST_TRIAL"
 CONTEST = "OF_QB59_CONTEST"
 BRAY = "OF_DUTY_BRAY_TRIAL"
 SYSTEMS = {"OF_LOCAL_SERVICES": "systems"}
+DUTY_CORE = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1",
+                 OF_MOB_SKILLS="1", OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
+DUTY_CAST = {"OF_DUTY_CAST_TRIAL": "1"}
+COPPER_FLOOR = {"OF_COPPERBELL_ARENA": "1"}
 # Initial settings supplied by Play-Trial.cmd. Unrelated options stay with the caller.
 DEFAULTS = dict(OF_OPENING="1", OF_SCENES_NEW="1", OF_QUEST_CUTSCENE_FLAGS="0",
                 OF_QUEST_INTRO="1", OF_QUEST_SCENE_FLAGS="1", OF_QUEST_VARS="1",
@@ -37,8 +41,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 84)
-        self.assertEqual(len(set(profiles.PROFILES)), 84)
+        self.assertEqual(len(profiles.PROFILES), 91)
+        self.assertEqual(len(set(profiles.PROFILES)), 91)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -68,9 +72,12 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | profiles._VIGIL_FLAGS | {"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", "OF_DUTY_ENTER_ARG", CONTEST, BRAY, profiles._TITAN,
+        self.assertEqual(keys | DUTY_CORE.keys() | DUTY_CAST.keys() | COPPER_FLOOR.keys() |
+                         profiles._VIGIL_FLAGS | {"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", "OF_DUTY_ENTER_ARG", CONTEST, BRAY, profiles._TITAN,
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
-            "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL"}, profiles.KEYS)
+            "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL", "OF_QB5060", "OF_QB5061", "OF_DUTY_CASTRUM_TRIAL",
+            "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_DUTY_THUNDER_TRIAL",
+            "OF_EXPANSION_TERRAIN"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -160,6 +167,98 @@ class ContentProfiles(unittest.TestCase):
             with patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "limsa-council"})
 
+    def test_archon_and_finale_extend_the_three_city_profiles(self):
+        finale_flags = dict(OF_DUTY_CASTRUM_TRIAL="1", OF_DUTY_PRAETORIUM_TRIAL="1",
+                            OF_DUTY_ULTIMA_TRIAL="1", OF_QB5061="1")
+        for city in ("uldah", "gridania", "limsa"):
+            for defaults in ({}, {**DEFAULTS, **SYSTEMS}):
+                with self.subTest(city=city, systems=bool(defaults)):
+                    council = profiles.resolve({SELECT: city + "-council", **defaults})
+                    archon = profiles.resolve({SELECT: city + "-archon", **defaults})
+                    finale = profiles.resolve({SELECT: city + "-finale", **defaults})
+                    self.assertEqual(archon, {**council, IDS: council[IDS] + ",70057", "OF_QB5060": "1"})
+                    self.assertEqual(finale, {**archon, IDS: archon[IDS] + ",69408,69409,70058", **finale_flags})
+                    ids = finale[IDS].split(",")
+                    self.assertEqual(len(ids), len(set(ids)))
+                    self.assertTrue(set(ids).isdisjoint({"66573", "66711", "69421"}))
+                    full = {**defaults, **finale}
+                    for k in ("OF_SCENES_NEW", "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN", "OF_QUEST_VARS",
+                              "OF_DUTY", "OF_DUTY_COMBAT", "OF_QB_PROMPT", "OF_QUEST_EMOTE"):
+                        self.assertEqual(full[k], "1")
+                    self.assertEqual(full["OF_QUEST_BATTLE"], "instance")
+                    self.assertEqual(full[LOCK], "0")
+                    self.assertEqual(full["OF_DUTY_WIRE"], DEFAULTS["OF_DUTY_WIRE"])
+
+    def test_thunder_separate_finder_and_no_replay(self):
+        expected = {IDS: "69421", LOCK: "0", "OF_DUTY_THUNDER_TRIAL": "1", "OF_DUTY_COMBAT": "1",
+                    "OF_QUEST_RANGE": "1", "OF_QUEST_RANGE_FALLBACK": "1", "OF_EXPANSION_TERRAIN": "1",
+                    "OF_DUTY_WIRE": "spawnid,acs-late,finder,finder-929,finder-only-77"}
+        for defaults in ({}, DEFAULTS, {**DEFAULTS, **SYSTEMS}):
+            env = Guarded({SELECT: "thunder-check", **defaults}, OTHER_PRIVATE="unused")
+            before = env.copy()
+            delta = profiles.resolve(env)
+            self.assertEqual(env, before)
+            self.assertEqual(delta, expected if defaults else {**profiles.arr_profile._COMMON, **expected})
+            with self.assertRaises(ValueError):
+                profiles.resolve({**env, **delta})
+        for manual in ({IDS: "69421"}, {"OF_THUNDER_REPLAY": "1"}, {"OF_DUTY_COMBAT": "0"},
+                       {"OF_QUEST_RANGE_FALLBACK": "0"}, {"OF_QUEST_RANGE": "0"}, {"OF_SCENES_NEW": "0"},
+                       {"OF_EXPANSION_TERRAIN": "0"}, {"OF_DUTY_WIRE": "spawnid,acs-late,finder"},
+                       {profiles.CONTENT: "chapters"}, {"OF_DUTY_THUNDER_TRIAL": "1"}, {"OF_QB5060": "1"}):
+            with self.subTest(manual=manual), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "thunder-check", **manual})
+
+    def test_archon_and_finale_refuse_manual_activations(self):
+        for key, value in (("OF_QB5060", "1"), ("OF_QB5061", "1"), ("OF_DUTY_CASTRUM_TRIAL", "1"),
+                           ("OF_DUTY_PRAETORIUM_TRIAL", "1"), ("OF_DUTY_ULTIMA_TRIAL", "1"),
+                           ("OF_QB_BIND", "strict"), ("OF_QB_WIRE", "seq=early,noenemies"),
+                           ("OF_QB_PROMPT_WIRE", "check=none"), ("OF_DUTY_COMBAT", "0"),
+                           ("OF_QUEST_EOBJ_SPAWN", "0"), ("OF_NO_TRAVEL", "1"), (LOCK, "1")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-finale", key: value})
+
+    def test_late_profiles_refuse_wrong_or_ambiguous_sources(self):
+        read, exists = profiles._dependency, profiles._exists
+        for name, path, mutate in (
+            ("uldah-archon", "quest-battles/instance-qb5060.json", lambda d: d["battles"][0].update(cfc=867)),
+            ("uldah-archon", "bnpc-models-trials.json", lambda d: d["bases"].pop("1872")),
+            ("uldah-archon", "quests/trial/70057.json", lambda d: d["steps"][3].update(targetEobj=[])),
+            ("uldah-archon", "duties/e27-2x-b/865.json", lambda d: d["duty"].update(territoryType=140)),
+            ("uldah-archon", "quests/trial/70057.json", lambda d: d["steps"][4].update(arrivalTerritory=1049)),
+            ("uldah-archon", "quests/trial/scenes/70057.json", lambda d: d["interactions"].pop()),
+            ("gridania-finale", "quest-battles/instance-bindings.json",
+             lambda d: d["battles"].append(dict(questBattleId=5061, questId=70058))),
+            ("gridania-finale", "quests/trial/70058.json", lambda d: d["steps"][4].update(dutyClearCfcId=16)),
+            ("gridania-finale", "npcs/1053.json", lambda d: d.update(npcs=[])),
+            ("gridania-finale", "spawns/encounters/1043.json", lambda d: d.update(ambient=[])),
+            ("gridania-finale", "duties/cfc-16.json", lambda d: d["duty"].update(territoryType=1048)),
+            ("gridania-finale", "spawns/encounters/1048.json", lambda d: d["ambient"].pop()),
+            ("thunder-check", "quests/trial/69421.json", lambda d: d["steps"][5].update(dutyClearCfcId=77)),
+            ("thunder-check", "bnpc-models-trials.json", lambda d: d["bases"].pop("2987")),
+            ("thunder-check", "quests/range-triggers.json", lambda d: d.update(rows=[])),
+            ("thunder-check", "duties/cfc-77.json", lambda d: d["duty"].update(totalPlayers=4)),
+            ("thunder-check", "duties/result-contracts/77.json", lambda d: d.update(clearSequence=[6])),
+            ("thunder-check", "encounters/e28-arr-d4/77.json", lambda d: d.update(bosses=[])),
+            ("thunder-check", "duties/blk-duty-bosses/boss-77.json", lambda d: d.update(bosses=[])),
+            ("thunder-check", "monster-hp-v3.json", lambda d: d.update(maxHpByLevel=[])),
+        ):
+            def changed(key, limit):
+                raw = read(key, limit)
+                if key != path:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(path=path), patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: name})
+        for name, path in (("limsa-finale", "spawns/1044.json"), ("limsa-finale", "spawns/1048.json"),
+                           ("limsa-finale", "quests/trial/66573.json"), ("limsa-finale", "quests/trial/66711.json"),
+                           ("limsa-archon", "quests/trial/scenes/70057.json"), ("thunder-check", "npcs/152.json"),
+                           ("thunder-check", "spawns/374.json"), ("thunder-check", "spawns/encounters/374.json")):
+            with self.subTest(path=path), patch.object(profiles, "_exists", lambda p: exists(p) != (p == path)):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: name})
+
     def test_data_directory_only_accepts_the_project_share(self):
         root = profiles._ROOT
         target = root / "data"
@@ -186,7 +285,7 @@ class ContentProfiles(unittest.TestCase):
                 plain = profiles.resolve({SELECT: name, **defaults})
                 self.assertFalse(plain.keys() & profiles._PROBE_FLAGS.keys())
                 check = profiles.resolve({SELECT: name + "-check", **defaults})
-                self.assertEqual(check, {**plain, "OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
+                self.assertEqual(check, {**plain, **DUTY_CORE, "OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
                     "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"})
                 self.assertIn("65781", check[IDS].split(","))
             for key, value in (("OF_DUTY_WIRE", "finder-auto"), ("OF_DUTY_COMBAT", "0"),
@@ -204,7 +303,8 @@ class ContentProfiles(unittest.TestCase):
                     plain = profiles.resolve({SELECT: original, **base})
                     trial = profiles.resolve({SELECT: checked, **base})
                     self.assertFalse(plain.keys() & profiles._CITY_TRAVEL.keys())
-                    self.assertEqual(trial, {**plain, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1",
+                    combat = {**DUTY_CORE, **DUTY_CAST, **(COPPER_FLOOR if cfc == 3 else {})}
+                    self.assertEqual(trial, {**plain, **combat, "OF_CITY_FLIGHT": "1", "OF_CITY_FLIGHT_CONFIRM": "1",
                                              "OF_DUTY_WIRE": f"spawnid,acs-late,finder,finder-929,finder-only-{cfc}"})
                     self.assertIn(quest, trial[IDS].split(","))
                     self.assertFalse(trial.keys() & profiles._PROBE_FLAGS.keys())
@@ -212,6 +312,50 @@ class ContentProfiles(unittest.TestCase):
                              ("OF_DUTY_WIRE", "finder,finder-929"), *profiles._CITY_TRAVEL.items(), *profiles._PROBE_FLAGS.items()):
                     with self.assertRaises(ValueError):
                         profiles.resolve({SELECT: checked, k: v})
+
+    def test_early_duty_combat_is_explicit_and_scoped(self):
+        combat = {**DUTY_CORE, **DUTY_CAST, **COPPER_FLOOR}
+        for city in ("uldah", "limsa", "gridania"):
+            for duty in ("sastasha", "tamtara", "copperbell"):
+                route = city + "-" + duty
+                request = {SELECT: route + "-check", **DEFAULTS}
+                wanted = set(DUTY_CORE)
+                if duty != "sastasha":
+                    wanted.update(DUTY_CAST)
+                if duty == "copperbell":
+                    wanted.update(COPPER_FLOOR)
+                with self.subTest(route=route):
+                    self.assertFalse(profiles.resolve({SELECT: route}).keys() & combat.keys())
+                    actual = profiles.resolve(request)
+                    self.assertEqual({k: actual[k] for k in combat if k in actual},
+                                     dict.fromkeys(wanted, "1"))
+                    self.assertFalse(actual.keys() & {"OF_LOCAL_SERVICES", "OF_DUTY_HP_HISTORICAL",
+                                     "OF_HOUSING", "OF_SAUCER", "OF_STORE", "OF_DUTY_AUTOWALK"})
+                    self.assertEqual(profiles.resolve({**request, **SYSTEMS}), actual)
+                    for key in wanted:
+                        with self.subTest(flag=key), self.assertRaises(ValueError):
+                            profiles.resolve({**request, key: "0"})
+                    for key in set(combat) - wanted:
+                        with self.subTest(extra=key), self.assertRaises(ValueError):
+                            profiles.resolve({**request, key: "1"})
+
+    def test_early_duty_checks_require_matching_combat_files(self):
+        cases = (("sastasha", "monster-skills.json"),
+                 ("sastasha", "spawns/encounters/duty-hp-reference.json"),
+                 ("tamtara", "spawns/encounters/duty-hp-cohorts.json"),
+                 ("copperbell", "spawns/encounters/duty-cast-rules.json"),
+                 ("tamtara", "encounters/e28-arr-d1/cfc2-tam-tara.json"),
+                 ("copperbell", "encounters/e28-arr-d1/cfc3-copperbell.json"))
+        exists = profiles._exists
+        for duty, missing in cases:
+            route = "uldah-" + duty
+            with self.subTest(path=missing), patch.object(
+                    profiles, "_exists", lambda rel: rel != missing and exists(rel)):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: route + "-check"})
+                self.assertIn(IDS, profiles.resolve({SELECT: route}))
+                if duty != "sastasha" and "cast" in missing:
+                    self.assertIn(IDS, profiles.resolve({SELECT: "uldah-sastasha-check"}))
 
     def test_return(self):
         for city in ("limsa", "uldah", "gridania"):
@@ -441,6 +585,16 @@ class ContentProfiles(unittest.TestCase):
                                     (["--chapters"], {}, list(profiles.CHAPTER_PROFILES)),
                                     ([], {profiles.CONTENT: "chapters"}, profiles.resolve({profiles.CONTENT: "chapters"})),
                                     ([], {SELECT: "uldah-contest"}, profiles.resolve({SELECT: "uldah-contest"})),
+                                    ([], {SELECT: "uldah-sastasha-check", **DEFAULTS},
+                                     profiles.resolve({SELECT: "uldah-sastasha-check", **DEFAULTS})),
+                                    ([], {SELECT: "limsa-tamtara-check", **DEFAULTS},
+                                     profiles.resolve({SELECT: "limsa-tamtara-check", **DEFAULTS})),
+                                    ([], {SELECT: "gridania-copperbell-check", **DEFAULTS},
+                                     profiles.resolve({SELECT: "gridania-copperbell-check", **DEFAULTS})),
+                                    ([], {SELECT: "thunder-check", **DEFAULTS},
+                                     profiles.resolve({SELECT: "thunder-check", **DEFAULTS})),
+                                    ([], {SELECT: "uldah-finale", **DEFAULTS, **SYSTEMS},
+                                     profiles.resolve({SELECT: "uldah-finale", **DEFAULTS, **SYSTEMS})),
                                     ([], {SELECT: "limsa-banquet"}, profiles.resolve({SELECT: "limsa-banquet"})),
                                     ([], {SELECT: "limsa-coast", **DEFAULTS, **SYSTEMS},
                                      profiles.resolve({SELECT: "limsa-coast", **DEFAULTS, **SYSTEMS}))):

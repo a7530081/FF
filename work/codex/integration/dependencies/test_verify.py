@@ -1,7 +1,7 @@
 """Run with python -B test_verify.py. No game imports, temporary files or writes."""
 
 import ast
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import contextmanager, redirect_stdout, redirect_stderr
 import hashlib
 import importlib.util
 import io
@@ -50,14 +50,16 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V10_FILES), 1154)
         self.assertEqual(len(v.V11_FILES), 1182)
         self.assertEqual(len(v.V12_FILES), 1192)
-        self.assertEqual(len(v.FILES), 1215)
+        self.assertEqual(len(v.V13_FILES), 1215)
+        self.assertEqual(len(v.FILES), 1243)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
         self.assertEqual(len(v.V10_ABSENT), 97)
         self.assertEqual(len(v.V11_ABSENT), 107)
         self.assertEqual(len(v.V12_ABSENT), 121)
-        self.assertEqual(len(v.ABSENT), 129)
+        self.assertEqual(len(v.V13_ABSENT), 129)
+        self.assertEqual(len(v.ABSENT), 139)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -75,7 +77,8 @@ class Paths(unittest.TestCase):
         self.assertIn("data/original-client/quests/e27-gap-order-4/scenes/65665.json", v.FILES)
         self.assertIn("data/original-client/quests/trial/scenes/66207.json", v.ABSENT)
         self.assertIn("data/original-client/duties/e27-2x-b/28.json", v.FILES)
-        self.assertNotIn("data/original-client/duties/e27-2x-b/865.json", v.FILES)
+        self.assertNotIn("data/original-client/duties/e27-2x-b/865.json", v.V13_FILES)
+        self.assertEqual(v.FILES["data/original-client/duties/e27-2x-b/865.json"], "archon-evidence")
         self.assertIn("data/original-client/spawns/1036.json", v.ABSENT)
         for path in (*v.FILES, *v.ABSENT):
             v.validate_name(path)
@@ -430,7 +433,7 @@ class BindingChecks(unittest.TestCase):
         self.assertEqual((field["territoryType"], field["bg"]), (1047, duty["bg"]))
         self.assertIn(f"{v.CLIENT}/spawns/1047.json", v.ABSENT)
         overrides = (66503, 69406, 66055)
-        self.check_segment(v.V12, v.PROFILE, 66499, (66503, 69406, 66511, 66055, 66056), overrides,
+        self.check_segment(v.V12, v.V13, 66499, (66503, 69406, 66511, 66055, 66056), overrides,
                            overrides, extra, ("spawns/encounters/1047.hp", "quests/trial/66514",
                                               "quests/trial/66516", "quests/trial/66520"))
         previous = 66056
@@ -456,6 +459,165 @@ class BindingChecks(unittest.TestCase):
                 self.assertEqual((doc["questId"], doc["nativeId"]), (qid, row["nativeId"]))
                 self.assertTrue(doc["interactions"])
             previous = qid
+
+    def test_late_profile_reads_are_pinned(self):
+        # Parse constants only. Never import a profile or open an unlisted path.
+        tree = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
+        for call in ast.walk(tree):
+            if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                    or call.func.id not in ("_dependency", "_exists") or not isinstance(call.args[0], ast.Constant)):
+                continue
+            name = f"{v.CLIENT}/{call.args[0].value}"
+            if call.func.id == "_dependency":
+                self.assertIn(name, v.FILES)
+            else:
+                self.assertTrue(name in v.FILES or name in v.ABSENT, name)
+        values = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
+                  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                  and node.targets[0].id in ("_FINAL_BATTLES", "_LATE_DUTIES")}
+        self.assertEqual(set(values["_FINAL_BATTLES"]), {70057, 70058})
+        for quest, (_, qb, cfc, zone, level, _, digest) in values["_FINAL_BATTLES"].items():
+            path = f"{v.CLIENT}/quest-battles/instance-qb{qb}.json"
+            self.assertEqual(hashlib.sha256(self.read(path).replace(b"\r\n", b"\n")).hexdigest(), digest)
+            meta = self.table(f"{v.CLIENT}/duties/e27-2x-b/{cfc}.json")
+            duty = meta["duty"]
+            self.assertEqual((meta["cfc"], meta["registered"], meta["entryRequirements"]["quest"]["id"],
+                              duty["instanceContentRow"], duty["territoryType"], duty["party"]["totalPlayers"],
+                              duty["levelRequired"], duty["levelSync"]), (cfc, False, quest, qb, zone, 1, level, 50))
+        self.assertEqual(set(values["_LATE_DUTIES"]), {15, 16, 77, 830})
+        for cfc, (zone, bg, instance, quest, size, minutes) in values["_LATE_DUTIES"].items():
+            duty = self.table(f"{v.CLIENT}/duties/cfc-{cfc}.json")["duty"]
+            self.assertEqual((duty["territoryType"], duty["bg"], duty["instanceContentRow"],
+                              duty["unlock"]["msqQuest"]["id"], duty["totalPlayers"], duty["timeLimitMin"]),
+                             (zone, bg, instance, quest, size, minutes))
+            self.assertIn(f"{v.CLIENT}/spawns/{zone}.json", v.ABSENT)
+            self.assertIn(f"{v.CLIENT}/spawns/encounters/{zone}.json", v.ABSENT if cfc == 77 else v.FILES)
+
+    def test_late_arr_route_and_thunder_sources(self):
+        folder = v.CLIENT + "/quests"
+        base = self.table(folder + "/playable.json")["quests"]
+        previous = 66058
+        for qid in (70057, 66573, 69408, 69409, 70058, 66711, 69421):
+            if qid == 69421:
+                previous = 66984  # Separate 2.x entry, never an automatic follow-up to 66711.
+            trial = f"{folder}/trial/{qid}.json"
+            rows = [q for q in base if q["questId"] == qid]
+            if qid in (66573, 66711):
+                self.assertIn(trial, v.ABSENT)
+                row, = rows
+            else:
+                self.assertEqual(rows, [])
+                row = self.table(trial)
+            req = row["requirements"]
+            self.assertEqual((row["questId"], req["previous"], req["previousJoin"]), (qid, [previous], "all"))
+            scene = f"scenes/{qid}.json"
+            override = f"{folder}/trial/{scene}"
+            special = qid in (70057, 69408, 69421)
+            self.assertIn(override, v.FILES if special else v.ABSENT)
+            path = f"trial/{scene}" if qid == 69421 else override if special else scene
+            self.assertEqual(row["sceneMapFile"], path)
+            for name in [f"{folder}/{scene}"] + ([override] if special else []):
+                doc = self.table(name)
+                self.assertEqual((doc["questId"], doc["nativeId"]), (qid, row["nativeId"]))
+                self.assertTrue(doc["interactions"])
+            if qid in (70057, 69421):
+                sheet = self.table(f"data/story/msq/quests/{qid}.json")
+                script = self.table(f"data/story/scenes/{qid}.json")
+                self.assertEqual((sheet["id"], script["questId"]), (qid, qid))
+                self.assertEqual((sheet["nativeId"], script["nativeId"]), (row["nativeId"],) * 2)
+                self.assertEqual([r["id"] for r in sheet["requirements"]["previousQuests"]], [previous])
+                self.assertEqual(sheet["requirements"]["classJobLevel"], row["level"])
+            previous = qid
+
+    def test_archon_object_battle_and_return(self):
+        trial = self.table(f"{v.CLIENT}/quests/trial/70057.json")
+        self.assertEqual((trial["nativeId"], trial["level"]), ("XxcUsc901_04521", 49))
+        self.assertEqual(trial["questBattles"], [{"questBattleId": 5060}])
+        route = self.table("data/story/msq/quests/70057.json")["content"]
+        self.assertEqual([r["questBattleId"] for r in route["questBattles"]], [5060])
+        self.assertFalse(route["instanceContent"])
+        steps = {s["seq"]: s for s in trial["steps"]}
+        self.assertEqual((steps[3]["questBattleId"], steps[4]["arrivalTerritory"]), (5060, 140))
+        obj, = steps[3]["targetEobj"]
+        self.assertEqual((obj["eobjId"], obj["levelRow"], obj["territoryId"]), (2002252, 4301817, 140))
+        point, = [r for r in self.table(f"{v.CLIENT}/npcs/140.json")["eobjs"] if r["instanceId"] == 4301817]
+        self.assertEqual(point["eobjBaseId"], obj["eobjId"])
+        self.assertLess(math.dist(point["position"], obj["position"]), 0.002)
+        scene = self.table(v.ARCHON_SCENE)
+        self.assertEqual([(i["sequence"], i["actor"]["id"], i["headScene"]) for i in scene["interactions"]],
+                         [(0, 1006690, 0), (1, 1006578, 2), (2, 1006633, 3), (3, 2002252, 7),
+                          (4, 5020000, 11), (255, 1006578, 12)])
+        folder = v.CLIENT + "/quest-battles"
+        for qb, qid, zone, host, cfc, seq, prompt in ((5060, 70057, 1049, 140, 865, 3, 7),
+                                                       (5061, 70058, 1052, 1044, 867, 6, 24)):
+            binding, = self.table(f"{folder}/instance-qb{qb}.json")["battles"]
+            keys = ("questBattleId", "questId", "territoryTypeId", "hostTerritoryId", "cfc",
+                    "promptSeq", "battleSeq", "promptScene", "requestKind")
+            self.assertEqual(tuple(binding[k] for k in keys), (qb, qid, zone, host, cfc, seq, seq, prompt, 11))
+            self.assertIn(f"{v.CLIENT}/spawns/{zone}.json", v.ABSENT)
+            proposal = self.table(f"{folder}/{qb}.json")
+            self.assertEqual((proposal["questBattleId"], proposal["quest"]["id"]), (qb, qid))
+            self.assertFalse(proposal["adaptedProposal"]["waves"])
+            self.assertTrue(binding["enemies"])
+        battle, = self.table(f"{folder}/instance-qb5060.json")["battles"]
+        self.assertEqual(battle["promptActors"], [dict(kind="eobj", id=2002252, levelRow=4301817)])
+        self.assertEqual(battle["scriptWaves"], [["opening"], ["a", "b", "c", "d"], ["return"]])
+        self.assertEqual([e["param"] for e in battle["enemies"]], [p for w in battle["scriptWaves"] for p in w])
+        self.assertEqual([e["bnpcBaseId"] for e in battle["enemies"]], [1439, 1872, 1872, 1872, 1872, 1439])
+        self.assertEqual(battle["victoryReturn"]["territory"], steps[4]["arrivalTerritory"])
+        unlock = self.table(f"{v.CLIENT}/e27-open-chocobo/unlock-quests.json")
+        self.assertEqual([q["questId"] for q in unlock["quests"] if q["systemRewardOther"] == [17]],
+                         [66236, 66237, 66238])
+
+    def test_finale_duties_and_trial_models(self):
+        for cfc, zone, bg in ((15, 1043, "w1d4"), (16, 1044, "w1d5"), (830, 1048, "w1d5")):
+            duty = self.table(f"{v.CLIENT}/duties/cfc-{cfc}.json")["duty"]
+            encounter = self.table(f"{v.CLIENT}/spawns/encounters/{zone}.json")
+            territory = encounter["territory"]
+            self.assertEqual((duty["cfc"], duty["territoryType"], duty["bg"]), (cfc, zone, bg))
+            self.assertEqual((territory["territoryType"], territory["bg"]), (zone, bg))
+            self.assertEqual(encounter["x_arr"]["contentFinderCondition"]["contentFinderConditionId"], cfc)
+            self.assertIn(f"{v.CLIENT}/spawns/encounters/{zone}.hp.json", v.ABSENT)
+        models = self.table(f"{v.CLIENT}/bnpc-models-trials.json")["bases"]
+        self.assertEqual({k: r["modelChara"] for k, r in models.items()}, {"1439": 546, "1872": 0, "2987": 345})
+        self.assertGreater(models["1872"]["npcEquip"], 0)
+        self.assertEqual(len(models["1872"]["customize26"]), 26)
+        levels = self.table(f"{v.CLIENT}/e27-level-cap/level-mods.json")["levels"]
+        self.assertEqual([v["level"] for v in levels], list(range(1, 101)))
+        self.assertTrue(all(r["sub"] > 0 and r["div"] > 0 for r in levels))
+
+    def test_thunder_result_chain_and_finder(self):
+        sheet = self.table("data/story/msq/quests/69421.json")["content"]
+        entry, = sheet["instanceContent"]
+        self.assertEqual((entry["instanceContentId"], entry["cfcId"], entry["territoryId"]), (20022, 77, 374))
+        trial = self.table(f"{v.CLIENT}/quests/trial/69421.json")
+        steps = {s["seq"]: s for s in trial["steps"]}
+        self.assertEqual((steps[4]["rangeLevelRow"], steps[6]["arrivalTerritory"]), (8361398, 152))
+        ranges = self.table(f"{v.CLIENT}/quests/range-triggers.json")["rows"]
+        self.assertEqual([(r["seq"], r["territory"], r["levelRow"]) for r in ranges if r["questId"] == 69421],
+                         [(4, 152, 8361398)])
+        scene = self.table(f"{v.CLIENT}/quests/trial/scenes/69421.json")
+        self.assertEqual([(i["sequence"], i["actor"]["id"], i["headScene"])
+                          for i in scene["interactions"] if i["sequence"] >= 4],
+                         [(4, 5000000, 11), (6, 5020000, 18), (255, 1009097, 20)])
+        self.assertIn((5, 5010000), [(i["sequence"], i["actor"]["id"]) for i in scene["noScene"]])
+        result = self.table(f"{v.CLIENT}/duties/result-contracts/77.json")
+        self.assertEqual((result["quest"], result["territory"], result["cfc"], result["clearSequence"]),
+                         (69421, 374, 77, [5]))
+        self.assertEqual([(r["seq"], r["result"], r["territories"], r["acceptsClear"]) for r in result["objectives"]],
+                         [(5, 5010000, [374], True), (6, 5020000, [152], False)])
+        for path in ("duties/cfc-77", "encounters/e28-arr-d4/77"):
+            duty = self.table(f"{v.CLIENT}/{path}.json")["duty"]
+            self.assertEqual((duty["cfc"], duty["territoryType"], duty["totalPlayers"],
+                              duty["unlock"]["msqQuest"]["id"]), (77, 374, 8, 69421))
+        boss, = self.table(f"{v.CLIENT}/duties/blk-duty-bosses/boss-77.json")["bosses"]
+        self.assertEqual((boss["role"], boss["bnpcNameId"], boss["creditBases"][0]["bnpcBase"],
+                          boss["legacyLayoutRows"][0]["layoutInstanceId"]), ("final", 2832, 2987, 4712010))
+        for path in ("374", "encounters/374", "encounters/374.hp"):
+            self.assertIn(f"{v.CLIENT}/spawns/{path}.json", v.ABSENT)
+        finder = f"{v.FRONT}/duty_finder.py"
+        self.assertEqual(v.FILES[finder], "bridge")
+        ast.parse(self.read(finder))
 
     def check_segment(self, before, after, previous, ids, trial_ids, overrides, extra=(), excluded=()):
         quests = f"{v.CLIENT}/quests"
@@ -1356,8 +1518,143 @@ class BindingChecks(unittest.TestCase):
                                  [actor["enpcBaseId"]])
 
 
+class Upgrade(unittest.TestCase):
+    OLD = "v2-ffeeddccbbaa9988"
+
+    def setUp(self):
+        self.current = index()
+        self.helper = v.FRONT + "/bridge_front.py"
+        self.previous = {self.helper: b"original helper\r\n"}
+        old = dict(profile=v.V13, release=self.OLD, absent=list(v.V13_ABSENT),
+                   files={p: dict(bytes=41, sha256="f" * 64, group=g) for p, g in v.V13_FILES.items()})
+        raw = self.previous[self.helper]
+        old["files"][self.helper] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(), group="bridge")
+        self.digest = v.token(old)
+
+    def test_predecessor_and_candidate_are_checked_by_separate_scans(self):
+        original = {name: b"prior " + name.encode("ascii") for name in v.MIGRATION_FRONT}
+        with fixture_tree(v.V13, original):
+            prior = v.snapshot(self.OLD, v.V13)
+            stamp = v.token(prior)
+            with self.assertRaises(v.CheckError):
+                v.snapshot(RELEASE)
+        with fixture_tree(v.PROFILE):
+            with self.assertRaisesRegex(v.CheckError, "Unexpected override"):
+                v.snapshot(self.OLD, v.V13)
+            candidate = v.upgrade_from_v13(self.OLD, stamp, RELEASE, original)
+            self.assertEqual(candidate, v.snapshot(RELEASE))
+            self.assertEqual(candidate["files"].keys() - prior["files"].keys(), v.FILES.keys() - v.V13_FILES.keys())
+            changed = {path for path, record in prior["files"].items() if record != candidate["files"][path]}
+            self.assertEqual(changed, set(original))
+        with fixture_tree(v.PROFILE, {v.CLIENT + "/duties/cfc-77.json": b"unexpected data change"}):
+            with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                v.upgrade_from_v13(self.OLD, stamp, RELEASE, original)
+
+    def test_upgrade_returns_only_the_full_new_snapshot(self):
+        self.assertLess(v.V13_FILES.items(), v.FILES.items())
+        self.assertEqual(set(v.V13_ABSENT) - set(v.ABSENT), {v.ARCHON_SCENE})
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "adc4cd71ba7fde15a6df1188ad95ad778d909ac9584aabe1b750b90a65488458")
+        expected = {f"{v.FRONT}/{name}.py": "bridge" for name in (
+            "bridge_front", "content_profiles", "event_flow", "qb_prompt", "quest_trial", "range_flow", "station_flow")}
+        expected[f"{v.FRONT}/content_profile.ps1"] = "startup"
+        self.assertEqual(len(v.MIGRATION_FRONT), 8)
+        self.assertEqual({n: v.V13_FILES[n] for n in v.MIGRATION_FRONT}, expected)
+        expected = v.token(self.current)
+        with patch.object(v, "snapshot", return_value=self.current) as scan:
+            actual = v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
+            scan.assert_called_once_with(RELEASE, v.PROFILE)
+        self.assertEqual(v.token(actual), expected)
+        self.assertNotEqual(v.token(actual), self.digest)
+        self.assertIn(v.ARCHON_SCENE, actual["files"])
+
+    def test_reject_changed_common_data_or_forged_history(self):
+        with patch.object(v, "snapshot", return_value=self.current):
+            for old, digest, helpers in ((RELEASE, self.digest, self.previous),
+                                         ("v2-0000000000000000", self.digest, self.previous),
+                                         (self.OLD, "1" * 64, self.previous),
+                                         (self.OLD, self.digest, {}),
+                                         (self.OLD, self.digest, {self.helper: b"replacement"})):
+                with self.subTest(old=old, digest=digest, helpers=helpers), self.assertRaises(v.CheckError):
+                    v.upgrade_from_v13(old, digest, RELEASE, helpers)
+            self.current["files"][v.CLIENT + "/duties/cfc-77.json"]["sha256"] = "e" * 64
+            with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
+
+    def test_reject_untrusted_previous_inputs_before_scan(self):
+        bad_helpers = [None, [], {self.helper: b""}, {self.helper: bytearray(b"x")}, {self.helper: "path"},
+                       {v.CLIENT + "/quests/scenes/70057.json": b"data"}, {v.FRONT + "/duty_finder.py": b"new"},
+                       {"Play-Original.ps1": b"other"}, {v.FRONT + "/content_profile.ps1": "file.ps1"},
+                       {v.FRONT + "/inventory_flow.py": b"other"}, {"../bridge_front.py": b"x"}, {(): b"x"}]
+        with patch.object(v, "snapshot", side_effect=AssertionError):
+            for helpers in bad_helpers:
+                with self.subTest(helpers=helpers), self.assertRaises(v.CheckError):
+                    v.upgrade_from_v13(self.OLD, self.digest, RELEASE, helpers)
+            for old, digest, new in ((None, self.digest, RELEASE), (self.OLD, self.digest, "invalid"),
+                                      (self.OLD, None, RELEASE), (self.OLD, "x" * 64, RELEASE)):
+                with self.subTest(old=old, digest=digest, new=new), self.assertRaises(v.CheckError):
+                    v.upgrade_from_v13(old, digest, new, self.previous)
+            with patch.dict(v.V13_FILES, {v.MIGRATION_STARTUP: "bridge"}), self.assertRaises(v.CheckError):
+                v.upgrade_from_v13(self.OLD, self.digest, RELEASE, {v.MIGRATION_STARTUP: b"script"})
+            with patch.object(v, "FILE_LIMIT", 5), self.assertRaises(v.CheckError):
+                v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
+
+    def test_scan_failure_and_budgets_propagate(self):
+        with patch.object(v, "snapshot", side_effect=v.CheckError("Missing input")):
+            with self.assertRaisesRegex(v.CheckError, "Missing input"):
+                v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
+        with patch.object(v, "snapshot", return_value=self.current), patch.object(v, "TOTAL_LIMIT", 10):
+            with self.assertRaisesRegex(v.CheckError, "Previous input limit"):
+                v.upgrade_from_v13(self.OLD, self.digest, RELEASE, self.previous)
+
+    def test_old_profiles_reject_live_override_without_reading_files(self):
+        with patch.object(v, "file_hash", side_effect=AssertionError):
+            for profile in v.PROFILES[1:]:
+                with self.subTest(profile=profile):
+                    code, data, err = cli(["--profile", profile, "--index"])
+                    self.assertEqual((code, data), (1, ""))
+                    self.assertEqual(err.strip(), "FAIL Unexpected override " + v.ARCHON_SCENE)
+
+
+@contextmanager
+def fixture_tree(profile=v.V13, replacements=None):
+    """A memory fixture for profile routing tests, never a launch index.
+
+    The live project now contains a mandatory scene that every older profile
+    must reject. Exercise real inspect, file_hash and CLI logic on unique test
+    bytes. The live-tree tests separately scan the entire current file set.
+    """
+    replacements = replacements or {}
+    payload = {v.ROOT / name: replacements.get(name, name.encode("ascii")) for name in v.selection(profile)}
+    missing = {v.ROOT / name for name in v.PROBE_NAMES.union(v.FILES)} - payload.keys()
+    metadata = {p: info(size=len(raw)) for p, raw in payload.items()}
+    for ino, record in enumerate(metadata.values(), start=1):
+        record.st_ino = ino
+    directories = {parent for path in (*payload, *missing) for parent in path.parents}
+    directory = info(mode=stat.S_IFDIR)
+
+    def lstat(path):
+        if path in directories:
+            return directory
+        if path in missing:
+            raise FileNotFoundError
+        return metadata[path]  # An unlisted access must fail the test.
+
+    def open_file(path, mode):
+        if mode != "rb":
+            raise AssertionError("Unexpected file access")
+        stream = io.BytesIO(payload[path])
+        stream.fileno = lambda: path
+        return stream
+
+    with patch.object(Path, "lstat", new=lstat), patch.object(Path, "open", new=open_file), \
+            patch.object(v.os, "fstat", new=metadata.__getitem__):
+        yield
+
+
 class Index(unittest.TestCase):
-    def test_legacy_snapshots_never_visit_newer_files(self):
+    @fixture_tree()
+    def test_legacy_snapshots_never_read_newer_files(self):
         # Seals of path/group maps and negative probes before adding new inputs.
         # This excludes volatile file contents, which the archived index pins.
         self.assertEqual(v.token(dict(profile=v.V5, files=v.V5_FILES, absent=v.V5_ABSENT)),
@@ -1374,7 +1671,9 @@ class Index(unittest.TestCase):
                          "d2b7a169eb5b0eb7c8e346c6a5231e4607481e31b5fbc44000a7e63d0559a756")
         self.assertEqual(v.token(dict(profile=v.V12, files=v.V12_FILES, absent=v.V12_ABSENT)),
                          "95bfc9477e0212b8d0d4c4b5cdfb1bd22ee7f0da5b6f578e5e82dc98be49fb0a")
-        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10, v.V11, v.V12):
+        self.assertEqual(v.token(dict(profile=v.V13, files=v.V13_FILES, absent=v.V13_ABSENT)),
+                         "c777bafaab29435d2dc59c866dcf7ed7990203557609fe7ac693bcca90eac41e")
+        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10, v.V11, v.V12, v.V13):
             with self.subTest(profile=profile):
                 self.check_legacy_probes(profile)
 
@@ -1392,8 +1691,9 @@ class Index(unittest.TestCase):
             snap = v.snapshot(profile=profile)
         self.assertEqual(visited, set(files).union(probes))
         self.assertEqual(set(snap["files"]), set(files))
-        self.assertFalse(visited.intersection(set(v.FILES) - set(files)))
+        self.assertEqual(visited.intersection(set(v.FILES) - set(files)), {v.ARCHON_SCENE})
 
+    @fixture_tree()
     def test_legacy_profile_is_explicit_and_separate(self):
         self.assertEqual(len(v.V1_FILES), 584)
         self.assertEqual(len(v.V2_FILES), 646)
@@ -1411,12 +1711,15 @@ class Index(unittest.TestCase):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
                                (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES), (v.V7, v.V7_FILES), (v.V8, v.V8_FILES),
-                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES), (v.V11, v.V11_FILES), (v.V12, v.V12_FILES)):
+                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES), (v.V11, v.V11_FILES), (v.V12, v.V12_FILES),
+                               (v.V13, v.V13_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT, v.V11: v.V11_ABSENT, v.V12: v.V12_ABSENT}
+            for name, item in doc["files"].items():
+                self.assertEqual(item["sha256"], hashlib.sha256(name.encode("ascii")).hexdigest())
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT, v.V11: v.V11_ABSENT, v.V12: v.V12_ABSENT, v.V13: v.V13_ABSENT}
             self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):
