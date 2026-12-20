@@ -10,9 +10,11 @@ namespace Reimagined.Runs;
 public sealed record MsqBatchLanding(int Territory, int Pop, Vector3 Position, float Yaw);
 public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Scale, float Yaw,
     int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave);
+public sealed record MsqBatchPicker(int Item, int Scene, int From, string Counter);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
-    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0, int[]? TradeItems = null, int ConsumeItem = 0);
+    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null, int SnipeScene = 0, int[]? TradeItems = null, int ConsumeItem = 0,
+    MsqBatchPicker? Picker = null);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
@@ -43,7 +45,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "c1d43f45e5d01cbd3e5422099c73f898376f66b08ec8c7191e0b39e8e877c7d0";
+    public const string IndexHash = "df10984d45763d995af68e987fec42ef9f1a8c440401d63bfde20a4be546efa7";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -176,6 +178,19 @@ public sealed partial class MsqBatchCatalog
             Need(spent.Length==1 && spent[0].Sites.Count==1 &&
                 stages.All(s=>s.Op is "accept" or "talk" or "complete" && s.Counter==null &&
                     s.Departure==null && s.Sites.All(t=>t.EventItem==0)), "ambiguous consumable lifetime");
+        var selections = stages.Where(s=>s.Sites.Any(t=>t.Picker!=null)).ToArray();
+        if (selections.Length>0)
+        {
+            var use = selections[0];
+            var first = use.Sites[0].Picker;
+            Need(selections.Length==1 && first!=null && spent.Length==0 && use.Counter!=first.Counter &&
+                use.Sites.All(t=>t.Picker is {} p && p.Item==first.Item && p.Counter==first.Counter &&
+                    p.From==first.From && t.Flag!=first.Counter) &&
+                use.Sites.SelectMany(t=>t.Scenes).Distinct().Count()==use.Sites.Sum(t=>t.Scenes.Length) &&
+                stages.All(s=>s.Op is "accept" or "talk" or "interact" or "arrival" or "wait" or "complete" &&
+                    s.Departure==null && s.Sites.All(t=>t.EventItem==0) &&
+                    (s.Seq<first.From || s.Seq>=use.Seq || s.Counter==null)), "ambiguous selection inventory");
+        }
         if (receiver is { HeldFrom: > 0 })
             Need(stages.Any(s => s.Seq == receiver.HeldFrom) &&
                 stages.All(s => s.Op != "blocked" && (s.Seq < receiver.HeldFrom ||
@@ -191,6 +206,7 @@ public sealed partial class MsqBatchCatalog
         {
             IsTrial = true, BatchRoute = true, BatchItemFrom = receiver?.HeldFrom ?? 0,
             BatchCarryUntil = spent.Length == 1 ? spent[0].Seq : 0,
+            BatchPicker = selections.SingleOrDefault(),
             IssuerTerritory = issuer?.Territory ?? 0, ReceiverTerritory = receiver?.Territory ?? 0,
             Vars = targetRows.Length == 0 ? null : new QvQuest(id, false, false, targetRows),
             InstanceCfcIds = clears
@@ -248,7 +264,8 @@ public sealed partial class MsqBatchCatalog
                 Need(t.Kind=="eobj" && t.Territory==hunt.Sites[0].Territory && t.Scenes is [>0,_] &&
                     t.Scenes[1]==t.Scenes[0]+1 && t.Clips.Length==0 && !t.Fade && t.Move==null &&
                     hunt.Sites.All(s=>s.Instance!=t.Instance) && groups.Any(g=>g.Key==t.Instance &&
-                    g.All(s=>s.Enemy is { Wave:1, Radius:6, Counter:"UI8AL" or "UI8BH" or "UI8BL" } e &&
+                    g.All(s=>s.Enemy is { Wave:1, Radius:6, Counter:"UI8AL" or "UI8BH" or "UI8BL" or "" } e &&
+                        (e.Counter.Length>0 || objects.Length==1 && hunt.Sites.Count==2) &&
                         e.Center==t.Position && e.Scene==t.Scenes[^1])), "unbound encounter trigger");
             return hunt with {Triggers=Array.AsReadOnly(objects),HuntGroupCounter=meter};
         }
@@ -278,7 +295,7 @@ public sealed partial class MsqBatchCatalog
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
         if (counter == "" || all.Any(t => t.Flag != null))
-            Need(counted && op is "talk" or "wait" or "mixed" && all.All(t => t.Flag != null && t.Flag != counter) &&
+            Need(counted && (op is "talk" or "wait" or "mixed" || op=="interact" && all.All(t=>t.Picker!=null)) && all.All(t => t.Flag != null && t.Flag != counter) &&
                 all.Select(t => t.Flag).Distinct().Count() == all.Length, "invalid target flags");
         if (counted && op == "deliver")
             Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
@@ -372,7 +389,7 @@ public sealed partial class MsqBatchCatalog
         {
             keys = [..keys, "flag"];
             flag = marker.GetString();
-            Need(op is "talk" or "wait" && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
+            Need((op is "talk" or "wait" || op=="interact" && valueSite.TryGetProperty("selectItem",out _)) && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
                 "invalid target flag");
         }
         var kind = Text(valueSite, "kind");
@@ -401,6 +418,17 @@ public sealed partial class MsqBatchCatalog
             Need(!trade && prelude && !prompted && !passage && move==null && tradeItems.Length is 1 or 2 &&
                 tradeItems.All(t=>t is >=2_000_000 and <3_000_000),"invalid field trade");
         }
+        MsqBatchPicker? picker = null;
+        if (valueSite.TryGetProperty("selectItem",out _))
+        {
+            keys = [..keys,"selectItem","selectScene","selectFrom","selectCounter"];
+            picker = new(Number(valueSite,"selectItem"),Number(valueSite,"selectScene"),
+                Number(valueSite,"selectFrom"),Text(valueSite,"selectCounter"));
+            Need(op is "talk" or "interact" && !trade && !prompted && !prelude && !nativeAim &&
+                !passage && move==null && picker.Item is >=2_000_000 and <3_000_000 &&
+                picker.From>=1 && picker.From<=seq && picker.Counter is "UI8BH" or "UI8CH",
+                "invalid selection");
+        }
         Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : op == "deliver" ? [..keys, "eventItem"] : keys);
         var eventItem = op == "deliver" || trade ? Number(valueSite, "eventItem") : tradeItems?[0] ?? 0;
         var heldFrom = trade ? Number(valueSite, "heldFrom") : 0;
@@ -423,10 +451,13 @@ public sealed partial class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
-            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed);
+            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
         bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
+        if (picker!=null)
+            Need(clips.Length==0 && (site.Fade ? three : pair) && scenes[0]==picker.Scene,
+                "selection scene mismatch");
         bool reportReturn = passage && op == "complete" && prelude && three && site.Fade && !prompted &&
             !trade && move != null && clips.Length == 1 && clips[0] == scenes[0];
         bool reportTravel = prelude && three && site.Fade && move != null && prompted &&

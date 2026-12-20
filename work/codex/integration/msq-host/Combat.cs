@@ -31,7 +31,8 @@ internal static partial class Probe
             if(triggers.SelectMany(t=>t.Scenes).Distinct().Count()!=triggers.Length*2 ||
                 !triggers.Select(t=>t.Instance).ToHashSet().SetEquals(sites.Select(s=>s.Enemy?.Range??0)) ||
                 sites.Select(s=>s.Enemy?.Counter).Distinct().Count()!=triggers.Length ||
-                sites.Any(s=>s.Enemy is not {Wave:1,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH"} e ||
+                sites.Any(s=>s.Enemy is not {Wave:1,Radius:6,Center.Length:3,Counter:"UI8AL" or "UI8BL" or "UI8BH" or ""} e ||
+                    e.Counter=="" && (triggers.Length!=1 || sites.Length!=2) ||
                     !triggers.Any(t=>t.Instance==e.Range && t.Scenes[^1]==e.Scene && t.Point==e.Origin))) return false;
         }
         return sites.Select(s=>s.Instance).Distinct().Count()==sites.Length &&
@@ -448,9 +449,9 @@ internal static partial class Probe
             string? Rejoin(Site trigger,Site[] wave,int issueCount)
             {
                 var survivors=wave.Where(s=>!credited.Contains(s.Instance)).ToArray();
-                Require(survivors.Length>0 && survivors.Length<wave.Length &&
+                Require(survivors.Length>0 && (survivors.Length<wave.Length || wave.Length==1 && opened.Contains(trigger.Instance)) &&
                     alive.Values.Select(m=>m.Site.Instance).Order().SequenceEqual(survivors.Select(s=>s.Instance).Order()),
-                    "no partial group to restore");
+                    "no active group to restore");
                 var old=alive.Keys.ToHashSet();
                 FieldParty(false);
                 var before=Ledger(Read());
@@ -490,6 +491,9 @@ internal static partial class Probe
                     {
                         var wave=group.ToArray();
                         if(LoadWave(wave,issueCount) is {} missing) return missing;
+                        // A single enemy cannot survive a partial clear. Verify the trigger before attacking it.
+                        if(trigger!=null && !resumed && wave.Length==1 &&
+                            Rejoin(trigger,wave,issueCount) is {} singleError) return singleError;
                         while(alive.Count>0)
                         {
                             var target=alive.Keys.First();

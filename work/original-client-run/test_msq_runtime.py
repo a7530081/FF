@@ -33,6 +33,9 @@ def stage_entry(plans, q, seq):
     if stage.get('batchItem') or any('eventItem' in v for v in stage['sites']):
         held = len(stage['sites']) if stage['op'] == 'deliver' else 1
         entry.update(counters={'UI8BH': held}, vars=[0, held << 4, 0, 0, 0, 0])
+    if 'batchSelection' in stage:
+        var, count = stage['batchSelection']
+        entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
     return entry
 
 
@@ -88,6 +91,9 @@ def answered(flow, req):
                     counts[stage['counter']] = len(seen)
                 if stage['op'] == 'deliver':
                     counts['UI8BH'] = len(stage['sites']) - len(seen)
+                if 'batchSelection' in stage:
+                    var, count = stage['batchSelection']
+                    counts[var] = count - len(seen)
                 result['entry'].update(seq=req['seq'], vars=list(ev.quest_vars(counts)), batchSeen=seen,
                                        counters=counts)
         return result
@@ -148,7 +154,9 @@ class MsqBatchTests(unittest.TestCase):
         for i, scene in enumerate(site['scenes']):
             args = answers[i] if answers else reply_args(op, i)
             if not answers:
-                if i == 0 and ('eventItem' in site or 'tradeItems' in site or site.get('prompt') == 'flag' or op == 'depart'):
+                if scene == site.get('selectScene'):
+                    args = [site['selectItem'], 0, 0]
+                elif i == 0 and ('eventItem' in site or 'tradeItems' in site or site.get('prompt') == 'flag' or op == 'depart'):
                     args = [1, 0, 0]
                 elif 'rewardScene' in site and scene != site['rewardScene']:
                     args = [0, 0]
@@ -204,7 +212,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1074, interact=64, complete=617, wait=45, arrival=24, deliver=13))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1076, interact=68, complete=617, wait=47, arrival=25, deliver=13))
 
     def test_rescue_purchase_and_event_object_reports(self):
         ids = {65965, 67204, 68074, 68821, 68828, 68851, 69143, 69156, 69600, 70446}
@@ -547,7 +555,7 @@ class MsqBatchTests(unittest.TestCase):
         enemies = stage['sites']
         if all(s['instance'] in seen for s in enemies):
             return stage_entry(self.plans, q, self.plans.next_seq(q, seq))
-        counts = Counter(s['enemy']['counter'] for s in enemies if s['instance'] in seen)
+        counts = Counter(s['enemy']['counter'] for s in enemies if s['instance'] in seen and s['enemy']['counter'])
         if 'huntGroupCounter' in stage:
             groups = {s['enemy']['range'] for s in enemies}
             pending = {s['enemy']['range'] for s in enemies if s['instance'] not in seen}
@@ -604,9 +612,45 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertEqual(result['eventAction'],53)
 
     def test_triggered_hunts(self):
-        for q, seq, zone, size, meters in ((67195, 2, 399, 3, {'UI8AL'}),
-                                            (67771, 1, 397, 5, {'UI8AL', 'UI8BH'}),
-                                            (67120, 2, 397, 7, {'UI8AL', 'UI8BH', 'UI8BL'})):
+        self._check_triggers(((67195, 2, 399, 3, {'UI8AL'}),
+                              (67771, 1, 397, 5, {'UI8AL', 'UI8BH'}),
+                              (67120, 2, 397, 7, {'UI8AL', 'UI8BH', 'UI8BL'})))
+
+    def test_picked_items_and_successive_hunts(self):
+        ids = {68843, 68874, 69171, 69211, 70439}
+        self.assertEqual(self._replay(only=ids), Counter(accept=5, talk=13, interact=4, wait=2, arrival=1, complete=5))
+        self._check_triggers(((69171, 2, 814, 1, {'UI8AL'}), (69171, 3, 814, 2, {''})))
+
+    def test_picker_receipts(self):
+        for q, seq in ((68843,1), (68874,2), (69211,4), (70439,5)):
+            stage = self.batch.stages[q, seq]
+            site = stage['sites'][0]
+            f = stage_flow(self.plans, placement(site['territory']), q, seq)
+            for values in ([], [1], [site['selectItem']+1], [site['selectItem'],1]):
+                click(f, q, site)
+                reply = f.on_scene_return(q, site['selectScene'], 0, [*values,0,0])
+                self.assertFalse(reply.rules)
+                self.assertEqual(reply.finished, [q])
+                self.assertEqual(rt._progress(stage, f.mirror.active[q]), ())
+            click(f, q, site)
+            self.assertEqual(f.on_scene_return(q, site['selectScene'], 0x32, [0,0]).finished, [q])
+            req = self.play(f, q, site, stage['op'])
+            self.assertEqual(req['selectedItem'], site['selectItem'])
+            self.assertNotIn('tradeResult', req)
+            msg = answered(f, req)
+            if len(stage['sites']) > 1:
+                original = msg['entry']
+                fake = {**original['counters'], site['selectCounter']:3}
+                stale = dict(original, counters=fake, vars=list(ev.quest_vars(fake)))
+                self.assertTrue(f.on_rules(dict(msg, entry=stale)).ignored_reply)
+            self.assertFalse(f.on_rules(msg).ignored_reply)
+            self.assertTrue(f.on_rules(msg).ignored_reply)
+            sync = ev.QuestMirror()
+            sync.apply_entry(msg['entry'])
+            self.assertEqual(f.mirror.active[q], sync.active[q])
+
+    def _check_triggers(self, cases):
+        for q, seq, zone, size, meters in cases:
             with self.subTest(q=q):
                 stage = self.batch.stages[q, seq]
                 triggers, enemies = stage['triggers'], stage['sites']
@@ -958,6 +1002,8 @@ class MsqBatchTests(unittest.TestCase):
             expected['cutsceneDone'] = site['clips']
         if 'snipeScene' in site:
             expected['snipeDone'] = site['snipeScene']
+        if 'selectItem' in site:
+            expected['selectedItem'] = site['selectItem']
         self.assertEqual(request, expected)
         answer = flow.on_rules(answered(flow, request))
         self.assertEqual(answer.finished, [q], answer.notes)

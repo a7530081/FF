@@ -87,6 +87,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     internal bool BatchRoute { get; init; }
     internal int BatchItemFrom { get; init; }
     internal int BatchCarryUntil { get; init; }
+    internal MsqBatchStage? BatchPicker { get; init; }
     internal bool HwJobRoute { get; init; }
     // The legacy replay is separate from the opt-in field route and its duty registration.
     internal bool OfflineLeviathan { get; init; }

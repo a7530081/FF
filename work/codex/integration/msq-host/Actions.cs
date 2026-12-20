@@ -42,6 +42,7 @@ internal static partial class Probe
                 m["tradeResult"]=1;
             }
             if(site.SnipeScene>0) m["snipeDone"]=site.SnipeScene;
+            if(site.SelectItem>0) m["selectedItem"]=site.SelectItem;
             if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
             if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
             return m;
@@ -284,6 +285,9 @@ internal static partial class Probe
                 "missing-wait" or "spent-wait" or "replaced-wait" or "switched-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
                 "missing-aim" or "wrong-aim" => "batch-snipe-unconfirmed",
+                "missing-selection" or "wrong-selection" => "batch-wrong-selection",
+                "forged-quantity" => "batch-invalid-frame",
+                "incomplete-picker" => "batch-scene-incomplete",
                 "missing-clip" or "short-handover" or "short-prompt" or "wrong-contact-scene" => "batch-scene-incomplete",
                 "wrong-contact-op" or "talk-wait-begin" => "batch-wrong-target",
                 "wrong-recipient" => "batch-wrong-target",
@@ -505,6 +509,8 @@ internal static partial class Probe
             // Held items appear only in the projected entry, never in the stored counters.
             if(row.Steps[index+1] is {Op:"deliver"} next)
                 Expect("UI8BH",row.Steps.Skip(index+1).Count(s=>s.Seq==next.Seq));
+            if(partial && step.Sites[0].SelectCounter is {} held)
+                Expect(held,row.Steps.Skip(index+1).Count(s=>s.Seq==step.Seq));
             Require(sync.Seq==progress.Seq && sync.Counters.SequenceEqual(counts) &&
                 entry["counters"] is JsonObject counters && counters.Count==counts.Count &&
                 counts.All(kv=>(int?)counters[kv.Key]==kv.Value) &&
@@ -637,6 +643,7 @@ internal static partial class Probe
                 ev.Registered=true;
                 var heldFrom=CheckRoute(q);
                 var spending=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.ConsumeItem>0));
+            var selection=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.SelectItem>0));
                 q=Visits(q);
                 ev.OfferMapServed=q.Steps[0].Sites.SingleOrDefault() is {} offer && world.Map(offer.Territory)!=null;
 
@@ -706,6 +713,13 @@ internal static partial class Probe
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     if(site.Flag!=null) Deny(q,s,ev,"forged-flag",m=>m["flag"]=site.Flag);
+                    if(site.SelectItem>0)
+                    {
+                        Deny(q,s,ev,"missing-selection",m=>m.Remove("selectedItem"));
+                        Deny(q,s,ev,"wrong-selection",m=>m["selectedItem"]=site.SelectItem+1);
+                        Deny(q,s,ev,"forged-quantity",m=>m["selectCounter"]=site.SelectCounter);
+                        Deny(q,s,ev,"incomplete-picker",m=>m["scenes"]=new JsonArray(site.SelectScene));
+                    }
                     if(site.SnipeScene!=0)
                     {
                         Deny(q,s,ev,"missing-aim",m=>m.Remove("snipeDone"));
@@ -799,6 +813,18 @@ internal static partial class Probe
                         VerifyHandover(q.Id,result,old,fresh,q.Steps.Skip(i+1).Count(t=>t.Op=="deliver"));
                     if(spending!=null && next is int activeSeq)
                         VerifyHandover(q.Id,result,old,fresh,activeSeq<=spending.Seq ? 1 : 0);
+                    if(selection!=null && next is int activePick)
+                    {
+                        var pick=selection.Sites[0];
+                        var left=activePick>=pick.SelectFrom && activePick<=selection.Seq ?
+                            q.Steps.Skip(i+1).Count(v=>v.Seq==selection.Seq) : 0;
+                        var log=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id);
+                        Require(log.Counters.GetValueOrDefault(pick.SelectCounter!)==left &&
+                            ((int?)result["entry"]?["counters"]?[pick.SelectCounter!]??0)==left &&
+                            (log.Vars[pick.SelectCounter=="UI8CH"?2:1]>>4)==left &&
+                            JsonSerializer.Serialize(old.ClientInventory)==JsonSerializer.Serialize(fresh.ClientInventory),
+                            "wrong selection balance or physical inventory change");
+                    }
                     if(q.Id==65965 && next==255)
                         Require(fresh.ClientQuests!.Active[q.Id].OathWitnessed,"missing event-object receipt");
                     if(heldFrom>0)

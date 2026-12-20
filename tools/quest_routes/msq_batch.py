@@ -269,7 +269,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     and not any(s.get("clips") or s.get("fade") for s in sites), "invalid multiple delivery")
         flags = [site["flag"] for site in sites if "flag" in site]
         if flags or not stage["counter"]:
-            require(stage["op"] in ("talk", "wait", "mixed") and len(flags) == len(set(flags)) == len(sites) and
+            require((stage["op"] in ("talk", "wait", "mixed") or stage["op"] == "interact" and
+                 verified_contact == stage and all("selectItem" in t for t in sites)) and len(flags) == len(set(flags)) == len(sites) and
                     stage["counter"] not in flags and set(flags) <= {"UI8AL","UI8AH","UI8BL","UI8BH","UI8CL","UI8CH"},
                     "invalid per-target counter")
         shared = {k: stage[k] for k in fields}
@@ -441,6 +442,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 and len(trades[0].get("tradeItems", ())) == 1
                 and trades[0]["tradeItems"][0].get("eventItemId") == site["eventItem"],
                 f"unverified delivery: {seq}")
+    if "selectItem" in site:
+        fields.update(("selectItem", "selectScene", "selectFrom", "selectCounter"))
+        first = site["selectScene"]
+        require(verified_contact == stage and op in ("talk", "interact") and
+                integer(site["selectItem"], 2_000_000, 2_999_999) and integer(first, 1, 65533) and
+                integer(site["selectFrom"], 1, seq) and site["selectCounter"] in ("UI8BH", "UI8CH") and
+                not site["clips"] and not {"move", "prompt", "snipeScene"}.intersection(site) and
+                site["scenes"] == list(range(first, first + (3 if site["fade"] else 2))),
+                "invalid native item selection")
     if "snipeScene" in site:
         fields.add("snipeScene")
         n = site["snipeScene"]
@@ -547,7 +557,8 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_followup_objects.bind(ctx, candidate) or candidate
         candidate = middle.msq_rescue_wait.bind(ctx, candidate) or candidate
         candidate = middle.msq_sight.resolve(ctx, candidate) or candidate
-        reviewed = middle.msq_scene_routes.bind(ctx, candidate)
+        reviewed = (middle.msq_item_select.bind(ctx, stages) or middle.msq_hunt_sequence.bind(ctx, stages)
+                    or middle.msq_scene_routes.bind(ctx, candidate))
         if reviewed is not None:
             candidate = reviewed
         # Keep the hunt, its optional opening and its inventory-aware
@@ -617,7 +628,7 @@ def compile_row(ctx, adapters):
                 require(stage == timed, f"timed interaction not verified: {q}/{stage['seq']}")
         verified = None
         if "triggers" in stage:
-            require(middle.msq_object_hunt.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
+            require(middle.msq_object_hunt.matches(ctx,stage) or middle.msq_hunt_sequence.matches(ctx,stage), f"unconfirmed trigger group: {q}/{stage['seq']}")
             verified = stage
         verified_search = None
         if original["type"] == "enter-area" and stage["op"] == "talk":

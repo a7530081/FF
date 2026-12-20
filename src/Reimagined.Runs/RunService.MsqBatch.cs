@@ -91,10 +91,21 @@ public sealed partial class RunService
     private QuestEntry JournalView(int id, QuestProgress p, QuestEntry? prepared = null)
     {
         var entry = prepared ?? QuestRules.View(id,p);
-        if (p.BatchVersion == 1 && MsqBatchCatalog.Enabled &&
-            questRules?.Catalog.Find(id) is { BatchRoute:true } def &&
-            (def.Step(p.Seq)?.Type == "deliver" || def.BatchItemFrom > 0 && p.Seq >= def.BatchItemFrom ||
-                def.BatchCarryUntil > 0 && p.Seq > 0 && p.Seq <= def.BatchCarryUntil))
+        if (p.BatchVersion!=1 || !MsqBatchCatalog.Enabled ||
+            questRules?.Catalog.Find(id) is not { BatchRoute:true } def) return entry;
+        if (def.BatchPicker is {} use && use.Sites[0].Picker is {} picker &&
+            p.Seq>=picker.From && p.Seq<=use.Seq)
+        {
+            var remaining = use.Sites.Count - (p.Seq==use.Seq ? p.Credited?.Count ?? 0 : 0);
+            if (remaining>0 && remaining<=use.Sites.Count)
+            {
+                int index=picker.Counter=="UI8CH" ? 2 : 1;
+                entry.Counters[picker.Counter]=remaining;
+                entry.Vars[index]=(entry.Vars[index]&15) | (remaining<<4);
+            }
+        }
+        else if (def.Step(p.Seq)?.Type=="deliver" || def.BatchItemFrom>0 && p.Seq>=def.BatchItemFrom ||
+                 def.BatchCarryUntil>0 && p.Seq>0 && p.Seq<=def.BatchCarryUntil)
         {
             int held = def.Step(p.Seq) is { Type:"deliver", Qty:>1 } stage
                 ? Math.Clamp(stage.Qty - (p.Credited?.Count ?? 0), 0, stage.Qty) : 1;

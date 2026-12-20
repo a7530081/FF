@@ -30,7 +30,19 @@ internal static partial class Probe
                     branches.Select(r=>r.Order).SequenceEqual(Enumerable.Range(first.Order+1,branches.Length)) &&
                     rows.Count(r=>r.Order==first.Order+branches.Length+1 && r.Previous.Order().SequenceEqual(ids))==1;
             }
-            Require((first.Order+1==next.Order || sibling || parallel) && next.Previous.Contains(first.Id)
+            // Validate the other direction of a fork. All sibling branches must
+            // share one parent and fill the exact contiguous range before the join.
+            bool join=false;
+            if (next.Previous.Length>1 && first.Previous.Length==1 && next.Previous.Contains(first.Id))
+            {
+                var siblings=rows.Where(r=>next.Previous.Contains(r.Id)).OrderBy(r=>r.Order).ToArray();
+                int start=next.Order-next.Previous.Length;
+                join=siblings.Length==next.Previous.Length &&
+                    siblings.Select(r=>r.Order).SequenceEqual(Enumerable.Range(start,next.Previous.Length)) &&
+                    siblings.All(r=>r.Previous.SequenceEqual(first.Previous)) &&
+                    rows.Count(r=>r.Id==first.Previous[0] && r.Order==start-1)==1;
+            }
+            Require((first.Order+1==next.Order || sibling || parallel || join) && next.Previous.Contains(first.Id)
                 && first.Steps.All(s=>s.Op!="blocked") && first.Steps[^1].Op=="complete" &&
                 next.Steps[0].Op=="accept","not a verified direct handoff");
             var a=new Evidence(first);

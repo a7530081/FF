@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'c1d43f45e5d01cbd3e5422099c73f898376f66b08ec8c7191e0b39e8e877c7d0'
+INDEX_SHA256 = 'df10984d45763d995af68e987fec42ef9f1a8c440401d63bfde20a4be546efa7'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -71,7 +71,7 @@ def _validate_hunt(sites, triggered=False):
                  and all(_ident(e[k]) for k in ('nameId', 'model', 'range', 'scene', 'wave'))
                  and e['scene'] <= 65535 and e['wave'] <= 8 and _point(e['center'])
                  and isinstance(e['name'], str) and e['name'].strip() and len(e['name']) <= 128
-                 and e['counter'] in (('UI8AL', 'UI8BH', 'UI8BL') if triggered else ('', 'UI8AL', 'UI8BH'))
+                 and e['counter'] in (('', 'UI8AL', 'UI8BH', 'UI8BL') if triggered else ('', 'UI8AL', 'UI8BH'))
                  and all(abs(v) < 100000 for v in (*e['center'], *s['position']))
                  and all(type(e[k]) in (int, float) for k in ('scale', 'yaw', 'radius'))
                  and abs(e['yaw']) <= math.tau and 0 < e['radius'] <= 100 and 0 < e['scale'] <= 10,
@@ -95,6 +95,7 @@ def _validate_triggers(qid, stage, groups):
         scenes = trigger['scenes']
         group = groups.get(trigger['instance'])
         _require(group and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
+                 and (group[0]['counter'] or len(objects) == 1 and len(sites) == 2)
                  and scenes == [scenes[0], scenes[0]+1] and not trigger['clips'] and not trigger['fade']
                  and all(e['wave'] == 1 and e['radius'] == 6 and e['center'] == trigger['position']
                          and e['scene'] == scenes[-1] for e in group), 'unbound MSQ hunt trigger')
@@ -210,7 +211,8 @@ def _validate_stage(qid, stage):
         _require(_ids([n for site in sites for n in site['scenes']]), 'overlapping mixed MSQ scenes')
     flags = [s['flag'] for s in sites if 'flag' in s]
     if flags or stage.get('counter') == '' or op == 'mixed':
-        _require(multi and op in ('talk', 'wait', 'mixed') and len(flags) == len(set(flags)) == len(sites)
+        _require(multi and (op in ('talk', 'wait', 'mixed') or op == 'interact' and all(
+                     'selectItem' in s for s in sites)) and len(flags) == len(set(flags)) == len(sites)
                  and stage['counter'] not in flags, 'invalid MSQ target flags')
     if passage:
         departure, arrival = stage['departure'], sites[0]
@@ -265,6 +267,12 @@ def _validate_site(qid, op, site, departure=None):
                  and site.get('fade') is True and isinstance(site.get('scenes'), list) and len(site['scenes']) == 3
                  and site.get('clips') == site['scenes'][:1])
     keys = 'kind actor instance territory position scenes clips fade'
+    if isinstance(site, dict) and 'selectItem' in site:
+        keys += ' selectItem selectScene selectFrom selectCounter'
+        _require(op in ('talk', 'interact') and _ident(site['selectItem'])
+                 and 2_000_000 <= site['selectItem'] < 3_000_000 and _ident(site.get('selectScene'))
+                 and _ident(site.get('selectFrom')) and site.get('selectCounter') in ('UI8BH', 'UI8CH')
+                 and not {'move', 'snipeScene', 'prompt'}.intersection(site), 'invalid MSQ selection')
     if isinstance(site, dict) and 'snipeScene' in site:
         keys += ' snipeScene'
         if 'consumeItem' in site:
@@ -272,7 +280,7 @@ def _validate_site(qid, op, site, departure=None):
                      and 2_000_000 <= site['consumeItem'] < 3_000_000, 'invalid MSQ consumable')
             keys += ' consumeItem'
     if isinstance(site, dict) and 'flag' in site:
-        _require(op in ('talk', 'wait') and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
+        _require((op in ('talk', 'wait') or op == 'interact' and 'selectItem' in site) and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
         keys += ' flag'
     if isinstance(site, dict) and 'prompt' in site:
         _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'))
@@ -337,6 +345,10 @@ def _validate_site(qid, op, site, departure=None):
         _require(clips == scenes[-1:] or op == 'accept' and scenes == [0, 1] and not clips
                  and site['fade'] and site['move']['territory'] != site['territory'],
                  'invalid MSQ offer or delivery movement')
+    if 'selectItem' in site:
+        first = site['selectScene']
+        _require(not clips and scenes == list(range(first, first + (3 if site['fade'] else 2))),
+                 'invalid picker continuation')
     if 'snipeScene' in site:
         aim = site['snipeScene']
         _require((op == 'interact' or op == 'talk' and 'consumeItem' in site and not clips)
@@ -410,6 +422,19 @@ def _validate_row(row):
                  'unpaired field turn-in')
     items = [site for st in steps for site in st['sites'] if 'eventItem' in site]
     consumes = [st for st in steps if any('consumeItem' in s for s in st['sites'])]
+    selections = [st for st in steps if any('selectItem' in s for s in st['sites'])]
+    if selections:
+        selected = selections[0]
+        use = selected['sites'][0]
+        _require(len(selections) == 1 and not consumes and not items and not wild and 'selectItem' in use
+                 and use['selectFrom'] in seqs and use['selectFrom'] <= selected['seq']
+                 and use['selectCounter'] != selected.get('counter')
+                 and all(s.get('flag') != use['selectCounter'] and all(s.get(k) == use[k] for k in
+                         ('selectItem', 'selectCounter', 'selectFrom')) for s in selected['sites'])
+                 and _ids([v for s in selected['sites'] for v in s['scenes']])
+                 and all('departure' not in st and st['op'] in ('accept','talk','interact','arrival','wait','complete')
+                         and (not use['selectFrom'] <= st['seq'] < selected['seq'] or 'counter' not in st)
+                         for st in steps), 'ambiguous selected item')
     if consumes:
         _require(len(consumes) == 1 and not items and not wild and len(consumes[0]['sites']) == 1
                  and all(s['op'] in ('accept', 'talk', 'complete') and 'counter' not in s
@@ -625,6 +650,8 @@ def _interaction(stage, site=None):
         trade = ('eventItem' in site or 'tradeItems' in site) and i == 0
         explicit = 'eventItem' in site or 'tradeItems' in site or site.get('prompt') == 'flag'
         when = dict(returnIndex=0, op='==', value=1) if explicit and i == 1 else None
+        if 'selectItem' in site and i == 1:
+            when = dict(returnIndex=0, op='==', value=site['selectItem'])
         plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=when))
         scenes.append(dict(scene=n, role='item-hand-over' if trade else role, isCutscene=n in clips,
                            cutscenes=[], handsOverItems=trade,
@@ -666,7 +693,8 @@ def _trigger_progress(stage, seen, values, held, counters):
         dead = sum(s['instance'] in seen for s in group)
         if dead and key not in seen:
             return None
-        expected[group[0]['enemy']['counter']] = dead
+        if group[0]['enemy']['counter']:
+            expected[group[0]['enemy']['counter']] = dead
         cleared += dead == len(group)
     if 'huntGroupCounter' in stage:
         expected[stage['huntGroupCounter']] = cleared
@@ -730,11 +758,14 @@ def _progress(stage, entry, *, reply=False):
         if (not stage or 'counter' not in stage or not _ids(seen) or not 0 < len(seen) < len(stage['sites'])
                 or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
             return None
-    if stage and 'counter' in stage and 'flag' in stage['sites'][0]:
+    if stage and ('batchSelection' in stage or 'counter' in stage and 'flag' in stage['sites'][0]):
         # Some dialogues pack independent flags into the same six bytes used by
         # delivery quantities. The journal and its credited instances must agree.
-        expected = {s['flag']: int(s['instance'] in seen) for s in stage['sites']}
-        if stage['counter']:
+        expected = {s['flag']: int(s['instance'] in seen) for s in stage['sites'] if 'flag' in s}
+        if 'batchSelection' in stage:
+            var, count = stage['batchSelection']
+            expected[var] = count - len(seen)
+        if stage.get('counter'):
             expected[stage['counter']] = len(seen)
         if (type(held) is not int or held != expected.get('UI8BH', 0)
                 or reply and (any(type(v) is not int or expected.get(k) != v for k, v in counters.items())
@@ -779,6 +810,11 @@ class MsqRuntime:
             if row['steps'][-2]['op'] == 'wild':
                 self.stages[q, 255] = dict(row['steps'][-1], objectives=row['steps'][-2]['objectives'])
             for stage in row['steps']:
+                if stage['sites'] and 'selectItem' in stage['sites'][0]:
+                    item = stage['sites'][0]
+                    for st in row['steps']:
+                        if item['selectFrom'] <= st['seq'] <= stage['seq']:
+                            self.stages[q, st['seq']] = dict(st, batchSelection=(item['selectCounter'], len(stage['sites'])))
                 for site in stage['sites']:
                     if 'consumeItem' in site:
                         for st in row['steps']:
@@ -1063,7 +1099,11 @@ class MsqRuntime:
         args, op = list(params[:-2]), _action(stage, site)
         if 'prompt' in site and i and s.ctx.get('msq_prompt') != order[0]:
             return stop('unconfirmed prompt')
-        if 'prompt' in site and i == 0:
+        if scene == site.get('selectScene'):
+            if args != [site['selectItem']]:
+                return stop('wrong quest item')
+            s.ctx['msq_selected'] = args[0]
+        elif 'prompt' in site and i == 0:
             # Only the first scene answers the question. Later scenes can include a reward choice.
             if args != ([1] if site['prompt'] == 'flag' else []):
                 return stop('invalid prompt response')
@@ -1121,6 +1161,10 @@ class MsqRuntime:
         request = dict(type='quest-op', op=op, questId=q, seq=stage['seq'], npc=0,
                        instance=site['instance'], scene=scene, scenes=list(seen), result=1)
         request[site['kind']] = site['actor']
+        if 'selectItem' in site:
+            if s.ctx.get('msq_selected') != site['selectItem']:
+                return stop('unconfirmed quest item')
+            request['selectedItem'] = site['selectItem']
         if 'snipeScene' in site:
             if s.ctx.get('msq_aim') != site['snipeScene']:
                 return stop('unconfirmed aim')

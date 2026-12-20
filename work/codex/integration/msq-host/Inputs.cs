@@ -80,6 +80,14 @@ internal static partial class Probe
         int SnipeScene=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int ConsumeItem=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SelectItem=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SelectScene=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SelectFrom=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? SelectCounter=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         int[]? TradeItems=null)
     {
@@ -180,6 +188,12 @@ internal static partial class Probe
     static bool ContactStage(Stage step)
     {
         var sites=step.Sites;
+        if(sites.Any(t=>t.SelectItem!=0) && (step.Op is not ("talk" or "interact") ||
+            sites.Any(t=>t.SelectFrom<1 || t.SelectFrom>step.Seq || t.SelectItem is <2_000_000 or >=3_000_000 ||
+                t.SelectCounter is not ("UI8BH" or "UI8CH") || t.SelectCounter==t.Flag || t.SelectCounter==step.Counter ||
+                t.Scenes.Length!=(t.Fade?3:2) || !t.Scenes.SequenceEqual(Enumerable.Range(t.SelectScene,t.Scenes.Length)) ||
+                t.SelectItem!=sites[0].SelectItem || t.SelectCounter!=sites[0].SelectCounter)))
+            return false;
         if(step.Op=="wait" && sites.Any(s=>s.Kind=="npc"))
         {
             if(step.Departure!=null || sites.Any(site=>site is not {Kind:"npc",Actor:>0,Instance:>0,
@@ -205,8 +219,8 @@ internal static partial class Probe
             sites.Select(s=>s.Actor).Distinct().Count()!=sites.Length ||
             sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
         if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
-        return step.Op is "talk" or "wait" or "mixed" &&
-            sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op=="wait" ? "eobj" : "npc")) &&
+        return (step.Op is "talk" or "wait" or "mixed" || step.Op=="interact" && sites.All(v=>v.SelectItem>0)) &&
+            sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op is "wait" or "interact" ? "eobj" : "npc")) &&
             s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&
             sites.Select(s=>s.Flag).Distinct().Count()==sites.Length;
     }

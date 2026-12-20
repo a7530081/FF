@@ -44,6 +44,8 @@ import msq_wild
 import msq_rescue_wait
 import msq_sight
 import msq_scene_routes
+import msq_item_select
+import msq_hunt_sequence
 
 
 def recover_single(ctx, stages):
