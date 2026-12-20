@@ -377,6 +377,8 @@ class Link:
         self._travel_lock = threading.RLock()
         self._travel_ticket = None
         self._travel_serial = 0
+        self._content_serial = 0
+        self._content_ticket = None
         self.store = None; self.store_ev = threading.Event()         # store lane: the last `store-state` message (login unlock lists)
 
     def _cancel_travel(self):
@@ -416,6 +418,69 @@ class Link:
                 ticket.result = m
             ticket.done.set()
             return True
+
+    # Use the existing duty-op list response. Its ctx is echoed even on refusal,
+    # unlike duty-sync. Never block the reader for a mid-session refresh.
+    def _cancel_content(self):
+        old, self._content_ticket = self._content_ticket, None
+        if old is not None:
+            old.done.set()
+
+    def request_content(self, receiver, timeout=None):
+        if dwr is None or not dwr.on('finder'):
+            return None
+        with self._travel_lock:
+            if self.entered is None or self.closed:
+                return None
+            if timeout is None and (self.conn is not receiver or
+                                    getattr(receiver, '_content_owner', None) is not self.entered):
+                return None
+            self._cancel_content()
+            self._content_serial += 1
+            ticket = SimpleNamespace(ctx=0x434600000000 + self._content_serial, owner=self.entered,
+                                     done=threading.Event(), message=None, live=timeout is None, receiver=receiver)
+            self._content_ticket = ticket
+            if not ticket.live:
+                receiver._content_owner = self.entered
+                receiver._content_rows = frozenset()
+            self.send(type='duty-op', op='list', ctx=ticket.ctx)
+        if ticket.live:
+            return None
+        ok = ticket.done.wait(timeout)
+        with self._travel_lock:
+            if self._content_ticket is not ticket or ticket.owner is not self.entered:
+                return None
+            self._content_ticket = None
+            if not ok or ticket.message is None:
+                self.log('DUTY login list unavailable; retry after zoning')
+                return None
+            rows = dwr.content_rows(ticket.message)
+            if rows is not None:
+                receiver._content_rows = rows
+            return rows
+
+    def _route_content(self, m):
+        ctx = m.get('ctx')
+        if type(ctx) is not int or not 0x434600000000 < ctx < 0x434700000000:
+            return False
+        with self._travel_lock:
+            t = self._content_ticket
+            if not t or t.ctx != ctx or t.owner is not self.entered or t.done.is_set():
+                return True
+            t.message = m
+            t.done.set()
+            if not t.live:
+                return True
+            self._content_ticket = None
+        # No link lock while taking the zone lock. Late results cannot cross
+        # character selection, a zone transition or a replaced connection.
+        b = t.receiver
+        with b.lock:
+            if (self.conn is b and self.entered is t.owner and not self.closed
+                    and getattr(b, '_content_owner', None) is t.owner and b.in_world and not b.zoning
+                    and dwr is not None and dwr.on('finder')):
+                b._apply_content_list(m)
+        return True
 
     def request_store(self, timeout=10):
         """store lane (OF_STORE=1, called by zone_c.burst_a before PlayerSetup): StoreHost.Sync (minions, orchestrion, glassesStyles,
@@ -473,6 +538,7 @@ class Link:
         """Charamake: ask the rules host to attach (or create) the selected character and wait for its new "entered"."""
         with self._travel_lock:
             self._cancel_travel()
+            self._cancel_content()
             prev = self.entered; self.entered = None; self.select_error = None; self.ev.clear()
         self.send(type='select', **m)
         if not self.ev.wait(timeout):
@@ -511,6 +577,8 @@ class Link:
                     self.log('RULES bad line %r' % line[:200]); continue
                 if m.get('type') == 'entered' and self.entered is None:
                     self.entered = m; self.ev.set()
+                elif m.get('type') == 'duty-result' and self._route_content(m):
+                    continue
                 elif m.get('type') == 'inv':                 # items lane: answers request_inventory, never goes to a zone connection
                     self.inventory = m; self.inv_ev.set()
                     continue
@@ -542,6 +610,7 @@ class Link:
                     self.log('RULES log %s' % m.get('text'))
         with self._travel_lock:
             self._cancel_travel()
+            self._cancel_content()
         self.log('RULES link closed')
 
     def close(self):
@@ -550,6 +619,7 @@ class Link:
             self.closed = True
             with self._travel_lock:
                 self._cancel_travel()
+                self._cancel_content()
             try:
                 self.s.close()
             except OSError:
@@ -822,6 +892,7 @@ class BridgeConn(e3.E3):
         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
             self.zone_finished = True
             self._finish_party_return()
+            self._refresh_content()
             self._send_ready('client FinishZoning')
             if eab is not None: eab.after_finish_zoning(self)   # E28 event-abort-cleanup (OF_EVENT_ABORT only): deferred 792, reopen recovery
             self._travel_arrived()
@@ -898,6 +969,9 @@ class BridgeConn(e3.E3):
                 # E24 TEST AID: 'blmstatus on|off' = element orbs as Status 173-178 (rules OF_BLM_ELEMENT_STATUS switch, owner check pending)
                 if text in ('recruit', 'disband', 'auto', 'auto on', 'auto off', 'manual', 'engage', 'blmstatus on', 'blmstatus off') or text.startswith('goto ') or text.startswith('recruit '):
                     self.link.send(type='command', name=text)
+                elif text == 'duty inspect' and self._duty_on():
+                    if not self._inspect_duty_target():
+                        self.L('DUTY TESTAID inspect refused: no nearby eligible selection or busy')
                 elif text.startswith('duty ') and os.environ.get('OF_DUTY') == '1':     # E16 TEST AID: duty list|start <cfc>|clear|coffer <n>|wipe|leave
                     self.link.send(type='command', name=text)
                 elif text.startswith('director ') and os.environ.get('OF_DUTY') == '1':     # E20 TEST AID: single director packets (front only)
@@ -1592,7 +1666,7 @@ class BridgeConn(e3.E3):
         if d is not None:
             self.L('DIVE pending %s dropped by the zone change' % d.get('kind'))
         self.in_duty_zone = bool(m.get('_initZone'))
-        if not ffl.on('OF_FLIGHT'):
+        if ffl is None or not ffl.on('OF_FLIGHT'):
             return iz
         now = ffl.flight_open(self.__dict__.get('flight_state'), int(m['territory']), duty=self.in_duty_zone)
         self.flight_open_now = now
@@ -1831,6 +1905,8 @@ class BridgeConn(e3.E3):
                 self.r_travel_state(ticket.result)
 
     def _reset_travel_sync(self):
+        self.__dict__.pop('_content_owner', None)
+        self.__dict__.pop('_content_rows', None)
         for key in ('_travel_login_ticket', '_held_travel', 'travel_state', 'home_sent', '_attuned_sent'):
             self.__dict__.pop(key, None)
 
@@ -2293,6 +2369,7 @@ class BridgeConn(e3.E3):
             self.L('DEATH client CT %d arg %d (raise answer; the companion raise is applied at once, 改編)' % (cmd, p1)); return
         if cmd == self.CT_SET_TARGET:
             obj = p1 & 0xFFFFFFFF
+            self._duty_target(obj)
             if obj in (0xE0000000, 0):
                 self.L('CT3 target cleared'); return
             lq = self.__dict__.get('last_q_target')
@@ -2747,6 +2824,8 @@ class BridgeConn(e3.E3):
 
     def r_quest_state(self, m):
         if not m.get('error'):
+            if self.__dict__.get('quest_states', 0):
+                self._refresh_content()
             self._world_gates(m)                    # E19 world tasks 3/4 (before any return: also in a territory without an NPC file)
         refresh = self.__dict__.get('quest_states', 0) > 1      # not the zone-in sync: a quest-grant / completion / level-up refresh
         if not self._events_on():
@@ -2783,6 +2862,8 @@ class BridgeConn(e3.E3):
                 self._events_apply(arrival)
 
     def r_quest_result(self, m):
+        if m.get('accepted'):
+            self._refresh_content()
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
         if (rgf is not None and self.evflow is not None and m.get('questId')==65589 and m.get('op')=='range'
                 and (self.evflow.plans.get(65589) or {}).get('trial')):
@@ -2954,6 +3035,8 @@ class BridgeConn(e3.E3):
         if qbp is not None: qbp.after_rules(self, m)           # E28: refusal line after a refused prompt Yes (OF_QB_PROMPT=1 only)
 
     def r_quest_update(self, m):
+        if not m.get('error'):
+            self._refresh_content()
         self._events_rules(m)
 
     def r_shop_result(self, m):
@@ -3004,6 +3087,24 @@ class BridgeConn(e3.E3):
     # party list for NPC members stay measurement items.
     def _duty_on(self):
         return os.environ.get('OF_DUTY') == '1'
+
+    def _refresh_content(self):
+        link = self.__dict__.get('link')
+        if (self.__dict__.get('_content_owner') is not None and hasattr(link, 'request_content')
+                and self.in_world and not self.zoning and not self.__dict__.get('in_duty_zone')):
+            link.request_content(self)
+
+    def _apply_content_list(self, message):
+        rows = dwr.content_rows(message)
+        if rows is None:
+            self.L('DUTY ignored unavailable or invalid list')
+            return
+        old = self._content_rows
+        for row in sorted(rows ^ old):
+            enabled = int(row in rows)
+            self.c.ipc('ActorControlSelf', e3.p_acs(ddr.CAT_UNLOCK_INSTANCE_CONTENT, row, enabled))
+            self.L('DUTY content update IC %d available %d' % (row, enabled))
+        self._content_rows = rows
 
     def r_duty_state(self, m):
         if not self._duty_on():
@@ -3226,9 +3327,9 @@ class BridgeConn(e3.E3):
             self.duty_eobjs[aid] = dict(base=o['eobjBase'], name=o.get('tcName'), layout=o['instanceId'], handler=handler,
                                         gtype=ga.get('type'), params=ga.get('params'), pos=o['position'], shown=not hide, index=idx)
             sent += 1
-            self.L('DUTY EOBJ spawn %s %s layout %d at %s handler %#x gimmick type %s (index %d entity %#x, not_targetable %d, state %d)' % (
+            self.L('DUTY EOBJ spawn %s %s layout %d at %s handler %#x gimmick type %s (index %d entity %#x, not_targetable %d, state %d, wire handler %#x)' % (
                 o['eobjBase'], o.get('tcName'), o['instanceId'], [round(x, 2) for x in o['position']], handler,
-                ga.get('type'), idx, aid, not_targetable, 7 if hide else 0))
+                ga.get('type'), idx, aid, not_targetable, 7 if hide else 0, wire_id))
         self.L('DUTY EOBJ %d spawned, %d left for the director stage (gimmick types %s only%s)' % (
             sent, skipped, self.DUTY_GIMMICK_SPAWN, '; OF_DUTY_EOBJS=all' if every else ''))
         if sas is not None:
@@ -3353,8 +3454,11 @@ class BridgeConn(e3.E3):
                 aid, e = self._sas_entity(a[1])
                 self.send('ActorControlTarget', e3.p_act(3, 1, a[2], 0, 0, target=aid or INVALID), src=self.player)
                 self.L('DIRECTOR EventAction %d on %s (ActorControlTarget cat 3 {1, %d}, REF Kawari BeginEventAction; cast %.1f s)' % (a[2], a[1], a[2], a[3]))
+                self._gimmick_cast = talk
                 def cast(base=a[1], talk=talk, sas=sas):
                     with self.lock:
+                        if talk is not None and self.__dict__.get('duty_gimmick_talk') is not talk:
+                            return
                         if self.__dict__.get('duty_sas') is sas:
                             self._sas_do(sas.cast_done(base), 'EventAction cast on %d' % base, talk=talk)
                 tm = threading.Timer(a[3], cast); tm.daemon = True; tm.start()
@@ -3565,6 +3669,56 @@ class BridgeConn(e3.E3):
             return 0
         return int(getattr(self.a, 'territory', 0) or 0)
 
+    def _duty_target(self, obj):
+        # CT3 indicates selection only. It can never open a prompt or mutate progress.
+        self._selected_gimmick = None
+        e = (self.__dict__.get('duty_eobjs') or {}).get(obj)
+        sas = self.__dict__.get('duty_sas')
+        if not e or sas is None or not e.get('shown'):
+            return
+        self._selected_gimmick = (sas, obj, e)
+        self.L('DUTY selection only base %d layout %d entity %#x' % (e['base'], e['layout'], obj))
+
+    def _inspect_duty_target(self):
+        """Local test fallback. Explicit input only, never simulate confirmation or a clear."""
+        with self.lock:
+            st = self.__dict__.get('duty_director')
+            sel = self.__dict__.get('_selected_gimmick')
+            if (not self._duty_on() or os.environ.get('OF_DUTY_EOBJ_HANDLER') != 'coral'
+                    or not sel or not st or st.cfc != 4 or st.territory != 1036
+                    or self.a.territory != st.territory or not st.commenced or st.completed
+                    or self.zoning or not self.in_world or not self.__dict__.get('zone_finished')
+                    or any(self.__dict__.get(key) for key in ('duty_intro', 'duty_gimmick_talk',
+                            'scene_hold', 'player_native_dead', 'hate', 'combat_end_pending', 'duty_in_combat'))
+                    or getattr(self.__dict__.get('evflow'), 'open', None)):
+                return False
+            sas, aid, e = sel
+            if (sas is not self.__dict__.get('duty_sas') or self.duty_eobjs.get(aid) is not e
+                    or not e.get('shown') or not e.get('handler')):
+                return False
+            base = e['base']
+            if base in sas.d['coral'].values() or base == sas.d['memo'][sas.color]:
+                if sas.var0 != 0:
+                    return False
+            elif base not in sas.gimmick_bases() or sas.next_step(self.sas_living) != ('gimmick', base):
+                return False
+            pos = self.__dict__.get('pos')
+            if not pos or not e.get('pos') or not math.dist(pos, e['pos']) <= 4.0:
+                return False
+            self.L('DUTY TESTAID inspect requested for %d (not native Talk)' % base)
+            return self._duty_event(766, struct.pack('<IIII', aid, 0, e['handler'], 0))
+
+    def _duty_talk_entity(self, d, eobjs):
+        # Native quest-object evidence: work/e28/live3.md, type 1 carries a
+        # layout id. Preserve the full original target in the response.
+        if d.get('object_type') == 0:
+            return d['object_id'] if d['object_id'] in eobjs else None
+        if d.get('object_type') != 1 or not d.get('object_id') or not d.get('handler'):
+            return None
+        matches = [aid for aid, e in eobjs.items() if e.get('layout') == d['object_id']
+                   and e.get('shown') and e.get('handler') == d['handler']]
+        return matches[0] if len(matches) == 1 else None
+
     def _invalid_sas_puzzle(self, entry, handler):
         sas = self.__dict__.get('duty_sas')
         if sas is None or self.duty_director.cfc != 4:
@@ -3617,8 +3771,12 @@ class BridgeConn(e3.E3):
                 self._dsend(st.commence(), 'director intro returned (REF Kawari ReadyToCommence)')
             return True
         eobjs = self.__dict__.get('duty_eobjs') or {}
-        if d['kind'] == 'Talk' and (d.get('object_id') in eobjs):
-            e = eobjs[d['object_id']]
+        aid = self._duty_talk_entity(d, eobjs) if d['kind'] == 'Talk' else None
+        if aid is not None:
+            if self.__dict__.get('duty_gimmick_talk'):
+                self.L('DUTY ignored duplicate Talk while a prompt is open')
+                return True
+            e = eobjs[aid]
             if self._invalid_sas_puzzle(e, d['handler']):
                 self.L('DIRECTOR refused puzzle target %s handler %#x shown=%s' %
                        (e.get('base'), d['handler'], e.get('shown')))
@@ -3630,7 +3788,8 @@ class BridgeConn(e3.E3):
             o1, s1 = ep.event_start(d['target'], d['handler'], ep.EVENT_TYPE['Talk'])
             o2, s2 = ep.event_play(d['target'], d['handler'], 1, [], flags=ep.SCENE_FLAGS['HIDE_HOTBAR'])
             self.c.ipc('EventStart', s1, opcode=o1); self.c.ipc('EventPlay', s2, opcode=o2)
-            self.duty_gimmick_talk = (d['target'], d['handler'], d['object_id'])
+            self.duty_gimmick_talk = (d['target'], d['handler'], aid)
+            self._gimmick_cast = None
             talk = self.duty_gimmick_talk
             def expire():
                 with self.lock:
@@ -3652,6 +3811,8 @@ class BridgeConn(e3.E3):
                 self._sas_do([('finish',)], 'stale puzzle return', talk=talk)
                 return True
             if e.get('base') in sas.gimmick_bases():
+                if self.__dict__.get('_gimmick_cast') is talk:
+                    return True
                 params = d.get('params') or []
                 gt = e.get('gtype')
                 yes = (bool(params) and params[0] == 0) if gt in (2, 3) else True     # REF Kawari director.rs: prompts read params[0] == 0
@@ -4829,6 +4990,7 @@ class BridgeConn(e3.E3):
             self._combat_apply(on)
 
     def _combat_apply(self, on):
+        self.duty_in_combat = bool(on)
         self.send('ActorControl', e3.p_actor_control(4, 1 if on else 0), src=self.player)
         ents = [(h, 100) for h in sorted(self.hate)] if on else []
         self.send('UpdateHater', e3.p_hate_list(ents, 264, 32)); self.send('UpdateHate', e3.p_hate_list(ents, 72, 8))
@@ -5002,6 +5164,8 @@ class BridgeConn(e3.E3):
         onto the TC ParamGrow ExpToNext of the same level (implementation_choice: the bar position matches the rules' progress;
         the client's EXP number is not the rules' number). Level up: level_packets.levelup_packets order (MEASURED handlers)."""
         cls = self.a.char_class; lvl = int(m['level']); old = int(m.get('oldLevel') or lvl)
+        if lvl != old:
+            self._refresh_content()
         to_next = max(1, int(m.get('expToNext') or 1))
         cexp = min(lp.exp_to_next(lvl) - 1, int(int(m.get('exp') or 0) * lp.exp_to_next(lvl) / to_next))
         if lvl != old:
@@ -5250,6 +5414,8 @@ class BridgeConn(e3.E3):
             # The host resets its roster cache on sync, so a solo destination need not
             # receive an empty roster. Preserve the old owner even if leave cleared IDs first.
             owner = self.__dict__.pop('_duty_party_owner', None)
+            self._selected_gimmick = self._gimmick_cast = None
+            self.duty_in_combat = False
             self._party_return_owner = owner if self.__dict__.get('in_duty_zone') and not m.get('_initZone') else None
             self.clear_party_rows()
             self.actors.clear(); self.free = list(range(1, 200)); self.pending.clear(); self.party_ids = []; self.duty_eobjs = {}; self.duty_gimmick_talk = None; self.duty_intro = False; self.duty_sas = None
@@ -5286,8 +5452,8 @@ class BridgeConn(e3.E3):
                 # OF_AETHERNET_FX_HIDE (default 0); arrival then uses the teleport ACS 200 {1, 0, 0, 110}. Warp type stays the login value.
                 b = bytearray(pz); struct.pack_into('<H', b, 6, 112); b[0xb] = int(os.environ.get('OF_AETHERNET_FX_HIDE', '0'), 0); pz = bytes(b)
                 self.L('ZONE aethernet FX probe: PrepareZoning vfx 112 hide %d' % b[0xb])
-            if ffl is not None:
-                iz = self._e17_zone_change(m, iz)      # E17: reset held bits / seats / dive; OF_FLIGHT=1: InitZone 0x10 in an open field (never a duty)
+            # Duty membership and held conditions must reset even without the flight module.
+            iz = self._e17_zone_change(m, iz)
             # E14 U-Z1: the exact bytes of a zone change after login (PrepareZoning 16 B, InitZone 112 B, flags 0 = no login bit)
             self.L('ZONE U-Z1 PrepareZoning %s InitZone %s' % (pz.hex(), iz.hex()))
             self.c.ipc('PrepareZoning', pz)

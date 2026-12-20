@@ -51,6 +51,55 @@ def replay(colour, mode):
             return [name for name, _, _ in out]
 
         with patch.object(threading, 'Timer') as timer:
+            # Live 1797766418: selection CT3 alone was observed, even out of combat.
+            # A native layout Talk must resolve uniquely and keep the original target.
+            b.zone_finished = True
+            assert b._duty_event(506, struct.pack('<II', st.handler, 0))
+            assert b._duty_event(ep.EVENT_RETURN[0][1], struct.pack('<IHBB', st.handler, 1, 0, 0) + bytes(8))
+            assert st.commenced
+            for base in (memo, coral):
+                aid, row = b._sas_entity(base)
+                b.pos = row['pos']
+                if colour == 'blue':
+                    b.pos = (74.362, 32.59, -33.388) if base == coral else (321.741, 47.884, -132.012)
+                def select(obj):
+                    b._e19_trigger(struct.pack('<HHI', b.CT_SET_TARGET, 0, obj) + bytes(24))
+                out.clear()
+                select(aid)
+                assert not out and not getattr(b, 'duty_gimmick_talk', None)
+                assert sas.var0 == 0
+                target = ep.game_object_id(row['layout'], 1)
+                payload = struct.pack('<QII', target, row['handler'], 0)
+                b.duty_eobjs[0x4fffffff] = dict(row)
+                assert not b._duty_event(766, payload)
+                del b.duty_eobjs[0x4fffffff]
+                assert not b._duty_event(766, struct.pack('<QII', target, row['handler'] + 1, 0))
+                assert b._duty_event(766, payload)
+                assert b.duty_gimmick_talk == (target, row['handler'], aid)
+                assert struct.unpack_from('<Q', out[0][1])[0] == target
+                assert answer(1) == ['EventFinish', 'Conditions']
+                select(0)
+                assert not b._inspect_duty_target()
+                select(aid)
+                if mode == 'coral':
+                    for flag in ('zoning', 'player_native_dead', 'duty_in_combat', 'duty_intro', 'scene_hold'):
+                        setattr(b, flag, True)
+                        assert not b._inspect_duty_target()
+                        setattr(b, flag, False)
+                    saved = b.pos
+                    b.pos = (0, 0, 0)
+                    assert not b._inspect_duty_target()
+                    b.pos = saved
+                    row['shown'] = False
+                    assert not b._inspect_duty_target()
+                    row['shown'] = True
+                    out.clear()
+                    assert b._inspect_duty_target() and not b._inspect_duty_target()
+                    assert [k for k, _, _ in out] == ['EventStart', 'EventPlay']
+                    assert answer(1) == ['EventFinish', 'Conditions']
+                else:
+                    assert not b._inspect_duty_target()
+                assert sas.var0 == 0
             for base in (memo, coral):
                 row = b._sas_entity(base)[1]
                 assert click(base, True) == ['EventFinish', 'Conditions']
@@ -66,11 +115,19 @@ def replay(colour, mode):
             assert answer(0) == ['EventFinish', 'Conditions']
             assert not b.duty_gimmick_talk and sas.var0 == 0
             row['shown'] = True
-            assert click(coral) == ['EventStart', 'EventPlay']
+            if mode == 'coral':
+                assert b._inspect_duty_target()
+            else:
+                assert click(coral) == ['EventStart', 'EventPlay']
             assert 'ActorControlTarget' in answer(0)
+            count = timer.call_count
+            assert answer(0) == [] and count == timer.call_count
             delay, complete = timer.call_args.args
             assert delay == 2 and sas.var0 == 0
             complete()
+            out.clear()
+            complete()
+            assert not out and not b._inspect_duty_target()
             assert sas.var0 == 1 and not b.duty_gimmick_talk
             assert click(coral) == ['EventFinish', 'Conditions']
             assert sas.var0 == 1

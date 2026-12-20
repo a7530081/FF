@@ -32,15 +32,27 @@ def digest(root, rel):
 
 def verify_helpers(session):
     pins = json.loads((session / "pin.json").read_bytes())
-    for filename in ("content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py"):
-        rel = FRONT / filename
-        need(digest(ROOT, rel) == pins["local"][rel.as_posix()] == digest(session, rel), "profile drift " + filename)
+    helpers = [FRONT / name for name in (
+        "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
+        "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
+        "duty_finder.py", "event_packets.py", "flight_front.py", "travel_packets.py")]
+    helpers.append(Path("work/lane-flight/flight_packets.py"))
+    for rel in helpers:
+        need(digest(ROOT, rel) == pins["local"].get(rel.as_posix()) == digest(session, rel),
+             "profile dependency missing or different: " + rel.as_posix())
     return pins
 
 
 def catalog(folder):
     sys.path.insert(0, str(folder / FRONT))
     import content_profiles as menu
+    import bridge_front as bf
+    need(bf.ffl is not None and Path(bf.ffl.fp.__file__).resolve() == folder / "work/lane-flight/flight_packets.py",
+         "flight dependency unavailable")
+    need(bf.dwr is not None and bf.dwr.dfn is not None and bf.ddr is not None and bf.dsas is not None,
+         "duty integration unavailable")
+    probe = dict(type="duty-result", op="list", action="state", accepted=True, unlocked=[{"cfc": 4}])
+    need(bf.dwr.content_rows(probe) == {4}, "isolated catalog cannot resolve the first duty")
     need(menu._ROOT == folder and menu._DATA == ROOT / "data/original-client", "wrong resolver root")
     defaults = {**menu.arr_profile._COMMON, "OF_STARTER_APPEARANCE": "1",
                 "OF_LOGIN_ATTUNE": "acs", "OF_ATTUNE_CAST": "acs"}
@@ -54,10 +66,10 @@ def catalog(folder):
         need(result.get("OF_QUEST_LOCK_INTERIM") == "0", name + " temporary skills")
         if name.endswith("-sastasha-check"):
             old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
-            need(result == {**old, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral",
+            need(result == {**old, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1",
                             "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
         else:
-            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER"} & result.keys()), name + " leaked probe")
+            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG"} & result.keys()), name + " leaked probe")
         observed[name] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return observed
 

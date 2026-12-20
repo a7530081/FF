@@ -100,7 +100,7 @@ def settings(name):
         expected = settings(name.removesuffix("-check"))
         if (actual["OF_QUEST_TRIAL"] != expected["OF_QUEST_TRIAL"]
                 or actual["OF_DUTY_WIRE"] != "spawnid,acs-late,finder"
-                or actual["OF_DUTY_SASTASHA_GATE"] != "1" or actual["OF_DUTY_EOBJ_HANDLER"] != "coral"):
+                or actual["OF_DUTY_ENTER_ARG"] != "1" or actual["OF_DUTY_SASTASHA_GATE"] != "1" or actual["OF_DUTY_EOBJ_HANDLER"] != "coral"):
             raise ValueError("First duty profile drift")
         return actual
     if name == "disabled":

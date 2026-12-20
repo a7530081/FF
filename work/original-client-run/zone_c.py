@@ -318,6 +318,14 @@ class ZoneConn:
                 self.e3.store_state = sstate
                 ps = bf.stf.patch_player_setup(ps, sstate)
                 self.L('STORE login unlock lists: %s' % ({k: (sstate or {}).get(k) for k in ('minions', 'orchestrion', 'glassesStyles', 'unlockLinks', 'balance')},))
+            if (getattr(self.a, 'bridge', 0) and bf.dwr is not None and bf.dwr.on('finder')
+                    and hasattr(bf.LINK, 'request_content')):
+                rows = bf.LINK.request_content(self.e3, timeout=2)
+                if rows is not None:
+                    ps = bf.dwr.content_setup(ps, rows)
+                    self.L('DUTY login PlayerSetup unlocked IC %s' % sorted(rows))
+                else:
+                    self.L('DUTY login content missing; defer to FinishZoning')
             self.ipc('PlayerSetup', ps)
         if 'UpdateClassInfo' not in skip:
             self.ipc('UpdateClassInfo', p_update_class_info(c['class_id'], c['level']))

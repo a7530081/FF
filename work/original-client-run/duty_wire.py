@@ -46,6 +46,54 @@ def on(token, env=None):
     return token in tokens(env)
 
 
+# Derived from the project's login_unlock.py (65fa3355^3) and
+# work/e28/specs/login-unlock-state.md section 2.2. These are INSTANCE rows,
+# never CFC ids, quest ids, UnlockLink ids or the adjacent clear arrays.
+_CONTENT = ((1, 103, 0xa97, 18), (10001, 10014, 0xaa9, 10),
+            (20001, 20105, 0xab3, 14), (30001, 30153, 0xa7b, 28),
+            (40001, 40044, 0xac1, 3), (50001, 50006, 0xac4, 2))
+
+
+def content_slot(row):
+    if type(row) is int:
+        for first, last, base, size in _CONTENT:
+            if first <= row <= last and (row - first) // 8 < size:
+                return base + (row - first) // 8, 1 << ((row - first) % 8)
+    return None
+
+
+def content_rows(message):
+    """A rejected, truncated or unmapped list cannot change the player's state."""
+    if (not isinstance(message, dict) or message.get('type') != 'duty-result'
+            or message.get('accepted') is not True or message.get('op') != 'list'
+            or message.get('action') != 'state' or not isinstance(message.get('unlocked'), list)
+            or ddr is None):
+        return None
+    rows = set()
+    for item in message['unlocked']:
+        cfc = item.get('cfc') if isinstance(item, dict) else None
+        if type(cfc) is not int or not 0 < cfc < 65536:
+            return None
+        try:
+            info = ddr.load_duty_info(cfc)
+        except (OSError, KeyError, TypeError, ValueError):
+            return None
+        if not info or info.get('cfc') != cfc or not content_slot(info.get('row')):
+            return None
+        rows.add(info['row'])
+    return frozenset(rows)
+
+
+def content_setup(payload, rows):
+    if len(payload) != 2848:
+        raise ValueError('unexpected PlayerSetup size')
+    result = bytearray(payload)
+    for row in rows:
+        offset, mask = content_slot(row)
+        result[offset] |= mask
+    return bytes(result)
+
+
 def unknown_tokens(env=None):
     return sorted(t for t in tokens(env) if t not in TOKENS)
 

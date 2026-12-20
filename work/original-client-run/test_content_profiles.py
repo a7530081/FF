@@ -68,7 +68,7 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | profiles._VIGIL_FLAGS | {"OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", CONTEST, BRAY, profiles._TITAN,
+        self.assertEqual(keys | profiles._VIGIL_FLAGS | {"OF_DUTY_EOBJ_HANDLER", "OF_DUTY_SASTASHA_GATE", "OF_DUTY_ENTER_ARG", CONTEST, BRAY, profiles._TITAN,
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
@@ -187,10 +187,10 @@ class ContentProfiles(unittest.TestCase):
                 self.assertFalse(plain.keys() & profiles._PROBE_FLAGS.keys())
                 check = profiles.resolve({SELECT: name + "-check", **defaults})
                 self.assertEqual(check, {**plain, "OF_DUTY_SASTASHA_GATE": "1",
-                    "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_WIRE": "spawnid,acs-late,finder"})
+                    "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"})
                 self.assertIn("65781", check[IDS].split(","))
             for key, value in (("OF_DUTY_WIRE", "finder-auto"), ("OF_DUTY_COMBAT", "0"),
-                               ("OF_DUTY_SASTASHA_GATE", "1"), ("OF_DUTY_EOBJ_HANDLER", "coral")):
+                               ("OF_DUTY_SASTASHA_GATE", "1"), ("OF_DUTY_EOBJ_HANDLER", "coral"), ("OF_DUTY_ENTER_ARG", "1")):
                 with self.assertRaises(ValueError):
                     profiles.resolve({SELECT: name + "-check", key: value})
 
