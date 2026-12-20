@@ -1,6 +1,25 @@
 # 2.0 三城試驗設定
 
-預設關閉。三城共 12 組，含 37 個相異試驗任務。離線檢查已確認前端可載入這些任務、場景與所需功能。主機地形、實際戰鬥、轉場和獎勵仍需另外驗證。
+預設關閉。三城有 12 組基礎設定，含 37 個相異試驗任務。離線檢查已確認前端可載入這些任務、場景與所需功能。主機地形、實際戰鬥、轉場和獎勵仍需另外驗證。
+
+## 隔離版沙斯塔夏預檢
+
+2026-12-20。原先隔離資料夾的 `data` 連回專案資料以免重複佔用磁碟，檢查器誤拒這個路徑，既有選單也無法載入。現在只接受 `work/codex/cache/live-xxxxxxxx` 下指回同一專案 `data` 的連結，八碼須為小寫十六進位。子路徑仍逐一驗證。隔離環境以原主機套件 `v2-ae72d205088dc093` 配合 `8e663f3d` 的兩個設定檔。替換前核對 1,215 個輸入，前一版設定和索引另存本機。未複製素材、未讀角色資料。
+
+三組額外觀察選項由 `content_profiles.py` 處理，獨立於下表的 12 組基礎設定。只用符合角色路線的一組 `uldah-sastasha-check`、`gridania-sastasha-check` 或 `limsa-sastasha-check`。沿用原本的 `*-sastasha` 等級與前置，僅選用 `OF_DUTY_SASTASHA_GATE=1`、`OF_DUTY_EOBJ_HANDLER=coral` 和 `OF_DUTY_WIRE=spawnid,acs-late,finder`。不自動確認，不授予進度。一般啟動器仍清除外部 OF 設定。
+
+在專案根目錄執行以下離線檢查。預檢會要求版本、選定的城市名稱及只檢查不啟動的結果同時符合，不能用一般入口成功代替。
+
+```powershell
+& work/original-client-study/venv/Scripts/python.exe -I -S -B -X utf8 work/codex/integration/arr-profile/check_isolated.py live-ced46277
+foreach ($city in 'uldah','gridania','limsa') {
+    & work/codex/integration/arr-profile/check_local_duty.ps1 -Session live-ced46277 -City $city
+}
+```
+
+- 本輪專案和隔離副本共 80 組設定逐一相符，三城預檢皆成功。另以原入口執行一般預檢亦通過。各城主機離線載入 199、202、203 份任務定義，各含 6 份副本定義。
+- 設定測試 22 項、依賴測試 63 項、入口與互動及副本流程 12 + 6 + 66 + 73 項通過。PowerShell 測試核對兩端一致、失敗還原和結束碼。原套件 1,531 項為既有自測紀錄，不重計入本輪。
+- 未實測角色資格、客戶端碰撞、互動及畫面。待[合併場次](../../takeover3/live-batch-next.md)時再核對。
 
 ## 選單
 
