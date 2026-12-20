@@ -2675,6 +2675,17 @@ class BridgeConn(e3.E3):
         # item by stripping its high digits, including while out of range.
         if 2000000 <= raw < 3000000:
             if getattr(self, 'evflow', None):
+                flow = self.evflow
+                runtime = getattr(getattr(flow, 'plans', None), 'msq_runtime', None)
+                if (runtime is not None and self._events_on() and getattr(self, 'in_world', False)
+                        and not getattr(self, 'zoning', False) and getattr(self, 'evmirror', None) is flow.mirror
+                        and d.get('target') and getattr(self, 'actors', None)):
+                    rid = self.rules_id(d['target'])
+                    if rid and self.actors[rid].get('kind') == 'enemy':
+                        frame = runtime.subdue(flow, raw, rid)
+                        if frame:
+                            self.link.send(**frame)
+                            return True
                 self._msq_signal('probe', raw)
             return True
         item = raw % 1000000; arg = d.get('arg', 0) & 0xFFFFFFFF

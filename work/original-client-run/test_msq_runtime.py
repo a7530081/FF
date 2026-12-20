@@ -27,6 +27,8 @@ def plans_for_test():
 def stage_entry(plans, q, seq):
     entry = dict(quest=q, seq=seq, slot=1, vars=[0]*6)
     stage = plans.msq_runtime.stages[q, seq]
+    if seq == 6 and q == 69929:
+        entry.update(counters={'UI8CL': 1}, vars=[0, 0, 1, 0, 0, 0])
     if seq == 255 and 'objectives' in stage:
         counts = {t['reportCounter']: t['quantity'] for t in stage['objectives'] if t['item']}
         entry.update(counters=counts, vars=list(ev.quest_vars(counts)))
@@ -736,6 +738,10 @@ class MsqBatchTests(unittest.TestCase):
         if all(s['instance'] in seen for s in enemies + stage.get('triggers', [])):
             return stage_entry(self.plans, q, self.plans.next_seq(q, seq))
         counts = Counter(s['enemy']['counter'] for s in enemies if s['instance'] in seen and s['enemy']['counter'])
+        counts.update(s['enemy']['subdueCounter'] for s in enemies
+                      if s['instance'] in seen and 'subdueCounter' in s['enemy'])
+        if any('subdueItem' in s['enemy'] for s in enemies):
+            counts['UI8CL'] = 1
         if 'huntGroupCounter' in stage:
             groups = {s['instance'] for s in stage['triggers'] if s['instance'] in seen}
             counts.update(t['searchCounter'] for t in stage['triggers'] if 'searchCounter' in t and t['instance'] in seen)
@@ -819,6 +825,21 @@ class MsqBatchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 rt._validate_stage(69909, dict(stage, sites=[dict(first, enemy=patched)] + rest))
 
+    def test_soldier_patrols_and_restraints(self):
+        ids = {69924, 69929}
+        self.assertEqual(self._replay(only=ids), Counter(accept=2, talk=13, complete=2))
+        self._check_search_fights(ids)
+        stage = self.batch.stages[69929, 6]
+        self.assertEqual(rt._plan(self.batch.routes[69929])['steps'][6]['eventItemId'], 2003231)
+        self.assertEqual([e['enemy'].get('subdueCounter') for e in stage['sites']], [None, 'UI8BL', 'UI8CH'])
+        self.assertIsNone(rt._progress(stage, dict(vars=[0]*6)))
+        first, second, third = stage['sites']
+        for change in (dict(subdueItem=0), dict(subdueItem=2003251),
+                       dict(subdueCounter='UI8CH'), dict(counter='UI8AL')):
+            bad = dict(second, enemy=dict(second['enemy'], **change))
+            with self.assertRaises(ValueError):
+                rt._validate_stage(69929, dict(stage, sites=[first, bad, third]))
+
     def _check_search_fights(self, ids):
         import field_model_lookup
         models = field_model_lookup.FieldModelLookup()
@@ -842,6 +863,10 @@ class MsqBatchTests(unittest.TestCase):
                 seen = set()
                 for i, t in enumerate(order or [None]):
                     group = [s for s in enemies if not t or s['enemy']['range'] == t['instance']]
+                    for s in group:
+                        if 'subdueItem' in s['enemy']:
+                            rid = f"qq{q}.{seq}.{s['instance']}.11"
+                            self.assertIsNone(self.batch.subdue(flow, 2003231, rid))
                     if t:
                         flow.attune_position = tuple(t['position'])
                         op = 'talk' if t['kind'] == 'npc' else 'interact'
@@ -870,6 +895,16 @@ class MsqBatchTests(unittest.TestCase):
                         seen.add(row)
                         entry = self._hunt_entry(q, seq, seen)
                         msg = dict(type='quest-update', hunt=row, entry=entry)
+                        if 'subdueItem' in s['enemy']:
+                            rid = f'qq{q}.{seq}.{row}.11'
+                            frame = self.batch.subdue(flow, 2003231, rid)
+                            self.assertEqual(frame, dict(type='quest-subdue', questId=q, seq=seq,
+                                                        instance=row, target=rid, subdueItem=2003231))
+                            self.assertIsNone(self.batch.subdue(flow, 2003232, rid))
+                            self.assertIsNone(self.batch.subdue(flow, 2003231, rid+'.9'))
+                            self.assertTrue(flow.on_rules(msg).ignored_reply)
+                            self.assertTrue(flow.on_rules(dict(msg, target=rid, subdueItem=2003232)).ignored_reply)
+                            msg.update(subdueItem=2003231, target=rid)
                         self.assertFalse(flow.on_rules(msg).ignored_reply, (q, row))
                         self.assertTrue(flow.on_rules(msg).ignored_reply)
                         fresh = ev.QuestMirror()

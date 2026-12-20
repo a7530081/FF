@@ -259,7 +259,18 @@ def report(name, folder):
                       and len(triggers) == len(st["triggers"]) and st.get("huntGroupCounter") ==
                       ("UI8AH" if len(triggers) > 1 else None)), f"{qid}: invalid trigger groups")
                 seen = []
-                meters = Counter()
+                subdues = [s["enemy"] for s in st["sites"]
+                           if "subdueItem" in s["enemy"] or "subdueCounter" in s["enemy"]]
+                if subdues:
+                    check(all(type(e.get("subdueItem")) is int and 2_000_000 <= e["subdueItem"] < 3_000_000
+                              and e["counter"] == "" and e.get("subdueCounter") in ("UI8BL", "UI8CH")
+                              for e in subdues)
+                          and len({e["subdueItem"] for e in subdues}) == 1
+                          and len({e["subdueCounter"] for e in subdues}) == len(subdues),
+                          f"{qid}: invalid subdue binding")
+                # The held-item flag persists across all groups, including ordinary kills.
+                meters = Counter(UI8CL=int(bool(subdues)))
+                uses = 0
                 while len(steps) < len(progress) and (available or triggers):
                     hit = progress[len(steps)]
                     if hit["op"] in ("interact", "talk"):
@@ -285,17 +296,30 @@ def report(name, folder):
                                   if other["enemy"]["range"] == enemy["range"]),
                           f"{qid}: wrong monster, encounter order or tick")
                     seen.append(site["instance"])
-                    if enemy["counter"]:
+                    item = proof.get("subdueItem", 0)
+                    check(type(item) is int and item == enemy.get("subdueItem", 0),
+                          f"{qid}: wrong subdue item for {site['instance']}")
+                    if item:
+                        uses += 1
+                        meters[enemy["subdueCounter"]] += 1
+                    elif enemy["counter"]:
                         meters[enemy["counter"]] += 1
                     if st.get("huntGroupCounter"):
                         meters["UI8AH"] = (len(groups - {s["enemy"]["range"] for s in available.values()})
                                            + len(empty - triggers.keys()))
                     pending = bool(available or triggers)
                     expected = [meters["UI8AL"] | meters["UI8AH"] << 4,
-                                meters["UI8BL"] | meters["UI8BH"] << 4, 0, 0, 0, 0] if pending else [0]*6
+                                meters["UI8BL"] | meters["UI8BH"] << 4,
+                                meters["UI8CL"] | meters["UI8CH"] << 4, 0, 0, 0] if pending else [0]*6
                     check(proof["vars"] == expected and proof["batchSeen"] == (sorted(seen) if pending else []),
                           f"{qid}: inconsistent kill progress")
                     steps.append(dict(st, sites=[site]))
+                if uses:
+                    tests = ("wrong-subdue-item", "repeat-subdue")
+                    denied = Counter((r["test"], r["reason"]) for r in row.get("refusals", [])
+                                     if r["seq"] == st["seq"] and r["test"] in tests)
+                    check(denied == {(test, "batch-subdue-denied"): uses for test in tests},
+                          f"{qid}: missing or invalid subdue refusals")
                 steps.extend(dict(seq=st["seq"], op="talk" if trigger["kind"]=="npc" else "interact", sites=[trigger], block="") for trigger in triggers.values())
                 steps.extend(dict(st, sites=[site]) for site in available.values())
                 continue

@@ -10,7 +10,13 @@ internal static partial class Probe
     sealed record Defeat(int Range,int Wave,int Base,int NameId,string Monster,int Generation,long DeathTick,
         long UpdateTick,string Counter,int[] BatchSeen,int[] Vars,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        WildProof? Wild=null);
+        WildProof? Wild=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int SubdueItem=0);
+
+    const int BindingChain=2003231;
+
+    static bool UsesChain(Stage step) => step.Sites.Any(s=>s.Enemy is {SubdueItem:>0});
 
     static bool CombatStage(int id,Stage step)
     {
@@ -20,6 +26,20 @@ internal static partial class Probe
         if (id<=0 || step.Seq is <=0 or >=255 || step.Sites.Length>8) return false;
         var sites=step.Sites;
         var triggers=step.Triggers??[];
+        // Subdual credit is separate from both the normal kill counter and
+        // the four survey flags. No other stage may claim the held chain.
+        if(id==69929 && step.Seq==6)
+        {
+            if(triggers.Length!=4 || sites.Length!=3 || triggers.Any(t=>t.Kind!="eobj" || t.EventAction!=50) ||
+                !triggers.Any(t=>t is {Instance:8951220,SearchOnly:true,SearchCounter:"UI8AL"}) ||
+                !sites.Any(s=>s is {Actor:14078,Instance:8952541,Enemy:{Range:8951218,Counter:"UI8BH",
+                    SubdueItem:0,SubdueCounter:null}}) ||
+                !sites.Any(s=>s is {Actor:14079,Instance:8952539,Enemy:{Range:8951219,Counter:"",
+                    SubdueItem:BindingChain,SubdueCounter:"UI8BL"}}) ||
+                !sites.Any(s=>s is {Actor:14080,Instance:8952540,Enemy:{Range:8951221,Counter:"",
+                    SubdueItem:BindingChain,SubdueCounter:"UI8CH"}})) return false;
+        }
+        else if(sites.Any(s=>s.Enemy is not {SubdueItem:0,SubdueCounter:null})) return false;
         if(step.Triggers is {Length:0 or >4} ||
             step.HuntGroupCounter!=(triggers.Length>1 ? "UI8AH" : null)) return false;
         if(triggers.Length>0)
@@ -51,7 +71,8 @@ internal static partial class Probe
                 }
                 else
                 {
-                    var counter=sites.First(s=>s.Enemy!.Range==t.Instance).Enemy!.Counter;
+                    var enemy=sites.First(s=>s.Enemy!.Range==t.Instance).Enemy!;
+                    var counter=enemy.SubdueCounter??enemy.Counter;
                     if(t.SearchCounter!=null || counter.Length>0 && !counters.Add(counter)) return false;
                 }
             }
@@ -91,17 +112,22 @@ internal static partial class Probe
         }
     }
 
-    static int[] CombatVars(Stage step,int[] pending)
+    static int[] CombatVars(Stage step,int[] pending,bool active=true)
     {
         var vars=new int[6];
+        if(!active) return vars;
+        // UI8CL holds one reusable item for the entire stage, including
+        // the empty initial journal. It clears only when the stage advances.
+        if(UsesChain(step)) vars[2]=1;
         void Add(string? counter)
         {
             if(counter=="UI8AL") vars[0]++;
             if(counter=="UI8BL") vars[1]++;
             if(counter=="UI8BH") vars[1]+=16;
+            if(counter=="UI8CH") vars[2]+=16;
         }
         foreach(var site in step.Sites.Where(s=>pending.Contains(s.Instance)))
-            Add(site.Enemy!.Counter);
+            Add(site.Enemy!.SubdueCounter??site.Enemy!.Counter);
         foreach(var t in step.Triggers??[])
         {
             if(!pending.Contains(t.Instance)) continue;
@@ -132,7 +158,7 @@ internal static partial class Probe
         var planned=EncounterOrder(step).ToArray();
         if(actions.Length>planned.Length || ev.Paid && actions.Length!=planned.Length) return false;
         var seen=new HashSet<int>();
-        int triggers=0, timed=0;
+        int triggers=0, timed=0, subdued=0;
         for(int i=0;i<actions.Length;i++)
         {
             var p=actions[i];
@@ -153,12 +179,19 @@ internal static partial class Probe
                 hit.Range!=target.Enemy.Range || hit.Wave!=target.Enemy.Wave ||
                 !step.Sites.Any(s=>s.Instance==p.Instance && s.Actor==hit.Base &&
                     s.Enemy is {} enemy && enemy.NameId==hit.NameId && enemy.Counter==hit.Counter &&
-                    enemy.Range==hit.Range && enemy.Wave==hit.Wave)) return false;
+                    enemy.Range==hit.Range && enemy.Wave==hit.Wave && enemy.SubdueItem==hit.SubdueItem)) return false;
+            if(hit.SubdueItem!=0)
+            {
+                if(hit.SubdueItem!=BindingChain || !(p.Distance<=6) || hit.DeathTick<=0 ||
+                    hit.UpdateTick-hit.DeathTick is <0 or >1) return false;
+                subdued++;
+            }
             int[] pending=last ? [] : seen.Order().ToArray();
-            if(!hit.BatchSeen.SequenceEqual(pending) || !hit.Vars.SequenceEqual(CombatVars(step,pending))) return false;
+            if(!hit.BatchSeen.SequenceEqual(pending) || !hit.Vars.SequenceEqual(CombatVars(step,pending,!last))) return false;
         }
         int Refused(string name)=>ev.Refusals.Count(r=>r.Seq==step.Seq && r.Test==name);
         return (triggers==actions.Length || Refused("direct-kill")>0) &&
+            Refused("wrong-subdue-item")==subdued && Refused("repeat-subdue")==subdued &&
             Refused("repeat-trigger")+Refused("repeat-stage")>=triggers && Refused("wrong-trigger")>=triggers &&
             Refused("missing-trigger-scene")>=triggers && Refused("missing-wait")>=timed &&
             Refused("early-wait")>=timed && Refused("spent-wait")>=timed && Refused("replaced-wait")>=timed &&
@@ -291,14 +324,14 @@ internal static partial class Probe
             var credited=new HashSet<int>();
             bool resumed=false;
             var alive=new Dictionary<string,(Site Site,int Generation)>(StringComparer.Ordinal);
-            var expected=new int[6];
+            var expected=CombatVars(step,[]);
             var pending=Array.Empty<int>();
             int next=step.Seq;
             void UpdateExpected()
             {
                 next=opened.Count==triggers.Length && credited.Count==step.Sites.Length ? following : step.Seq;
                 pending=next==step.Seq ? opened.Concat(credited).Order().ToArray() : [];
-                expected=CombatVars(step,pending);
+                expected=CombatVars(step,pending,next==step.Seq);
             }
 
             void CheckEntry(JsonObject entry)
@@ -309,7 +342,9 @@ internal static partial class Probe
                     ((int?)entry["counters"]?["UI8AL"]??0)==(expected[0]&15) &&
                     ((int?)entry["counters"]?["UI8AH"]??0)==expected[0]/16 &&
                     ((int?)entry["counters"]?["UI8BL"]??0)==(expected[1]&15) &&
-                    ((int?)entry["counters"]?["UI8BH"]??0)==expected[1]/16,"incorrect field quest update");
+                    ((int?)entry["counters"]?["UI8BH"]??0)==expected[1]/16 &&
+                    ((int?)entry["counters"]?["UI8CL"]??0)==(expected[2]&15) &&
+                    ((int?)entry["counters"]?["UI8CH"]??0)==expected[2]/16,"incorrect field quest update");
             }
 
             void Journal()
@@ -327,6 +362,61 @@ internal static partial class Probe
                     "field credit differs from journal");
             }
 
+            // A field KO may award ordinary combat XP. Compare the quest
+            // ledger across the fall and the entire ledger across each denial.
+            string? chainLedger=null;
+            Vector3? observedPosition=null;
+            string QuestLedger()
+            {
+                var career=Read();
+                return Hash(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+                    { career.ClientQuests, career.RewardedQuestIds }));
+            }
+
+            JsonObject Subdue(Site site,string id,Vector3 point)
+            {
+                var item=site.Enemy!.SubdueItem;
+                Require(item==BindingChain && chainLedger==QuestLedger() && !credited.Contains(site.Instance),
+                    "downed enemy already changed quest credit");
+                Journal();
+                var body=site with { Position=[point.X,point.Y,point.Z] };
+                Require(float.IsFinite(point.LengthSquared()) && ApproachLanding(body)==null &&
+                    Zone==site.Territory && actor==Id && Vector3.DistanceSquared(point,Feet)<=36 &&
+                    chainLedger==QuestLedger(),"binding chain out of reach or premature progress");
+
+                JsonObject Use(int choice,bool deny)
+                {
+                    var frames=Act(new JsonObject {["type"]="quest-subdue",["questId"]=row.Id,
+                        ["seq"]=step.Seq,["instance"]=site.Instance,["subdueItem"]=choice,["target"]=id});
+                    var result=frames.Single(r=>(string?)r["type"] is "quest-subdue-result" or "quest-update");
+                    Require((string?)result["type"]==(deny ? "quest-subdue-result" : "quest-update") &&
+                        result["reward"]==null && (bool?)result["completeFlag"]!=true &&
+                        !frames.Any(r=>(string?)r["type"] is "death" or "quest-downed" or "quest-result"),
+                        "ambiguous subdue response");
+                    return result;
+                }
+
+                void Reject(int choice,string test)
+                {
+                    var before=Ledger(Read());
+                    var reply=Use(choice,true);
+                    var reason=Reason(reply);
+                    Require((bool?)reply["accepted"]==false && reason=="batch-subdue-denied" &&
+                        reply["entry"]==null && Ledger(Read())==before,"unsafe "+test);
+                    ev.Refusals.Add(new(test,step.Seq,reason,null));
+                }
+
+                Reject(item+1,"wrong-subdue-item");
+                var update=Use(item,false);
+                Require((int?)update["hunt"]==site.Instance && (int?)update["subdueItem"]==item &&
+                    (string?)update["target"]==id && update["entry"] is JsonObject && chainLedger!=QuestLedger(),
+                    "wrong target or no binding credit");
+                Reject(item,"repeat-subdue");
+                chainLedger=null;
+                observedPosition=null;
+                return update;
+            }
+
             void Pulse(Site[] wave)
             {
                 host.Tick();
@@ -334,10 +424,12 @@ internal static partial class Probe
                 if(lines.Count==0) return;
                 var deaths=new List<string>();
                 var updates=new List<(int? Row,JsonObject Entry)>();
+                JsonObject? downed=null;
                 foreach(var line in lines)
                 {
                     if(!line.Contains("\"quest-update\"",StringComparison.Ordinal) &&
                        !line.Contains("\"death\"",StringComparison.Ordinal) &&
+                       !line.Contains("\"quest-downed\"",StringComparison.Ordinal) &&
                        !(line.Contains("\"spawn\"",StringComparison.Ordinal) && line.Contains(prefix,StringComparison.Ordinal)))
                         continue;
                     var message=JsonNode.Parse(line)!.AsObject();
@@ -352,6 +444,14 @@ internal static partial class Probe
                     }
                     var id=(string?)message["id"];
                     Require(type!="death" || id!=actor,"field player down");
+                    if(type=="quest-downed")
+                    {
+                        Require(downed==null && id!=null && id.StartsWith(prefix,StringComparison.Ordinal) &&
+                            (int?)message["questId"]==row.Id && (int?)message["seq"]==step.Seq &&
+                            (int?)message["subdueItem"]==BindingChain,"unexpected or repeated downed enemy");
+                        downed=message;
+                        continue;
+                    }
                     if(id==null || !id.StartsWith(prefix,StringComparison.Ordinal)) continue;
                     if(type=="spawn")
                     {
@@ -362,11 +462,23 @@ internal static partial class Probe
                         var site=wave.Single(s=>s.Instance.ToString()==parts[2]);
                         Require(!credited.Contains(site.Instance) && (int?)message["bnpcName"]==site.Enemy!.NameId &&
                             (int?)message["bnpcBase"]==site.Actor && (int?)message["hp"]>0 &&
-                            alive.TryAdd(id,(site,(int)message["generation"]!)),"duplicate or wrong field spawn");
+                            alive.TryAdd(id,(site,(int)message["generation"]!)),
+                            $"duplicate or wrong field spawn {id} name={message["bnpcName"]}/{site.Enemy!.NameId} "+
+                            $"base={message["bnpcBase"]}/{site.Actor} hp={message["hp"]} "+
+                            $"generation={message["generation"]} existing={alive.ContainsKey(id)} credited={credited.Contains(site.Instance)}");
                     }
                     if(type=="death") deaths.Add(id);
                 }
-                Require(deaths.Count==updates.Count,"death and credit count differ");
+                Require(deaths.Count==updates.Count && (downed==null || deaths.Count==0),
+                    "death and credit count differ or early subdue credit");
+                if(downed!=null)
+                {
+                    var target=(string)downed["id"]!;
+                    Require(alive.Count==1 && alive.TryGetValue(target,out var down) &&
+                        down.Site.Enemy!.SubdueItem==BindingChain && (int?)downed["instance"]==down.Site.Instance &&
+                        wave.Length==1 && wave[0].Instance==down.Site.Instance,"downed without matching live placement");
+                    deaths.Add(target);
+                }
                 if(deaths.Count==0) return;
                 var tick=Field<long>(host,"tick");
                 var view=fields.View(Read(),tick)??throw new InvalidDataException("left combat field");
@@ -374,20 +486,33 @@ internal static partial class Probe
                 for(int i=0;i<deaths.Count;i++)
                 {
                     var id=deaths[i];
-                    var (layout,entry)=updates[i];
                     Require(alive.Remove(id,out var victim),"death without a live spawn");
                     var site=victim.Site;
                     var enemy=site.Enemy!;
                     var receipt=view.RecentKills.Single(k=>k.MonsterId==id && k.Generation==victim.Generation);
-                    Require(layout==site.Instance && receipt.TerritoryId==site.Territory && receipt.BNpcNameId==enemy.NameId &&
-                        tick-receipt.Tick is 0 or 1 && credited.Add(site.Instance),"unconfirmed or repeated field kill");
+                    Require(receipt.TerritoryId==site.Territory && receipt.BNpcNameId==enemy.NameId &&
+                        tick-receipt.Tick is 0 or 1 && !credited.Contains(site.Instance) &&
+                        (downed!=null)==(enemy.SubdueItem!=0),"unconfirmed or repeated field kill");
+                    var position=site.Point;
+                    if(downed!=null)
+                    {
+                        if(downed["x"]!=null && downed["y"]!=null && downed["z"]!=null)
+                            position=new Vector3((float)downed["x"]!,(float)downed["y"]!,(float)downed["z"]!);
+                        else if(view.Monsters.SingleOrDefault(m=>m.Id==id && m.Generation==victim.Generation) is {} body)
+                            position=new Vector3((float)body.X,(float)body.Y,(float)body.Z);
+                        else position=observedPosition??throw new InvalidDataException("missing binding target position");
+                        var subdue=Subdue(site,id,position);
+                        updates.Add(((int?)subdue["hunt"],subdue["entry"]!.AsObject()));
+                    }
+                    var (layout,entry)=updates[i];
+                    Require(layout==site.Instance && credited.Add(site.Instance),"misdirected field credit");
                     UpdateExpected();
                     CheckEntry(entry);
                     var at=Feet;
                     var kill=new Defeat(enemy.Range,enemy.Wave,site.Actor,enemy.NameId,id,victim.Generation,
-                        receipt.Tick,tick,enemy.Counter,pending,expected);
+                        receipt.Tick,tick,enemy.Counter,pending,expected,SubdueItem:enemy.SubdueItem);
                     ev.Progress.Add(new(step.Seq,step.Op,Zone,site.Instance,next,
-                        Math.Round(Vector3.Distance(site.Point,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3),kill));
+                        Math.Round(Vector3.Distance(position,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3),kill));
                     lastWalk=0;
                 }
                 Journal();
@@ -492,6 +617,11 @@ internal static partial class Probe
                     Math.Round(Vector3.Distance(site.Point,at),3),site.Scenes,[at.X,at.Y,at.Z],Math.Round(lastWalk,3)));
                 lastWalk=0;
                 if(!Placements(wave)) return "field-trigger-mismatch";
+                if(wave is [{Enemy:{SubdueItem:BindingChain}}])
+                {
+                    Require(chainLedger==null,"another binding is pending");
+                    chainLedger=QuestLedger();
+                }
                 if(site.SearchOnly) NoSpawn();
                 else FieldParty(true);
                 return null;
@@ -594,6 +724,8 @@ internal static partial class Probe
                                 var view=fields.View(Read(),Field<long>(host,"tick"));
                                 var enemy=view?.Monsters.SingleOrDefault(m=>m.Id==target);
                                 if(enemy==null) return "field-target-not-visible";
+                                if(chainLedger!=null)
+                                    observedPosition=new Vector3((float)enemy.X,(float)enemy.Y,(float)enemy.Z);
                                 var start=Feet;
                                 var gap=new Vector3((float)enemy.X-start.X,0,(float)enemy.Z-start.Z);
                                 if(gap.Length()<=FieldWorlds.TargetRadius-.25) break;
@@ -624,7 +756,7 @@ internal static partial class Probe
                     if(host.Auto) FieldParty(false);
                 }
             }
-            Require(next==following && credited.Count==step.Sites.Length && opened.Count==triggers.Length &&
+            Require(chainLedger==null && next==following && credited.Count==step.Sites.Length && opened.Count==triggers.Length &&
                 (triggers.Length==0 || resumed) && ValidDefeats(step,ev),
                 "missing field completion");
             return null;

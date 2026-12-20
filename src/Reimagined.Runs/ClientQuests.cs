@@ -2254,6 +2254,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         p.Counters.Clear();
         if (q.Step(p.Seq) is not { } st) return;
+        // A reusable quest item is available only for this encounter. It never
+        // creates inventory, and leaving the stage clears it with the other flags.
+        if (st.BatchHunt?.NeedsSubdueItem==true) p.Counters["UI8CL"]=1;
         foreach (var k in st.Kills.Where(k => !k.IsEventEnemy)) p.Counters[k.Counter] = 0;
         // E25-B: a multi-target objective shows its ToDo counter from 0 (client to-do list "0/3")
         if (st.Kills.Count == 0 && st.Qty > 1 && st.TodoCounter is { } c && IsObjectiveType(st.Type)) p.Counters[c] = 0;

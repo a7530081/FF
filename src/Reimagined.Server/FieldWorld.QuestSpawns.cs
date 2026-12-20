@@ -20,7 +20,10 @@ public sealed partial class FieldWorlds
 
     // Only sessions with area-bound placements pay for this state. Keep the actor
     // through death so a refresh or a second entry cannot spawn another copy.
-    private sealed record TriggeredQuestActor(StoryQuestSpawn Spawn, Monster Actor, bool Original);
+    private sealed record TriggeredQuestActor(StoryQuestSpawn Spawn, Monster Actor, bool Original)
+    {
+        public ExpansionClaim? SubdueClaim;
+    }
 
     private sealed class QuestSpawnTriggers
     {
@@ -134,7 +137,11 @@ public sealed partial class FieldWorlds
         TriggerQuestSpawns(s, tick);
         foreach (var m in s.QuestMonsters.Values)
         {
-            if (m.State == MonsterState.Dead) continue;
+            if (m.State == MonsterState.Dead)
+            {
+                if (ShowSubdue(s, m, tick)) visible.Add(m);
+                continue;
+            }
             var distance = Planar(m.Position, s.Feet);
             if (m.State == MonsterState.Engaged) { if (distance <= InterestRadius) visible.Add(m); continue; }
             if (distance > ActivationRadius) { if (distance <= InterestRadius) visible.Add(m); continue; }

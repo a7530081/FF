@@ -100,6 +100,8 @@ public sealed record StoryQuestSpawn(int QuestId, int TodoIndex, long LayoutInst
     public QuestTriggerCenter? TriggerPosition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public float TriggerRadius { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SubdueItem { get; init; }
 }
 // SaveStore detaches operation results through JSON. Vector3 has fields rather
 // than properties, which would silently deserialize every center to (0,0,0).

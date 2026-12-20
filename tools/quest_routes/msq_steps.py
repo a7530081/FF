@@ -58,6 +58,8 @@ import msq_actor_appearance
 import msq_sin_hunt
 import msq_contact_hunt
 import msq_repeated_hunts
+import msq_last_bastion
+import msq_spring_hunt
 import msq_wave_search
 import msq_winter_search
 import msq_patrol_hunt
@@ -73,7 +75,8 @@ import msq_doma_search
 # Reviewed providers reconstruct a complete route from the original stops. A
 # successful route is atomic. Do not combine its pickup with another report.
 # The same provider must reproduce each encounter before projecting client looks.
-ENCOUNTER_BINDERS = (msq_sin_hunt, msq_contact_hunt, msq_repeated_hunts)
+ENCOUNTER_BINDERS = (msq_sin_hunt, msq_contact_hunt, msq_repeated_hunts,
+                     msq_last_bastion, msq_spring_hunt)
 REVIEWED_BINDERS = (
     *(module.bind for module in ENCOUNTER_BINDERS),
     msq_verified_visits.say_route, msq_reviewed_contacts.say_route,

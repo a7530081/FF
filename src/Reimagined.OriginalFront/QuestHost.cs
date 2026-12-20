@@ -3291,6 +3291,32 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         catch (Exception ex) { say("quests: field receipt failed: "+Code(ex)); return null; }
     }
 
+    internal static object SubdueDenied() =>
+        new { type="quest-subdue-result", accepted=false, reason="batch-subdue-denied" };
+
+    internal object OnBatchSubdue(Reimagined.Server.FieldWorlds fields,string characterId,JsonObject m)
+    {
+        static int Number(JsonNode? value) =>
+            value is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1;
+        if (Batch==null || m.Count!=6 || m["target"] is not JsonValue raw ||
+            !raw.TryGetValue<string>(out var target) || target is not { Length: >0 and <=96 } ||
+            !TryEventIdentity(target,out int id,out int seq,out int row) ||
+            Number(m["questId"])!=id || Number(m["seq"])!=seq || Number(m["instance"])!=row)
+            return SubdueDenied();
+        int item=Number(m["subdueItem"]);
+        if (item<=0 || Batch.SubdueItem(id,seq,row)!=item) return SubdueDenied();
+        try
+        {
+            var operation=op("batch-subdue");
+            if (operation.CharacterId!=characterId ||
+                fields.TakeBatchSubdue(runs,operation,id,seq,row,target,item) is not {Accepted:true,Entry:{} e})
+                return SubdueDenied();
+            RefreshSpawns();
+            return new { type="quest-update", hunt=row, subdueItem=item, target, entry=Entry(e) };
+        }
+        catch (Exception ex) { say("quests: batch subdue failed: " + Code(ex)); return SubdueDenied(); }
+    }
+
     internal object? OnBatchDefeat(string characterId, Reimagined.Server.FieldWorlds.FieldDeath death)
     {
         if (Batch==null || CurrentTerritory?.Invoke()!=death.Kill.TerritoryId ||

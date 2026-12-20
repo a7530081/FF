@@ -1358,6 +1358,10 @@ public sealed partial class Bridge : IDisposable
             case "aetheryte-op" when TravelHost.ChapterAttuneRefusal(travelHost, m) is { } crystalRefusal:
                 Emit(crystalRefusal);
                 break;
+            case "quest-subdue":
+                Emit(clientReady && !InDuty && qbInstance?.Current==null && questHost?.Batch!=null
+                    ? questHost.OnBatchSubdue(fields,CharacterId,m) : QuestHost.SubdueDenied());
+                break;
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
@@ -3921,24 +3925,44 @@ public sealed partial class Bridge : IDisposable
                 x = escort.X, y = escort.Y, z = escort.Z, rot = escort.Facing
             });
         }
+        var confirmed = Defeated(events, v.TerritoryId, v.ServerTick, v.CombatTick,
+            fields.TakeDefeats(CharacterId, world, v.ServerTick));
+        int? dutyInstance = InDutyWorld ? dutyHost!.Active!.Instance : null;
+        // A downed objective is still selectable, but never enters any kill/reward observer.
+        if (confirmed.Length>0 && dutyInstance==null && questHost?.Batch is {} batch)
+            confirmed=confirmed.Where(death =>
+            {
+                string target=death.Kill.MonsterId;
+                if (!QuestHost.TryEventIdentity(target,out int questId,out int seq,out int instance)) return true;
+                int item=batch.SubdueItem(questId,seq,instance);
+                if (item<=0) return true;
+                if (fields.HoldBatchSubdue(CharacterId,death,item) &&
+                    v.Monsters.FirstOrDefault(m=>m.Id==target && m.Generation==death.Kill.Generation) is {} downed)
+                    Emit(new {type="quest-downed", id=target, questId, seq, instance, subdueItem=item,
+                        x=downed.X, y=downed.Y, z=downed.Z});
+                return false;
+            }).ToArray();
         // monsters
         foreach (var m in v.Monsters)
         {
             if (shown.TryGetValue(m.Id, out var old) && old.Generation != m.Generation) { Despawn(m.Id); }
             seen.Add(m.Id);
-            if (m.Health <= 0 && !shown.ContainsKey(m.Id)) continue;
-            Show(m.Id, "enemy", m.X, m.Y, m.Z, m.Facing, m.Health, m.MaxHealth, 0, m.Generation, () => new
+            int visibleHp=m.Health<=0 && fields.IsBatchSubdued(CharacterId,m.Id) ? 1 : m.Health;
+            if (visibleHp <= 0 && !shown.ContainsKey(m.Id)) continue;
+            Show(m.Id, "enemy", m.X, m.Y, m.Z, m.Facing, visibleHp, m.MaxHealth, 0, m.Generation, () => new
             {
                 type = "spawn", id = m.Id, kind = "enemy", name = m.Name, bnpcName = m.BNpcNameId, bnpcBase = m.BNpcBaseId, level = m.Level,
-                hp = m.Health, hpMax = m.MaxHealth, x = m.X, y = m.Y, z = m.Z, rot = m.Facing, scale = m.ModelScale, aggro = m.Aggro,
+                hp = visibleHp, hpMax = m.MaxHealth, x = m.X, y = m.Y, z = m.Z, rot = m.Facing, scale = m.ModelScale, aggro = m.Aggro,
                 generation = m.Generation
             });
         }
         // combat events before removals, so a monster killed this tick still exists for its effect and death (read above)
-        foreach (var e in events) { Translate(e, snap); NoteStatusEvent(e); }
-        var confirmed = Defeated(events, v.TerritoryId, v.ServerTick, v.CombatTick,
-            fields.TakeDefeats(CharacterId, world, v.ServerTick));
-        int? dutyInstance = InDutyWorld ? dutyHost!.Active!.Instance : null;
+        foreach (var e in events)
+        {
+            if (e.Kind=="enemy-defeated" && e.TargetId is {} id && fields.IsBatchSubdued(CharacterId,id)) continue;
+            Translate(e,snap);
+            NoteStatusEvent(e);
+        }
         if (activities.HasObservers)
             foreach (var (kill, _) in confirmed)
                 activities.Observe(new ActivityDefeat(v.TerritoryId, kill.BNpcNameId,

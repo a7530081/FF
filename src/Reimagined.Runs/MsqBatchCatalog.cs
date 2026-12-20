@@ -9,7 +9,11 @@ namespace Reimagined.Runs;
 
 public sealed record MsqBatchLanding(int Territory, int Pop, Vector3 Position, float Yaw);
 public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Scale, float Yaw,
-    int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave, bool Human = false);
+    int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave, bool Human = false,
+    int SubdueItem = 0, string? SubdueCounter = null)
+{
+    internal string ProgressCounter => SubdueCounter ?? Counter;
+}
 public sealed record MsqBatchPicker(int Item, int Scene, int From, string Counter);
 public sealed record MsqBatchPickup(int Seq, int Start, int Total, int Instance, string Field);
 internal sealed record MsqDeliveryBalance(string Field, int AtStart, int PerRecipient, int OnlyInstance=0);
@@ -23,6 +27,7 @@ public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSit
     MsqBatchSite? Departure = null, IReadOnlyList<MsqBatchSite>? Triggers = null, string? HuntGroupCounter = null)
 {
     public IReadOnlyList<MsqWildTarget>? Objectives { get; init; }
+    internal bool NeedsSubdueItem => Op=="kill" && Sites.Any(s=>s.Enemy!.SubdueItem>0);
     // Starting a timed report must not enable the ordinary wait action at 255.
     public IReadOnlyList<MsqBatchSite>? WaitTargets() =>
         Op=="kill" ? Triggers?.Where(t=>t.EventAction>0).ToArray() :
@@ -53,7 +58,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "ba9debb5b9eb43f0c91e52111a7e30eba17019e516024359287216cd7a2a14c7";
+    public const string IndexHash = "a7b53195f2deb43211c3c07ab67a659a7bdbed400b14d966728526908dac184a";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -316,7 +321,7 @@ public sealed partial class MsqBatchCatalog
             var hunt=Hunt(seq,sites);
             if (!triggered)
             {
-                Need(hunt.Sites.All(s=>s.Enemy!.Counter!="UI8BL"),"unexpected range hunt counter");
+                Need(!hunt.NeedsSubdueItem && hunt.Sites.All(s=>s.Enemy!.Counter!="UI8BL"),"unexpected range hunt counter");
                 return hunt;
             }
             Need(triggers.GetArrayLength() is >=1 and <=4,"invalid encounter trigger count");
@@ -324,7 +329,12 @@ public sealed partial class MsqBatchCatalog
                 Site(t,Text(t,"kind")=="npc" ? "talk" : "interact",seq,trigger:true)).ToArray();
             var meter=value.TryGetProperty("huntGroupCounter",out _) ? Text(value,"huntGroupCounter") : null;
             var groups=hunt.Sites.GroupBy(s=>s.Enemy!.Range).ToDictionary(g=>g.Key,g=>g.ToArray());
-            var fields=groups.Values.Select(g=>g[0].Enemy!.Counter).Where(f=>f.Length>0)
+            var restrained=hunt.Sites.Where(s=>s.Enemy!.SubdueItem>0).ToArray();
+            Need(restrained.Select(s=>s.Enemy!.SubdueItem).Distinct().Count()<=1 &&
+                restrained.All(s=>groups[s.Enemy!.Range].Length==1 && objects.Any(t=>
+                    t.Instance==s.Enemy.Range && t.Kind=="eobj" && t.EventAction==50)),
+                "unbound subdue action");
+            var fields=groups.Values.Select(g=>g[0].Enemy!.ProgressCounter).Where(f=>f.Length>0)
                 .Concat(objects.Select(t=>t.SearchCounter).OfType<string>()).ToArray();
             Need((objects.Length==1 ? meter==null : meter=="UI8AH") &&
                 objects.Count(t=>t.SearchCounter==null)==groups.Count &&
@@ -449,22 +459,29 @@ public sealed partial class MsqBatchCatalog
             {
                 fields=[..fields,"appearance"];
                 string[] keys=["modelChara","scale","modelType","npcEquip","main","off","gear"];
-                Shape(look,human ? [..keys,"bnpcCustomize","customize26"] : keys);
+                bool custom=Number(look,"modelType")==1;
+                Shape(look,custom ? [..keys,"bnpcCustomize","customize26"] : keys);
                 Need(Number(look,"modelChara")==Number(e,"model") &&
                     look.GetProperty("scale").GetSingle()==e.GetProperty("scale").GetSingle() &&
-                    Number(look,"modelType")==(human ? 1 : 2) && Number(look,"npcEquip")>0 &&
+                    (custom || !human && Number(look,"modelType")==2) && Number(look,"npcEquip")>0 &&
                     look.GetProperty("main").TryGetUInt64(out _) && look.GetProperty("off").TryGetUInt64(out _) &&
                     look.GetProperty("gear").GetArrayLength()==10 &&
                     look.GetProperty("gear").EnumerateArray().All(p=>p.TryGetUInt64(out _)) &&
-                    (!human || Number(look,"bnpcCustomize")>0 && look.GetProperty("customize26").GetArrayLength()==26 &&
+                    (!custom || Number(look,"bnpcCustomize")>0 && look.GetProperty("customize26").GetArrayLength()==26 &&
                         look.GetProperty("customize26").EnumerateArray().All(v=>v.TryGetByte(out _))),
                     "invalid encounter appearance");
             }
+            bool subdue=e.TryGetProperty("subdueItem",out _);
+            if (subdue) fields=[..fields,"subdueItem","subdueCounter"];
             Shape(e,human ? [..fields,"human"] : fields);
             var info=new MsqBatchEnemy(Number(e,"nameId"),Text(e,"name"),Number(e,"model"),
                 e.GetProperty("scale").GetSingle(),e.GetProperty("yaw").GetSingle(),Number(e,"range"),
                 Point(e.GetProperty("center")),e.GetProperty("radius").GetSingle(),Text(e,"counter"),
-                Number(e,"scene"),Number(e,"wave"),human);
+                Number(e,"scene"),Number(e,"wave"),human,subdue ? Number(e,"subdueItem") : 0,
+                subdue ? Text(e,"subdueCounter") : null);
+            Need(!subdue || human && info.SubdueItem is >=2_000_000 and <3_000_000 &&
+                 info.SubdueCounter is "UI8BL" or "UI8CH" && info.Counter=="" && info.Wave==1,
+                 "invalid subdue action");
             Need(info.NameId>0 && !string.IsNullOrWhiteSpace(info.Name) && info.Name.Length<=128 &&
                 (human ? info.Model==0 : info.Model>0) && info.Scale is >0 and <=10 && Math.Abs(info.Yaw)<=Math.Tau &&
                 info.Range>0 && info.Radius is >0 and <=100 && info.Counter is "" or "UI8AL" or "UI8BH" or "UI8BL" &&
@@ -665,7 +682,7 @@ public sealed partial class MsqBatchCatalog
             Need(prelude && !prompted && (pair || three && lastFilm && !site.Fade && pickup==null)
                 && eventItem is >= 2_000_000 and < 3_000_000 &&
                 heldFrom is >= 1 and <= 255, "invalid report item");
-        bool previewLanding = prelude && !prompted && !trade && pair && site.Fade &&
+        bool previewLanding = prelude && !prompted && !trade && pair &&
             clips.Length == 1 && clips[0] == scenes[0] && move?.Territory == territory;
         if (timedReward)
             Need(prelude && reward.GetInt32()==scenes[^1] && site.Fade && !passage && !prompted && !trade &&

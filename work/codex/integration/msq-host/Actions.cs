@@ -638,6 +638,25 @@ internal static partial class Probe
                         report.Clips.SequenceEqual(new[]{report.RewardScene})),
                     "bad report handover");
             else Require(report.HeldFrom==0,"held item without handover");
+            if(q.Id==69924)
+            {
+                var ambushes=q.Steps.Where(s=>s.Op=="kill").ToArray();
+                Require(ambushes.Select(s=>s.Seq).SequenceEqual(new[]{1,3,6}) &&
+                    ambushes.All(s=>s.Triggers==null && s.Sites.Length==2 &&
+                        s.Sites.All(t=>t.Territory==958 && t.Enemy is {Wave:1,Counter:"",SubdueItem:0}) &&
+                        s.Sites[0].Enemy!.Range==s.Sites[1].Enemy!.Range) &&
+                    ambushes.Select(s=>s.Sites[0].Enemy!.Range).SequenceEqual(new[]{8950763,8950774,8950789}) &&
+                    ambushes[2].Sites.All(t=>t is {Actor:14081,Enemy:{Model:548,Human:false,Appearance:{} look}} &&
+                        look.GetProperty("modelType").GetInt32()==1 && look.GetProperty("modelChara").GetInt32()==548) &&
+                    report is {Actor:1039892,Instance:8950820,Territory:958,Scenes:[57,58],Clips:[57],
+                        RewardScene:58,Fade:false,Move:{Territory:958,Pop:9036098}},
+                    "bad patrol encounter or closing film");
+            }
+            if(q.Id==69929)
+                Require(q.Steps.Count(UsesChain)==1 && q.Steps.Single(UsesChain) is {Seq:6,Op:"kill"} &&
+                    q.Steps.Single(s=>s.Seq==5).Sites.Single().Scenes is [23] &&
+                    q.Steps.Single(s=>s.Seq==7).Sites.Single().Scenes is [49],
+                    "invalid binding chain lifetime");
             if(q.Id==69917)
                 Require(q.Steps[2] is {Seq:2,Op:"arrival",Departure:{Territory:129,Scenes:[10],Move:{Territory:198,Pop:4081378}},
                     Sites:[{Kind:"arrival",Territory:198,Scenes:[9],Clips:[],Fade:true,Move:{Territory:129,Pop:8538503}}]},
@@ -900,6 +919,17 @@ internal static partial class Probe
                             (bool?)result["completeFlag"]!=true && fresh.ClientQuests!.Active[q.Id].Seq==next &&
                             !fresh.ClientQuests.Completed.Contains(q.Id) && !fresh.RewardedQuestIds.Contains(q.Id) &&
                             fresh.Gil==old.Gil && Lifetime(fresh)==Lifetime(old),"journal or early reward");
+                        if(q.Id==69929)
+                        {
+                            int held=next==6 ? 1 : 0;
+                            var raw=fresh.ClientQuests!.Active[q.Id];
+                            var image=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id);
+                            Require((raw.VarBytes()[2]&15)==held && raw.Counters.GetValueOrDefault("UI8CL")==held &&
+                                (image.Vars[2]&15)==held && image.Counters.GetValueOrDefault("UI8CL")==held &&
+                                ((int?)result["entry"]?["counters"]?["UI8CL"]??0)==held &&
+                                ((int)result["entry"]!["vars"]![2]! & 15)==held,
+                                "binding chain outside survey stage");
+                        }
                     }
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));

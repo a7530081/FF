@@ -7,7 +7,7 @@ public sealed partial class FieldWorlds
     // A receipt is minted only for a successful one-shot claim on a real TakeDefeats result.
     // Only selected original actors and currently watched field targets need claims.
     internal Func<int,int,int,int,bool>? WatchesWild { get; init; }
-    private sealed class ExpansionClaim(FieldWorlds source, Session visit, FieldDeath original)
+    private sealed class ExpansionClaim(FieldWorlds source, Session visit, FieldDeath original, int subdueItem)
     {
         private readonly WeakReference<FieldWorlds> host = new(source);
         private readonly WeakReference<Session> session = new(visit);
@@ -15,16 +15,30 @@ public sealed partial class FieldWorlds
         private readonly FieldKillView kill = original.Kill;
         private readonly FieldSpawn spawn = original.Spawn;
         private readonly int generation = original.Kill.Generation;
-        private int used;
+        private int used; // 0 issued, -1 confirmed and awaiting item, 1 redeemed
+        internal bool Held => Volatile.Read(ref used) == -1;
+        internal FieldDeath Death => new(new FieldDeath(kill,spawn),this);
 
-        internal bool TryTake(string id, FieldDeath death, out string receipt)
+        private bool Current(string id, FieldDeath death) =>
+            id == character && ReferenceEquals(death.Kill,kill) && ReferenceEquals(death.Spawn,spawn) &&
+            kill.Generation == generation && host.TryGetTarget(out var fields) && session.TryGetTarget(out var live) &&
+            fields.sessions.TryGetValue(id,out var current) && ReferenceEquals(live,current) &&
+            ExpansionCandidate(current,death);
+
+        // Equality also compares the private claim in the record struct.
+        internal bool Hold(string id, FieldDeath death, int item) =>
+            item > 0 && item == subdueItem && Death == death && Current(id,death) &&
+            Interlocked.CompareExchange(ref used,-1,0) == 0;
+
+        internal bool TryTake(string id, FieldDeath death, out string receipt) =>
+            TryTakeExpansionDeath(id,death,0,out receipt);
+
+        internal bool TryTakeExpansionDeath(string id, FieldDeath death, int item, out string receipt)
         {
             receipt = string.Empty;
-            if (id != character || !ReferenceEquals(death.Kill,kill) || !ReferenceEquals(death.Spawn,spawn) ||
-                kill.Generation != generation || !host.TryGetTarget(out var fields) || !session.TryGetTarget(out var live) ||
-                !fields.sessions.TryGetValue(id,out var current) || !ReferenceEquals(live,current) ||
-                !ExpansionCandidate(current,death) || Interlocked.CompareExchange(ref used,1,0) != 0)
-                return false;
+            int expected = item == 0 ? 0 : -1;
+            if (item != subdueItem || !Current(id,death) ||
+                Interlocked.CompareExchange(ref used,1,expected) != expected) return false;
             receipt = Guid.NewGuid().ToString("N");
             return true;
         }
@@ -71,7 +85,18 @@ public sealed partial class FieldWorlds
             if (death.Spawn.IsExpansionObservation && WatchesWild?.Invoke(death.Kill.TerritoryId,
                 death.Spawn.BNpcBaseId,death.Spawn.BNpcNameId,death.Spawn.Level)!=true) continue;
             if (ExpansionCandidate(visit,death))
-                deaths[i] = new FieldDeath(death,new ExpansionClaim(this,visit,death));
+            {
+                TriggeredQuestActor? target = null;
+                if (visit.QuestTriggers is {} pool && pool.Placed.TryGetValue(death.Spawn, out var placed) &&
+                    placed.Spawn.SubdueItem > 0)
+                {
+                    if (placed.SubdueClaim != null) continue;
+                    target = placed;
+                }
+                var claim = new ExpansionClaim(this,visit,death,target?.Spawn.SubdueItem ?? 0);
+                if (target != null) target.SubdueClaim = claim;
+                deaths[i] = new FieldDeath(death,claim);
+            }
         }
     }
 

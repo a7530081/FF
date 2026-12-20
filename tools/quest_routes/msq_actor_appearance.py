@@ -64,7 +64,7 @@ def project(stage):
         require(type(enemy.get("model")) is int and enemy["model"] == model
                 and type(enemy.get("scale")) in (int, float) and 0 < enemy["scale"] == scale
                 and enemy.get("human", False) is human, f"MSQ enemy prototype mismatch: {base}")
-        if base not in _ALIASES and (human or kind == 2 and model > 0):
+        if base not in _ALIASES and (kind == 1 or kind == 2 and model > 0):
             targets[index] = base
         else:
             require("appearance" not in enemy, f"unexpected MSQ appearance: {base}")

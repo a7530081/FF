@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'ba9debb5b9eb43f0c91e52111a7e30eba17019e516024359287216cd7a2a14c7'
+INDEX_SHA256 = 'a7b53195f2deb43211c3c07ab67a659a7bdbed400b14d966728526908dac184a'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -67,15 +67,20 @@ _HUMAN_ROWS = {(397, 4377, 3894): 4377, (397, 4378, 3894): 4378,
 
 def _validate_appearance(e, human):
     look = e['appearance']
-    fields = 'modelChara scale modelType npcEquip main off gear' + (' bnpcCustomize customize26' if human else '')
+    custom = isinstance(look, dict) and look.get('modelType') == 1
+    fields = 'modelChara scale modelType npcEquip main off gear' + (' bnpcCustomize customize26' if custom else '')
     _require(_keys(look, fields) and type(look['modelChara']) is int and look['modelChara'] == e['model']
              and type(look['scale']) in (int, float) and look['scale'] == e['scale']
-             and type(look['modelType']) is int and look['modelType'] == (1 if human else 2)
+             and type(look['modelType']) is int and (custom or not human and look['modelType'] == 2)
              and _ident(look['npcEquip']) and isinstance(look['gear'], list) and len(look['gear']) == 10
              and all(type(n) is int and 0 <= n < 2**64 for n in (look['main'], look['off'], *look['gear']))
-             and (not human or _ident(look['bnpcCustomize']) and isinstance(look['customize26'], list)
+             and (not custom or _ident(look['bnpcCustomize']) and isinstance(look['customize26'], list)
                   and len(look['customize26']) == 26 and all(type(n) is int and 0 <= n <= 255 for n in look['customize26'])),
              'invalid MSQ enemy appearance')
+
+
+def _hunt_meter(e):
+    return e.get('subdueCounter', e['counter'])
 
 
 def _validate_hunt(sites, triggered=False):
@@ -90,6 +95,11 @@ def _validate_hunt(sites, triggered=False):
         human = isinstance(e, dict) and e.get('human') is True
         look = isinstance(e, dict) and 'appearance' in e
         keys = 'nameId name model scale yaw range center radius counter scene wave'
+        if isinstance(e, dict) and 'subdueItem' in e:
+            keys += ' subdueItem subdueCounter'
+            _require(triggered and human and e.get('counter') == '' and e.get('wave') == 1
+                     and type(e['subdueItem']) is int and 2_000_000 <= e['subdueItem'] < 3_000_000
+                     and e.get('subdueCounter') in ('UI8BL', 'UI8CH'), 'invalid subdue objective')
         _require(_keys(e, keys + (' human' if human else '') + (' appearance' if look else ''))
                  and all(_ident(e[k]) for k in ('nameId', 'range', 'scene', 'wave'))
                  and (type(e['model']) is int and e['model'] == 0 and e['scale'] == 1
@@ -117,7 +127,9 @@ def _validate_triggers(qid, stage, groups):
     _require(isinstance(objects, list) and 1 <= len(objects) <= 4
              and ('huntGroupCounter' not in stage if len(objects) == 1 else stage.get('huntGroupCounter') == 'UI8AH'),
              'invalid MSQ hunt groups')
-    fields = [g[0]['counter'] for g in groups.values() if g[0]['counter']]
+    fields = [_hunt_meter(g[0]) for g in groups.values() if _hunt_meter(g[0])]
+    items = {s['enemy']['subdueItem'] for s in sites if 'subdueItem' in s['enemy']}
+    _require(len(items) <= 1, 'conflicting subdue items')
     for trigger in objects:
         _require(isinstance(trigger, dict), 'invalid hunt object')
         target = trigger.copy()
@@ -134,6 +146,8 @@ def _validate_triggers(qid, stage, groups):
         _validate_site(qid, 'talk' if contact else 'interact', target)
         scenes = trigger['scenes']
         group = groups.get(trigger['instance'], [])
+        if any('subdueItem' in e for e in group):
+            _require(len(group) == 1 and timed and not contact, 'unbound subdue action')
         _require(bool(group) != search and trigger['territory'] == sites[0]['territory'] and 'move' not in trigger
                  and (len(objects) == 1 and len(scenes) == 1 and not timed if contact else
                       scenes == [scenes[0], scenes[0]+1]) and not trigger['clips'] and not trigger['fade']
@@ -384,7 +398,7 @@ def _validate_site(qid, op, site, departure=None):
                  and 'prompt' not in site and 'eventItem' not in site, 'invalid timed MSQ reward')
         keys += ' eventAction'
     if isinstance(site, dict) and 'rewardScene' in site:
-        opening_film = (site.get('fade') is True and len(site.get('scenes', [])) == 2
+        opening_film = (len(site.get('scenes', [])) == 2
                         and site.get('clips') == site['scenes'][:1] and 'eventItem' not in site
                         and 'prompt' not in site and site.get('move', {}).get('territory') == site['territory'])
         middle_film = (site.get('fade') is False and len(site.get('scenes', [])) == 3
@@ -719,6 +733,11 @@ def _plan(row):
         typ = {'complete': 'report', 'interact': 'interact-eobj', 'wait': 'wait-at-location', 'mixed': 'batch-mixed',
                'deliver': 'deliver-item'}.get(st['op'], st['op'])
         s = dict(seq=st['seq'], type=typ, targetEnpc=[], targetEobj=[], scenes=[], block=st['block'])
+        if st['op'] == 'kill':
+            for enemy in st['sites']:
+                if 'subdueItem' in enemy['enemy']:
+                    s['eventItemId'] = enemy['enemy']['subdueItem']
+                    break
         if 'counter' in st:
             s['counter'] = st['counter']
         for site in st.get('triggers', st['sites']):
@@ -898,7 +917,7 @@ def _trigger_progress(stage, seen, values, held, counters):
     if (not _ids(seen) or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in sites + triggers}
             or len(seen) == len(sites) + len(triggers)):
         return None
-    expected = {}
+    expected = {'UI8CL': 1} if any('subdueItem' in s['enemy'] for s in sites) else {}
     cleared = 0
     for trigger in triggers:
         key = trigger['instance']
@@ -909,8 +928,8 @@ def _trigger_progress(stage, seen, values, held, counters):
             return None
         if 'searchCounter' in trigger:
             expected[trigger['searchCounter']] = int(key in seen)
-        if group and group[0]['enemy']['counter']:
-            expected[group[0]['enemy']['counter']] = dead
+        if group and _hunt_meter(group[0]['enemy']):
+            expected[_hunt_meter(group[0]['enemy'])] = dead
         cleared += key in seen and dead == len(group)
     if 'huntGroupCounter' in stage:
         expected[stage['huntGroupCounter']] = cleared
@@ -1127,8 +1146,29 @@ class MsqRuntime:
         stage = self.stages.get((q, seq))
         return stage if stage and _progress(stage, a) is not None else None
 
+    def subdue(self, flow, item, target):
+        """Identify a journal target. The host alone can attest to its downed state."""
+        if not isinstance(target, str) or len(target) > 96 or type(item) is not int:
+            return None
+        m = re.fullmatch(r'qq([1-9][0-9]*)\.([1-9][0-9]*)\.([1-9][0-9]*)\.[1-9][0-9]*', target)
+        if not m:
+            return None
+        q, seq, row = map(int, m.groups())
+        stage = self._current(flow, q) if q in self else None
+        if not stage or stage['op'] != 'kill' or stage['seq'] != seq or 'triggers' not in stage:
+            return None
+        seen = _progress(stage, flow.mirror.active[q])
+        if seen is None or row in seen:
+            return None
+        for site in stage['sites']:
+            e = site['enemy']
+            if (site['instance'] == row and site['territory'] == flow.table.territory
+                    and e.get('subdueItem') == item and e['range'] in seen):
+                return dict(type='quest-subdue', questId=q, seq=seq, instance=row, subdueItem=item, target=target)
+        return None
+
     def hunt_update(self, flow, message, entry):
-        """Only a fresh field death can change an active encounter in the mirror."""
+        """Only a verified defeat or subdue receipt can change an active encounter in the mirror."""
         q, row = entry.get('quest'), message.get('hunt')
         if (q not in self or type(row) is not int or not 0 < row < 2**63 or message.get('reward') or message.get('cleared')
                 or message.get('completeFlag') or message.get('accepted', True) is not True
@@ -1146,9 +1186,15 @@ class MsqRuntime:
         seen = _progress(current, active)
         sites = current['sites']
         site = next((s for s in sites if s['instance'] == row), None)
-        if (not site or flow.table.territory != site['territory'] or row in seen
+        if (seen is None or not site or flow.table.territory != site['territory'] or row in seen
                 or 'triggers' in current and site['enemy']['range'] not in seen
                 or not _wave_ready(sites, site['enemy'], seen)):
+            return False
+        if 'subdueItem' in site['enemy']:
+            frame = self.subdue(flow, message.get('subdueItem'), message.get('target'))
+            if not frame or frame['questId'] != q or frame['instance'] != row:
+                return False
+        elif 'subdueItem' in message:
             return False
         if any(s['instance'] != row and s['instance'] not in seen for s in sites + current.get('triggers', [])):
             return (entry['seq'] == current['seq'] and

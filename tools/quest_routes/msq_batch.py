@@ -273,6 +273,14 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 require(point["levelType"] == 9 and point.get("levelObject", k["bnpcBaseId"]) == k["bnpcBaseId"]
                         and point["levelRow"] not in available, "mismatched encounter placement")
                 available[point["levelRow"]] = dict(point, bnpcBaseId=k["bnpcBaseId"])
+        # XDEF can fold repeated actors into one slot. Only a full replay of
+        # the reviewed listener/Level provider may supply the missing point.
+        if len(available) < len(sites) and verified_hunt == stage:
+            by_base = Counter(k["bnpcBaseId"] for k in available.values())
+            for site in sites:
+                if site["instance"] not in available and by_base[site["actor"]] == 1:
+                    available[site["instance"]] = dict(bnpcBaseId=site["actor"], territoryId=site["territory"],
+                                                       position=site["position"])
         require(len(available) == len(sites), "ambiguous encounter placement")
         for site in sites:
             k = available.pop(site.get("instance"), None)
@@ -459,7 +467,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         reward = site["rewardScene"]
         final_movie = (verified_contact == stage and "eventItem" in site and not site["fade"]
                        and site["scenes"] == [reward-2, reward-1, reward] and site["clips"] == [reward])
-        opening_film = (verified_contact == stage and "eventItem" not in site and site["fade"]
+        opening_film = (verified_contact == stage and "eventItem" not in site and "prompt" not in site
                         and site.get("move", {}).get("territory") == site["territory"]
                         and site["scenes"] == [reward-1, reward] and site["clips"] == [reward-1])
         middle_film = (verified_contact == stage and "eventItem" not in site and not site["fade"]

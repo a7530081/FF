@@ -16,6 +16,10 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         .SelectMany(s=>s.Objectives ?? []).SelectMany(t=>t.Levels.Select(l=>(t.Zone,t.BaseId,t.NameId,l))).ToHashSet();
     public bool WatchesWild(int zone,int basis,int name,int level) => wildTargets.Contains((zone,basis,name,level));
     public bool Contains(int id) => catalog.Routes.ContainsKey(id);
+    public int SubdueItem(int id,int seq,int instance) =>
+        MsqBatchCatalog.Enabled && catalog.Routes.TryGetValue(id,out var route)
+        ? route.Steps.FirstOrDefault(s=>s.Seq==seq && s.Op=="kill" && s.Block=="")
+            ?.Sites.FirstOrDefault(s=>s.Instance==instance)?.Enemy?.SubdueItem ?? 0 : 0;
     public bool Protects(int id) => protectedIds.Contains(id);
 
     private sealed record Pending(MsqWaitTicket Ticket, MsqBatchSite Site, Vector3 Origin);

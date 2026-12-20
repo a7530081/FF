@@ -1817,7 +1817,8 @@ public sealed partial class FieldWorlds
             return;
         }
         RetreatedIds.Remove(m.Spawn.Id);
-        Reward(s, m);
+        // A pending item target respawns on re-entry. Its quest owns the reward.
+        if (m.QuestKey == null || SubdueTarget(s, m.Spawn) == null) Reward(s, m);
         KillEvents.Add(kill);
         if (KillEvents.Count > 256) KillEvents.RemoveAt(0);
         // Main scenario kill steps count normal field kills (the party's kills credit the human's quests).
