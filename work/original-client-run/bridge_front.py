@@ -1380,6 +1380,14 @@ class BridgeConn(e3.E3):
         self._events_apply(step)
         if step.ignored_reply:
             return
+        # Only a matched, finished lesson or affirmative re-loan can arm a
+        # temporary ride. The host sends the actual mount separately.
+        if (m.get('type') == 'quest-result' and m.get('questId') == 68020 and m.get('accepted') is True
+                and m.get('op') in ('talk', 'remount') and 68020 in step.finished
+                and 68020 in getattr(self.evflow.plans, 'msq_runtime', ())
+                and self.evmirror.active.get(68020, {}).get('seq') == 255 and self._ruby_owner(self.rules_player)):
+            self._ruby_loan = SimpleNamespace(owner=self.rules_player, ctx=m['ctx'], frame=None,
+                                              phase='zone' if m['op'] == 'talk' else 'foot')
         if m.get('type') == 'quest-result' and m.get('op') == 'complete' and m.get('accepted') is True:
             for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime', 'arr_events', 'hw_quests'):
                 routes = getattr(self.evflow.plans, prop, None)
@@ -1747,6 +1755,40 @@ class BridgeConn(e3.E3):
             if now and self.link is not None:
                 self.link.send(type='quest-sync')       # the answer resends 503 with the fly quests (_events_apply)
 
+    def _ruby_owner(self, owner):
+        return (ffl is not None and ffl.on('OF_DIVE') and self._travel_on() and self.link.conn is self
+                and not getattr(self.link, 'closed', False) and not self.__dict__.get('in_duty_zone')
+                and self.a.territory == 613 and owner and self.rules_player == owner
+                and (getattr(self.link, 'entered', None) or {}).get('characterId', owner) == owner)
+
+    def _ruby_mount(self, m):
+        loan = self.__dict__.get('_ruby_loan')
+        if not loan or loan.phase == 'zone':
+            return
+        if not self._ruby_owner(loan.owner) or self.evmirror.active.get(68020, {}).get('seq') != 255:
+            del self._ruby_loan
+            return
+        dive = loan.phase != 'foot'
+        if (m.get('type') != 'travel-result' or m.get('op') != 'mount' or m.get('accepted') is not True
+                or m.get('waterMode') != 'loan' or m.get('waterState') != ('dive' if dive else 'foot')
+                or m.get('diving') is not dive or m.get('characterId') != loan.owner
+                or any(type(m.get(k)) is not int or m[k] != value for k, value in
+                       (('ctx', loan.ctx), ('territory', 613), ('mounted', 118), ('order', -1), ('unlockedMount', 0)))):
+            return
+        if loan.phase == 'loading':
+            loan.frame = dict(m)
+            return
+        if self.zoning or not self.in_world:
+            return
+        # The context belongs to quest-op. Never consume an ordinary travel
+        # request with the same number, unlock a mount, or auto-seat a party.
+        del self._ruby_loan
+        if dive:
+            self.c.ipc('ActorControlSelf', ffl.fp.acs_unlock_link(ffl.fp.UNLOCK_LINK_DIVE, True))
+        self.ride_mount = 118
+        self._tsteps(tfl.mount_steps(118, self.player), 'Ruby Sea quest loan')
+        self._column_conditions(m['waterState'])
+
     # The two column maps project every water transition on the host. Older
     # water replies carry town coordinates and lack waterMode / waterState.
     def _column_profile(self):
@@ -1863,6 +1905,11 @@ class BridgeConn(e3.E3):
         """Called by zone_change before the InitZone goes out: the zone change lands everything (held bits, seats, dive) and, with OF_FLIGHT=1,
         recomputes InitZone flag 0x10 for the destination (never for a duty instance: m['_initZone'])."""
         self.cond_held = {}; self.pillion_seats = {}; self.flying = False
+        loan = self.__dict__.pop('_ruby_loan', None)
+        if (loan and loan.phase == 'zone' and m.get('type') == 'zone' and not m.get('_initZone')
+                and m.get('characterId') == loan.owner and m.get('territory') == 613 and self._ruby_owner(loan.owner)):
+            loan.phase = 'loading'
+            self._ruby_loan = loan
         self._column_clear()
         self.__dict__.pop('_column_entry', None)
         if (self._column_profile() and m.get('type') == 'zone' and not m.get('_initZone')
@@ -2020,6 +2067,9 @@ class BridgeConn(e3.E3):
         return {rid: a['id'] for rid, a in self.actors.items()}
 
     def r_travel_result(self, m):
+        if m.get('waterMode') == 'loan':
+            self._ruby_mount(m)
+            return
         req = self.__dict__.get('_column_pending')
         if req is not None and m.get('ctx') == req.ctx and m.get('op') != 'water':
             return
@@ -2129,6 +2179,7 @@ class BridgeConn(e3.E3):
                 self.r_travel_state(ticket.result)
 
     def _reset_travel_sync(self):
+        self.__dict__.pop('_ruby_loan', None)
         self._column_clear()
         self.__dict__.pop('_column_entry', None)
         self.__dict__.pop('_content_owner', None)
@@ -2159,6 +2210,7 @@ class BridgeConn(e3.E3):
 
     def r_travel_update(self, m):
         if m.get('mounted') == 0:
+            self.__dict__.pop('_ruby_loan', None)
             self.ride_mount = 0
         self.L('TRAVEL update %s' % m)
         steps = []
@@ -2191,6 +2243,12 @@ class BridgeConn(e3.E3):
     def _travel_arrived(self):
         """After the client's CT 201 of a travel zone change: ACS 200 ZoneIn (REFERENCE) and LocationDiscovered for the new map.
         OF_TRAVEL_ZONEIN=0 skips it (the E12/E13 zone change sent nothing here and the client faded in by itself)."""
+        with self.lock:
+            loan = self.__dict__.get('_ruby_loan')
+            if loan and loan.phase == 'loading' and self.in_world and not self.zoning:
+                loan.phase = 'dive'
+                if loan.frame:
+                    self._ruby_mount(loan.frame)
         # The scripted 957 entry has no client dive request. Wait for actual
         # FinishZoning before setting conditions, never the readiness timeout.
         entry = self.__dict__.pop('_column_entry', None)
@@ -3032,6 +3090,12 @@ class BridgeConn(e3.E3):
                         self._held_travel = (self.rules_player, m, ticket)
                 else:
                     self.r_travel_state(m)
+            return
+        if t == 'travel-result' and m.get('waterMode') == 'loan' and (not self.in_world or self.zoning):
+            # The initial loan follows zone on the same stream, before the
+            # client's FinishZoning. Most other messages are dropped here.
+            with self.lock:
+                self.r_travel_result(m)
             return
         if t == 'stats' and (not self.in_world or self.zoning):
             with self.lock:      # E21: stats sent before the world/zone is up are kept for FinishZoning (were dropped, MEASURED e21-ecc batch 5)
@@ -5586,9 +5650,21 @@ class BridgeConn(e3.E3):
         self.L('MOVESTOP player (%s)' % why)
 
     def r_warp(self, m):
+        gate = m.get('waterMode') == 'gate'
+        if gate:
+            if (m.get('type') != 'warp' or m.get('territory') != 613 or not self._ruby_owner(m.get('characterId'))
+                    or not self.in_world or self.zoning or not self._column_coordinates(m)
+                    or m.get('waterState') not in ('foot', 'dive') or type(m.get('mounted')) is not int
+                    or m['mounted'] not in (0, 118) or m['mounted'] != self.__dict__.get('ride_mount', 0)):
+                return
+            self.__dict__.pop('_ruby_loan', None)
+            self.__dict__.pop('dive', None)
+            self.c.zs.chara['rot'] = m['rot']
         self.pos = (m['x'], m['y'], m['z']); self.rot = m.get('rot', self.rot)
         self.c.zs.chara['pos'] = self.pos
         self.send('ActorSetPos', p_actor_set_pos(self.pos, self.rot), src=self.player)
+        if gate:
+            self._column_conditions(m['waterState'])
         self.L('WARP player -> %s (%s)' % (self.pos, m.get('reason')))
 
     def r_class_change(self, m):

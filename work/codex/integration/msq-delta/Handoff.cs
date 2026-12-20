@@ -42,7 +42,7 @@ internal static partial class Probe
         // A role-gated report or a dive fixture can acquire another prerequisite
         // inside Run. Do not apply a different fixture to prove an ordinary link.
         public static bool CanShare(Row first,Row next) =>
-            first.Id is not (69186 or 69304 or 69951) && next.Id is not (69304 or 69951) &&
+            first.Id is not (68020 or 69186 or 69304 or 69951) && next.Id is not (68020 or 69304 or 69951) &&
             next.Order==first.Order+1 && next.Previous is [var parent] && parent==first.Id &&
             next.Level<=first.Level && Extras(next.Id).Length==0 && !next.Clears.Except(first.Clears).Any() &&
             first.Steps.All(s=>s.Op!="blocked") && first.Steps.Length>=2 &&

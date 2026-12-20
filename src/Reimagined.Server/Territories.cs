@@ -37,6 +37,8 @@ public sealed record TownDistrictFrame(string CityId, Vector3 Centre, int Facing
 /// </summary>
 public sealed class TerritoryMap
 {
+    internal sealed record LocalPassages(IReadOnlyDictionary<long,TerritoryExit> Exits,
+        IReadOnlyDictionary<long,TerritoryPop> Pops);
     private readonly TerritoryCollision? collision;
     private readonly Lazy<TerritoryCollision>? source;
     public required int TerritoryId { get; init; }
@@ -48,6 +50,8 @@ public sealed class TerritoryMap
     public bool CollisionLoaded => collision is not null || source?.IsValueCreated == true;
     public required IReadOnlyList<TerritoryExit> Exits { get; init; }
     public required IReadOnlyDictionary<long, TerritoryPop> Pops { get; init; }
+    // Reviewed, same-map event geometry is not part of the public zone-line graph.
+    internal LocalPassages? WaterPassages { get; init; }
     public string? CityId { get; init; }
     /// <summary>How the authority serves it (data/territories/served-index.json): "town", "indoor" or "field".</summary>
     public string Kind { get; init; } = "town";

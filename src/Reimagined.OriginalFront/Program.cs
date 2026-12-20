@@ -1323,8 +1323,21 @@ public sealed partial class Bridge : IDisposable
                 { castPosDeferred++; break; }
                 if (fields.Present(CharacterId))
                 {
-                    if (hostMove || afterSnap || !a.ClientTimed) fields.SyncClientPosition(CharacterId, feet, rot);
-                    else if (fields.SyncClientWalk(CharacterId, feet, rot, ManualHoldSeconds)) NoteManualWalk(feet);
+                    bool timedWalk=!hostMove && !afterSnap && a.ClientTimed;
+                    bool acceptedMove=timedWalk
+                        ? fields.SyncClientWalk(CharacterId,feet,rot,ManualHoldSeconds)
+                        : fields.SyncClientPosition(CharacterId,feet,rot);
+                    if (timedWalk && acceptedMove) NoteManualWalk(feet);
+                    if (acceptedMove && clientReady && territory==613 && !InDuty && qbInstance?.Current==null &&
+                        questHost?.Batch?.Contains(68020)==true && Environment.GetEnvironmentVariable("OF_DIVE")=="1" &&
+                        fields.RubyPassage(Op("ruby-gate")) is {} crossing)
+                    {
+                        var p=crossing.Point;
+                        Emit(TravelHost.WaterFrame(new {type="warp",territory,x=(double)p.X,y=(double)p.Y,z=(double)p.Z,
+                            rot=crossing.Facing,reason="ruby gate",mounted=crossing.Mounted},
+                            CharacterId,"gate",crossing.Diving ? "dive":"foot"));
+                        lastClientFeet=p;
+                    }
                 }
                 else if (float.IsFinite(feet.X) && float.IsFinite(feet.Y) && float.IsFinite(feet.Z) && double.IsFinite(rot))
                 {
@@ -1367,7 +1380,8 @@ public sealed partial class Bridge : IDisposable
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
                 var wasWorkshopRide = type=="quest-op" && (int?)m["questId"]==66541 &&
                     (string?)m["op"] is "range" or "abandon" && Career().ClientTravel?.Mounted==14;
-                var rideAction=type=="quest-op" && (int?)m["questId"]==68840 && questHost?.Batch?.Contains(68840)==true;
+                var rideId=type=="quest-op" ? (int?)m["questId"] ?? 0 : 0;
+                var rideAction=rideId is 68840 or 68020 && questHost?.Batch?.Contains(rideId)==true;
                 int rideBefore=rideAction ? Career().ClientTravel?.Mounted ?? 0 : 0;
                 if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
                 {
@@ -1378,10 +1392,18 @@ public sealed partial class Bridge : IDisposable
                         Emit(new {type="travel-update",reason="workshop",mounted=0,released=Array.Empty<string>()});
                     if (rideAction && (Career().ClientTravel?.Mounted ?? 0)!=rideBefore)
                     {
-                        if (rideBefore==198)
+                        if (rideBefore is 198 or 118)
                             Emit(new {type="travel-update",reason="quest-ride",mounted=0,released=Array.Empty<string>()});
                         else if (runs.QuestRideSnapshot(Op("quest-ride")) is {} loan)
-                            Emit(TravelHost.Result(0,loan));
+                        {
+                            if (loan.Mounted==118 && StudyPlayerFeet() is {} here)
+                            {
+                                var frame=TravelHost.Result((long?)m["ctx"]??0,loan with {Territory=territory,
+                                    X=here.X,Y=here.Y,Z=here.Z,Facing=fields.View(Career(),tick)!.Self.Facing});
+                                Emit(TravelHost.WaterFrame(frame,CharacterId,"loan",loan.Diving ? "dive":"foot"));
+                            }
+                            else Emit(TravelHost.Result(0,loan));
+                        }
                     }
                     if (type == "quest-op" && e27Tribes?.AfterQuest(m, questAnswer, DateTimeOffset.UtcNow) is { } tribeResult) Emit(tribeResult);   // E27 c5-sys-beast-tribes: ledger after the quest host
                     // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
@@ -3652,7 +3674,7 @@ public sealed partial class Bridge : IDisposable
         {
             x = v.Self.X; y = v.Self.Y; z = v.Self.Z; rot = v.Self.Facing; hp = v.Self.Health;
             // A scripted dive changes zones without a client dive request.
-            if (kind=="zone" && territory is 813 or 957 && v.Self.Movement is "dive" or "swim" &&
+            if (kind=="zone" && territory is 613 or 813 or 957 && v.Self.Movement is "dive" or "swim" &&
                 !InDuty && Environment.GetEnvironmentVariable("OF_DIVE")=="1")
                 waterState=v.Self.Movement;
         }

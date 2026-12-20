@@ -139,7 +139,7 @@ public sealed partial class TerritoryCatalog
                 {
                     TerritoryId=id, BgPath=map.BgPath, BgName=map.BgName, Kind=map.Kind,
                     CollisionSource=collisions[map.BgName], PlaceName=map.PlaceName, Pops=map.Pops,
-                    Exits=exits, Defects=map.Defects
+                    Exits=exits, Defects=map.Defects, WaterPassages=map.WaterPassages
                 };
                 (map.Kind=="field" ? fieldMaps : maps).Add(id,published);
             }
@@ -204,6 +204,7 @@ public sealed partial class TerritoryCatalog
         {
             TerritoryId=id, BgPath=map.BgPath, BgName=bg, CollisionSource=pack,
             Kind=kind, PlaceName=name, Pops=pops, Exits=exits,
+            WaterPassages=RubyDiveVolume.LessonMarkers(map),
             Defects=["terrain-runtime: checked arrival and interaction sites only"]
         },pack);
     }

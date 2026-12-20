@@ -74,9 +74,15 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
     {
         try
         {
-            var s = runs.TravelSync(op("travel-sync"));
-            return new { type = "travel-state", territory = s.Territory, x = s.X, y = s.Y, z = s.Z, rot = s.Facing, home = s.Home, attuned = s.Attuned, mounts = s.Mounts,
+            var request=op("travel-sync");
+            var s = runs.TravelSync(request);
+            var frame=new { type = "travel-state", territory = s.Territory, x = s.X, y = s.Y, z = s.Z, rot = s.Facing, home = s.Home, attuned = s.Attuned, mounts = s.Mounts,
                 mountOrders = s.MountOrders, favourites = s.Favourites, flightZones = s.FlightZones, gil = s.Gil };
+            if (Environment.GetEnvironmentVariable("OF_DIVE")!="1" || !MsqBatchCatalog.Enabled) return frame;
+            var state=System.Text.Json.JsonSerializer.SerializeToNode(frame)!.AsObject();
+            state["diveUnlocked"]=Reimagined.Server.FieldWorlds.HasRubyDive(
+                runs.GetCharacter(request.OwnerId,request.CharacterId).Career);
+            return state;
         }
         catch (Exception e) { say("travel: sync failed: " + Code(e)); return new { type = "travel-state", error = Code(e), territory = 0, x = 0.0, y = 0.0, z = 0.0, rot = 0.0, home = 0,
             attuned = Array.Empty<int>(), mounts = Array.Empty<int>(), mountOrders = Array.Empty<int>(), favourites = Array.Empty<int>(), flightZones = Array.Empty<int>(), gil = 0L }; }

@@ -481,8 +481,12 @@ public sealed partial class RunService
     {
         var career = Own(state, operation);
         var log = LogOf(career);
+        // Removing the water receipt between the two gates would strand the actor.
+        if (questId==MsqRide.Lesson && MsqRide.HasLesson(career) && career.ClientTravel is {Diving:true})
+            return Refuse("abandon",questId,"leave-water-first");
         if (log.Active.ContainsKey(questId) && career.ClientTravel is {} ride &&
-            (questId==66541 && ride.Mounted==14 || questId==MsqRide.Delivery && ride.Mounted==MsqRide.Amaro))
+            (questId==66541 && ride.Mounted==14 || questId==MsqRide.Delivery && ride.Mounted==MsqRide.Amaro ||
+             questId==MsqRide.Lesson && ride.Mounted==MsqRide.Ray))
             ride.Mounted=0;
         return log.Active.Remove(questId) ? new QuestOutcome("abandon", questId, true, null, null, true, false, null, [])
             : Refuse("abandon", questId, "not-active");
@@ -1163,6 +1167,9 @@ public sealed partial class RunService
                 return Refuse("complete",questId,"batch-site-required");
             if (BatchProgressBlock(career, q, 255) is { } reportBlock)
                 return Refuse("complete",questId,reportBlock);
+            if (questId==MsqRide.Lesson && (!MsqRide.WaterEnabled || log.Active[questId].BatchRideLeg!=2 ||
+                career.ClientTravel is not {Mounted:0,Swimming:false,Diving:false,Flying:false}))
+                return Refuse("complete",questId,"batch-ride-report");
             // Check the elapsed interaction against the same career that will receive the reward.
             if (batch.Steps[^1].Sites[0] is { EventAction:>0 } timedSite)
             {

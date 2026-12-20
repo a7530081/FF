@@ -87,6 +87,33 @@ internal sealed class DiveRegion
             MathF.Abs(p.Y-27.72881f)<=83.74053f && IslandMap.Contains(p) && IslandBoard.Contains(p);
     }
 
+    // TC 68020 only. Keep the measured underwater route separate from Contains:
+    // a walk in either village must never require a diving session. The route's
+    // projected footprint lies on water board 6941341 and inside MapRange 6972132.
+    private static readonly Footprint RubyBoard = new(-153.4392f,0f,646.5608f,1000f,0f);
+    internal static readonly Vector3 Lesson = new(306.7626f,-115.517f,-332.4265f); // 6841288
+    private static readonly Vector3 Rise = new(Lesson.X,-78f,Lesson.Z);
+    internal static readonly Vector3 UpperSea = new(19.73443f,-120.6992f,-180.5364f); // 7010179
+    internal static readonly Vector3 LowerSea = new(46.56159f,-178.3859f,-172.2894f); // 6904135
+    internal static readonly Vector3 SorobanSea = new(308.9224f,-103.0847f,-331.1247f); // 6903734
+    internal static readonly Vector3 UpperDoor = new(-5.281f,-147.008f,-155.37f); // 7010177
+    internal static readonly Vector3 SorobanDoor = new(322.373f,-117.657f,-313.739f); // 6903732
+
+    internal bool ContainsLoan(Vector3 p)
+    {
+        // A local 12 m margin permits steering around the surveyed polyline.
+        // Every step must still pass the live water, support and wall tests.
+        if (this!=Ruby || !(p.Y>=FloorLimit && p.Y<=DeepY-1.9f) || !RubyBoard.Contains(p)) return false;
+        static bool Near(Vector3 p,Vector3 a,Vector3 b)
+        {
+            var edge=b-a;
+            float t=Math.Clamp(Vector3.Dot(p-a,edge)/edge.LengthSquared(),0f,1f);
+            return Vector3.DistanceSquared(p,a+t*edge)<=12f*12f;
+        }
+        return Near(p,Lesson,Rise) || Near(p,Rise,UpperSea) || Near(p,UpperSea,UpperDoor) ||
+            Near(p,UpperSea,LowerSea) || Near(p,Lesson,SorobanDoor) || Near(p,SorobanSea,SorobanDoor);
+    }
+
     // Separate surveyed surface corridors. The island route goes east
     // through MapRange 7984363 before turning to the foot of the stairs.
     internal bool ContainsSurface(Vector3 p)

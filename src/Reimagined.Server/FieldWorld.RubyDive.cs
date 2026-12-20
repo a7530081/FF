@@ -6,14 +6,15 @@ namespace Reimagined.Server;
 
 public sealed partial class FieldWorlds
 {
-    private sealed record RubyVisit(Vector3 Position, long Tick, bool Diving);
+    private sealed record RubyVisit(Vector3 Position, long Tick, bool Diving, bool Loan=false);
     private static bool RubyPilot => Environment.GetEnvironmentVariable("OF_DIVE")=="1";
 
     // StmBda308_02484, REWARD0=340 and SYSTEM_000_040..042: Soroban
-    // grants the skill during scene 5 before the trip to Lyse. The current
-    // batch does not bind that clip. Seq 255 alone is NOT a receipt.
+    // grants the skill during scene 5 before the trip to Lyse.
+    // An old report-stage entry without a successful landing is insufficient.
     internal static bool HasRubyDive(Career character) =>
-        character.ClientQuests?.Completed.Contains(68020)==true;
+        character.ClientQuests?.Completed.Contains(MsqRide.Lesson)==true ||
+        MsqRide.WaterEnabled && MsqRide.HasLesson(character);
 
     private static bool RubyBody(Session s) =>
         RubyDiveVolume.Map(s.Territory.Map) && !s.InCombat && s.Battle==null && s.Mount==0 &&
@@ -57,33 +58,37 @@ public sealed partial class FieldWorlds
     // the same loaded field may create a water session, after its quest
     // event and the diving skill have both been checked by the host.
     internal static bool StoryDive(MsqBatchLanding target) =>
-        target is { Territory:957, Pop:8952282 } &&
+        LessonLanding(target) || target is { Territory:957, Pop:8952282 } &&
         Vector3.DistanceSquared(target.Position,new Vector3(188.159f,-24.995f,140.678f))<.000001f;
 
     internal bool CanEnterStoryDive(Career character, MsqBatchLanding target) =>
-        RubyPilot && StoryDive(target) && HasRubyDive(character) &&
+        RubyPilot && StoryDive(target) &&
         character.ClientTravel is not ({Flying:true} or {Mounted:not 0} or {Diving:true} or {Swimming:true}) &&
         sessions.TryGetValue(character.CharacterId,out var s) && character.OwnerId==s.Owner &&
         s.Territory.Map.TerritoryId==target.Territory && s.Ruby==null && RubyBody(s) &&
-        RubyDiveVolume.HasOpenColumn(s.Territory.Map,target.Position);
+        (LessonLanding(target)
+            ? MsqRide.WaterEnabled && character.ClientQuests?.Active.GetValueOrDefault(MsqRide.Lesson) is
+                {BatchVersion:1, Seq:1, BatchRideLeg:0} or {BatchVersion:1, Seq:255, BatchRideLeg:-1} &&
+                RubyDiveVolume.LoanClearance(s.Territory.Map,target.Position,target.Position)
+            : HasRubyDive(character) && RubyDiveVolume.HasOpenColumn(s.Territory.Map,target.Position));
 
     internal bool EnterStoryDive(Operation op, MsqBatchLanding target)
     {
         var character=runs.GetCharacter(op.OwnerId,op.CharacterId).Career;
         if (!CanEnterStoryDive(character,target) || !sessions.TryGetValue(op.CharacterId,out var s) ||
-            !runs.BeginStoryDive(op)) return false;
-        PlaceInWater(s,target.Position,"dive",target.Yaw);
+            !(LessonLanding(target) ? runs.BeginRubyRide(op) : runs.BeginStoryDive(op))) return false;
+        PlaceInWater(s,target.Position,"dive",target.Yaw,LessonLanding(target));
         return true;
     }
 
-    private static void PlaceInWater(Session s, Vector3 point, string mode, double facing)
+    private static void PlaceInWater(Session s, Vector3 point, string mode, double facing, bool loan=false)
     {
         var to=ToCombat(point);
         s.World.ApplyRubyDiveStep(s.Id,to,0);
         s.Feet=ToWorld(to);
         s.Facing=facing;
         s.Dx=s.Dz=s.Dy=0;
-        s.Ruby=mode=="shore" ? null : new RubyVisit(s.Feet,s.World.Tick,mode=="dive");
+        s.Ruby=mode=="shore" ? null : new RubyVisit(s.Feet,s.World.Tick,mode=="dive",loan);
     }
 
     private bool ValidSurface(Session s,Career? snapshot=null) =>
@@ -134,7 +139,9 @@ public sealed partial class FieldWorlds
 
     private bool ValidDive(Session s,Career? snapshot=null) => s.Ruby is {Diving:true} visit && RubyPilot &&
         RubyBody(s) && SameRubyPoint(s,visit) &&
-        (snapshot ?? runs.GetCharacter(s.Owner,s.Id).Career) is {ClientTravel:{Swimming:true,Diving:true,Flying:false,Mounted:0}} career &&
+        (snapshot ?? runs.GetCharacter(s.Owner,s.Id).Career) is {ClientTravel:{Swimming:true,Diving:true,Flying:false} travel} career &&
+        (visit.Loan ? (travel.Mounted is 0 or MsqRide.Ray) && MsqRide.WaterEnabled && MsqRide.HasLesson(career)
+                    : travel.Mounted==0) &&
         career.CharacterId==s.Id && career.OwnerId==s.Owner && HasRubyDive(career);
 
     public bool IsRubyDiving(string characterId) =>
@@ -164,23 +171,25 @@ public sealed partial class FieldWorlds
             s.Facing=facing;
             return holdSeconds==null;
         }
-        bool surface=ValidSurface(s);
-        if (!surface && !ValidDive(s)) return false;
+        var career=runs.GetCharacter(s.Owner,s.Id).Career;
+        bool surface=ValidSurface(s,career);
+        if (!surface && !ValidDive(s,career)) return false;
         var point=ToCombat(feet);
         feet=ToWorld(point);
         float distance=Vector3.Distance(s.Feet,feet);
         if (distance<=.0001f) { s.Facing=facing; return holdSeconds==null; }
         long elapsed=Math.Min(s.World.Tick-s.Ruby.Tick, CombatWorld.TicksPerSecond/2);
         // No banked travel beyond half a second, no per-report speed credit.
-        double speed=surface ? TravelCatalog.SwimSpeed : TravelCatalog.DiveSpeed;
+        double speed=surface ? TravelCatalog.SwimSpeed : DiveSpeed(career);
         if (elapsed<=0 || distance>speed*elapsed/CombatWorld.TicksPerSecond ||
             !(surface ? RubyDiveVolume.SurfaceClearance(s.Territory.Map,s.Feet,feet)
+                      : s.Ruby.Loan ? RubyDiveVolume.LoanClearance(s.Territory.Map,s.Feet,feet)
                       : RubyDiveVolume.Clearance(s.Territory.Map,s.Feet,feet))) return false;
         s.World.ApplyRubyDiveStep(s.Id,point,holdSeconds??0);
         s.Feet=feet;
         s.Facing=facing;
         s.Dx=s.Dz=s.Dy=0;
-        s.Ruby=new RubyVisit(s.Feet,s.World.Tick,!surface);
+        s.Ruby=new RubyVisit(s.Feet,s.World.Tick,!surface,s.Ruby.Loan);
         return true;
     }
 }

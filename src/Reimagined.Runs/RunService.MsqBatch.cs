@@ -274,6 +274,12 @@ public sealed partial class RunService
                 current.OathWitnessed=true;
             }
             var previous = site.Move != null ? MsqStepCheckpoint.Snapshot(current) : null;
+            if (id==MsqRide.Lesson && seq==1)
+            {
+                if (!MsqRide.WaterEnabled || previous==null || current.BatchRideLeg!=0)
+                    return Refuse(action,id,"batch-move-unavailable");
+                current.BatchRideLeg=-1;
+            }
             QuestRules.Advance(def,current);
             if (previous != null) checkpoint!.Capture(operation,catalog,id,previous,current);
             return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);

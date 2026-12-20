@@ -299,10 +299,18 @@ class ZoneConn:
         # E19 world task 2: the mount unlock list (PlayerSetup 0x2cc, 41 B, bit = Mount.Order; MEASURED-STATIC copy 0x9df566 -> PlayerState+0x2ed) from
         # the rules' travel-state mountOrders (RunService.TravelSync: the unlocked Mount rows' Order). Default ON; OF_MOUNT_LIST=0 = none (E16 bytes).
         mount_orders = []
-        if os.environ.get('OF_MOUNT_LIST', '1') != '0' and getattr(self.a, 'bridge', 0) and hasattr(bf.LINK, 'request_travel'):
+        want_orders = os.environ.get('OF_MOUNT_LIST', '1') != '0'
+        # With the chapter host, the pilot enables movement. Only a completed
+        # teaching or its persisted quest receipt enables the player's skill.
+        lesson = e17_dive and os.environ.get('OF_MSQ_BATCH') == '1'
+        tstate = None
+        if (want_orders or lesson) and getattr(self.a, 'bridge', 0) and hasattr(bf.LINK, 'request_travel'):
             tstate = bf.LINK.request_travel(10, receiver=self.e3)
-            mount_orders = [int(o) for o in (tstate or {}).get('mountOrders') or [] if 0 <= int(o) <= tp.MOUNT_ORDER_MAX]
-            self.L('E19 MOUNTS login unlock list: rows %s orders %s' % ((tstate or {}).get('mounts'), mount_orders))
+            if want_orders:
+                mount_orders = [int(o) for o in (tstate or {}).get('mountOrders') or [] if 0 <= int(o) <= tp.MOUNT_ORDER_MAX]
+                self.L('E19 MOUNTS login unlock list: rows %s orders %s' % ((tstate or {}).get('mounts'), mount_orders))
+        if lesson:
+            e17_dive = isinstance(tstate, dict) and tstate.get('diveUnlocked') is True
         if 'PlayerSetup' not in skip:
             ps = p_player_setup(c)
             if e17_fly or e17_dive:

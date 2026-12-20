@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from msq_batch import ROOT, context, read, unbound_content
+from msq_batch import ROOT, compile_row, context, providers, read, unbound_content
 from msq_submerged_scenes import bind, matches, ruby_loan
 from msq_sites import make_offer, make_report
 from msq_steps import make_steps
@@ -97,12 +97,13 @@ class Submerged(unittest.TestCase):
                     route[2]["sites"][0]["instance"] = 8260348
                 self.assertIsNone(bind(ctx, route))
 
-    def test_ruby_sea_is_evidence_only(self):
+    def test_ruby_teaching_lands_before_the_report(self):
         ctx, original = source(68020)
         before = deepcopy(original)
         info = ruby_loan(ctx, original)
+        result = bind(ctx, original)
         self.assertEqual(original, before)
-        self.assertIsNone(bind(ctx, original))
+        self.assertIsNone(bind(ctx, result))
         self.assertFalse(matches(ctx, original[1]))
         self.assertEqual((info["scene"], info["film"], info["screenImage"], info["howTo"],
                           info["mount"], info["reward"]), (5, 1414, 456, 238, 118, 340))
@@ -111,13 +112,41 @@ class Submerged(unittest.TestCase):
                                             (306.763, -115.517, -332.427), -2.34147166))
         self.assertEqual((info["report"], info["reportScene"]), (6830042, 7))
         self.assertTrue(info["reloanOptional"])
-        self.assertEqual((info["reloan"]["actor"], info["reloan"]["instance"], info["reloan"]["scenes"]),
-                         (1021614, 6873400, [9]))
+        self.assertEqual(info["reloan"], dict(kind="npc", actor=1021614, instance=6873400,
+                         territory=613, position=[321.492, -120.42, -299.764], scenes=[9], clips=[], fade=False))
         self.assertFalse(info["scenePinned"])
         self.assertEqual(unbound_content(ctx, original), "unbound-clip")
+        self.assertEqual(result, [
+            original[0],
+            dict(seq=1, op="talk", block="", sites=[dict(kind="npc", actor=1019969, instance=6830037,
+                 territory=613, position=[322.567, -120.42, -300.505], scenes=[4, 5], clips=[5], fade=True,
+                 move=dict(territory=613, pop=6841288, position=[306.763, -115.517, -332.427], yaw=-2.34147166))]),
+            original[2],
+        ])
+        self.assertEqual(result[-1]["sites"], [dict(kind="npc", actor=1019970, instance=6830042, territory=613,
+                         position=[19.436, -197.541, -143.932], scenes=[7], clips=[], fade=False)])
+        self.assertEqual([s["seq"] for s in result if matches(ctx, s)], [1])
+        self.assertFalse(unbound_content(ctx, result))
+        row = compile_row(ctx, providers())
+        self.assertEqual(row["steps"], result)
+        self.assertFalse(row["rewards"]["block"])
+
+    def test_ruby_rejects_a_wrong_landing_or_loan_in_the_required_path(self):
+        ctx, original = source(68020)
+        stage = bind(ctx, original)[1]
+        site = stage["sites"][0]
+        for attrs in (dict(scenes=[5]), dict(scenes=[4, 9]), dict(clips=[]), dict(fade=False),
+                      dict(move=dict(site["move"], pop=6829508)), dict(move=dict(site["move"], yaw=0)),
+                      dict(actor=1021614, instance=6873400)):
+            with self.subTest(attrs=attrs):
+                self.assertFalse(matches(ctx, dict(stage, sites=[dict(site, **attrs)])))
+        with patch("msq_reviewed_passages.landing.review_pops", return_value={}):
+            self.assertIsNone(bind(ctx, original))
+            self.assertFalse(matches(ctx, stage))
+            self.assertEqual(compile_row(ctx, providers())["steps"][-1]["block"], "unbound-clip")
 
     def test_cannot_use_reloan_as_reward_or_replace_tutorial(self):
-        for change in ("cancel", "loan", "howto", "reward"):
+        for change in ("cancel", "loan", "howto", "film", "reward", "report", "gate"):
             with self.subTest(change=change):
                 ctx, route = source(68020)
                 raw = ctx["raw"]
@@ -127,8 +156,15 @@ class Submerged(unittest.TestCase):
                     raw["defines"]["MOUNT0"]["value"] = 119
                 elif change == "howto":
                     raw["scenes"][5]["steps"][28]["args"] = []
-                else:
+                elif change == "film":
+                    raw["scenes"][5]["steps"][4]["cutsceneIds"] = [1412]
+                elif change == "reward":
                     route[-1]["sites"][0]["instance"] = 6873400
+                elif change == "report":
+                    raw["scenes"][7]["steps"][7]["condition"] = "true"
+                else:
+                    next(op for op in raw["hooks"]["IsAnnounce"]["steps"]
+                         if op.get("condition", "").endswith("p3 == ACTOR7"))["args"] = [True]
                 self.assertIsNone(ruby_loan(ctx, route))
                 self.assertIsNone(bind(ctx, route))
 

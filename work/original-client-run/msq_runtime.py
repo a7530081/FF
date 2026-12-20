@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '4ae171cf467c9bd03cf49b41ff3cdbb62bcb17aeb55a40e2ca84efa1a65291db'
+INDEX_SHA256 = 'b02d764bae271ef745d8b51227e860e9d1e8a3892c629a72d5ae615cdbc32a5f'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -22,6 +22,7 @@ ARRIVAL_LISTENER = 5020000
 # The two on-foot NPC interactions only restore the loan. Neither is a
 # substitute for reaching the corresponding marker on the host's mount.
 _LOAN_QUEST = 68840
+_RUBY_LESSON = 68020
 _RIDE_MARKERS = {
     2: dict(kind='arrival', actor=5000000, instance=7943934, territory=813,
             position=[-163.4014, 7.447375, -84.8719], radius=7.284936, halfHeight=2.206862,
@@ -63,6 +64,23 @@ def _point(p):
 
 
 def _loan_guides(row):
+    if row['id'] == _RUBY_LESSON:
+        # The dry-side lender shares sequence 255 with Lyse. Only Lyse can
+        # display the reward. Neither contact may replace the teaching film.
+        steps = row['steps']
+        lesson = dict(kind='npc', actor=1019969, instance=6830037, territory=613,
+                      position=[322.567, -120.42, -300.505], scenes=[4, 5], clips=[5], fade=True,
+                      move=dict(territory=613, pop=6841288, position=[306.763, -115.517, -332.427], yaw=-2.34147166))
+        report = dict(kind='npc', actor=1019970, instance=6830042, territory=613,
+                      position=[19.436, -197.541, -143.932], scenes=[7], clips=[], fade=False)
+        _require(len(steps) == 3 and steps[0]['op'] == 'accept'
+                 and steps[0]['sites'][0]['actor'] == 1019958 and steps[0]['sites'][0]['instance'] == 6829505
+                 and steps[0]['sites'][0]['territory'] == 613
+                 and steps[1] == dict(seq=1, op='talk', sites=[lesson], block='')
+                 and steps[2] == dict(seq=255, op='complete', sites=[report], block=''),
+                 'invalid Ruby Sea lesson or report')
+        return {255: dict(kind='npc', actor=1021614, instance=6873400, territory=613,
+                          position=[321.492, -120.42, -299.764], scenes=[9], clips=[], fade=False)}
     if row['id'] != _LOAN_QUEST:
         return {}
     steps = row['steps']
@@ -656,7 +674,7 @@ def _validate_row(row):
     _require(isinstance(steps, list) and len(steps) >= 2, 'missing MSQ steps')
     for stage in steps:
         _validate_stage(qid, stage)
-    if qid == _LOAN_QUEST:
+    if qid in (_LOAN_QUEST, _RUBY_LESSON):
         _loan_guides(row)
     if qid == ESCORT:
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
@@ -1228,6 +1246,8 @@ class MsqRuntime:
             return None
         if q == 69186 and seq == 255 and not m.completed.intersection((68784, 68808, 68814, 69164)):
             return None
+        if q == _RUBY_LESSON and os.environ.get('OF_DIVE') != '1':
+            return None
         stage = self.stages.get((q, seq))
         return stage if stage and _progress(stage, a) is not None else None
 
@@ -1396,7 +1416,8 @@ class MsqRuntime:
                     and _at(getattr(flow, 'attune_position', None), item, item['radius'])):
                 return item
             return None
-        if stage['op'] == 'arrival' or ('departure' in stage and table.territory == stage['departure']['territory']):
+        if (stage['op'] == 'arrival' or 'departure' in stage and table.territory == stage['departure']['territory']
+                or 'remount' in stage and _target(table, s, stage['remount'])):
             from event_packets import EVENT_TYPE
             site, = stage['sites']
             within = 'halfHeight' in site
@@ -1406,9 +1427,6 @@ class MsqRuntime:
                     and self._arrival_candidate(flow, within=within) == (q, stage)):
                 return site
             site = stage.get('departure') or stage.get('remount')
-            # The travel result can reach the front before the journal echo.
-            if 'remount' in stage and s.waiting != 'rules' and not _on_mount(flow, 0):
-                return None
             if (not site or s.ev_type != EVENT_TYPE['Talk'] or s.arg != 0
                     or getattr(flow, 'msq_departed', None) is stage or not _target(table, s, site)):
                 return None
@@ -1416,6 +1434,10 @@ class MsqRuntime:
             site = next((r for r in stage.get('triggers', stage['sites']) if _target(table, s, r)), None)
         limit = site['sayRadius'] if site and s.ctx.get('msq_signal') == 'say' else 6
         if not site or not _at(getattr(flow, 'attune_position', None), site, limit):
+            return None
+        # Check at click and scene return. A mount result can precede the journal echo.
+        on_foot = site is stage.get('remount') or q == _RUBY_LESSON and stage['seq'] != 0
+        if on_foot and s.waiting != 'rules' and not _on_mount(flow, 0):
             return None
         if 'counter' in stage or 'triggers' in stage:
             seen = tuple(flow.mirror.active[q].get('batchSeen', ()))
@@ -1578,9 +1600,9 @@ class MsqRuntime:
             if args != [1]:
                 return stop('offer not confirmed')
             run.outcome['offerAccepted'] = True
-        elif op == 'depart':
+        elif op == 'depart' or op == 'remount' and q == _RUBY_LESSON:
             if args != [1]:
-                return stop('departure not confirmed')
+                return stop('travel not confirmed')
         elif ('eventItem' in site or 'tradeItems' in site) and i == 0:
             if args != [1]:
                 return stop('delivery not confirmed')

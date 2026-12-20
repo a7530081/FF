@@ -75,7 +75,8 @@ public sealed partial class Bridge
                 {
                     if (FieldWorlds.StoryDive(target))
                     {
-                        if (questId==69951 && op=="interact" && fields.EnterStoryDive(Op("quest-dive"),target))
+                        if ((questId==69951 && op=="interact" || questId==68020 && op=="talk") &&
+                            fields.EnterStoryDive(Op("quest-dive"),target))
                         {
                             ZoneChanged();
                             return questAnswer;

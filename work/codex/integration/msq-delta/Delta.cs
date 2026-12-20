@@ -111,7 +111,7 @@ internal static partial class Probe
                 syntheticScenes=true,liveClient=false,totals,proof});
             Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="deep-water",totals,proof.Fault,proof.Blocker}));
             Require(proof.Fault==null && proof.Paid && proof.ClaimReplayRejected &&
-                proof.Additional.SequenceEqual([68020]),"water probe failed");
+                (id==68020 ? proof.Additional.Length==0 : proof.Additional.SequenceEqual([68020])),"water probe failed");
             return 0;
         }
         finally { Environment.SetEnvironmentVariable(variable,old); }
@@ -152,6 +152,7 @@ internal static partial class Probe
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
                     "rubydive"=>RubyDive(stage,catalog),
+                    "water613"=>WaterQuest(stage,catalog,68020),
                     "water957"=>WaterQuest(stage,catalog,69951),
                     "water813"=>WaterQuest(stage,catalog,69304),
                     "baseline"=>Baseline(stage,args[2],catalog),

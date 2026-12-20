@@ -8,9 +8,28 @@ internal sealed record MsqRide(int Mount, int Previous, bool Return, MsqBatchSit
 {
     internal const int Amaro = 198;
     internal const int Delivery = 68840;
+    internal const int Ray = 118;
+    internal const int Lesson = 68020;
+    internal static bool WaterEnabled => Environment.GetEnvironmentVariable("OF_DIVE")=="1" && MsqBatchCatalog.Enabled;
+    internal static bool HasLesson(Career c) => c.ClientQuests?.Active.GetValueOrDefault(Lesson)
+        is {BatchVersion:1,Seq:255,BatchRideLeg:1 or 2};
 
     internal static void Attach(int quest, MsqBatchStage[] stages)
     {
+        if (quest==Lesson)
+        {
+            if (stages is not [
+                {Seq:0, Op:"accept",Sites:[{Actor:1019958,Instance:6829505,Territory:613,Scenes:[0,1]}]},
+                {Seq:1, Op:"talk",Counter:null,Sites:[{Kind:"npc",Actor:1019969,Instance:6830037,Territory:613,
+                    Scenes:[4,5],Clips:[5],Fade:true,Move:{Territory:613,Pop:6841288} target}]},
+                {Seq:255,Op:"complete",Counter:null,Sites:[{Kind:"npc",Actor:1019970,Instance:6830042,
+                    Territory:613,Scenes:[7],Clips:[],Fade:false,Move:null}]}] ||
+                target.Position!=new Vector3(306.763f,-115.517f,-332.427f) || target.Yaw!=-2.34147166f)
+                throw new InvalidDataException("inconsistent diving lesson");
+            var soroban=new MsqBatchSite("npc",1021614,6873400,613,new(321.492f,-120.42f,-299.764f),[9],[],false);
+            stages[2]=stages[2] with {Ride=new(Ray,1,false,soroban)};
+            return;
+        }
         if (quest != Delivery)
         {
             if (stages.Any(s => s.Sites.Any(t => t.Signal is {HalfHeight:>0} && t.Move==null)))
@@ -56,9 +75,15 @@ public sealed partial class RunService
 
         // A character from the earlier blocked build can be at the first lender
         // without a receipt. Only a real second visit can give that rider a loan.
-        if (p.BatchRideLeg!=ride.Previous && !(retry && ride.Previous==1 && p.BatchRideLeg==0))
+        bool teaching=ride.Mount==MsqRide.Ray && !retry && ride.Previous==-1 && p.BatchRideLeg==-1;
+        if (ride.Mount==MsqRide.Ray)
+        {
+            if (!MsqRide.WaterEnabled || !(teaching || retry && MsqRide.HasLesson(career)))
+                return "batch-ride-history";
+        }
+        else if (p.BatchRideLeg!=ride.Previous && !(retry && ride.Previous==1 && p.BatchRideLeg==0))
             return "batch-ride-history";
-        if (retry || ride.Previous==0)
+        if (teaching || retry || ride.Previous==0)
         {
             if (state is {Mounted:not 0}) return "batch-already-mounted";
             TravelOf(career).Mounted=ride.Mount;
@@ -68,13 +93,41 @@ public sealed partial class RunService
             if (state==null || state.Mounted!=ride.Mount) return "batch-ride-required";
             if (ride.Return) state.Mounted=0;
         }
-        p.BatchRideLeg=retry ? ride.Previous : ride.Previous+1;
+        p.BatchRideLeg=teaching ? 1 : retry ? ride.Previous : ride.Previous+1;
         return null;
     }
+
+    // The only operation which consumes a pending (-1) lesson is a successful
+    // post-scene landing. An old save at the report stage has no such receipt.
+    internal bool BeginRubyRide(Operation op) => store.Mutate(op,new {kind="ruby-lesson",op.CharacterId},state =>
+    {
+        var c=Own(state,op);
+        if (!MsqRide.WaterEnabled || c.ClientQuests?.Active.GetValueOrDefault(MsqRide.Lesson)
+            is not {BatchVersion:1,Seq:255,BatchRideLeg:-1} p ||
+            ApplyRide(c,p,new MsqRide(MsqRide.Ray,-1,false,null),false)!=null) return false;
+        var travel=TravelOf(c);
+        travel.Swimming=travel.Diving=true;
+        return true;
+    });
+
+    // Only a measured paired gate may switch a loan between water and land.
+    internal bool TransferRubyGate(Operation op,bool entering,bool village) => store.Mutate(op,
+        new {kind="ruby-gate",op.CharacterId,entering,village},state =>
+    {
+        var c=Own(state,op);
+        if (!MsqRide.WaterEnabled || !MsqRide.HasLesson(c) ||
+            c.ClientTravel is not {Flying:false,Mounted:0 or MsqRide.Ray,Passengers.Count:0,CompanionMounts.Count:0} travel ||
+            travel.Diving!=entering || travel.Swimming!=entering) return false;
+        travel.Swimming=travel.Diving=!entering;
+        c.ClientQuests!.Active[MsqRide.Lesson].BatchRideLeg=entering && village ? 2 : 1;
+        return true;
+    });
 
     public TravelOutcome? QuestRideSnapshot(Operation op) => store.Read(state =>
     {
         var career=Own(state,op);
+        if (career.ClientTravel is {Mounted:MsqRide.Ray} ray && MsqRide.WaterEnabled && MsqRide.HasLesson(career))
+            return Fill("mount",career,ray,TCat()) with {Territory=613};
         return career.ClientTravel is {Mounted:MsqRide.Amaro} travel &&
             career.ClientQuests?.Active.GetValueOrDefault(MsqRide.Delivery) is {BatchVersion:1, Seq:2 or 3}
             ? Fill("mount",career,travel,TCat()) : null;

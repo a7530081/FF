@@ -130,6 +130,37 @@ def answered(flow, req):
     return result
 
 
+class RubyLoginTest(unittest.TestCase):
+    @mock.patch.dict(os.environ, OF_MSQ_BATCH='1', OF_DIVE='1', OF_FLIGHT='0', OF_WEATHER='0', clear=True)
+    def test_ruby_login_uses_only_a_confirmed_dive_unlock(self):
+        import zone_c as zc
+        chara = dict(content_id=1, actor_id=0x10000001, name='fixture', race=1, tribe=1, gender=0,
+                     level=63, class_id=19, pos=(0, 0, 0))
+        args = SimpleNamespace(bridge=1, territory=613, weather=1, initzone_flags=0, spawn_timeout=0,
+                               finish_opcodes=set(), skip={'Initialize2', 'ContainerInfo', 'UpdateClassInfo',
+                                                           'PlayerStats', 'PrepareZoning'})
+        for mounts in ('0', '1'):
+            for reply, taught in ((None, False), ({}, False), ({'diveUnlocked': False}, False),
+                                  ({'diveUnlocked': 'true'}, False), ({'diveUnlocked': 1}, False),
+                                  ({'diveUnlocked': True}, True)):
+                with self.subTest(mounts=mounts, reply=reply), mock.patch.dict(os.environ, OF_MOUNT_LIST=mounts):
+                    state = None if reply is None else dict(reply, type='travel-state', mountOrders=[9])
+                    link = SimpleNamespace(request_travel=mock.Mock(return_value=state))
+                    packets = {}
+                    z = SimpleNamespace(stage='init_sent', a=args, e3=mock.Mock(), L=mock.Mock(),
+                                        zs=SimpleNamespace(chara=chara, opcode=lambda name: None),
+                                        ipc=lambda name, payload: packets.update({name: payload}))
+                    with mock.patch.object(zc.bf, 'LINK', link):
+                        zc.ZoneConn.burst_a(z, 'offline lesson check')
+                    link.request_travel.assert_called_once_with(10, receiver=z.e3)
+                    expected = bytearray(zc.p_player_setup(chara))
+                    if taught:
+                        expected[0x363 + 340 // 8] |= 1 << (340 % 8)
+                    if mounts == '1' and state:
+                        expected[0x2cc + 1] |= 2  # Mount.Order 9 is independent of UnlockLink 340.
+                    self.assertEqual(packets['PlayerSetup'], expected)
+
+
 class MsqBatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -273,9 +304,185 @@ class MsqBatchTests(unittest.TestCase):
             with self.subTest(change=change), mock.patch.dict(n, change):
                 self.assertFalse(rt._same_actor(table, n, site))
 
+    @mock.patch.dict(os.environ, OF_DIVE='1')
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1180, interact=64, complete=634, wait=101,
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1180, interact=64, complete=635, wait=101,
                                                  arrival=45, deliver=24, say=7, probe=1))
+
+    def test_ruby_lesson_requires_the_film_and_dive_option(self):
+        q = 68020
+        row = self.batch.routes[q]
+        for seq, change in ((0, dict(instance=6873400)), (1, dict(scenes=[4], clips=[])),
+                            (1, dict(move=dict(row['steps'][1]['sites'][0]['move'], pop=6841289))),
+                            (255, dict(actor=1021614, instance=6873400, scenes=[9]))):
+            edited = deepcopy(row)
+            edited['steps'][seq if seq != 255 else -1]['sites'][0].update(change)
+            with self.assertRaises(ValueError):
+                rt._validate_row(edited)
+        self.assertTrue(self.batch.eligible(self.start(q)[0].mirror, q))
+        for seq in (1, 255):
+            flow, site = self.start(q, seq)
+            flow.current_mount = lambda: 0
+            for target in (site, self.batch.stages[q, 255]['remount']):
+                flow.attune_position = target['position']
+                self.assertFalse(click(flow, q, target).rules or flow.open)
+        with mock.patch.dict(os.environ, OF_DIVE='1'):
+            self.assertEqual(self._replay(only={q}), Counter(accept=1, talk=1, complete=1))
+            for reason in ('skip', 'cancel', 'mount', 'opt-out'):
+                flow, site = self.start(q, 1)
+                flow.current_mount = lambda: 0
+                click(flow, q, site)
+                if reason != 'skip':
+                    self.assertFalse(flow.on_scene_return(q, 4, 0, [0, 0]).rules)
+                if reason == 'mount':
+                    flow.current_mount = lambda: 118
+                with mock.patch.dict(os.environ, OF_DIVE='0' if reason == 'opt-out' else '1'):
+                    result = flow.on_scene_return(q, 5, int(reason == 'cancel'), [0, 0])
+                self.assertFalse(result.rules or flow.open)
+                self.assertEqual(flow.mirror.active[q]['seq'], 1)
+
+    @mock.patch.dict(os.environ, OF_DIVE='1')
+    def test_ruby_remount_requires_yes_and_never_replaces_the_report(self):
+        q = 68020
+        flow, report = self.start(q, 255)
+        guide = self.batch.stages[q, 255]['remount']
+        plan = self.plans.step(q, 255)
+        self.assertEqual([n['levelRow'] for n in plan['targetEnpc']], [6830042, 6873400])
+        self.assertEqual(plan['scenes'], [7])
+        self.assertIn(flow.table.by_instance[6873400], flow.table.visible(flow.mirror, self.plans))
+        old = deepcopy(flow.mirror.active)
+        for target in (report, guide):
+            flow.attune_position = target['position']
+            for value in (None, 118, 198, False):
+                flow.current_mount = lambda: value
+                self.assertFalse(click(flow, q, target).rules or flow.open)
+            flow.current_mount = lambda: 0
+            click(flow, q, target)
+            flow.current_mount = lambda: 118
+            self.assertFalse(flow.on_scene_return(q, target['scenes'][0], 0, [1, 0, 0]).rules or flow.open)
+        flow.current_mount = lambda: 0
+        for scene, status, args in ((9, 0, []), (9, 0, [0]), (9, 0, [1, 0]), (9, 1, [1]), (7, 0, [1])):
+            start = click(flow, q, guide)
+            self.assertEqual(ev.ep.decode_event_play(start.packets[1][2])['scene'], 9)
+            self.assertFalse(flow.on_scene_return(q, scene, status, args+[1, 1]).rules or flow.open)
+        req = self.play(flow, q, guide, 'remount', [[1, 0, 0]])
+        self.assertEqual(req, dict(type='quest-op', questId=q, ctx=1, op='remount', seq=255, result=1,
+                                   npc=1021614, instance=6873400, scene=9, scenes=[9]))
+        echo = dict(type='quest-result', op='remount', questId=q, ctx=1, accepted=True, slot=1,
+                    entry=dict(old[q], quest=q, counters={}))
+        for bad in (dict(echo, completeFlag=True), dict(echo, reward=dict(mount=118)),
+                    dict(echo, entry=dict(echo['entry'], seq=1)), dict(echo, op='complete')):
+            self.assertTrue(flow.on_rules(bad).ignored_reply)
+        self.assertEqual(flow.on_rules(echo).finished, [q])
+        self.assertEqual(flow.mirror.active, old)
+        flow.attune_position = report['position']
+        self._replay_site(flow, q, 255, 'complete', report, 2)
+        self.assertIn(q, flow.mirror.completed)
+
+    def _ruby_bridge(self, seq):
+        from bridge_front import BridgeConn
+        b = object.__new__(BridgeConn)
+        b.evflow, site = self.start(68020, seq)
+        b.evmirror = b.evflow.mirror
+        b.evflow.current_mount = lambda: getattr(b, 'ride_mount', 0)
+        b.a, b.player, b.rules_player = SimpleNamespace(territory=613), 0x10000001, 'fixture'
+        b.link = SimpleNamespace(conn=b, entered=dict(characterId=b.rules_player), send=mock.Mock())
+        b.lock, b.L, b._events_apply, b._events_spawn = mock.MagicMock(), mock.Mock(), mock.Mock(), mock.Mock()
+        b.c, b.send = SimpleNamespace(zs=SimpleNamespace(chara={}), ipc=mock.Mock()), mock.Mock()
+        b.in_world, b.zoning, b.rot, b.travel_ctx = True, False, 0, {1: dict(op='other')}
+        if seq == 1:
+            req = self.play(b.evflow, 68020, site, 'talk')
+            self.assertEqual((req['scenes'], req['cutsceneDone']), ([4, 5], [5]))
+            reply = answered(b.evflow, req)
+        else:
+            guide = self.batch.stages[68020, seq]['remount']
+            b.evflow.attune_position = guide['position']
+            req = self.play(b.evflow, 68020, guide, 'remount', [[1, 0, 0]])
+            reply = dict(type='quest-result', op='remount', questId=68020, ctx=req['ctx'], accepted=True,
+                         slot=1, entry=stage_entry(self.plans, 68020, seq))
+        loan = dict(type='travel-result', op='mount', accepted=True, mounted=118, order=-1, unlockedMount=0,
+                    characterId='fixture', territory=613, ctx=req['ctx'], diving=seq==1,
+                    waterMode='loan', waterState='dive' if seq==1 else 'foot')
+        return b, reply, loan
+
+    @mock.patch.dict(os.environ, OF_DIVE='1', OF_FLIGHT='0')
+    def test_ruby_teaching_mount_waits_for_zone_finish_in_either_order(self):
+        zone = dict(type='zone', characterId='fixture', territory=613)
+        for early in (True, False):
+            b, reply, loan = self._ruby_bridge(1)
+            b.on_rules(loan)
+            b.on_rules(dict(reply, ctx=42))
+            self.assertFalse(hasattr(b, '_ruby_loan'))
+            b.on_rules(reply)
+            b.on_rules(loan)
+            b.in_world, b.zoning = False, True
+            b._e17_zone_change(zone, b'')
+            if early:
+                b.on_rules(loan)
+            b._finish_zone_level()
+            b.c.ipc.assert_not_called()
+            b._travel_arrived()
+            b.on_rules(loan)
+            b._travel_arrived()
+            self.assertEqual([c.args[0] for c in b.c.ipc.call_args_list], ['ActorControlSelf', 'Mount', 'Conditions'])
+            self.assertEqual(struct.unpack_from('<HxxII', b.c.ipc.call_args_list[0].args[1]), (41, 340, 1))
+            self.assertEqual(b.c.ipc.call_args.args[1][6], 8)
+            self.assertEqual(b.ride_mount, 118)
+            self.assertEqual(b.travel_ctx, {1: dict(op='other')})
+            b.link.send.assert_not_called()
+
+    @mock.patch.dict(os.environ, OF_DIVE='1', OF_FLIGHT='0')
+    def test_ruby_loan_requires_the_same_owner_scene_and_zone(self):
+        for fault in ('refused', 'other-zone', 'reselect', 'second-zone', 'abandoned'):
+            b, reply, loan = self._ruby_bridge(1)
+            b.on_rules(dict(reply, accepted=False, entry=None) if fault == 'refused' else reply)
+            zone = dict(type='zone', characterId='fixture', territory=813 if fault=='other-zone' else 613)
+            b._e17_zone_change(zone, b'')
+            b.on_rules(loan)
+            if fault == 'second-zone':
+                b._e17_zone_change(zone, b'')
+            if fault == 'reselect':
+                b._reset_travel_sync()
+            if fault == 'abandoned':
+                b.evmirror.active.clear()
+            b._travel_arrived()
+            b.on_rules(loan)
+            b.c.ipc.assert_not_called()
+        b, reply, loan = self._ruby_bridge(255)
+        b.on_rules(reply)
+        for change in (dict(ctx=2), dict(accepted=False), dict(characterId='other'), dict(territory=813),
+                       dict(mounted=198), dict(unlockedMount=118), dict(order=1), dict(diving=True),
+                       dict(waterState='dive'), dict(ctx=True)):
+            b.on_rules(dict(loan, **change))
+        b.c.ipc.assert_not_called()
+        b.on_rules(loan)
+        b.on_rules(loan)
+        self.assertEqual([c.args[0] for c in b.c.ipc.call_args_list], ['Mount'])
+        self.assertEqual(b.ride_mount, 118)
+        self.assertEqual(b.evmirror.active[68020]['seq'], 255)
+
+    @mock.patch.dict(os.environ, OF_DIVE='1', OF_FLIGHT='0')
+    def test_ruby_gate_moves_only_the_current_rider_and_preserves_other_conditions(self):
+        for mounted in (0, 118):
+            b, _, _ = self._ruby_bridge(1)
+            b.ride_mount, b.cond_held = mounted, {1: 2}
+            frame = dict(type='warp', territory=613, characterId='fixture', x=12, y=-130, z=34,
+                         rot=-.7, reason='ruby gate', mounted=mounted, waterMode='gate', waterState='dive')
+            for change in (dict(characterId='other'), dict(territory=813), dict(waterState='swim'),
+                           dict(x=float('nan')), dict(mounted=118-mounted), dict(mounted=198)):
+                b.on_rules(dict(frame, **change))
+            with mock.patch.dict(os.environ, OF_DIVE='0'):
+                b.on_rules(frame)
+            b.send.assert_not_called()
+            b.c.ipc.assert_not_called()
+            for state, mask in (('dive', 8), ('foot', 0)):
+                b.on_rules(dict(frame, waterState=state))
+                self.assertEqual(b.send.call_args.args[0], 'ActorSetPos')
+                self.assertEqual(struct.unpack_from('<3f', b.send.call_args.args[1], 8), (12, -130, 34))
+                self.assertEqual(b.c.ipc.call_args.args[1][6], mask)
+                self.assertEqual(b.cond_held[1], 2)
+                self.assertEqual(b.ride_mount, mounted)
+                self.assertEqual(b.c.zs.chara, dict(pos=(12, -130, 34), rot=-.7))
 
     def test_amaro_ride_requires_both_pinned_cylinders(self):
         q = 68840
@@ -1539,6 +1746,8 @@ class MsqBatchTests(unittest.TestCase):
                     flow = stage_flow(self.plans, table, q, seq)
                     if q == 68840 and seq in (2, 3):
                         flow.current_mount = lambda: 198
+                    if q == 68020:
+                        flow.current_mount = lambda: 0
                     ctx = 1
                     for i, site in enumerate(sites, 1):
                         flow.attune_position = tuple(site['position'])

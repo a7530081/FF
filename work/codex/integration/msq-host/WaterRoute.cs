@@ -9,6 +9,158 @@ internal static partial class Probe
 {
     sealed partial class Session
     {
+        void CheckLessonSync(bool expected)
+        {
+            var state=Act(new JsonObject {["type"]="travel-sync",["requestId"]=41})
+                .Single(f=>(string?)f["type"]=="travel-state" && (int?)f["requestId"]==41);
+            Require((bool?)state["diveUnlocked"]==expected && Read().ClientTravel?.Mounts.Contains(118)!=true,
+                "dive skill or mount ownership at login");
+        }
+
+        void CheckRayReply(JsonObject reply,bool diving)
+        {
+            var mount=lastFrames.Single(r=>(string?)r["type"]=="travel-result" && (string?)r["op"]=="mount");
+            var travel=Read().ClientTravel;
+            int landing=Array.FindIndex(lastFrames,r=>(string?)r["type"]=="zone" &&
+                (string?)r["waterMode"]=="zone" && (string?)r["waterState"]=="dive");
+            Require((bool?)mount["accepted"]==true && (int?)mount["territory"]==613 &&
+                (long?)mount["ctx"]==(long?)reply["ctx"] && (string?)mount["characterId"]==Id &&
+                (string?)mount["waterMode"]=="loan" && (string?)mount["waterState"]==(diving ? "dive":"foot") &&
+                (bool?)mount["diving"]==diving && travel is {Mounted:118} && travel.Diving==diving &&
+                travel.Swimming==diving && !travel.Mounts.Contains(118) && fields.IsRubyDiving(Id)==diving &&
+                (diving ? landing>Array.IndexOf(lastFrames,reply) && Array.IndexOf(lastFrames,mount)>landing
+                        : landing<0 && Array.IndexOf(lastFrames,mount)>Array.IndexOf(lastFrames,reply)),
+                "wrong quest loan order, rider or mode");
+            CheckLoanFrame(lastFrames,118);
+        }
+
+        // Exercise the new transitions, rather than staging Lyse at the end of a
+        // journey or waiting on the wall clock. The normal pos handler, world
+        // ticks, gate shapes, quest transaction and dismount all run unchanged.
+        void VerifyRubyLoan(Row q,Stage report,Evidence ev)
+        {
+            var actor=Id;
+            var target=report.Sites.Single();
+            var renew=new Stage(255,"remount",[new Site("npc",1021614,6873400,613,
+                [321.492f,-120.42f,-299.764f],[9],[],false)],"");
+            var npc=renew.Sites.Single();
+            var mover=fields.Territories[613].Map.Collision.Mover;
+            void Check(bool wet,int mount,int leg)
+            {
+                var c=Read();
+                Require(Id==actor && Zone==613 && !host.InDuty && !host.Auto && fields.IsRubyDiving(actor)==wet &&
+                    c.ClientTravel is {Flying:false} t && t.Swimming==wet && t.Diving==wet &&
+                    t.Mounted==mount && !t.Mounts.Contains(118) && c.ClientQuests is {} journal &&
+                    !journal.Completed.Contains(q.Id) && journal.Active[q.Id] is {Seq:255,BatchVersion:1} p &&
+                    p.BatchRideLeg==leg && !c.RewardedQuestIds.Contains(q.Id),"wrong water state or receipt");
+            }
+            void Off()
+            {
+                long id=++serial;
+                var frames=Act(new JsonObject {["type"]="travel-op",["op"]="dismount",["ctx"]=id,["onGround"]=true});
+                Require(frames.Any(f=>(string?)f["type"]=="travel-result" && (long?)f["ctx"]==id &&
+                    (bool?)f["accepted"]==true && (int?)f["mounted"]==0),"ray dismount refused");
+            }
+            void Tick(int count)
+            {
+                for(int i=0;i<count;i++){host.Tick();host.Drain();}
+            }
+            JsonObject? Move(Vector3 p)
+            {
+                var frames=Act(new JsonObject {["type"]="pos",["x"]=(double)p.X,["y"]=(double)p.Y,
+                    ["z"]=(double)p.Z,["rot"]=0d});
+                return frames.SingleOrDefault(f=>(string?)f["type"]=="warp");
+            }
+            void Gate(JsonObject? f,int pop,int mount,bool wet)
+            {
+                Vector3 expected=pop switch
+                {
+                    6903735=>new(337.0081f,-120.3756f,-296.0493f),
+                    6903734=>new(308.9224f,-103.0847f,-331.1247f),
+                    6904136=>new(5.989514f,-198.1291f,-144.6089f),
+                    6904135=>new(46.56159f,-178.3859f,-172.2894f),
+                    _=>throw new InvalidDataException("unknown local water exit")
+                };
+                Require(f!=null && (string?)f["waterMode"]=="gate" && (string?)f["waterState"]==(wet?"dive":"foot") &&
+                    (string?)f["characterId"]==actor && (int?)f["territory"]==613 && (int?)f["mounted"]==mount &&
+                    Vector3.Distance(Feet,expected)<.025f &&
+                    Vector3.Distance(Feet,new((float)(double)f["x"]!,(float)(double)f["y"]!,(float)(double)f["z"]!))<.003f,
+                    $"gate missing or incorrect {pop}");
+                ev.Travel.Add(new(255,wet?"dive":"shore",613,613,pop,"warp",Math.Round(Feet.Y-expected.Y,4)));
+                Check(wet,mount,pop==6904136?2:1);
+            }
+            int reports=0;
+            void Swim(Vector3 end,int mount,int gate=0)
+            {
+                var from=Feet;
+                var stride=mount==118 ? 2.85f : .45f;
+                var steps=(int)Math.Ceiling(Vector3.Distance(from,end)/stride);
+                var speed=mount==118 ? TravelCatalog.MountedSpeed : TravelCatalog.DiveSpeed;
+                var ticks=(int)Math.Ceiling(stride*CombatWorld.TicksPerSecond/speed)+1;
+                for(int i=1;i<=steps;i++)
+                {
+                    Tick(ticks);
+                    var next=Vector3.Lerp(from,end,(float)i/steps);
+                    var frame=Move(next);
+                    reports++;
+                    if(frame!=null){Require(gate!=0,"early passage"); Gate(frame,gate,mount,false);return;}
+                    Require(Vector3.Distance(Feet,next)<.005f,$"water report rejected {reports} to {gate}/{i}");
+                }
+                Require(gate==0,$"missed wet exit {gate}");
+                Check(true,mount,1);
+            }
+            void Walk(Vector3 end,int mount,int gate=0)
+            {
+                for(int i=0;i<140;i++)
+                {
+                    var before=Feet;
+                    var delta=end-before;
+                    delta.Y=0;
+                    if(gate==0 && delta.Length()<2.3f) return;
+                    Require(delta.Length()>.01f,"walk missed exit");
+                    var next=mover.Move(before,Vector3.Normalize(delta)*Math.Min(.3f,delta.Length())).Position;
+                    var f=Move(next);
+                    if(f!=null){Require(gate!=0,"early shore exit");Gate(f,gate,mount,true);return;}
+                    Require(Vector3.Distance(Feet,next)<.005f && Vector3.Distance(Feet,before)>.05f,
+                        $"dry approach failed {gate}/{i}");
+                    lastWalk+=Math.Round(Vector3.Distance(before,Feet),3);
+                }
+                throw new InvalidDataException("dry approach exhausted");
+            }
+
+            lastWalk=0;
+            Check(true,118,1);
+            var origin=Feet;
+            Tick(CombatWorld.TicksPerSecond/2);
+            Require(Move(target.Point)==null && Feet==origin,"jumped straight to receiver");
+            Deny(q,report,ev,"outside-range");
+            Off();
+            Check(true,0,1);
+            Swim(new(322.1335f,-117.6378f,-314.0269f),0,6903735);
+            Walk(npc.Point,0);
+            Deny(q,q.Steps[1],ev,"repeat-stage");
+            Deny(q,renew,ev,"cancelled",m=>m["result"]=0);
+            Deny(q,renew,ev,"forged-ride",m=>m["mount"]=118);
+            var before=Read();
+            var reply=Send(Request(q,renew));
+            var fresh=Read();
+            Require((bool?)reply["accepted"]==true && (int?)reply["entry"]?["seq"]==255 && reply["reward"]==null &&
+                (bool?)reply["completeFlag"]!=true && fresh.Gil==before.Gil && Lifetime(fresh)==Lifetime(before) &&
+                System.Text.Json.JsonSerializer.Serialize(fresh.ClientQuests)==System.Text.Json.JsonSerializer.Serialize(before.ClientQuests),
+                "replacement ray changed the journal");
+            CheckRayReply(reply,false);
+            Deny(q,renew,ev,"already-mounted");
+            Walk(new(324.0054f,-120.30563f,-310.02284f),118,6903734);
+            Swim(new(306.763f,-78f,-332.427f),118);
+            Swim(new(19.73443f,-120.6992f,-180.5364f),118);
+            Swim(new(-5.137339f,-146.760830f,-155.571912f),118,6904136);
+            Walk(target.Point,118);
+            Deny(q,report,ev,"report-mounted");
+            Off();
+            Check(false,0,2);
+            Console.WriteLine($"MSQ LESSON quest={q.Id} waterReports={reports} contact=6873400 dryWalk={lastWalk:F2} leg=2");
+        }
+
         bool UseWaterRoute(Site site) =>
             (site is {Territory:957,Instance:8952283 or 8952284 or 8952288} && Id=="probe-69951" ||
              site is {Territory:813,Instance:8260365 or 8260366 or 8260367 or 7937220} && Id=="probe-69304") &&

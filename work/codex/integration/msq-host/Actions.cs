@@ -19,7 +19,8 @@ internal static partial class Probe
         static string Ledger(Career c)=>Hash(JsonSerializer.SerializeToUtf8Bytes(new
         {
             c.SelectedJobId,c.Progress,c.Gil,c.ClientInventory,Log=c.ClientQuests??new ClientQuestLog(),c.RewardedQuestIds,c.FirstDutyClears,
-            Mounted=c.ClientTravel?.Mounted??0, OwnedMounts=c.ClientTravel?.Mounts
+            Mounted=c.ClientTravel?.Mounted??0, OwnedMounts=c.ClientTravel?.Mounts,
+            Swimming=c.ClientTravel?.Swimming==true, Diving=c.ClientTravel?.Diving==true
         }));
 
         // Send only the same keys used by event_flow. No player coordinates,
@@ -74,7 +75,7 @@ internal static partial class Probe
             var emit=typeof(Bridge).GetMethod("EmitMsqTravel",local)
                 ?? throw new InvalidDataException("missing travel emitter");
             var id=(int)m["questId"]!;
-            Require(Zone!=ward && (string?)m["op"] is "accept" or "deliver","bad rollback fixture");
+            Require(Zone!=ward && ((string?)m["op"] is "accept" or "deliver" || id==68020 && (string?)m["op"]=="talk"),"bad rollback fixture");
             var answer=quest.Handle(m) ?? throw new InvalidDataException("missing staged reply");
             var staged=JsonSerializer.SerializeToNode(answer,Wire)!.AsObject();
             Require((bool?)staged["accepted"]==true && staged["reward"]==null &&
@@ -286,13 +287,16 @@ internal static partial class Probe
             {
                 var restored=runs.GetQuestSnapshot(Operation()).Active.SingleOrDefault(e=>e.Quest==q.Id);
                 Require(reply["entry"]==null && (s.Op=="accept" ? restored==null :
-                    restored!=null && restored.Seq==s.Seq && restored.Counters.GetValueOrDefault("UI8BH")==1 &&
-                    restored.Vars.SequenceEqual(new[]{0,16,0,0,0,0})),"failed move changed active quest or held item");
+                    restored!=null && restored.Seq==s.Seq && (q.Id==68020
+                        ? Read().ClientQuests!.Active[68020].BatchRideLeg==0
+                        : restored.Counters.GetValueOrDefault("UI8BH")==1 &&
+                            restored.Vars.SequenceEqual(new[]{0,16,0,0,0,0}))),"failed move changed active quest or held item");
             }
             var reason=Reason(reply);
             var expected=test switch
             {
                 "missing-prerequisite" => "prerequisite",
+                "report-mounted" => "batch-ride-report",
                 "ride-required" => "batch-ride-required",
                 "already-mounted" => "batch-already-mounted",
                 "forged-ride" => "batch-invalid-frame",
@@ -781,7 +785,8 @@ internal static partial class Probe
                         }
                         Deny(q,s,ev,"outside-range");
                     }
-                    ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : directTransfer ? null : Place(site);
+                    if (q.Id==68020 && s.Seq==255) VerifyRubyLoan(q,s,ev);
+                    else ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : directTransfer ? null : Place(site);
                     if(ev.Blocker!=null) return ev;
                     // A gate must actually be used. Test the shared issuer only from
                     // the position verified after travel; never stage an early arrival.
@@ -929,6 +934,15 @@ internal static partial class Probe
                             site.Move.Territory!=site.Territory),"invalid movement after offer or delivery");
                         Deny(q,s,ev,"failed-landing");
                     }
+                    if (q.Id==68020 && s.Seq==1 && Environment.GetEnvironmentVariable("OF_DIVE")=="1")
+                    {
+                        var map613=fields.Territories[613].Map;
+                        Require(!map613.Pops.ContainsKey(6841288) && !map613.Exits.Any(x=>
+                            x.InstanceId is 7010177 or 7010178 or 6903732 or 6903733 or 6904130 or 6904131),
+                            "quest marker escaped into public travel");
+                        Deny(q,s,ev,"failed-landing");
+                        CheckLessonSync(false);
+                    }
                     var here=Feet;
                     var distance=Math.Round(Vector3.Distance(site.Point,here),3);
                     if (q.Id == 68069 && s.Op == "complete")
@@ -947,6 +961,7 @@ internal static partial class Probe
                         return ev;
                     }
                     if(q.Id==68840) AfterLoan(s);
+                    if(q.Id==68020 && s.Seq==1) CheckRayReply(result,true);
                     if(site.Move!=null) VerifyLanding(s,ev);
                     if(i==0) ev.Accepted=true;
                     int? next=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;
@@ -1027,7 +1042,7 @@ internal static partial class Probe
                             continue;
                         }
                         // Retain the verified underwater landing. Revisit the dry source after surfacing.
-                        if(site.Move.Pop==8952282 && fields.IsRubyDiving(Id)) continue;
+                        if(site.Move.Pop is 8952282 or 6841288 && fields.IsRubyDiving(Id)) continue;
                         Require(PlaceDry(site)==null,"unable to revisit original site");
                         if(q.Id==69951 && s.Seq==4 && UseWaterRoute(site))
                         {
@@ -1052,6 +1067,13 @@ internal static partial class Probe
                     if(next==null)
                     {
                         ev.ClaimReplayRejected=true;
+                        if(q.Id==68020)
+                        {
+                            var settled=Ledger(Read());
+                            RelogFixture();
+                            CheckLessonSync(true);
+                            Require(Ledger(Read())==settled,"relogin changed water settlement");
+                        }
                         if(ExpectedEmote(q) is {} reward)
                         {
                             var before=Ledger(Read());

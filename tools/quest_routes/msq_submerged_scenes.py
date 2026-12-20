@@ -1,7 +1,7 @@
 """TC underwater scene order. Binding a script never authorizes traversal.
 
-69304 requires a host that independently verifies diving and underwater
-contacts. 68020 is evidence only, pending the mount-loan lifecycle.
+The host verifies underwater contacts, the timing of the diving ability
+and the lifetime of the optional Ruby Sea mount loan.
 """
 import json
 import math
@@ -59,11 +59,35 @@ def ruby_loan(ctx, route):
         _check(journal.index("潛水") < journal.index("翠水鄉") < journal.index("莉瑟"))
         sequence = sites.validate_site(ctx, "npc", 1019969, 6830037, 613, before["position"], [4, 5])
         _check(sequence == dict(before, scenes=[4, 5], clips=[5], fade=True))
-        # A candidate transition after scene 5, never an unlock on offer.
-        # Re-loan scene 9 is optional and cannot deliver the report.
+        # Dispatch marks both finish contacts as completing the step. Only
+        # Lyse has QuestReward. Soroban's YesNo may cancel or re-loan only.
+        defs, hooks = ctx["raw"]["defines"], ctx["raw"]["hooks"]
+        _check(defs["ACTOR5"]["value"] == after["actor"] and after["instance"] == review["report"]
+               and defs["ACTOR7"]["value"] == review["reloan"]["actor"]
+               and "鬼蝠魟" in calls[9][5]["text"] and calls[9][5]["method"] == "YesNo")
+        for hook, answers in (("IsAcceptEvent", [[True], [True], [True]]),
+                              ("IsAnnounce", [[True], [False], [True, True]])):
+            contacts = [v for v in hooks[hook]["steps"] if "== SEQ_FINISH" in v.get("condition", "")]
+            _check([v["args"] for v in contacts] == answers
+                   and [v["condition"].split()[-1] for v in contacts] == ["ACTOR5", "ACTOR6", "ACTOR7"])
         return dict(review, teaching=sequence, screenImage=456, reportScene=7, reloanOptional=True)
     except _ERRORS:
         return None
+
+
+def _ruby_route(ctx, route):
+    # The journal places the spell between waiting with Alisaie and reporting
+    # to Lyse. Scene 5 ends faded out. Its sole PopRange is not the report NPC.
+    info = ruby_loan(ctx, route)
+    if not info:
+        return None
+    territory, pop, _, point, yaw = info["landing"]
+    move = dict(territory=territory, pop=pop, position=list(point), yaw=yaw)
+    offer, talk, report = route
+    result = [offer, dict(talk, sites=[dict(info["teaching"], move=move)]), report]
+    _check([s["seq"] for s in result] == [0, 1, 255] and not any(s["block"] for s in result)
+           and not batch.unbound_content(ctx, result))
+    return result
 
 
 def _crossing(ctx, calls):
@@ -183,9 +207,13 @@ def _bind(ctx, route):
 
 
 def bind(ctx, route):
-    """Only project 69304. Host capability and movement checks remain mandatory."""
+    """Review the untouched route. Host capability and movement checks remain mandatory."""
     try:
-        if type(ctx["id"]) is int and ctx["id"] == 69304:
+        if type(ctx["id"]) is not int:
+            return None
+        if ctx["id"] == 68020:
+            return _ruby_route(ctx, route)
+        if ctx["id"] == 69304:
             return _bind(ctx, route)
     except _ERRORS:
         return None
@@ -195,7 +223,8 @@ def bind(ctx, route):
 def matches(ctx, stage):
     from msq_steps import make_steps
     try:
-        if ctx["id"] != 69304 or stage["seq"] not in (*_CONTACTS, 3):
+        if not (ctx["id"] == 68020 and stage["seq"] == 1 or
+                ctx["id"] == 69304 and stage["seq"] in (*_CONTACTS, 3)):
             return False
         result = bind(ctx, [sites.make_offer(ctx), *make_steps(ctx), sites.make_report(ctx)])
         return result is not None and any(s == stage and _digest(s) == _digest(stage) for s in result)

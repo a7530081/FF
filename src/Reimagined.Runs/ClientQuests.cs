@@ -3417,6 +3417,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 log.Completed.Contains(q.Id)) return "batch-report-required";
             if (q.Id==65965 && !p.OathWitnessed) return "oath-report-required";
             if (q.Id==MsqRide.Delivery && p.BatchRideLeg!=3) return "batch-ride-history";
+            if (q.Id==MsqRide.Lesson && p.BatchRideLeg!=2) return "batch-ride-history";
             return MsqBatchEligibility.ReportBlock(q.Id, log);
         }
         if (q.Id==66897 && (!q.OfflineLeviathan || p.LeviathanRoute) &&
