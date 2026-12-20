@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-c1f5a8e9392d48e181a99d8396447e30"
+DEFAULT = "msq-host-b6726b9a3f44432f8f5777d7241f816a"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 

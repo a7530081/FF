@@ -12,14 +12,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '42054315a01632dbef347330e1cc0f8f86fb9d869276ded57cec0512075695e5'
+INDEX_SHA256 = '75b1e2ff70ffc9b875a09b5de77708a825b9575ff0e370f8399bcc67a453953a'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 11: 2, 12: 5, 13: 10, 21: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 60: 5, 72: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 11: 2, 12: 5, 13: 10, 21: 2, 26: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 60: 5, 72: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -183,10 +183,13 @@ def _validate_stage(qid, stage):
              (op == 'accept' if seq == 0 else op == 'complete' if seq == 255
               else op in ('talk', 'interact', 'wait', 'arrival', 'deliver', 'mixed')),
              'ambiguous MSQ stage')
+    rescue = op == 'mixed' and stage.get('counter') == ''
     if op == 'mixed':
-        _require(multi and stage['counter'] == 'UI8AH' and 3 <= len(sites) <= 5
+        _require(multi and 3 <= len(sites) <= 5
                  and all(isinstance(s, dict) and s.get('kind') in ('npc', 'eobj') for s in sites)
-                 and {s['kind'] for s in sites} == {'npc', 'eobj'}, 'invalid mixed MSQ objective')
+                 and (stage['counter'] == 'UI8AH' and {s['kind'] for s in sites} == {'npc', 'eobj'}
+                      or rescue and all(s['kind'] == 'npc' for s in sites)
+                      and {s.get('eventAction') for s in sites} == {None, 26}), 'invalid mixed MSQ objective')
     elif multi:
         _require(op in ('talk', 'interact', 'deliver', 'wait') and stage['counter'] in ('', 'UI8AL', 'UI8AH')
                  and 2 <= len(sites) <= 5, 'invalid MSQ target count or counter')
@@ -198,8 +201,8 @@ def _validate_stage(qid, stage):
         if op == 'mixed':
             scenes = site['scenes']
             _require(not site['clips'] and not site['fade'] and 'prompt' not in site
-                     and (len(scenes) == 1 if site['kind'] == 'npc' else
-                          site['eventAction'] in (2, 31, 41, 54) and scenes == [scenes[0], scenes[0]+1]),
+                     and (len(scenes) == 1 if 'eventAction' not in site else
+                          site['eventAction'] in ((26,) if rescue else (2, 31, 41, 54)) and scenes == [scenes[0], scenes[0]+1]),
                      'invalid mixed MSQ scenes')
     if op == 'wait' and any(s['kind'] == 'npc' for s in sites):
         _require((stage['counter'] == 'UI8AL'
@@ -211,8 +214,11 @@ def _validate_stage(qid, stage):
         _require(_ids([n for site in sites for n in site['scenes']]), 'overlapping mixed MSQ scenes')
     flags = [s['flag'] for s in sites if 'flag' in s]
     if flags or stage.get('counter') == '' or op == 'mixed':
-        _require(multi and (op in ('talk', 'wait', 'mixed') or op == 'interact' and all(
-                     'selectItem' in s for s in sites)) and len(flags) == len(set(flags)) == len(sites)
+        _require(multi and (op in ('talk', 'wait', 'mixed') or
+                  op == 'deliver' and all('tradeCount' in s for s in sites) or op == 'interact' and all(
+                     'selectItem' in s for s in sites)) and len(flags) == len(sites)
+                 and (len(flags) == len(set(flags)) or rescue and len(set(flags)) > 1
+                      and all(flags.count(s['flag']) == 1 or s.get('eventAction') == 26 for s in sites))
                  and stage['counter'] not in flags, 'invalid MSQ target flags')
     if passage:
         departure, arrival = stage['departure'], sites[0]
@@ -250,7 +256,8 @@ def _validate_stage(qid, stage):
                  and len({s['territory'] for s in sites}) == 1, 'duplicate or mixed MSQ targets')
         if op == 'deliver':
             _require(len({s['eventItem'] for s in sites}) == 1
-                     and all(not s['fade'] and not s['clips'] and len(s['scenes']) == 2 for s in sites)
+                     and all((not s['fade'] or 'tradeCount' in s and s['fade'] == sites[0]['fade'])
+                         and not s['clips'] and len(s['scenes']) == 2 for s in sites)
                      and len({n for s in sites for n in s['scenes']}) == 2*len(sites), 'ambiguous recipients')
 
 
@@ -283,8 +290,14 @@ def _validate_site(qid, op, site, departure=None):
             _require(op == 'talk' and site.get('kind') == 'npc' and _ident(site['consumeItem'])
                      and 2_000_000 <= site['consumeItem'] < 3_000_000, 'invalid MSQ consumable')
             keys += ' consumeItem'
+    if isinstance(site, dict) and 'tradeCount' in site:
+        _require(op == 'deliver' and _ident(site['tradeCount']) and site['tradeCount'] <= 15
+                 and site.get('tradeCounter') in ('UI8BH', 'UI8CH', 'UI8DH')
+                 and _ident(site.get('heldFrom')) and len(site.get('scenes', [])) == 2
+                 and not site.get('clips'), 'invalid MSQ trade quantity')
+        keys += ' tradeCount tradeCounter heldFrom'
     if isinstance(site, dict) and 'flag' in site:
-        _require((op in ('talk', 'wait') or op == 'interact' and 'selectItem' in site) and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
+        _require((op in ('talk', 'wait') or op == 'deliver' and 'tradeCount' in site or op == 'interact' and 'selectItem' in site) and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
         keys += ' flag'
     if isinstance(site, dict) and 'prompt' in site:
         _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'))
@@ -328,7 +341,7 @@ def _validate_site(qid, op, site, departure=None):
              and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
              and (site['kind'] == 'arrival') == (op == 'arrival') == (site['actor'] == ARRIVAL_LISTENER)
              and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
-             (op == 'interact' or op == 'wait' and site['eventAction'] not in (35, 53, 72) or op == 'accept' and qid == 69312
+             (op == 'interact' or op == 'wait' and site['eventAction'] not in (26, 35, 53, 72) or op == 'accept' and qid == 69312
               or op == 'complete' and qid in (67204, 68498, 68607, 69991, 70070)), 'invalid MSQ actor')
     if ('move' in site and op != 'arrival') or op == 'wait' or 'flag' in site:
         first_id = 1_000_000 if site['kind'] == 'npc' else 2_000_000
@@ -346,7 +359,7 @@ def _validate_site(qid, op, site, departure=None):
                  or site['fade'] and 'move' not in site and scenes == [scenes[0], scenes[0]+1]
                  and clips == scenes[:1], 'invalid MSQ arrival')
     if 'move' in site and op in ('accept', 'deliver'):
-        _require(clips == scenes[-1:] or op == 'accept' and scenes == [0, 1] and not clips
+        _require(clips == scenes[-1:] or ('tradeCount' in site or op == 'accept' and scenes == [0, 1]) and not clips
                  and site['fade'] and site['move']['territory'] != site['territory'],
                  'invalid MSQ offer or delivery movement')
     if 'selectItem' in site:
@@ -360,9 +373,9 @@ def _validate_site(qid, op, site, departure=None):
                  and (clips == [aim+1] and not site['fade'] and site.get('move', {}).get('territory') == site['territory']
                       or not clips and site['fade'] and 'move' not in site), 'invalid MSQ aim sequence')
     if op == 'wait' and site['kind'] == 'npc':
-        _require(site['eventAction'] in (35, 53, 72) and not clips
+        _require(site['eventAction'] in (26, 35, 53, 72) and not clips
                  and (site['eventAction'] == 35 or site['fade'] == (site['eventAction'] == 53))
-                 and not {'move', 'prompt', 'flag'}.intersection(site)
+                 and not {'move', 'prompt'}.intersection(site) and ('flag' in site) == (site['eventAction'] == 26)
                  and scenes == [scenes[0], scenes[0]+1], 'invalid MSQ NPC wait')
     if op == 'depart':
         _require(site['kind'] == 'npc' and 'move' in site and len(scenes) == 1 and not clips, 'invalid MSQ guide')
@@ -381,7 +394,8 @@ def _validate_site(qid, op, site, departure=None):
                  or site['prompt'] == 'normal' and not clips and site['fade']
                  and (len(scenes) == 1 and 'move' in site or
                       scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
-                 or op == 'wait' and site['eventAction'] == 12 and site['fade'] and len(scenes) in (2, 3)
+                 or op == 'wait' and site['eventAction'] == 12 and (site['fade'] or movie and 'move' in site)
+                 and len(scenes) in (2, 3)
                  and scenes == sorted(scenes) and clips in ([], scenes[-1:])
                  or op == 'complete' and 'rewardScene' in site and (movie or site['fade'] and
                      scenes == list(range(scenes[0], scenes[0]+3)) and clips == scenes[1:2]),
@@ -398,6 +412,36 @@ def _validate_site(qid, op, site, departure=None):
     if op == 'accept':
         _require(scenes == list(range(len(scenes))) and len(scenes) <= 3
                  and (len(scenes) == 1) == (qid in (68064, 70905)), 'invalid MSQ offer order')
+
+
+def _delivery_balances(steps):
+    """Compute the quantity field from all still-required receivers, including later stages."""
+    delivery = [st for st in steps if st['op'] == 'deliver']
+    first = delivery[0]['sites'][0]
+    start = first['heldFrom']
+    left = sum(s.get('tradeCount', 0) for st in delivery for s in st['sites'])
+    _require(0 < left <= 15 and start < delivery[0]['seq'] and all(
+        st['op'] in ('accept', 'talk', 'complete', 'deliver') and 'departure' not in st and
+        (st['op'] == 'deliver' or 'counter' not in st and all('eventItem' not in s for s in st['sites']))
+        for st in steps), 'ambiguous split delivery')
+    result = {}
+    for st in steps:
+        if not start <= st['seq'] <= delivery[-1]['seq']:
+            continue
+        field, units = 'UI8BH', 0
+        if st['op'] == 'deliver':
+            sites = st['sites']
+            field = sites[0].get('tradeCounter')
+            units = first['tradeCount']
+            _require(all(s.get('tradeCount') == units and s.get('heldFrom') == start
+                         and s['eventItem'] == first['eventItem'] and s.get('tradeCounter') == field
+                         and field != s.get('flag') and ('flag' in s) == (len(sites) > 1)
+                         for s in sites) and (len(sites) == 1 or st.get('counter') == ''),
+                     'inconsistent split delivery')
+        result[st['seq']] = (field, left, units)
+        left -= units * len(st['sites'])
+    _require(not left, 'missing delivery recipients')
+    return result
 
 
 def _validate_row(row):
@@ -444,9 +488,12 @@ def _validate_row(row):
         _require(len(consumes) == 1 and not items and not wild and len(consumes[0]['sites']) == 1
                  and all(s['op'] in ('accept', 'talk', 'complete') and 'counter' not in s
                          and 'departure' not in s for s in steps), 'ambiguous MSQ consumable')
-    _require(sum(any('eventItem' in site for site in st['sites']) for st in steps) <= 1,
-             'ambiguous MSQ item')
-    if items and 'heldFrom' in items[0]:
+    if any('tradeCount' in t for t in items):
+        _delivery_balances(steps)
+    else:
+        _require(sum(any('eventItem' in site for site in st['sites']) for st in steps) <= 1,
+                 'ambiguous MSQ item')
+    if items and 'tradeCount' not in items[0] and 'heldFrom' in items[0]:
         start = items[0]['heldFrom']
         _require(start in seqs and all(st['op'] != 'blocked' and
                  (st['seq'] < start or 'counter' not in st and 'departure' not in st and st['op'] != 'kill')
@@ -529,7 +576,7 @@ def _plan(row):
             s['counter'] = st['counter']
         for site in st.get('triggers', st['sites']):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
-            if st['op'] == 'mixed' and site['kind'] == 'eobj':
+            if st['op'] == 'mixed' and 'eventAction' in site:
                 target['eventActionId'] = site['eventAction']
             elif st['op'] == 'wait':
                 s['eventActionId'] = site['eventAction']
@@ -639,7 +686,7 @@ def _action(stage, site):
     if 'triggers' in stage:
         return 'interact'
     if stage['op'] == 'mixed':
-        return 'talk' if site['kind'] == 'npc' else 'wait'
+        return 'wait' if 'eventAction' in site else 'talk'
     return 'depart' if site is stage.get('departure') else stage['op']
 
 
@@ -666,7 +713,10 @@ def _interaction(stage, site=None):
     if 'tradeItems' in site:
         interaction.update(handsOverItems=True, tradeItems=[dict(eventItemId=k) for k in site['tradeItems']])
     elif 'eventItem' in site:
-        interaction.update(handsOverItems=True, tradeItems=[dict(eventItemId=site['eventItem'])])
+        item = dict(eventItemId=site['eventItem'])
+        if 'tradeCount' in site:
+            item['count'] = site['tradeCount']
+        interaction.update(handsOverItems=True, tradeItems=[item])
     return interaction
 
 
@@ -763,10 +813,18 @@ def _progress(stage, entry, *, reply=False):
         if (not stage or 'counter' not in stage or not _ids(seen) or not 0 < len(seen) < len(stage['sites'])
                 or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
             return None
-    if stage and ('batchSelection' in stage or 'counter' in stage and 'flag' in stage['sites'][0]):
+    if stage and ('batchSelection' in stage or 'batchDelivery' in stage
+                  or 'counter' in stage and 'flag' in stage['sites'][0]):
         # Some dialogues pack independent flags into the same six bytes used by
         # delivery quantities. The journal and its credited instances must agree.
-        expected = {s['flag']: int(s['instance'] in seen) for s in stage['sites'] if 'flag' in s}
+        expected = {}
+        for site in stage['sites']:
+            if 'flag' in site:
+                key = site['flag']
+                expected[key] = expected.get(key, 0) + int(site['instance'] in seen)
+        if 'batchDelivery' in stage:
+            var, total, units = stage['batchDelivery']
+            expected[var] = total - len(seen) * units
         if 'batchSelection' in stage:
             var, count = stage['batchSelection']
             expected[var] = count - len(seen)
@@ -777,7 +835,7 @@ def _progress(stage, entry, *, reply=False):
                               or any(counters.get(k, 0) != v for k, v in expected.items()))):
             return None
         raw = [0] * 6
-        for i, field in enumerate(_TARGET_FIELDS):
+        for i, field in enumerate((*_TARGET_FIELDS, 'UI8DL', 'UI8DH')):
             raw[i // 2] |= expected.get(field, 0) << (4 * (i % 2))
         return tuple(seen) if values == raw else None
     if seen:
@@ -812,6 +870,9 @@ class MsqRuntime:
         self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
         # Keep derived journal state out of the signed route and the player's regular inventory.
         for q, row in routes.items():
+            if any('tradeCount' in t for st in row['steps'] for t in st['sites']):
+                for seq, balance in _delivery_balances(row['steps']).items():
+                    self.stages[q, seq] = dict(self.stages[q, seq], batchDelivery=balance)
             if row['steps'][-2]['op'] == 'wild':
                 self.stages[q, 255] = dict(row['steps'][-1], objectives=row['steps'][-2]['objectives'])
             for stage in row['steps']:

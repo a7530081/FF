@@ -297,9 +297,12 @@ def report(name, folder):
                   or st.get("counter") == "" and all(s.get("flag") for s in st["sites"]))
                   and st["op"] in ("talk", "interact", "deliver", "wait", "mixed") and not st["block"], f"{qid}: ambiguous counter")
             if st["op"] == "mixed":
-                check(st["counter"] == "UI8AH" and {s["kind"] for s in sites.values()} == {"npc", "eobj"}
+                check((st["counter"] == "UI8AH" and {s["kind"] for s in sites.values()} == {"npc", "eobj"}
                       and len({s["flag"] for s in sites.values()} - {"UI8AH"}) == len(sites)
-                      and all(("eventAction" in s) == (s["kind"] == "eobj") for s in sites.values()),
+                      and all(("eventAction" in s) == (s["kind"] == "eobj") for s in sites.values()))
+                          or st["counter"] == "" and all(s["kind"]=="npc" for s in sites.values())
+                          and {s.get("eventAction") for s in sites.values()} == {None,26}
+                          and len({s["flag"] for s in sites.values()})>1,
                       f"{qid}: invalid mixed objective")
             def contact(s):
                 action = st["op"]

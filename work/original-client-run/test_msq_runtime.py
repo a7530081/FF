@@ -33,6 +33,9 @@ def stage_entry(plans, q, seq):
     if stage.get('batchItem') or any('eventItem' in v for v in stage['sites']):
         held = len(stage['sites']) if stage['op'] == 'deliver' else 1
         entry.update(counters={'UI8BH': held}, vars=[0, held << 4, 0, 0, 0, 0])
+    if 'batchDelivery' in stage:
+        var, count, _ = stage['batchDelivery']
+        entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
     if 'batchSelection' in stage:
         var, count = stage['batchSelection']
         entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
@@ -86,10 +89,13 @@ def answered(flow, req):
         if 'counter' in stage:
             seen = sorted([*flow.mirror.active[q].get('batchSeen', []), req['instance']])
             if len(seen) < len(stage['sites']):
-                counts = {s['flag']: 1 for s in stage['sites'] if 'flag' in s and s['instance'] in seen}
+                counts = dict(Counter(s['flag'] for s in stage['sites'] if 'flag' in s and s['instance'] in seen))
                 if stage['counter']:
                     counts[stage['counter']] = len(seen)
-                if stage['op'] == 'deliver':
+                if 'batchDelivery' in stage:
+                    var, amount, units = stage['batchDelivery']
+                    counts[var] = amount - units * len(seen)
+                elif stage['op'] == 'deliver':
                     counts['UI8BH'] = len(stage['sites']) - len(seen)
                 if 'batchSelection' in stage:
                     var, count = stage['batchSelection']
@@ -212,7 +218,38 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1078, interact=69, complete=622, wait=48, arrival=25, deliver=14))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1088, interact=69, complete=622, wait=51, arrival=25, deliver=23))
+
+    def test_split_deliveries_and_grouped_rescues(self):
+        ids = {67159, 68026, 69176, 69918, 69928}
+        self.assertEqual(self._replay(only=ids), Counter(
+            accept=5, talk=14, wait=3, deliver=9, complete=5))
+        for q, start, total, var, units in ((69176, 1, 15, 'UI8CH', 5), (69918, 2, 6, 'UI8DH', 1)):
+            self.assertEqual(stage_entry(self.plans, q, start)['counters'], {'UI8BH': total})
+            stage = self.batch.stages[q, 3]
+            for n, site in enumerate(stage['sites']):
+                handover = rt._interaction(stage, site)
+                self.assertEqual(handover['tradeItems'], [dict(eventItemId=site['eventItem'], count=units)])
+                seen = sorted(s['instance'] for s in stage['sites'][:n])
+                held = {var: total - n * units, **{s['flag']: 1 for s in stage['sites'][:n]}}
+                reply = dict(vars=list(ev.quest_vars(held)), counters=held)
+                if seen:
+                    reply.update(batchSeen=seen)
+                self.assertEqual(rt._progress(stage, reply, reply=True), tuple(seen))
+                drift = dict(held)
+                drift[var] -= 1
+                bad = dict(reply, counters=drift, vars=list(ev.quest_vars(drift)))
+                self.assertIsNone(rt._progress(stage, bad, reply=True))
+        self.assertEqual(stage_entry(self.plans, 69918, 4)['counters'], {'UI8BH': 1})
+        stage = self.batch.stages[68026, 1]
+        first, second, last = stage['sites']
+        self.assertEqual([a.get('eventAction') for a in (first,second,last)], [26,26,None])
+        self.assertEqual(rt.WAIT_SECONDS[26], 2)
+        seen = sorted([first['instance'],second['instance']])
+        journal = dict(batchSeen=seen, batchHeld=2, vars=[0,32,0,0,0,0])
+        self.assertEqual(rt._progress(stage, journal), tuple(seen))
+        self.assertIsNone(rt._progress(stage, dict(journal,batchSeen=seen[:1])))
+        self.assertIsNone(rt._progress(stage, dict(journal,batchSeen=[seen[0]]*2)))
 
 
     def test_gear_deliveries(self):
@@ -975,7 +1012,7 @@ class MsqBatchTests(unittest.TestCase):
                     ctx = 1
                     for i, site in enumerate(sites, 1):
                         flow.attune_position = tuple(site['position'])
-                        action = ('talk' if site['kind'] == 'npc' else 'wait') if op == 'mixed' else op
+                        action = ('wait' if 'eventAction' in site else 'talk') if op == 'mixed' else op
                         self._replay_site(flow, q, seq, action, site, ctx)
                         ctx += 2 if action == 'wait' else 1
                         if i < len(sites):

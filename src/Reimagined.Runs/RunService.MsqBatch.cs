@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        1 or 2 or 11 or 21 or 31 or 53 => 2, 3 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
+        1 or 2 or 11 or 21 or 26 or 31 or 53 => 2, 3 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
@@ -76,7 +76,8 @@ public sealed partial class QuestRules
             st.TodoCounter!=(stage.Counter.Length==0 ? null : stage.Counter) ||
             (stage.Counter.Length>0 && p.Counters.GetValueOrDefault(stage.Counter)!=count) ||
             (target.Flag!=null && (QuestVars.Rule8(q,p.Seq)==null || stage.Sites.Any(s =>
-                p.Counters.GetValueOrDefault(s.Flag!)!=(p.Credited?.Contains(BatchKey(s))==true ? 1 : 0)))) ||
+                p.Counters.GetValueOrDefault(s.Flag!)!=stage.Sites.Count(t=>t.Flag==s.Flag &&
+                    p.Credited?.Contains(BatchKey(t))==true)))) ||
             count>=st.Qty || (p.Credited!=null && !p.Credited.IsSubsetOf(stage.Sites.Select(BatchKey))) ||
             !stage.Sites.Contains(target)) return (false,"batch-invalid-credits",null);
         return Credit(q,p,st,BatchKey(target),st.Qty,countInstances:true);
@@ -85,7 +86,7 @@ public sealed partial class QuestRules
 
 public sealed partial class RunService
 {
-    // Each distinct recipient consumes one virtual item. Derive the balance from
+    // Each distinct recipient consumes the declared units. Derive the balance from
     // the server journal so reconnects cannot replenish an incomplete delivery.
     // Project the client count onto a detached journal entry, never onto the player's bag.
     private QuestEntry JournalView(int id, QuestProgress p, QuestEntry? prepared = null)
@@ -93,7 +94,15 @@ public sealed partial class RunService
         var entry = prepared ?? QuestRules.View(id,p);
         if (p.BatchVersion!=1 || !MsqBatchCatalog.Enabled ||
             questRules?.Catalog.Find(id) is not { BatchRoute:true } def) return entry;
-        if (def.BatchPicker is {} use && use.Sites[0].Picker is {} picker &&
+        if (def.BatchDeliveries?.GetValueOrDefault(p.Seq) is {} balance)
+        {
+            int remaining=balance.AtStart - balance.PerRecipient*(p.Credited?.Count ?? 0);
+            if (remaining is <1 or >15) throw new InvalidDataException("invalid delivery journal");
+            int index=Array.IndexOf(QuestCatalog.CounterNames,balance.Field)/2;
+            entry.Counters[balance.Field]=remaining;
+            entry.Vars[index]=(entry.Vars[index]&15) | (remaining<<4);
+        }
+        else if (def.BatchPicker is {} use && use.Sites[0].Picker is {} picker &&
             p.Seq>=picker.From && p.Seq<=use.Seq)
         {
             var remaining = use.Sites.Count - (p.Seq==use.Seq ? p.Credited?.Count ?? 0 : 0);

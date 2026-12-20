@@ -200,12 +200,12 @@ internal static partial class Probe
             }
             var projected=quests.Find(q.Id)?.Step(s.Seq);
             Require(projected!=null && (site.Kind=="npc"
-                ? site.EventAction is 35 or 53 or 72 && projected.TargetNpcs.Contains(site.Actor) &&
+                ? site.EventAction is 26 or 35 or 53 or 72 && projected.TargetNpcs.Contains(site.Actor) &&
                     projected.TargetEobjPlacements.Count==0
                 : site.Kind=="eobj" && projected.TargetEobjPlacements.Contains((site.Actor,site.Instance))),
                 "bad wait fixture");
             if(site.Prompt!=null)
-                Require(site.Prompt=="normal" && site.EventAction==12 && site.Fade &&
+                Require(site.Prompt=="normal" && site.EventAction==12 && (site.Fade || site.Move!=null && site.Clips.Length==1) &&
                     site.Scenes.Length is 2 or 3 && site.Scenes.SequenceEqual(site.Scenes.Distinct().Order()) &&
                     (site.Clips.Length==0 || site.Clips.SequenceEqual(site.Scenes[^1..])),"bad wait confirmation");
             var before=Ledger(Read());
@@ -483,7 +483,7 @@ internal static partial class Probe
             var counts=new SortedDictionary<string,int>(StringComparer.Ordinal);
             void Expect(string field,int count)
             {
-                int n=Array.IndexOf(ContactFields,field);
+                int n=Array.IndexOf(QuestCatalog.CounterNames,field);
                 Require(n>=0 && count is >=0 and <=15 && counts.TryAdd(field,count),"ambiguous progress field");
                 expected[n/2]|=count<<(4*(n%2));
             }
@@ -492,8 +492,8 @@ internal static partial class Probe
                 var visitedSites=row.Steps.Take(index+1).Where(s=>s.Seq==step.Seq).Select(s=>s.Sites.Single()).ToArray();
                 var seen=visitedSites.Select(s=>s.Instance).Order().ToArray();
                 if(step.Counter is {Length:>0} counter) Expect(counter,seen.Length);
-                foreach(var site in visitedSites)
-                    if(site.Flag is {} flag) Expect(flag,1);
+                foreach(var group in visitedSites.Where(t=>t.Flag!=null).GroupBy(t=>t.Flag!))
+                    Expect(group.Key,group.Count());
                 Require(entry["batchSeen"] is JsonArray ids && ids.Select(v=>(int)v!).SequenceEqual(seen) &&
                     sync.BatchSeen?.SequenceEqual(seen)==true &&
                     QuestRules.View(row.Id,progress).BatchSeen?.SequenceEqual(seen)==true &&
@@ -508,7 +508,9 @@ internal static partial class Probe
             Require(progress.VarBytes().SequenceEqual(expected) && progress.Counters.SequenceEqual(counts),"stored counter drift");
             // Held items appear only in the projected entry, never in the stored counters.
             if(row.Steps[index+1] is {Op:"deliver"} next)
-                Expect("UI8BH",row.Steps.Skip(index+1).Count(s=>s.Seq==next.Seq));
+                Expect(next.Sites[0].TradeCounter??"UI8BH",next.Sites[0].TradeCount==0
+                    ? row.Steps.Skip(index+1).Count(s=>s.Seq==next.Seq)
+                    : row.Steps.Skip(index+1).Sum(s=>s.Sites.Single().TradeCount));
             if(partial && step.Sites[0].SelectCounter is {} held)
                 Expect(held,row.Steps.Skip(index+1).Count(s=>s.Seq==step.Seq));
             Require(sync.Seq==progress.Seq && sync.Counters.SequenceEqual(counts) &&
@@ -563,6 +565,28 @@ internal static partial class Probe
                 "handover token differs in journal and login");
             Require(JsonSerializer.Serialize(before.ClientInventory)==JsonSerializer.Serialize(after.ClientInventory),
                 "quest item changed physical inventory");
+        }
+
+        // Calculate the balance independently from the remaining handovers, not
+        // from the server's projected counters. Require all other packed fields intact.
+        void VerifySplit(Row q, int index, JsonObject reply, Career before, Career after)
+        {
+            var next=q.Steps[index];
+            var field=next.Sites.Single().TradeCounter??"UI8BH";
+            int amount=q.Steps.Skip(index).Sum(t=>t.Sites.Single().TradeCount);
+            var projected=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id);
+            var persistent=after.ClientQuests!.Active[q.Id];
+            var bytes=persistent.VarBytes();
+            int slot=Array.IndexOf(QuestCatalog.CounterNames,field);
+            Require(slot is 3 or 5 or 7 && (bytes[slot/2]&240)==0 && amount is >=0 and <=15,
+                "split delivery shares a target field");
+            bytes[slot/2]|=amount<<4;
+            var entry=reply["entry"]!.AsObject();
+            Require(projected.Seq==next.Seq && (int?)entry["seq"]==next.Seq &&
+                projected.Counters.GetValueOrDefault(field)==amount && ((int?)entry["counters"]?[field]??0)==amount &&
+                bytes.SequenceEqual(projected.Vars) && bytes.SequenceEqual(entry["vars"]!.AsArray().Select(n=>(int)n!)) &&
+                JsonSerializer.Serialize(before.ClientInventory)==JsonSerializer.Serialize(after.ClientInventory),
+                "split delivery inventory mismatch");
         }
 
         static int CheckRoute(Row q)
@@ -637,11 +661,13 @@ internal static partial class Probe
                                 .Select(t=>(t.Actor,t.Instance)))) &&
                         (group.Sites[0].Flag==null ? flags==null :
                             flags is {Actionable:true} && flags.Targets.Count==group.Sites.Length &&
-                            group.Sites.All(t=>flags.Target(t.Actor) is {Threshold:1} markerForSite &&
+                            group.Sites.All(t=>flags.Target(t.Actor) is {} markerForSite &&
+                            markerForSite.Threshold==group.Sites.Count(peer=>peer.Flag==t.Flag) &&
                                 markerForSite.Kind==t.Kind && markerForSite.Var==t.Flag)),"contact projection mismatch");
                 }
                 ev.Registered=true;
                 var heldFrom=CheckRoute(q);
+            var split=q.Steps.FirstOrDefault(t=>t.Sites.Any(v=>v.TradeCount>0))?.Sites[0];
                 var spending=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.ConsumeItem>0));
             var selection=q.Steps.SingleOrDefault(t=>t.Sites.Any(v=>v.SelectItem>0));
                 q=Visits(q);
@@ -765,7 +791,9 @@ internal static partial class Probe
                             Deny(q,s,ev,"forged-trade-list",m=>m["tradeItems"]=JsonSerializer.SerializeToNode(trades));
                         else
                             Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
-                                .Counters.GetValueOrDefault("UI8BH")==q.Steps.Skip(i).Count(t=>t.Seq==s.Seq),
+                                .Counters.GetValueOrDefault(site.TradeCounter??"UI8BH")==(site.TradeCount==0
+                                ? q.Steps.Skip(i).Count(t=>t.Seq==s.Seq)
+                                : q.Steps.Skip(i).Sum(t=>t.Sites.Single().TradeCount)),
                                 "trade refusal changed held items");
                     }
                     var old=Read();
@@ -775,7 +803,10 @@ internal static partial class Probe
                     if(site.Move!=null && s.Op is "accept" or "deliver")
                     {
                         Require(site.Kind=="npc" && (site.Clips.SequenceEqual(site.Scenes[^1..]) ||
-                            s.Op=="accept" && site.Scenes is [0,1] && site.Fade && site.Clips.Length==0 &&
+                            (s.Op=="accept" && site.Scenes is [0,1] ||
+                             s.Op=="deliver" && site.TradeCount>0 && site.Scenes.Length==2 &&
+                             site.Scenes[1]==site.Scenes[0]+1 && s.Counter==null) &&
+                            site.Fade && site.Clips.Length==0 &&
                             site.Move.Territory!=site.Territory),"invalid movement after offer or delivery");
                         Deny(q,s,ev,"failed-landing");
                     }
@@ -809,7 +840,10 @@ internal static partial class Probe
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
-                    if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
+                    if(split!=null && next is int num && num>=split.HeldFrom &&
+                        (site.TradeCount>0 || q.Steps.Skip(i+1).Any(t=>t.Sites[0].TradeCount>0)))
+                        VerifySplit(q,i+1,result,old,fresh);
+                    else if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
                         VerifyHandover(q.Id,result,old,fresh,q.Steps.Skip(i+1).Count(t=>t.Op=="deliver"));
                     if(spending!=null && next is int activeSeq)
                         VerifyHandover(q.Id,result,old,fresh,activeSeq<=spending.Seq ? 1 : 0);

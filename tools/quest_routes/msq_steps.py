@@ -11,6 +11,8 @@ from msq_sites import _zone_file, validate_site
 import msq_area_evidence
 import msq_arrival
 import msq_delivery
+import msq_grouped_flags
+import msq_split_delivery
 import msq_hunt
 import msq_multi
 import msq_dialogue_evidence

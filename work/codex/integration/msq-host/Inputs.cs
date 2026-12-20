@@ -51,7 +51,7 @@ internal static partial class Probe
             s.Sites.Reverse().Select(site=>s with
             {
                 // "mixed" is only a manifest grouping, never a wire operation.
-                Op=s.Op=="mixed" ? (site.Kind=="npc" ? "talk" : "wait") : s.Op, Sites=[site]
+                Op=s.Op=="mixed" ? (site.EventAction>0 ? "wait" : "talk") : s.Op, Sites=[site]
             })).ToArray() };
     sealed record EnemySpec(int NameId,string Name,int Model,float Scale,float Yaw,int Range,
         float[] Center,float Radius,string Counter,int Scene,int Wave)
@@ -89,7 +89,11 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? SelectCounter=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        int[]? TradeItems=null)
+        int[]? TradeItems=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        int TradeCount=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? TradeCounter=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
         internal int TradeItem => TradeItems?[0] ?? EventItem;
@@ -207,7 +211,10 @@ internal static partial class Probe
         }
         else if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 || s.EventAction is 35 or 53 or 72 ||
                 MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
-        if(step.Op=="mixed" && (step.Counter!="UI8AH" || sites.Length<3 ||
+        bool rescue=step.Op=="mixed" && step.Counter=="" && sites.Length>=3 &&
+            sites.Any(s=>s.EventAction==0) && sites.Any(s=>s.EventAction==26) &&
+            sites.All(s=>s.Kind=="npc" && s.EventAction is 0 or 26 && s.Scenes.Length==(s.EventAction==26?2:1));
+        if(step.Op=="mixed" && !rescue && (step.Counter!="UI8AH" || sites.Length<3 ||
             !sites.Any(s=>s.Kind=="npc") || !sites.Any(s=>s.Kind=="eobj") ||
             sites.Any(s=>s.Actor<=0 || s.Instance<=0 || s.Flag==null ||
                 !(s is {Kind:"npc",Scenes:[>0],EventAction:0} ||
@@ -219,10 +226,11 @@ internal static partial class Probe
             sites.Select(s=>s.Actor).Distinct().Count()!=sites.Length ||
             sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
         if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
-        return (step.Op is "talk" or "wait" or "mixed" || step.Op=="interact" && sites.All(v=>v.SelectItem>0)) &&
+        return (step.Op is "talk" or "wait" or "mixed" ||
+            step.Op=="deliver" && sites.All(v=>v.TradeCount>0 && v.TradeCounter!=v.Flag) || step.Op=="interact" && sites.All(v=>v.SelectItem>0)) &&
             sites.All(s=>(step.Op=="mixed" || s.Kind==(step.Op is "wait" or "interact" ? "eobj" : "npc")) &&
             s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&
-            sites.Select(s=>s.Flag).Distinct().Count()==sites.Length;
+            (rescue || sites.Select(s=>s.Flag).Distinct().Count()==sites.Length);
     }
 
     // The payable manifest contains item choices but no animation links.
