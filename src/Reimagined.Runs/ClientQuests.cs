@@ -496,6 +496,10 @@ public sealed class QuestProgress
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public QuestContest.Progress? Contest { get; set; }
+    // Populated only by the explicitly enabled, offline 70057 collector.
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    internal Guid Trial5060Attempt { get; set; }
     public int Slot { get; set; }
     public int Seq { get; set; }
     public int Flags { get; set; }
@@ -1843,6 +1847,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
+        if (q.Id == 70057 && q.IsTrial) p.Trial5060Attempt = default;
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.

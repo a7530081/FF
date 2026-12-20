@@ -1,17 +1,11 @@
 """E27 lane c5-sys-loot-coffers: keep a duty chest standing when the rules refused its item for lack of room.
 
-Default off. Nothing here runs unless OF_E27_LOOT_COFFERS=1 and the one-line hook of HOOKS.md (F1) is in bridge_front._director_on_result.
-Only useful together with the host hooks H1-H3 of HOOKS.md (the rules host must not spend the coffer on a refused grant); with the
-host unchanged the next click would draw from the next coffer row, so enable both together.
+Default off. The bridge must call hold_chest on the refused coffer result before its generic refusal return.
+Enable OF_E27_LOOT_COFFERS=1 on the bridge and the rules host together so a retry uses the original reward.
 
-Why (MEASURED offline, scratch repro in STATUS.md): a refused coffer grant comes back as duty-result {op coffer, action award,
-accepted false, reason bag-full}; the existing branch `elif op == 'coffer' and act == 'award'` (bridge_front.py) does not read
-`accepted`, so it marks the chest faded and schedules 926 after 6 s although nothing reached the bag (on-screen result OPEN).
-
-What this does: for a refused coffer result whose reason is a room problem (RETRYABLE), it re-arms the standing chest (opened False,
-not faded) so a second client click (op 383) is accepted by `_duty_treasure_click`, and tells the caller to skip the fade (also when
-no chest stands, the test-aid path: then the existing branch would spawn a chest and fade it although nothing was granted).
-Every other result (accepted, unique-already-owned, already-opened, unknown reasons) returns False: the existing branch runs unchanged.
+A failed grant leaves the clicked chest marked opened. Re-arm only a capacity refusal so a new click can
+request the item again. Other refusals still stop at the bridge's generic return. Success uses the normal
+inventory and fade paths. This hook never grants items, schedules timers, or creates another chest.
 
 OPEN (live, one owner click each): whether the client sends op 383 again for a chest that already got 940 OpenTreasure (lid open);
 which TC LogMessage row the original prints for a full bag at a coffer (candidates only, not sent: 460, 1081, 1240, 1288, 1473).
@@ -33,7 +27,7 @@ def standing_chest(st):
 
 
 def hold_chest(bridge, st, m, env=None):
-    """F1 hook body. True = the caller returns at once (no 926, chest re-armed); False = fall through to the existing branch."""
+    """Return True for a retryable refusal. An existing opened chest may be clicked again."""
     if not enabled(env) or st is None or m.get('op') != 'coffer' or m.get('accepted', True):
         return False
     reason = m.get('reason')

@@ -14,7 +14,8 @@ Other layouts, queue flags and the use of opcode 120 remain unconfirmed.
   finder-929   opt in to the same strict decision format for other queues
 Unanswered registrations expire after OF_DUTY_FINDER_TIMEOUT_S (default 45).
 
-Local state (bridge attribute duty_finder): idle -> registering -> ready-pending -> commencing -> idle. A withdraw is sent to the rules only
+Local state (bridge attribute duty_finder): idle -> registering -> ready-pending -> commencing -> entering -> idle.
+An accepted enter retains the registration until the bridge hands off to the zone. A withdraw is sent to the rules only
 from registering / ready-pending, on decline, on timeout, on a zone change that
 is not the duty enter, and on disconnect. The state is reset when the withdraw is SENT: bridge_front.on_rules drops results while zoning.
 """
@@ -27,7 +28,7 @@ NAME_QUEUE_UPDATE, NAME_NOTIFY = 'ContentFinderUpdate', 'ContentFinderNotify'   
 DEFAULT_STATES = (1, 3, 1)            # 871 +0, 388 +0, 871 +0x13 bit 0. REFERENCE Kawari: 871 state 1 then 388 type 3; bit 0 INFERRED
 STATES_ENV, TIMEOUT_ENV = 'OF_DUTY_FINDER_STATES', 'OF_DUTY_FINDER_TIMEOUT_S'
 LOG_TOKENS = ('finder-log', 'finder')
-IDLE, REGISTERING, READY, COMMENCING = 'idle', 'registering', 'ready-pending', 'commencing'
+IDLE, REGISTERING, READY, COMMENCING, ENTERING = 'idle', 'registering', 'ready-pending', 'commencing', 'entering'
 
 
 def states(env=None):
@@ -240,9 +241,15 @@ def _timeout(b, token):
 
 def on_result(b, m, tk):
     """duty-result hook (bridge lock held). True = a Duty Finder result, consumed. The `enter` result is never consumed: the existing
-    path zones in. Results with another ctx are left alone, except that any accepted `enter` ends the local finder state."""
+    path zones in. An accepted `enter` from any ctx takes over the active registration."""
     if m.get('action') == 'enter' and m.get('accepted', True):
-        _reset(b, 'duty entered')
+        # The bridge queues _duty_zone_in on a worker. Until on_zone takes over,
+        # an IDLE state could withdraw this party on a duplicate ready.
+        if m.get('territory') is None:
+            _reset(b, 'enter without a destination')
+        elif state(b) != IDLE:
+            _cancel_timer(b)
+            b.duty_finder['state'] = ENTERING
         return False
     if m.get('ctx') != FINDER_CTX or 'finder' not in tk and b.__dict__.get('duty_finder') is None:
         return False
@@ -262,6 +269,9 @@ def on_result(b, m, tk):
             _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(0), 'register refused (%s): queue state 0 (INFERRED)' % m.get('reason'))
             return True
         cfc = int(m.get('cfc') or s.get('cfc') or 0)
+        if cfc != s['cfc']:
+            _log(b, 'ignored ready for cfc %d while registering cfc %d' % (cfc, s['cfc']))
+            return True
         s1, s2, bit = states()
         cj = int(getattr(getattr(b, 'a', None), 'char_class', 0) or 0)
         _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(s1, cj, 0, s.get('settings', 0), 0, bit, [cfc]), 'registered cfc %d: state %d' % (cfc, s1))
@@ -277,6 +287,8 @@ def on_result(b, m, tk):
             _log(b, 'waiting for the client answer (timeout %.0f s)' % t)
         return True
     if op == 'commence':
+        # OPEN: before enter, a late withdrawal refusal with no identifying
+        # fields is indistinguishable from a valid current departure refusal.
         if not ok and state(b) == COMMENCING:
             _reset(b, 'commence refused: %s' % m.get('reason'))
             _send(b, NAME_QUEUE_UPDATE, S_QUEUE_UPDATE, p_queue_update(0), 'commence refused (%s): queue state 0 (INFERRED)' % m.get('reason'))

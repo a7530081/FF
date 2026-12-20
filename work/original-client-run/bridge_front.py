@@ -3128,6 +3128,10 @@ class BridgeConn(e3.E3):
                 tm = threading.Timer(0.0, self._duty_zone_in, args=(z,)); tm.daemon = True; tm.start()
             return
         if not m.get('accepted', True):
+            # A refused inventory grant never goes through the successful award/fade path.
+            if m.get('op') == 'coffer' and os.environ.get('OF_E27_LOOT_COFFERS') == '1':
+                import e27_loot_coffers_front
+                e27_loot_coffers_front.hold_chest(self, self.__dict__.get('duty_director'), m)
             return
         self._director_on_result(m)
 
@@ -3324,11 +3328,12 @@ class BridgeConn(e3.E3):
             not_targetable = self._duty_not_targetable(st, sas, o['eobjBase'], g)
             if sas is not None and sas.gate_enabled and o['eobjBase'] == 2000182:
                 not_targetable = 1
-            hide = hidden_exit and ga.get('type') in (5, 6)
+            ripple = sas is not None and o['eobjBase'] in sas.ripples
+            hide = ripple or (hidden_exit and ga.get('type') in (5, 6))
             handler = int(g.get('eventHandler') or 0)
             # Live4: selection only, no Talk for memo or coral. Limit the handler probe to the current puzzle.
             probe = (st.cfc == 4 and sas is not None and os.environ.get('OF_DUTY_EOBJ_HANDLER') == 'coral'
-                     and (o['eobjBase'] == sas.d['memo'][sas.color] or o['eobjBase'] in sas.d['coral'].values()))
+                     and (ripple or o['eobjBase'] == sas.d['memo'][sas.color] or o['eobjBase'] in sas.d['coral'].values()))
             wire_id = handler if probe or os.environ.get('OF_DUTY_EOBJ_HANDLER') == '1' else 0
             if probe:
                 self.L('DIRECTOR coral probe layout %d base %d event %#x' % (o['instanceId'],o['eobjBase'],wire_id))
@@ -3438,6 +3443,11 @@ class BridgeConn(e3.E3):
                         self._sas_spawn(a[1], None, why)
                     continue
                 state = 0 if k == 'show' else 7
+                if state and a[1] in sas.ripples:
+                    pending = self.__dict__.get('duty_gimmick_talk')
+                    if pending and pending[2] == aid:
+                        # This object might be shown again by the *next* wave in the same tick.
+                        self._sas_do([('finish',)], 'ripple closed', talk=pending)
                 if e.get('shown') != (state == 0):
                     self.send('ActorControl', e3.p_actor_control(106, state), src=aid)
                     e['shown'] = state == 0
@@ -3447,11 +3457,20 @@ class BridgeConn(e3.E3):
                 if aid is not None and a[2]:
                     self.send('ActorControl', e3.p_actor_control(106, 7), src=aid); e['shown'] = False
                 self._sas_spawn(a[1], a[2], why)
-            elif k == 'release':
-                self.sas_living.update(a[1])
+            elif k in ('release', 'guards'):
+                if k == 'release':
+                    self.sas_living.update(a[1])
                 if self.link is not None:
-                    self.link.send(type='duty-director', op='release', layouts=list(a[1]))
-                self.L('DIRECTOR release %s (%s)' % (a[1], why))
+                    args = {'stage': sas.ripple_stage} if k == 'guards' else {}
+                    self.link.send(type='duty-director', op=k, layouts=list(a[1]), **args)
+                self.L('DIRECTOR %s %s (%s)' % (k, a[1], why))
+            elif k == 'ripple_later':
+                def expire_wave(generation=a[1], sas=sas, st=st):
+                    with self.lock:
+                        if (self.__dict__.get('duty_sas') is sas and self.__dict__.get('duty_director') is st
+                                and not self.zoning and not st.completed):
+                            self._sas_do(sas.ripple_due(generation), 'ripple timeout %d' % generation)
+                tm = threading.Timer(a[2], expire_wave); tm.daemon = True; tm.start()
             elif k == 'afflict':
                 if self.link is not None:
                     self.link.send(type='duty-director', op='afflict', status=a[1], name=a[2], seconds=a[3])
@@ -3469,11 +3488,15 @@ class BridgeConn(e3.E3):
                 self.send('ActorControlTarget', e3.p_act(3, 1, a[2], 0, 0, target=aid or INVALID), src=self.player)
                 self.L('DIRECTOR EventAction %d on %s (ActorControlTarget cat 3 {1, %d}, REF Kawari BeginEventAction; cast %.1f s)' % (a[2], a[1], a[2], a[3]))
                 self._gimmick_cast = talk
-                def cast(base=a[1], talk=talk, sas=sas):
+                def cast(base=a[1], talk=talk, sas=sas, generation=sas.ripple_generation):
                     with self.lock:
                         if talk is not None and self.__dict__.get('duty_gimmick_talk') is not talk:
                             return
                         if self.__dict__.get('duty_sas') is sas:
+                            if base in sas.ripples and (generation != sas.ripple_generation or talk is None
+                                    or self._invalid_sas_puzzle(self.duty_eobjs.get(talk[2], {}), talk[1])):
+                                self._sas_do([('finish',)], 'interrupted ripple', talk=talk)
+                                return
                             self._sas_do(sas.cast_done(base), 'EventAction cast on %d' % base, talk=talk)
                 tm = threading.Timer(a[3], cast); tm.daemon = True; tm.start()
             elif k == 'finish':
@@ -3489,10 +3512,12 @@ class BridgeConn(e3.E3):
             elif k == 'cutscene':
                 self.L('DIRECTOR cutscene %d not played (OPEN: cutscene playback for duty scenes; %s)' % (a[1], why))
             elif k == 'seal_later':
-                def seal(wall=a[1], sas=sas):
+                layout = sas.wall_of[a[1]]['layout']
+                def seal(wall=a[1], sas=sas, layout=layout, pull=sas.pull.get(layout, 0), delay=a[2]):
                     with self.lock:
-                        if self.__dict__.get('duty_sas') is sas and not self.zoning:
-                            self._sas_do(sas.seal_due(wall), 'seal %d after %d s' % (wall, a[2]))
+                        if (self.__dict__.get('duty_sas') is sas and not self.zoning
+                                and pull == sas.pull.get(layout, 0)):
+                            self._sas_do(sas.seal_due(wall), 'seal %d after %d s' % (wall, delay))
                 tm = threading.Timer(a[2], seal); tm.daemon = True; tm.start()
         for n in sas.log:
             self.L('DIRECTOR %s' % n)
@@ -3739,6 +3764,12 @@ class BridgeConn(e3.E3):
             return False
         base = entry.get('base')
         memo = sas.d['memo']
+        if base in sas.ripples:
+            pos = self.__dict__.get('pos')
+            return (not entry.get('shown') or not handler or handler != entry.get('handler')
+                    or base not in sas.active_ripples or self.duty_director.completed or self.zoning
+                    or self.__dict__.get('player_native_dead') or not pos or not entry.get('pos')
+                    or not math.dist(pos, entry['pos']) <= 4.0)
         if base not in memo.values() and base not in sas.d['coral'].values() and base not in sas.d['keys'].values():
             return False
         return (not entry.get('shown') or not handler or handler != entry.get('handler')
@@ -3870,13 +3901,12 @@ class BridgeConn(e3.E3):
         if st is None:
             return
         op, act = m.get('op'), m.get('action')
-        if op == 'coffer' and os.environ.get('OF_E27_LOOT_COFFERS') == '1':
-            import e27_loot_coffers_front
-            if e27_loot_coffers_front.hold_chest(self, st, m):
-                return
         if op == 'event' and act == 'award':       # the last of the clear results (each boss-down answers 'state' first)
             if st.completed:
                 return
+            sas = self.__dict__.get('duty_sas')
+            if sas is not None and sas.encounters:
+                self._sas_do(sas._close_ripples(), 'clear closes all ripples')
             var = os.environ.get('OF_DUTY_CLEAR_VARIANT', '2')
             self._dsend(st.complete(var if var in ('2', '3', '23') else '2'), 'duty cleared (variant %s)' % var)
             self._duty_eobj_state((5, 6), 0, 'duty cleared (REF Kawari complete_duty -> ShowEObj exit)')
@@ -3891,6 +3921,9 @@ class BridgeConn(e3.E3):
             st.treasures[ent]['faded'] = True      # the next coffer award gets its own chest
             self._director_later(delay, st, lambda: st.fade_treasure(ent), 'coffer award + %.1f s' % delay)
         elif op == 'wipe' and act == 'state':
+            sas = self.__dict__.get('duty_sas')
+            if sas is not None and sas.encounters:
+                self._sas_do(sas.reset_encounters(), 'wipe resets encounter')
             self._dsend(st.wipe(), 'duty wipe (%s)' % m.get('wipes'))
             delay = float(os.environ.get('OF_DUTY_WIPE_RESTART_S', '6'))
             self._director_later(delay, st, st.restart, 'wipe + %.1f s' % delay)

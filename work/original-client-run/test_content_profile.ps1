@@ -19,10 +19,11 @@ foreach ($name in 'uldah-envoy','uldah-sastasha-check','limsa-sastasha-check','g
     $settings = Get-ProjectContentOverlay $py
     if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected contest selection.' }
     if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council)$')) { throw 'Unexpected Titan selection.' }
+    if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
     if ($name.EndsWith('-sastasha-check')) {
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
-            $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
+            $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
     }
     $values = 1..2 | ForEach-Object {
         Invoke-WithProjectContent $settings { "$env:OF_QUEST_TRIAL/$env:OF_QUEST_LOCK_INTERIM" }

@@ -57,6 +57,8 @@ static int Run()
     for (int value = -1; value <= 16; value++)
         Check(CanEngage5060(new() { Seq=3, Counters={ ["UI8AL"]=value } }) == (value == 0),
             "marker counter " + value);
+    Check(!System.Text.Json.JsonSerializer.Serialize(new QuestProgress { Seq=3 })
+        .Contains("Trial5060Attempt",StringComparison.OrdinalIgnoreCase),"no marker on ordinary progress");
     var plain = QuestCatalog.Load(catalogPath);
     Check(plain.Find(quest) == null, "no ordinary registration");
     File.WriteAllText(trialPath, new JsonObject { ["quests"] = new JsonArray(trialRow) }.ToJsonString());
@@ -240,12 +242,29 @@ static int Run()
         Deliver(stale);
         Check(service.QuestAbandon(Op(), quest).Accepted, "abandon trial");
         Enter();
-        Check(stale.Replay() == null && Current()==3, "reaccepted same step cannot use old ticket");
+        var reopenedRevision=service.Revision;
+        Check(stale.Replay() == null && service.Revision==reopenedRevision && Current()==3,
+            "reaccepted same step cannot use old ticket or write a denial");
         Check(Balance()==before, "no award on rejected attempts");
 
-        Check(AtomicChecks.Stale(service, Op()), "atomic stale receipt");
-        var receipt=New();
-        Check(Begin()==null, "single collector");
+        // Pin the old world so that this rejection can only come from the store,
+        // not from changing the simulator snapshot before Replay.
+        var oldWorld=world=Origin();
+        var superseded=Begin5060(service,()=>oldWorld,enabled:true)!;
+        Deliver(superseded);
+        var replacement=New();
+        var newerRevision=service.Revision;
+        Check(replacement.Observe(null)==Status.Failed && superseded.Replay()==null &&
+            service.Revision==newerRevision && Current()==3, "a failed retry cannot revive a previous ticket");
+        Check(AtomicChecks.Stale(service, Op(), oldWorld.Ticket.Id, world.Ticket.Id) && Current()==3,
+            "atomic stale receipt");
+
+        world=Origin();
+        var beforeRace=service.Revision;
+        var collectors=Enumerable.Range(0,4).Select(_=>Task.Run(Begin)).ToArray();
+        Task.WaitAll(collectors);
+        var receipt=collectors.Select(t=>t.Result).Single(r=>r!=null)!;
+        Check(Begin()==null && service.Revision==beforeRace+1, "single collector and one registration");
         foreach (var fact in Stream())
         {
             Check(receipt.Observe(fact with { TicketId=Guid.NewGuid() })==Status.Rejected, "foreign run dropped");
@@ -253,10 +272,28 @@ static int Run()
             Check(receipt.Observe(fact)==Status.Duplicate, "identical resend");
             if (fact.Kind!=Kind.EndConfirmed) Check(receipt.Replay()==null, "no early result");
         }
+        // Get*Snapshot writes operation receipts. Neither those writes nor a
+        // different character's active attempt should displace this generation.
+        Operation Other() => Op() with { CharacterId="other" };
+        service.CreateCharacter(Other(),"PGL");
+        service.GrantCareerExperience(Other(),"PGL",Enumerable.Range(1,48).Sum(RunService.CareerExperienceToNext));
+        service.QuestGrant(Other(),[66058,66236]);
+        Check(service.QuestAccept(Other(),quest,1006690).Accepted &&
+            service.QuestTalk(Other(),quest,1006578).Accepted &&
+            service.QuestTalk(Other(),quest,1006633).Accepted,"same quest on second character");
+        var otherWorld=Origin() with { Character="other" };
+        Check(Begin5060(service,()=>otherWorld,enabled:true)!=null,"independent second ticket");
+        var beforeReads=service.Revision;
+        Check(Balance()==before && Current()==3 && service.Revision>beforeReads,
+            "inventory and quest snapshots changed the store version");
+        var beforeSettlement=service.Revision;
         var concurrent = Enumerable.Range(0,4).Select(_=>Task.Run(receipt.Replay)).ToArray();
         Task.WaitAll(concurrent);
         Check(concurrent.Count(t=>t.Result is { Accepted:true, Entry.Seq:4, Reward:null, CompleteFlag:false })==1 &&
-            concurrent.Count(t=>t.Result==null)==3 && receipt.Replay()==null, "one settlement");
+            concurrent.Count(t=>t.Result==null)==3 && receipt.Replay()==null &&
+            service.Revision==beforeSettlement+1,"one settlement, one write");
+        Check(service.GetQuestSnapshot(Other()).Active.Single(x=>x.Quest==quest).Seq==3,
+            "other character did not advance");
         Check(Current()==4 && Balance()==before && Begin()==null, "stage only, no award");
         Check(!service.QuestComplete(Op(),quest,1006578,3).Accepted &&
             !service.QuestRoomArrival(Op(),quest,1049).Accepted, "must leave arena");
@@ -276,6 +313,36 @@ static int Run()
             !reloaded.QuestComplete(Op(),quest,1006578,3).Accepted, "saved receipt exact retry");
         var restored=reloaded.GetInventorySnapshot(Op());
         Check((restored.Gil, restored.Slots.Where(s=>s.ItemId==5826).Sum(s=>s.Quantity))==expected, "no repeat after reload");
+    }
+    // Two independent write-through services reload only this newly generated
+    // fixture. This catches in-memory-only tokens and stale cross-instance writes.
+    {
+        var shared=Path.Combine(scratch.FullName,"concurrent-generated.json");
+        RunService Writer()
+        {
+            var s=new RunService(jobs,shared,saveMode:SaveMode.WriteThrough);
+            s.AttachItems(items,starter);
+            s.AttachQuests(catalog);
+            return s;
+        }
+        using var one=Writer();
+        using var two=Writer();
+        one.CreateCharacter(Op(),"PGL");
+        one.GrantCareerExperience(Op(),"PGL",Enumerable.Range(1,48).Sum(RunService.CareerExperienceToNext));
+        one.QuestGrant(Op(),[66058,66236]);
+        Check(one.QuestAccept(Op(),quest,1006690).Accepted && one.QuestTalk(Op(),quest,1006578).Accepted &&
+            one.QuestTalk(Op(),quest,1006633).Accepted,"write-through entry");
+        var first=world=Origin();
+        var loser=Begin5060(one,()=>first,enabled:true)!;
+        Deliver(loser);
+        var second=world=Origin();
+        var winner=Begin5060(two,()=>second,enabled:true)!;
+        Deliver(winner);
+        _=one.GetInventorySnapshot(Op());
+        Check(one.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==quest).Seq==3 &&
+            loser.Replay()==null && winner.Replay() is {Accepted:true,Entry.Seq:4,Reward:null} &&
+            one.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==quest).Seq==4,
+            "newest ticket survives cross-instance reads and supersedes older ticket");
     }
     // Separate fixture boundaries, never grant any route under test.
     foreach (string key in new[]{"OF_THUNDER_REPLAY","OF_QUEST_RANGE","OF_SNOW","OF_SCENES_NEW",

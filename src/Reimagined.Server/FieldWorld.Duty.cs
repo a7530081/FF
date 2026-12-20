@@ -13,7 +13,15 @@ namespace Reimagined.Server;
 /// </summary>
 public sealed partial class FieldWorlds
 {
-    /// <summary>Wipes inside a duty instance (character id, tick), newest last. The host drains it.</summary>
+    /// <summary>Consume the defeat of this party once. A party cannot wipe again until it has revived.</summary>
+    public bool TryTakeDutyWipe(string characterId)
+    {
+        if (!sessions.TryGetValue(characterId, out var s) || s.Revival != DutyRevival.Pending) return false;
+        s.Revival = DutyRevival.Restarting;
+        return true;
+    }
+
+    /// <summary>Bounded diagnostic history, newest last. Event delivery belongs to the field session.</summary>
     public List<(string CharacterId, long Tick)> DutyWipes { get; } = [];
 
     public bool InInstance(string characterId) => sessions.TryGetValue(characterId, out var s) && s.Territory.Map.Kind == "instance";
@@ -24,6 +32,7 @@ public sealed partial class FieldWorlds
         if (!sessions.TryGetValue(characterId, out var s) || s.Territory.Map.Kind != "instance") return false;
         var floor = FieldTerritory.Stand(s.Territory.Map.Collision, feet) ?? feet;
         foreach (var id in s.Companions.Select(c => c.Id).Prepend(s.Id)) s.World.RestoreActor(id);
+        s.Revival = DutyRevival.None;
         s.DownSince = -1; s.AggroImmuneUntil = tick + AggroImmunityTicks;
         Relocate(characterId, floor, facing, tick);
         return true;

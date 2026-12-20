@@ -33,6 +33,42 @@ List<FieldSpawn> Read(string? value,string? path=null)
 }
 var off=Read(null);
 var on=Read("1");
+var patrol=typeof(FieldTerritory).GetMethod("PatrolOf",BindingFlags.NonPublic|BindingFlags.Static)!;
+bool Linked(FieldSpawn spawn) => patrol.Invoke(null,[spawn]) is not null;
+var joined=on.Where(Linked).Select(m=>m.InstanceId).ToHashSet();
+Console.WriteLine("local patrol eligibility "+joined.Count);
+Need(!off.Any(Linked) && !on.Where(Linked).Any(f=>Linked(f with {})),"ungated patrol capability");
+Need(joined.Count == 35 && !joined.Contains(4106638),"reviewed patrol roster");
+foreach (var defect in new[]{"linkGroup","linkRange","linkCountLimit","linkOverride","linkParent","linkFamily","linkReply",
+    "layerGroupId","position","nonpopRaw","activeType","membership","overlap","missing","wrongName","rank","badType","absent"})
+{
+    var data=JsonNode.Parse(File.ReadAllBytes(file))!;
+    var group=data["ambient"]!.AsArray().Single(g=>(string?)g!["groupKey"]=="1036.ambient.342.983")!;
+    var points=group["points"]!.AsArray();
+    var row=points.Single(p=>(int)p!["instanceId"]! == 3981883)!;
+    switch(defect)
+    {
+        case "layerGroupId":row[defect]=82747;break;
+        case "position":row["position"]![0]=-97.46;break;
+        case "nonpopRaw":row[defect]=1;break;
+        case "activeType":row["aggroRaw"]![defect]=1;break;
+        case "membership":row["instanceId"]=3900000;break;
+        case "overlap":points.Single(p=>(int)p!["instanceId"]! == 3981843)!["linkRaw"]!["linkGroup"]=162;break;
+        case "missing":points.Remove(row);break;
+        case "wrongName":group["bnpcName"]!["id"]!["value"]=344;break;
+        case "rank":group["x_arr"]!["bnpcBaseSheet"]!["value"]!["rank"]=1;break;
+        case "badType":row["linkRaw"]!["linkRange"]="50";break;
+        case "absent":row.AsObject().Remove("linkRaw");break;
+        case "linkGroup":row["linkRaw"]![defect]=161;break;
+        case "linkCountLimit":row["linkRaw"]![defect]=2;break;
+        default:row["linkRaw"]![defect]=9;break;
+    }
+    var altered=Path.Combine(scratch,"patrol.json");
+    File.WriteAllText(altered,data.ToJsonString());
+    var gated=Read("1",altered).Where(Linked).Select(s=>s.InstanceId).ToHashSet();
+    Need(!gated.Overlaps([3981883,3981886]) && gated.IsSupersetOf([4056170,4056171]),"patrol mutation "+defect);
+}
+Console.WriteLine("PASS 18 malformed patrols fail closed, independent unaffected group retained");
 var chosen=on.Where(m=>m.Aggro=="presence").ToArray();
 Console.WriteLine("selected "+string.Join(",",chosen.Select(m=>m.InstanceId)));
 Need(chosen.Select(m=>m.InstanceId).Order().SequenceEqual(ids.Order()),"expected six placements");
@@ -185,4 +221,5 @@ world.Tick(2);
 var first=((IDictionary)Get(s,"ById"))[chosen[0].Id]!;
 Need(Get(first,"State").ToString()=="Engaged","idle monster did not initiate combat");
 Console.WriteLine("PASS offline-only Sastasha presence and unprompted engagement");
+Reinforcements.Check(root, file, runs, career, world, on);
 }

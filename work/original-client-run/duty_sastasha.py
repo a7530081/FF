@@ -43,7 +43,16 @@ class Sastasha:
                              and os.environ.get('OF_DUTY_SASTASHA_GATE') == '1')
         self._setup_done = False
         self._gate_released = False
+        self.encounters = (doc.get('cfc') == 4 and doc.get('territory') == 1036
+                           and os.environ.get('OF_SASTASHA_PRESENCE') == '1')
+        # The same opt-in is required on the rules host, which holds these four placements.
+        self.ripples = {int(k): v for k, v in doc['ripples']['guards'].items()} if self.encounters else {}
+        self.active_ripples = set()
+        self.ripple_generation = 0
+        self.ripple_stage = 0
+        self.pull = {}
         rng = rng or random.Random()
+        self._rng = rng
         self.color = color if color in ('blue', 'red', 'green') else rng.choice(('blue', 'red', 'green'))   # lua:125 math.random 0..2
         self.var0 = 0
         self.flags = set()          # chopper_spawned, chopper_defeated, cq_key, wr_key, hole_key, denn_cutscene, hounds
@@ -70,7 +79,8 @@ class Sastasha:
 
     def gimmick_bases(self):
         d = self.d
-        return set(d['coral'].values()) | {d['switch']} | set(d['keys'].values()) | set(d['doors'].values())
+        return (set(d['coral'].values()) | {d['switch']} | set(d['keys'].values())
+                | set(d['doors'].values()) | set(self.ripples))
 
     def objective_row(self):
         return self.d['objectiveVars'].get(str(self.var0))
@@ -107,6 +117,8 @@ class Sastasha:
 
     # ---- Kawari isGimmickFunctional (lua:191-205)
     def functional(self, base):
+        if base in self.ripples:
+            return base in self.active_ripples
         d = self.d
         if base == d['switch']:
             return not ('chopper_spawned' in self.flags and 'chopper_defeated' not in self.flags)
@@ -148,6 +160,12 @@ class Sastasha:
         """lua onEventActionCast (218-256)."""
         d = self.d
         acts = [('finish',)]
+        if base in self.ripples:
+            if base in self.active_ripples:
+                self.active_ripples.remove(base)
+                acts.append(('hide', base))
+                self._note('sealed ripple %d in wave %d' % (base, self.ripple_stage))
+            return acts
         if base in d['coral'].values():
             acts.append(('hide', base))
             if base == d['coral'][self.color]:
@@ -192,21 +210,82 @@ class Sastasha:
             acts.append(('hide', base))
         return acts
 
+    def _close_ripples(self):
+        # Timers and any Talk already in progress belong to one wave in one pull.
+        self.ripple_generation += 1
+        actions = [('hide', base) for base in sorted(self.active_ripples)]
+        self.active_ripples.clear()
+        return actions
+
+    def _ripple_hp(self, pct):
+        config = self.d['ripples']
+        stage = sum(pct <= threshold for threshold, _ in config['waves'])
+        if pct <= 0 or stage <= self.ripple_stage:
+            return []
+        # The next threshold replaces a pending wave, even across a large damage step.
+        acts = self._close_ripples()
+        self.ripple_stage = stage
+        count = config['waves'][stage - 1][1]
+        self.active_ripples.update(self._rng.sample(sorted(self.ripples), count))
+        self._note('ripple wave %d, active %s, timeout %d s' %
+                   (stage, sorted(self.active_ripples), config['seconds']))
+        acts.append(('log', self.d['logs']['rippleWarning'], []))
+        return acts + [('show', k) for k in sorted(self.active_ripples)] + [
+            ('ripple_later', self.ripple_generation, config['seconds'])]
+
+    def ripple_due(self, generation):
+        if (generation != self.ripple_generation or not self.active_ripples
+                or self.d['bosses']['denn']['layout'] not in self.engaged):
+            return []
+        layouts = [self.ripples[k] for k in sorted(self.active_ripples)]
+        return self._close_ripples() + [('guards', layouts)]
+
+    def reset_pull(self, layout):
+        if (not self.encounters or layout in self.dead or layout not in self.engaged
+                or self.boss_by_layout.get(layout) not in ('denn', 'madison2')):
+            return []
+        self.engaged.discard(layout)
+        self.pull[layout] = self.pull.get(layout, 0) + 1
+        b = self.d['bosses'][self.boss_by_layout[layout]]
+        self.sealed.discard(b['wall'])
+        acts = [('hide', b['wall']), ('hide', b['line'])]
+        if self.boss_by_layout[layout] == 'denn':
+            self.ripple_stage = 0
+            acts += self._close_ripples()
+        elif 'hounds' in self.flags:
+            self.flags.remove('hounds')
+            acts.append(('show', self.d['houndGate']))
+        return acts
+
+    def reset_encounters(self):
+        return self.reset_pull(self.d['bosses']['madison2']['layout']) + self.reset_pull(self.d['bosses']['denn']['layout'])
+
     # ---- rules-host events
     def mob(self, ev, layout, pct=100.0, pos=None):
         d = self.d
         acts = []
         boss = self.boss_by_layout.get(layout)
+        if ev == 'reset':
+            return self.reset_pull(layout)
         if ev == 'engaged' and boss and layout not in self.engaged and layout not in self.dead:
             self.engaged.add(layout)
             b = d['bosses'][boss]
             acts += [('log', d['logs']['sealSoon'], [b['place'], d['sealDelaySeconds']]), ('seal_later', b['wall'], d['sealDelaySeconds'])]
-        if ev == 'hp' and layout == d['bosses']['madison2']['layout'] and pct <= 50 and 'hounds' not in self.flags:
+        if ev == 'hp' and (layout in self.dead or (self.encounters and layout not in self.engaged)):
+            return []
+        if ev == 'hp' and self.encounters and boss == 'denn':
+            return self._ripple_hp(pct)
+        if ev == 'hp' and boss == 'madison2' and 0 < pct <= 50 and 'hounds' not in self.flags:
             self.flags.add('hounds')
-            acts += [('log', d['logs']['houndsCall'], [1382, 1205]), ('release', list(d['hounds']))]
+            acts.append(('log', d['logs']['houndsCall'], [1382, 1205]))
+            if self.encounters:
+                acts.append(('hide', d['houndGate']))
+            acts.append(('release', list(d['hounds'])))
         if ev != 'dead' or layout in self.dead:
             return acts
         self.dead.add(layout)
+        if self.encounters and boss == 'denn':
+            acts += self._close_ripples()
         if boss:
             b = d['bosses'][boss]
             acts += [('hide', b['wall']), ('hide', b['line'])]

@@ -316,17 +316,21 @@ public sealed partial class FieldWorlds
         public long StrandedSince = -1;     // E19 companion-strand-recover-v1
     }
 
+    private enum DutyRevival { None, Pending, Restarting }
+
     private sealed class Session
     {
         public required string Id, Owner, Name, JobId, RunId, Nonce;
         public required FieldTerritory Territory;
         public required CombatWorld World;
         public required Monster[] Monsters;
+        public SastashaEncounter? Sastasha;
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
         public readonly Dictionary<string, Monster> QuestMonsters = new(StringComparer.Ordinal);
         public List<Companion> Companions = [];
         public bool AwaitingDutyParty;
+        public DutyRevival Revival;
         public DutySession? FullDutyParty;
         public Vector3 Feet;
         public double Facing, Dx, Dz, Dy, Altitude;
@@ -718,6 +722,7 @@ public sealed partial class FieldWorlds
         var session = new Session { Id = id, Owner = owner, Name = career.DisplayName, JobId = run.JobId, RunId = run.Id, Nonce = nonce,
             Territory = field, World = world, Defeats = new(id, world), Monsters = monsters, ById = monsters.ToDictionary(m => m.Spawn.Id, StringComparer.Ordinal),
             Feet = feet, Facing = facing, LastSeen = tick, LastSaveTick = tick, Unsaved = true, PeaceSince = tick, Random = StableSeed(nonce) | 1, Battle = battle };
+        session.Sastasha = SastashaEncounter.Bind(session);
         var profile = runs.GetCharacter(owner, id);
         AddActor(world, profile, ToCombat(feet), false);
         world.SetAutoCast(id, career.AutoBattle);
@@ -1473,8 +1478,11 @@ public sealed partial class FieldWorlds
         var human = s.Feet;
         var active = 0;
         // Engaged monsters: positions come from the combat world; kills, leash and wipes end the engagement.
-        foreach (var m in s.Engaged.ToArray())
+        var engaged = s.Engaged.ToArray();
+        if (s.Sastasha != null && engaged.Length > 1) SastashaEncounter.LeadersFirst(engaged);
+        foreach (var m in engaged)
         {
+            if (m.Held) continue; // an earlier boss in this tick withdrew its reinforcements
             if (!s.World.TryGetEnemy(m.Spawn.Id, out var position, out var health, out _)) { Disengage(s, m, tick, "missing"); continue; }
             var next = ToWorld(position);
             m.Moving = Planar(next, m.Position) > 1e-4;
@@ -1487,7 +1495,8 @@ public sealed partial class FieldWorlds
             if (s.Territory.Map.Kind == "instance" && RetreatAtHalfBases.Contains(m.Spawn.BNpcBaseId) && health * 2 <= m.Spawn.Template.MaxHealth)
             { Console.WriteLine($"DUTY WORLD retreat {m.Spawn.Name} ({m.Spawn.BNpcNameId}/base {m.Spawn.BNpcBaseId}) at {health}/{m.Spawn.Template.MaxHealth} tick {tick}"); Kill(s, m, tick, "retreat"); continue; }
             // Leash: the monster was drawn beyond its territory range, or every party member left that range (outran it).
-            if (Planar(m.Position, m.Spawn.Home) > m.Spawn.LeashRange || Planar(human, m.Spawn.Home) > m.Spawn.LeashRange + LeashMargin)
+            var origin = s.Sastasha?.LeashOrigin(m.Spawn) ?? m.Spawn.Home;
+            if (Planar(m.Position, origin) > m.Spawn.LeashRange || Planar(human, origin) > m.Spawn.LeashRange + LeashMargin)
                 Disengage(s, m, tick, "leash");
         }
         // Spatial hash: only placements in grid cells within the activation radius are simulated.
@@ -1632,6 +1641,13 @@ public sealed partial class FieldWorlds
     private void Engage(Session s, Monster m, string actorId, long tick)
     {
         if (m.State != MonsterState.Idle) return;
+        EngageSingle(s, m, actorId, tick);
+        if (m.State == MonsterState.Engaged) s.Sastasha?.Assist(this, s, m, actorId, tick);
+    }
+
+    private void EngageSingle(Session s, Monster m, string actorId, long tick)
+    {
+        if (m.State != MonsterState.Idle || s.Revival == DutyRevival.Restarting) return;
         var definition = m.Spawn.Template with { Position = ToCombat(m.Position) };
         try { s.World.AddEnemy(definition, actorId, 1, s.InCombat ? FieldJoinedEvent : FieldEngagedEvent); }
         catch (ArgumentException error)
@@ -1656,6 +1672,7 @@ public sealed partial class FieldWorlds
         s.World.RemoveEnemy(m.Spawn.Id, reason);
         s.Engaged.Remove(m);
         if (m.State == MonsterState.Engaged) { m.State = MonsterState.Returning; m.Health = m.Spawn.Template.MaxHealth; }
+        s.Sastasha?.End(s, m.Spawn.InstanceId);
     }
 
     /// <summary>E24: final-boss BNpcName ids per duty instance territory (set by the duty host).</summary>
@@ -1686,13 +1703,21 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.TryGetValue(characterId, out var s)) return 0;
         var ids = instanceIds.ToHashSet();
+        if (s.Sastasha?.DirectorRelease(this, s, ids, tick) is int joined) return joined;
         var n = 0;
         foreach (var m in s.Monsters.Where(m => m.Held && ids.Contains(m.Spawn.InstanceId)))
-        {   // alive at once (the respawn branch only runs near the human; the director watch must not see them as dead)
-            m.Held = false; m.RespawnAt = long.MaxValue; m.State = m.RestState; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing;
-            m.Health = m.Spawn.Template.MaxHealth; m.Generation++; m.RoamTo = null; m.NextRoamAt = tick + 60; n++;
+        {
+            ReleaseAtHome(m, tick);
+            n++;
         }
         return n;
+    }
+
+    private static void ReleaseAtHome(Monster m, long tick)
+    {
+        // Become alive at once. The respawn branch only runs near the player.
+        m.Held = false; m.RespawnAt = long.MaxValue; m.State = m.RestState; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing;
+        m.Health = m.Spawn.Template.MaxHealth; m.Generation++; m.RoamTo = null; m.NextRoamAt = tick + 60;
     }
 
     /// <summary>E25: a status on a party member from the duty director (wrong coral: 中毒 18 for 120 s, REF Kawari gain_effect).</summary>
@@ -1718,6 +1743,11 @@ public sealed partial class FieldWorlds
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
         // Contest objectives have a dedicated post-tick judge. No field kills, loot or quest credit.
         if (s.Battle?.Contest != null) return;
+        if (s.Sastasha is { } encounter)
+        {
+            encounter.End(s, m.Spawn.InstanceId);
+            if (reason == "defeated" && !encounter.MayReward(m.Spawn.InstanceId)) return;
+        }
         // A retreat ends the placement for the director but is not a kill. Never publish
         // it to the reward, recent kills, event or quest paths.
         if (s.Defeats.Record(m.Spawn, tick, s.Territory.Map.TerritoryId, m.Generation, reason) is not { } kill)
@@ -1814,13 +1844,20 @@ public sealed partial class FieldWorlds
         if (humanHealth <= 0 && s.DownSince < 0) s.DownSince = tick;
         if (alive == 0 && s.Engaged.Count > 0)
         {
-            if (s.Territory.Map.Kind == "instance") { DutyWipes.Add((s.Id, tick)); if (DutyWipes.Count > 32) DutyWipes.RemoveAt(0); }   // E24 duty wipe
+            if (s.Territory.Map.Kind == "instance")
+            {
+                s.Revival = DutyRevival.Pending;
+                DutyWipes.Add((s.Id, tick));
+                if (DutyWipes.Count > 32) DutyWipes.RemoveAt(0);
+            }
             foreach (var m in s.Engaged.ToArray()) Disengage(s, m, tick, "party-defeated");
         }
         var inCombat = s.Engaged.Count > 0;
         if (inCombat) s.PeaceSince = -1;
         else if (s.PeaceSince < 0) s.PeaceSince = tick;
         s.InCombat = inCombat;
+        // A full-party restart owns revival. A field rest would bring companions back early.
+        if (s.Revival == DutyRevival.Restarting) return;
         if (NaturalRegen && tick % (3 * CombatWorld.TicksPerSecond) == 0)
         {
             var actors = w.Snapshot().Actors;

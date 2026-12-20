@@ -1,16 +1,20 @@
 """E27 lane c5-sys-loot-coffers: offline replay test (no game, no server, no listener, no file writes).
 
-Inputs are the four inv-loot / duty-result messages the unchanged rules host produced in the scratch repro of STATUS.md (copied verbatim).
-Packets checked are only the ones docs/original-client-inventory-packets.md section 4.5 describes: 835 UpdateInventorySlot and
-488 SystemLogMessage with LogMessage row 750 / 751. 240 CreateTreasure, 940 OpenTreasure, 926 TreasureFadeOut and client op 383 are
-not in the packet docs: they are not built or decoded here (OPEN, see STATUS.md).
+The inventory assertions use section 4.5 of docs/original-client-inventory-packets.md.
+The bridge replay checks existing chest events by name and captures the scheduled fade in memory.
+Only the optional pool evidence check reads the installed sheets.
 
-usage (repo root): work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/e27_loot_coffers_test.py
+Offline from repo root in PowerShell
+$env:E27_LOOT_SKIP_DATA='1'
+& work/original-client-study/venv/Scripts/python.exe -I -S -B -X utf8 work/original-client-run/e27_loot_coffers_test.py
 """
 import os
 import struct
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -90,7 +94,7 @@ check('off_is_inert', lcf.hold_chest(b, st, DUTY_REFUSED_FULL, env=OFF) is False
 check('on_bag_full_holds_chest', lcf.hold_chest(b, st, DUTY_REFUSED_FULL, env=ON) is True and len(b.lines) == 1)
 check('on_bag_full_rearms_click_gate', gate(st.treasures[0x40F00001]) is False and st.treasures[0x40F00001]['faded'] is False)
 st = Director(opened=True, faded=False)
-check('on_unique_falls_through_to_fade', lcf.hold_chest(Bridge(), st, DUTY_REFUSED_UNIQUE, env=ON) is False and gate(st.treasures[0x40F00001]))
+check('on_unique_does_not_rearm', lcf.hold_chest(Bridge(), st, DUTY_REFUSED_UNIQUE, env=ON) is False and gate(st.treasures[0x40F00001]))
 check('on_accepted_falls_through', lcf.hold_chest(Bridge(), st, DUTY_ACCEPTED, env=ON) is False and gate(st.treasures[0x40F00001]))
 check('on_other_op_falls_through', lcf.hold_chest(Bridge(), st, dict(DUTY_REFUSED_FULL, op='wipe'), env=ON) is False)
 st = Director(opened=False, faded=True)
@@ -98,12 +102,74 @@ check('on_no_standing_chest_still_skips_spawn_and_fade', lcf.hold_chest(Bridge()
 check('no_director_falls_through', lcf.hold_chest(Bridge(), None, DUTY_REFUSED_FULL, env=ON) is False)
 check('default_env_off', os.environ.get(lcf.SWITCH) == '1' or lcf.enabled() is False)
 
-# ---- 4. pool evidence file matches a rebuild from the sources (skipped only when the checker is not beside this test)
-try:
+# ---- 4. Real bridge entry points. No connected client, clock, threads or host.
+def replay_chest(case, switch, refusal=None, retry=False, op='coffer'):
+    import bridge_front as bf
+    import duty_director as dd
+
+    env = {'OF_DUTY': '1', **switch}
+    with patch.dict(os.environ, env, clear=True), patch.object(threading, 'Timer') as timer:
+        packets, requests = [], []
+        bridge = object.__new__(bf.BridgeConn)
+        bridge.lock = threading.RLock()
+        bridge.L = lambda message: None
+        bridge.c = SimpleNamespace(ipc=lambda name, payload, opcode=None: packets.append(name))
+        bridge.link = SimpleNamespace(send=lambda **msg: requests.append(msg))
+        bridge.inv_mirror = flow.InventoryMirror({})
+        bridge.zoning = False
+        bridge.pos = (-324.514, 5.57, 348.989)
+        state = bridge.duty_director = dd.DirectorState(4, territory=1036)
+        ent = bridge._director_chest('offline coffer regression')
+        chest = state.treasures[ent]
+
+        def click_twice():
+            for _ in range(2):
+                bridge._duty_treasure_click(struct.pack('<I', ent))
+
+        click_twice()
+        check(case + '_one_open_request', packets == ['CreateTreasure', 'OpenTreasure']
+              and len(requests) == 1 and requests[0]['op'] == 'coffer')
+        if len(requests) != 1:
+            return
+        if refusal:
+            if op == 'coffer':
+                bridge.r_inv_loot(dict(REFUSED_FULL, reason=refusal))
+            bridge.r_duty_result(dict(DUTY_REFUSED_FULL, ctx=requests[0]['ctx'], op=op, reason=refusal))
+            check(case + '_refusal_did_not_award_or_fade', not bridge.inv_mirror.slots and not timer.called
+                  and packets == ['CreateTreasure', 'OpenTreasure'] and not chest['faded'])
+            check(case + '_rearmed_only_when_retryable', chest['opened'] is (not retry))
+            click_twice()
+            check(case + '_second_click_gated', len(requests) == 1 + int(retry)
+                  and packets.count('OpenTreasure') == len(requests))
+            if not retry or len(requests) != 2:
+                return
+
+        # Send one host grant for the last accepted click, followed by its duty result.
+        bridge.r_inv_loot(ACCEPTED_ARMOURY)
+        bridge.r_duty_result(dict(DUTY_ACCEPTED, ctx=requests[-1]['ctx'], items=ACCEPTED_ARMOURY['drops']))
+        click_twice()
+        check(case + '_one_grant', bridge.inv_mirror.slots == {(3500, 0): ACCEPTED_ARMOURY['changed'][0]}
+              and packets == ['CreateTreasure'] + ['OpenTreasure'] * (1 + int(retry))
+              + ['UpdateInventorySlot', 'SystemLogMessage'], packets)
+        check(case + '_one_pending_fade', chest['faded'] and timer.call_count == 1)
+        if timer.call_count == 1:
+            timer.call_args.args[1]()
+        click_twice()
+        check(case + '_closed_once', packets.count('TreasureFadeOut') == 1
+              and len(requests) == 1 + int(retry) and state.live_treasure() is None)
+
+
+replay_chest('default_success', OFF)
+replay_chest('retry_on_success', ON)
+replay_chest('retry_bag', ON, 'bag-full', retry=True)
+replay_chest('retry_stack', ON, 'stack-full', retry=True)
+replay_chest('retry_off', OFF, 'bag-full')
+replay_chest('non_retryable', ON, 'unique-already-owned')
+replay_chest('not_a_chest', ON, 'bag-full', op='event')
+
+# ---- 5. Optional check against installed game sheets
+if os.environ.get('E27_LOOT_SKIP_DATA') != '1' and (HERE / 'e27_loot_coffers_check.py').is_file():
     import e27_loot_coffers_check as chk
-except ImportError:   # pragma: no cover
-    chk = None
-if chk is not None and os.environ.get('E27_LOOT_SKIP_DATA') != '1':
     doc, problems = chk.build()
     check('pool_evidence_sources_agree', not problems, problems)
     row93 = next(c for c in doc['duties'][0]['coffers'] if c['treasureRow'] == 93)

@@ -35,7 +35,7 @@ def verify_helpers(session):
     helpers = [FRONT / name for name in (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
-        "duty_finder.py", "event_packets.py", "flight_front.py", "travel_packets.py")]
+        "duty_finder.py", "e27_loot_coffers_front.py", "event_packets.py", "flight_front.py", "travel_packets.py")]
     helpers.append(Path("work/lane-flight/flight_packets.py"))
     for rel in helpers:
         need(digest(ROOT, rel) == pins["local"].get(rel.as_posix()) == digest(session, rel),
@@ -67,9 +67,9 @@ def catalog(folder):
         if name.endswith("-sastasha-check"):
             old = menu.resolve({**defaults, menu.SELECTOR: name.removesuffix("-check")})
             need(result == {**old, "OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1",
-                            "OF_SASTASHA_PRESENCE": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
+                            "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1", "OF_DUTY_WIRE": "spawnid,acs-late,finder"}, name + " changed route")
         else:
-            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG", "OF_SASTASHA_PRESENCE"} & result.keys()), name + " leaked probe")
+            need(not ({"OF_DUTY_SASTASHA_GATE", "OF_DUTY_EOBJ_HANDLER", "OF_DUTY_ENTER_ARG", "OF_SASTASHA_PRESENCE", "OF_E27_LOOT_COFFERS"} & result.keys()), name + " leaked probe")
         observed[name] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return observed
 

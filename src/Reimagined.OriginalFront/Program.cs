@@ -568,7 +568,10 @@ public sealed partial class Bridge : IDisposable
                     var (ok, reason, msg) = inventory.OnCofferItem(item, key);
                     if (msg is not null) Emit(msg);
                     Console.WriteLine($"DUTY coffer item {item} -> inventory lane {(ok ? "granted" : "refused " + reason)} (key {key})");
-                    if (!ok && reason == "bag-full" && mailHost is not null && Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_COMPANION") == "1" && dutyHost?.Active is { } mailDs) Emit(mailHost.CofferOverflow(mailDs.Duty.Cfc, mailDs.Duty.Name, key + "@" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), item));   // adapt-mail HOOK (instance ids restart per session: the time keeps the persisted key unique)
+                    // A retry keeps the same item in its chest. Mailing it too would grant it twice.
+                    if (!ok && reason == "bag-full" && !DutySession.RetryCoffer(reason) &&
+                        mailHost is not null && Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_COMPANION") == "1" &&
+                        dutyHost?.Active is { } mailDs) Emit(mailHost.CofferOverflow(mailDs.Duty.Cfc, mailDs.Duty.Name, key + "@" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), item));   // adapt-mail HOOK (instance ids restart per session: the time keeps the persisted key unique)
                     return (ok, reason);
                 };
             if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
@@ -2543,7 +2546,7 @@ public sealed partial class Bridge : IDisposable
         wasInCombat = inCombat;
         // E19 (owner session: auto-engage pulled a monster under the flying player and the rules force-dismounted it): no auto pull while mounted
         var mountedNow = Career().ClientTravel is { Mounted: > 0 };
-        if (a.AutoEngage && Auto && clientReady && present && !mountedNow && tick >= nextEngageTick && (!inCombat || NoLivingTarget()))
+        if (a.AutoEngage && Auto && clientReady && present && !mountedNow && dutyRestartAt < 0 && tick >= nextEngageTick && (!inCombat || NoLivingTarget()))
         {
             nextEngageTick = tick + (inCombat ? CombatWorld.TicksPerSecond / 2 : 2 * CombatWorld.TicksPerSecond);
             try
@@ -3090,7 +3093,11 @@ public sealed partial class Bridge : IDisposable
         }
         Emit(answer);
         Console.WriteLine($"DUTY {JsonSerializer.Serialize(answer, json)}");
-        if (act.GetString() == "return" && fields.InInstance(CharacterId)) LeaveParty("duty over: recruited members leave");   // E24: before the return arrival
+        if (act.GetString() == "return")
+        {
+            ResetDutyTimers();
+            if (fields.InInstance(CharacterId)) LeaveParty("duty over: recruited members leave");
+        }
         // E22: duty clear EXP shown at once (same `level` message as kills and quests), for the client op and the test aid alike
         if (act.GetString() == "award")
             try { EmitLevelIfChanged(Career(), runs.GetCharacter(Owner, CharacterId), "duty"); } catch (RuleException) { }
@@ -3135,6 +3142,7 @@ public sealed partial class Bridge : IDisposable
             if (s.Duty.LevelSync > 0) fields.LevelSync[dutyTerritory] = s.Duty.LevelSync;   // E24 level sync (rules kit, gear rule, HP at the sync)
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
+            ripplePhase = pendingRipples = 0;
             if (s.Duty.Cfc==11) fields.HeldPlacements[dutyTerritory]=DutyCatalog.VigilHeld();
             else if (s.Duty.Cfc==56 && s.Duty.Bosses is [{RequiredSpawn:(4126276,207)}])
                 fields.HeldPlacements[dutyTerritory]=[..DutyCatalog.IfritHeld];
@@ -3182,7 +3190,7 @@ public sealed partial class Bridge : IDisposable
         questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
-        dutyWipeSeen = fields.DutyWipes.Count;
+        ResetDutyTimers();
         var jobs = string.Join(",", allyJobs);
         wantAllies = true;
         if (!fullParty) Command("territory-companions", new { enabled = true, jobs });
@@ -3191,7 +3199,12 @@ public sealed partial class Bridge : IDisposable
         Console.WriteLine($"DUTY WORLD entered {dutyTerritory} cfc {s.Duty.Cfc} at ({v?.Self.X:F2},{v?.Self.Y:F2},{v?.Self.Z:F2}) party jobs [{jobs}] companions {fields.PartyAlive(CharacterId).Members - 1} monsters {fields.Territories[dutyTerritory].Spawns.Count} (tick {tick})");
         return true;
     }
-    private int dutyWipeSeen;
+    private void ResetDutyTimers()
+    {
+        dutyRestartAt = dutyPeaceSince = -1;
+        dutyNextDone = false;
+    }
+
     /// <summary>Self-test diagnostics: in the duty world, party size, living placements, distinct placement names.</summary>
     public (bool InWorld, int Members, int Living, IReadOnlyList<string> Names) DutyWorldSummary() =>
         (InDutyWorld, fields.PartyAlive(CharacterId).Members, fields.LivingMonsters(CharacterId).Count,
@@ -3232,10 +3245,8 @@ public sealed partial class Bridge : IDisposable
     {
         if (!InDutyWorld) return;
         DutyDirectorWatch();
-        if (fields.DutyWipes.Count < dutyWipeSeen) dutyWipeSeen = 0;
-        for (; dutyWipeSeen < fields.DutyWipes.Count; dutyWipeSeen++)
+        if (fields.TryTakeDutyWipe(CharacterId))
         {
-            if (fields.DutyWipes[dutyWipeSeen].CharacterId != CharacterId) continue;
             if (dutyHost!.Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "wipe" }, tick) is { } a) DutyAnswer(a);
             var delay = double.TryParse(Environment.GetEnvironmentVariable("OF_DUTY_WIPE_RESTART_S"), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 6;
             dutyRestartAt = tick + (long)(delay * CombatWorld.TicksPerSecond);
@@ -3270,8 +3281,22 @@ public sealed partial class Bridge : IDisposable
         var path = Path.Combine(a.ProjectRoot, "data", "original-client", "duties", $"director-{cfc}.json");
         if (!File.Exists(path)) return null;
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
-        return doc.RootElement.TryGetProperty("held", out var h) ? h.EnumerateArray().Select(x => x.GetInt64()).ToHashSet() : null;
+        if (!doc.RootElement.TryGetProperty("held", out var h)) return null;
+        var held = h.EnumerateArray().Select(x => x.GetInt64()).ToHashSet();
+        if (cfc == 4 && sastashaEncounters)
+        {
+            var guards = doc.RootElement.GetProperty("ripples").GetProperty("guards");
+            var pairs = guards.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetInt64());
+            if (pairs.Count != 4 || pairs.GetValueOrDefault("2000405") != 3978761 ||
+                pairs.GetValueOrDefault("2000406") != 3978770 || pairs.GetValueOrDefault("2000407") != 4064937 ||
+                pairs.GetValueOrDefault("2000408") != 4064938 || held.Overlaps(pairs.Values))
+                throw new InvalidDataException("CFC4 ripple placement mismatch");
+            held.UnionWith(pairs.Values);
+        }
+        return held;
     }
+    private readonly bool sastashaEncounters = Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE") == "1";
+    private int ripplePhase, pendingRipples;
     private readonly Dictionary<long, (bool Dead, bool Engaged, int Pct)> dutyMobSeen = [];
 
     /// <summary>E25: duty-mob events for the front's director: a held placement spawning, any placement engaging, crossing each 10 % HP
@@ -3279,18 +3304,46 @@ public sealed partial class Bridge : IDisposable
     private void DutyDirectorWatch()
     {
         if (!InDutyWorld || !fields.HeldPlacements.ContainsKey(territory)) return;
+        var track = sastashaEncounters && territory == 1036 && dutyHost?.Active?.Duty.Cfc == 4;
         foreach (var m in fields.DirectorMobs(CharacterId))
         {
-            if (m.Held) continue;
+            if (m.Held)
+            {
+                if (track) dutyMobSeen.Remove(m.InstanceId);
+                continue;
+            }
             var pct = (int)Math.Ceiling(m.Percent / 10) * 10;
             var now = (m.Dead, m.Engaged, pct);
-            if (!dutyMobSeen.TryGetValue(m.InstanceId, out var was)) { dutyMobSeen[m.InstanceId] = now; if (!m.Dead) continue; was = (false, false, 100); }
+            if (!dutyMobSeen.TryGetValue(m.InstanceId, out var was))
+            {
+                dutyMobSeen[m.InstanceId] = now;
+                // A reinforcement can join combat in the same tick it ceases to be held.
+                if (!m.Dead && !(track && m.Engaged)) continue;
+                was = (false, false, 100);
+            }
             if (was == now) continue;
             dutyMobSeen[m.InstanceId] = now;
-            var ev = m.Dead && !was.Dead ? "dead" : m.Engaged && !was.Engaged ? "engaged" : pct < was.Pct && !m.Dead ? "hp" : null;
+            bool watchedBoss = track && m.InstanceId is 4035056 or 3978771;
+            if (track && m.InstanceId == 3978771)
+            {
+                if (!m.Engaged || m.Dead) ripplePhase = pendingRipples = 0;
+                else
+                {
+                    var phase = pct switch { <= 40 => 3, <= 60 => 2, <= 80 => 1, _ => 0 };
+                    if (phase > ripplePhase) ripplePhase = pendingRipples = phase;
+                }
+            }
+            var ev = m.Dead && !was.Dead ? "dead" : m.Engaged && !was.Engaged ? "engaged" :
+                watchedBoss && was.Engaged && !m.Engaged && !m.Dead ? "reset" :
+                pct < was.Pct && !m.Dead ? "hp" : null;
             if (ev is null) continue;
-            Emit(new { type = "duty-mob", ev, layout = m.InstanceId, pct = Math.Round(m.Percent, 1), x = m.Position.X, y = m.Position.Y, z = m.Position.Z });
-            Console.WriteLine($"DUTY DIRECTOR mob {ev} layout {m.InstanceId} hp {m.Percent:F0}% (tick {tick})");
+            void Report(string kind)
+            {
+                Emit(new { type = "duty-mob", ev = kind, layout = m.InstanceId, pct = Math.Round(m.Percent, 1), x = m.Position.X, y = m.Position.Y, z = m.Position.Z });
+                Console.WriteLine($"DUTY DIRECTOR mob {kind} layout {m.InstanceId} hp {m.Percent:F0}% (tick {tick})");
+            }
+            Report(ev);
+            if (ev == "engaged" && watchedBoss && pct < 100) Report("hp");
         }
     }
 
@@ -3300,6 +3353,17 @@ public sealed partial class Bridge : IDisposable
         if (!InDutyWorld) { Console.WriteLine($"DUTY DIRECTOR {op} ignored: not in the duty world"); return; }
         switch (op)
         {
+            case "guards":
+                // One subset per currently active phase. A late callback cannot create an older wave.
+                if (!sastashaEncounters || territory != 1036 || dutyHost?.Active?.Duty.Cfc != 4 ||
+                    pendingRipples == 0 || (int?)m["stage"] != pendingRipples ||
+                    m["layouts"] is not JsonArray rows || rows.Count == 0 || rows.Count > pendingRipples + 1) return;
+                var guards = rows.Select(x => (long)x!).ToHashSet();
+                if (guards.Count != rows.Count || guards.Any(x => x is not (3978761 or 3978770 or 4064937 or 4064938))) return;
+                var count = fields.ReleaseSastashaGuards(CharacterId, guards, tick);
+                Console.WriteLine($"DUTY DIRECTOR guards phase {pendingRipples} [{string.Join(",", guards)}] -> {count} joined (tick {tick})");
+                pendingRipples = 0;
+                break;
             case "release":
                 if (dutyHost?.Active?.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]}) return;
                 if (dutyHost?.Active?.Duty.Cfc is 11 or 15 or 16 or 57 or 58 or 830) return;
@@ -4038,6 +4102,11 @@ public sealed partial class Bridge : IDisposable
         if (!fields.Present(CharacterId) || !fields.HumanDown(CharacterId)) { Emit(new { type = "death-return-result", accepted = false, reason = "not-down" }); return; }
         if (InDutyWorld)
         {   // E24: inside a duty the return point is the duty's start (entrance), not the home aetheryte
+            if (dutyRestartAt >= 0)
+            {
+                Emit(new { type = "death-return-result", accepted = false, reason = "duty-restart-pending" });
+                return;
+            }
             fields.ReviveHuman(CharacterId, tick);
             var en = DutyCheckpoint();
             fields.Relocate(CharacterId, FieldTerritory.Stand(fields.Territories[territory].Map.Collision, new Vector3((float)en[0], (float)en[1], (float)en[2])) ?? new Vector3((float)en[0], (float)en[1], (float)en[2]), 0, tick);
@@ -4157,6 +4226,29 @@ public sealed partial class Bridge : IDisposable
     }
 
     internal int CareerLevelForTest() => TrackProgress(Career())?.Level ?? 1;
+
+    // Synthetic host checks only. Exercise UpdateCombatState on an actual party instead
+    // of calling the duty-op "wipe" command (which never schedules a field restart).
+    internal void PrimeWipeHistoryForTest()
+    {
+        if (!a.SelfTest || InDuty) throw new InvalidOperationException("Expected an idle test bridge.");
+        while (fields.DutyWipes.Count < 32) fields.DutyWipes.Add((CharacterId, tick));
+    }
+
+    internal bool DefeatDutyPartyForTest()
+    {
+        if (!a.SelfTest || !InDutyWorld || !DutyNext("all")) return false;
+        var here = fields.TerritoryOf(CharacterId);
+        if (!fields.InCombatNow(CharacterId) && !fields.DirectorMobs(CharacterId)
+            .Where(m => !m.Dead && !m.Held)
+            .Any(m => fields.EngageFar(CharacterId, $"m{here}.{m.InstanceId}", tick))) return false;
+        var combat = fields.WorldOf(CharacterId);
+        var party = combat.Snapshot().Actors;
+        if (party.Count != 4) return false;
+        foreach (var actor in party) combat.SetHealthForTestAid(actor.Id, 0);
+        Tick();
+        return fields.PartyAlive(CharacterId).Alive == 0;
+    }
 
     internal bool CheckPartyLevelsForTest(int cap)
     {
@@ -5239,22 +5331,64 @@ public static class SelfTest
                 var (inWorld, members, living, names) = dw.DutyWorldSummary();
                 Check(dw.CheckPartyLevelsForTest(18), "CFC4 leader and all three allies actually synchronized to Lv18, rejecting stale runs and wrong jobs");
                 var heldAtEntry = dw.DirectorHeldFor(4)?.Count ?? 0;
-                Check(inWorld && members == 4 && living >= 80 && heldAtEntry == 17 && !ent.Any(m => (string?)m["type"] == "zone"),
+                var probe = Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE") == "1";
+                Check(inWorld && members == 4 && living + heldAtEntry >= 97 && heldAtEntry == (probe ? 21 : 17) && !ent.Any(m => (string?)m["type"] == "zone"),
                     $"E24/E25: duty start 4 -> the rules stand in the Sastasha instance map (1036) with a party of {members} (3 recruited), {living} living placements, {heldAtEntry} held for the director (director-4.json), no extra 'zone' message");
-                // E25: the front's director (duty_sastasha.py) releases its placements step by step; here all at once (self-test only)
-                dw.Handle(new JsonObject { ["type"] = "duty-director", ["op"] = "release", ["layouts"] = new JsonArray(dw.DirectorHeldFor(4)!.Where(x => x != 4334189).Select(x => JsonValue.Create(x)).ToArray<JsonNode?>()) });
+                // The isolated configuration allows linked reinforcements only in the active encounter.
+                long[] linked = [3988322, 4087814, 4087815, 3988323, 3978761, 3978770, 4064937, 4064938];
+                var batch = dw.DirectorHeldFor(4)!.Where(x => x != 4334189 && (!probe || !linked.Contains(x))).ToArray();
+                if (probe)
+                {
+                    dw.Handle(new JsonObject { ["type"] = "duty-director", ["op"] = "guards", ["stage"] = 1, ["layouts"] = new JsonArray(3978761) });
+                    Check(dw.DutyWorldSummary().Living == living && batch.Length == 12, "CFC4 guards rejected before an active wave");
+                }
+                dw.Handle(new JsonObject { ["type"] = "duty-director", ["op"] = "release", ["layouts"] = new JsonArray(batch.Select(x => JsonValue.Create(x)).ToArray<JsonNode?>()) });
                 for (var i = 0; i < 5; i++) dw.Tick();
                 var mobs = D(dw).Where(m => (string?)m["type"] == "duty-mob").ToList();
                 var (_, _, living2, _) = dw.DutyWorldSummary();
-                Check(living2 == living + heldAtEntry - 1 && mobs.All(m => (string?)m["ev"] != "dead"), $"E25: duty-director release spawns the {heldAtEntry - 1} held placements (scene Madison 4334189 stays held) ({living} -> {living2} living); duty-mob events so far {mobs.Count}");
+                Check(living2 == living + batch.Length && mobs.All(m => (string?)m["ev"] != "dead"), $"E25: duty-director release spawns the {batch.Length} held placements (scene Madison 4334189 stays held) ({living} -> {living2} living); duty-mob events so far {mobs.Count}");
                 var tc = new[] { "古殼蟹", "壞血野狗", "巨蚌", "影火", "沙斯塔夏歐羅彭", "洞穴海月水母", "海虎牙 鄧恩", "蛇尾海盜", "蛇爪海盜", "蛇眼海盜", "蛇鱗海盜", "鄧恩的護衛", "銳牙夸爾", "麥迪森船長", "黑蝙蝠" };
-                Check(names.All(tc.Contains) && names.Contains("鄧恩的護衛"), "E24: every instance placement name is a TC BNpcName of encounters/1036.json: " + string.Join(",", names));
+                Check(names.All(tc.Contains) && names.Contains("鄧恩的護衛") == !probe, "E24: every instance placement name is a TC BNpcName of encounters/1036.json: " + string.Join(",", names));
                 // Give this host a clean synthetic client. Bare Tick() would
                 // expire every player cast and test only the companions' DPS.
                 due.Clear(); timeline.Clear(); stepTick=clientBusyUntil=fakeReportAt=0; seqN=100;
                 walkTo=fakeFeet=null;
                 var all=new List<JsonObject>();
                 bool awarded=false;
+                // Test harness only. Use real HP events and game ticks, without a client or a wall-clock timer.
+                // exercise the director's internal commands with one sealed corner per surviving wave.
+                var fightingAdds = new HashSet<long>();
+                int liveWave = 0, calledGuards = 0;
+                long resolveAt = long.MaxValue;
+                bool calledDogs = false;
+                void WaveRequest(int stage, params long[] sites)
+                {
+                    dw.Handle(new JsonObject { ["type"] = "duty-director", ["op"] = "guards", ["stage"] = stage,
+                        ["layouts"] = new JsonArray(sites.Select(x => JsonValue.Create(x)).ToArray<JsonNode?>()) });
+                }
+                void ReplayEncounter(JsonObject m)
+                {
+                    long layout = (long)m["layout"]!;
+                    var ev = (string?)m["ev"];
+                    if (ev == "engaged" && linked.Contains(layout)) fightingAdds.Add(layout);
+                    if (ev is "dead" or "reset" && layout == 3978771) resolveAt = long.MaxValue;
+                    if (ev != "hp") return;
+                    double hp = (double)m["pct"]!;
+                    if (layout == 4035056 && hp <= 50 && !calledDogs)
+                    {
+                        calledDogs = true;
+                        dw.Handle(new JsonObject { ["type"] = "duty-director", ["op"] = "release",
+                            ["layouts"] = new JsonArray(linked.Take(4).Select(x => JsonValue.Create(x)).ToArray<JsonNode?>()) });
+                    }
+                    if (layout != 3978771) return;
+                    int wave = hp switch { <= 40 => 3, <= 60 => 2, <= 80 => 1, _ => 0 };
+                    if (wave <= liveWave) return;
+                    liveWave = wave;
+                    resolveAt = stepTick + 15 * CombatWorld.TicksPerSecond;
+                    // The previous phase and a mixed group must not consume the pending wave.
+                    WaveRequest(wave - 1, 4064938);
+                    WaveRequest(wave, 3988322, 4064938);
+                }
                 void Collect(IEnumerable<JsonObject> messages)
                 {
                     foreach (var m in messages)
@@ -5262,6 +5396,7 @@ public static class SelfTest
                         var type=(string?)m["type"];
                         if (type is "spawn" or "duty-result") all.Add(m);
                         if (type=="duty-result" && (string?)m["action"]=="award") awarded=true;
+                        if (probe && type=="duty-mob") ReplayEncounter(m);
                     }
                 }
                 for (var step=0; step<24 && dw.InDuty && !awarded; step++)
@@ -5270,6 +5405,13 @@ public static class SelfTest
                     for (var i=0; i<60*CombatWorld.TicksPerSecond && !awarded; i++)
                     {
                         Collect(Step(dw));
+                        if (probe && !awarded && stepTick >= resolveAt)
+                        {
+                            resolveAt = long.MaxValue;
+                            WaveRequest(liveWave, linked.Skip(4).Take(liveWave).ToArray());
+                            WaveRequest(liveWave, 4064938); // duplicate with an extra, sealed site
+                            calledGuards++;
+                        }
                         if (dw.PartyDown) break;
                     }
                     Collect(D(dw));
@@ -5278,6 +5420,13 @@ public static class SelfTest
                 {
                     int asked=timeline.Count(m=>m.Kind=="intent"), accepted=timeline.Count(m=>m.Kind=="confirmed");
                     Check(accepted>0 && asked>=accepted,$"CFC4 simulated cast acknowledgements {accepted}/{asked}");
+                }
+                if (probe)
+                {
+                    Check(calledDogs && linked.Take(4).All(fightingAdds.Contains), "CFC4 all four hounds joined from the director call");
+                    Check(liveWave == 3 && calledGuards > 0 && linked.Skip(4).Take(3).All(fightingAdds.Contains) &&
+                        !fightingAdds.Contains(4064938), "CFC4 three thresholds, unsealed guards joined once, sealed corner stayed hidden");
+                    Check(!dw.DutyWorldSummary().Names.Contains("鄧恩的護衛"), "CFC4 no surviving guards on clear");
                 }
                 var downs = all.Where(m => (string?)m["type"] == "duty-result" && (string?)m["op"] == "event").Select(m => m.ToJsonString()).ToList();
                 var clear = all.FirstOrDefault(m => (string?)m["type"] == "duty-result" && (string?)m["action"] == "award" && (string?)m["op"] == "event");
@@ -5292,6 +5441,44 @@ public static class SelfTest
                 Check(dw.CareerLevelForTest()>=levelBeforeDuty, "CFC4 exit preserved the permanent level");
                 Check(zone is not null && (int)zone["territory"]! == (int)launch["territory"]! && !dw.InDuty && !inW2 && members2 <= 1,
                     $"E24: leave -> back at the launch territory, recruited members gone (party {members2}): " + zone?.ToJsonString());
+                // Finish a different duty session before the old party's revival timer fires.
+                // Fill the diagnostics ring first on re-entry to catch a count-based cursor.
+                var oldRestart = Environment.GetEnvironmentVariable("OF_DUTY_WIPE_RESTART_S");
+                try
+                {
+                    Environment.SetEnvironmentVariable("OF_DUTY_WIPE_RESTART_S", "2");
+                    void Reenter()
+                    {
+                        dw.Handle(new JsonObject { ["type"] = "ready" });
+                        dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty start 4" });
+                        dw.Handle(new JsonObject { ["type"] = "ready" });
+                        dw.Tick();
+                        D(dw);
+                    }
+                    static bool Restart(JsonObject r) => (string?)r["type"] == "warp" && (string?)r["reason"] == "duty wipe restart";
+                    static bool Wipe(JsonObject r) => (string?)r["type"] == "duty-result" && (string?)r["op"] == "wipe" && (string?)r["action"] == "state";
+                    Reenter();
+                    Check(dw.DefeatDutyPartyForTest() && D(dw).Count(Wipe) == 1, "duty: one pending revival after an actual party defeat");
+                    dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty leave" });
+                    D(dw);
+                    dw.PrimeWipeHistoryForTest();
+                    Reenter();
+                    for (int i = 0; i < 2 * CombatWorld.TicksPerSecond + 4; i++) dw.Tick();
+                    var fresh = D(dw);
+                    Check(dw.InDutyWorld && !fresh.Any(Restart) && !fresh.Any(Wipe), "duty: old revival and wipe history have no effect on re-entry");
+                    Check(dw.DefeatDutyPartyForTest() && D(dw).Count(Wipe) == 1, "duty: wipe beyond the 32-entry history still delivered");
+                    dw.Handle(new JsonObject { ["type"] = "death-return" });
+                    var early = D(dw);
+                    Check(!early.Any(r => (string?)r["type"] == "warp") && early.Any(r =>
+                        (string?)r["type"] == "death-return-result" && (string?)r["reason"] == "duty-restart-pending"),
+                        "duty: manual return cannot duplicate a pending party revival");
+                    for (int i = 0; i < 2 * CombatWorld.TicksPerSecond + 4; i++) dw.Tick();
+                    var revived = D(dw);
+                    Check(revived.Count(Restart) == 1 && !revived.Any(Wipe), "duty: one restart in the current instance");
+                    dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty leave" });
+                    D(dw);
+                }
+                finally { Environment.SetEnvironmentVariable("OF_DUTY_WIPE_RESTART_S", oldRestart); }
             }
             catch (Exception ex) { Check(false, "E24 duty world self-test threw " + ex.GetType().Name + ": " + ex.Message + " " + ex.StackTrace?.Split((char)10).FirstOrDefault()); }
             finally { Environment.SetEnvironmentVariable("OF_DUTY", before); }

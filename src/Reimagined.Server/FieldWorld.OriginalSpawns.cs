@@ -173,7 +173,10 @@ public sealed partial class FieldTerritory
         if (skills is not null) DutyCastTrial.Apply(map, path, spawns, issues);
         if (map is {TerritoryId:1036,Kind:"instance",BgName:"s1d1"} &&
             Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE")=="1")
+        {
             ApplySastashaPresence(root,spawns);
+            ApplySastashaPatrols(root, spawns);
+        }
         if (supply && !FieldWorlds.CheckSupplyBatch(map,root,spawns))
         { issues.Add("397 supply candidate rejected as a batch"); return []; }
         return spawns;

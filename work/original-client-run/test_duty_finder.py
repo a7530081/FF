@@ -2,6 +2,7 @@
 bridge_front hooks. No sockets or client. Ready replies reproduce the two observed choices from isolated run 6.
 Run: python -B test_duty_finder.py"""
 import os, struct, sys, time
+from queue import Queue
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import duty_test_kit as kit  # noqa: E402
 from duty_test_kit import bf, bridge, spawn, names, enter, enter_msg, settle, RETURN_ZONE, FINDER_CTX  # noqa: E402
@@ -223,6 +224,43 @@ b = pending('finder,finder-929')
 b.on_client_ipc(929, DECLINE)
 check('finder-929: decline never becomes commence', b.link.msgs == [REGISTER, WITHDRAW] and df.state(b) == df.IDLE)
 
+# A late ready must not rewrite the requested CFC or dismiss a party while
+# the bridge is waiting for its zone worker to run.
+b = pending()
+b.on_client_ipc(929, DECLINE)
+b.on_client_ipc(330, q330(56))
+n0 = len(b.c.sent)
+rules(b, result('register', **READY))
+check('finder: old CFC 4 ready leaves a fresh CFC 56 registration untouched',
+      df.state(b) == df.REGISTERING and df._st(b)['cfc'] == 56 and finder(b, n0) == []
+      and b.link.msgs == [REGISTER, WITHDRAW, dict(REGISTER, cfc=56)])
+rules(b, result('register', action='ready', cfc=56))
+check('finder: the matching ready still opens one prompt',
+      df.state(b) == df.READY and df._st(b)['cfc'] == 56 and [op for op, _ in finder(b, n0)] == [871, 388])
+df._reset(b, 'test end')
+
+b = pending()
+b.on_client_ipc(929, ACCEPT)
+scheduled = Queue()
+b._duty_zone_in = scheduled.put
+rules(b, enter_msg(ctx=FINDER_CTX))
+zone = scheduled.get(timeout=2)
+n0 = len(b.c.sent)
+rules(b, result('register', **READY))
+rules(b, result('commence', False, reason='not-registered'))
+b.on_client_ipc(330, q330(4))
+check('finder: before the zone worker runs, duplicate ready, late refusal and re-register have no effect',
+      df.state(b) == df.ENTERING and b.link.msgs == [REGISTER, COMMENCE] and finder(b, n0) == [])
+real_zone_in(b, zone)
+check('finder: the actual zone change ends the handoff without withdrawing',
+      df.state(b) == df.IDLE and b.zoning and b.duty_director is not None and b.link.msgs == [REGISTER, COMMENCE])
+
+b = pending()
+b.on_client_ipc(929, ACCEPT)
+rules(b, result('commence', action='enter', cfc=4))
+check('finder: an enter missing its destination cannot leave a pending handoff',
+      df.state(b) == df.IDLE and not b.zoning and b.link.msgs == [REGISTER, COMMENCE])
+
 # ================================================================== 5. opt-in tokens
 b = pending('finder,finder-929')
 b.on_client_ipc(929, bytes(8))
@@ -232,6 +270,11 @@ b.on_client_ipc(797, bytes(8))
 check('finder-929 only: 797 still does nothing', b.link.msgs == [REGISTER, COMMENCE])
 rules(b, result('commence', False, reason='duty-full'))
 check('finder: a refused commence -> 871 state 0, state idle', finder(b)[-1] == (871, bytes(40)) and df.state(b) == df.IDLE)
+b.on_client_ipc(330, q330(4))
+rules(b, result('register', **READY))
+check('finder: manual registration after a real departure refusal still works',
+      df.state(b) == df.READY and b.link.msgs == [REGISTER, COMMENCE, REGISTER])
+df._reset(b, 'test end')
 
 b = pending('finder,finder-797'); n0 = len(b.c.sent)
 b.on_client_ipc(797, bytes(8))

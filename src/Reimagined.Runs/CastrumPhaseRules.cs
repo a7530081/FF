@@ -102,19 +102,24 @@ public sealed partial class RunService
     private sealed class StaleCastrumReceipt : Exception { }
 
     internal QuestOutcome? SettleCastrum5060(Operation op,
-        IReadOnlyList<CastrumPhaseRules.Observation> observations, long revision)
+        IReadOnlyList<CastrumPhaseRules.Observation> observations, Guid attempt)
     {
-        try { return ReplayCastrumCore(op, observations, revision); }
+        try { return ReplayCastrumCore(op, observations, attempt); }
         catch (StaleCastrumReceipt) { return null; }
     }
 
     private QuestOutcome ReplayCastrumCore(Operation op,
-        IReadOnlyList<CastrumPhaseRules.Observation> observations, long? expectedRevision)
+        IReadOnlyList<CastrumPhaseRules.Observation> observations, Guid? expectedAttempt)
     {
         var events = observations.ToArray();
         return store.Mutate(op, new { kind = "replay-5060", op.CharacterId, events }, state =>
         {
-            if (expectedRevision is long requiredRevision && state.Revision != requiredRevision)
+            // A snapshot, another quest, or another character may change the save
+            // revision. Compare the server ticket on this character's live quest
+            // while the store still holds its lock, before recording any receipt.
+            if (expectedAttempt is Guid id5060 && (id5060 == Guid.Empty ||
+                op.Id != BattleStageReceipt.OperationId(id5060) ||
+                Eligible5060(state, op)?.Trial5060Attempt != id5060))
                 throw new StaleCastrumReceipt();
             const int id = 70057;
             QuestOutcome Deny(string reason) => Refuse("replay-5060", id, reason);

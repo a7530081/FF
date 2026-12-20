@@ -54,10 +54,12 @@ def enter(b):
     assert df.state(b)==df.COMMENCING and not df.on_client(b,929,bytes(8),TOKENS)
     msg=dict(ctx=df.FINDER_CTX,op='commence',action='enter',accepted=True,cfc=56,
              territory=1045,x=-16,y=0,z=0,rot=0)
-    assert not df.on_result(b,msg,TOKENS) and df.state(b)==df.IDLE
+    assert not df.on_result(b,msg,TOKENS) and df.state(b)==df.ENTERING
+    assert not df.register_guide(b,56,TOKENS) and len(b.requests)==2
     z=b.duty_enter_zone(msg)
     assert struct.unpack_from('<HHH',z['_initZone'],2)==(1045,1,56)
     b._duty_zone_in(z)
+    assert df.state(b)==df.IDLE and len(b.requests)==2
     st=b.duty_director
     assert b.a.territory==1045 and st.row==20001 and st.inited
     b.in_world,b.zoning=True,False

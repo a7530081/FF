@@ -96,7 +96,8 @@ _LATE_FLAGS = _STAGE_FLAGS["council"]
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
 _SASTASHA_CHECK = {f"{city}-sastasha-check": f"{city}-sastasha" for city in continuation.CITIES}
-_PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
+_PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_SASTASHA_PRESENCE": "1", "OF_E27_LOOT_COFFERS": "1",
+                "OF_DUTY_EOBJ_HANDLER": "coral", "OF_DUTY_ENTER_ARG": "1"}
 PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 

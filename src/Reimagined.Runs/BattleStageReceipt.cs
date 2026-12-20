@@ -3,7 +3,7 @@ using static Reimagined.Runs.CastrumPhaseRules;
 namespace Reimagined.Runs;
 
 /// <summary>
-/// Offline, single-writer adapter for the existing 5060 trial only. Inputs must be
+/// Offline adapter for the existing 5060 trial only. Inputs must be
 /// obtained from the server simulator, never from a client, scene result or CFC.
 /// No encounter is registered and no actor IDs, timings or live HP are inferred.
 /// </summary>
@@ -43,19 +43,17 @@ public sealed class BattleStageReceipt
     readonly RunService service;
     readonly Func<Snapshot?> inspect;
     readonly Snapshot original;
-    readonly long revision;
     readonly Operation op;
     readonly CastrumPhaseRules phases;
     readonly List<Observation> trace = [];
     Fact? last;
     bool closed;
 
-    BattleStageReceipt(RunService service, Func<Snapshot?> inspect, Snapshot snapshot, long revision, Operation op)
+    BattleStageReceipt(RunService service, Func<Snapshot?> inspect, Snapshot snapshot, Operation op)
     {
         this.service = service;
         this.inspect = inspect;
         this.original = snapshot;
-        this.revision = revision;
         this.op = op;
         phases = new(op.Id, 100); // Same normalized units as ReplayCastrum5060.
     }
@@ -65,14 +63,15 @@ public sealed class BattleStageReceipt
     public static bool CanEngage5060(QuestProgress? progress) =>
         progress is { Seq: 3, Counters: { } counters } && counters.GetValueOrDefault("UI8AL") == 0;
 
+    internal static string OperationId(Guid id) => $"stage-5060-{id:N}";
+
     public static BattleStageReceipt? Begin5060(RunService? service, Func<Snapshot?>? inspect, bool enabled = false)
     {
         if (!enabled || service is null || inspect?.Invoke() is not
             { Ticket: { Valid: true }, Arena: 1049, Content: 5060, Alive: true } s ||
             string.IsNullOrWhiteSpace(s.Owner) || string.IsNullOrWhiteSpace(s.Character)) return null;
-        var op = new Operation("stage-5060-" + s.Ticket.Id.ToString("N"), s.Owner, s.Character);
-        var revision = service.Revision5060(op);
-        return revision < 0 || !s.Ticket.Claim() ? null : new(service, inspect, s, revision, op);
+        var op = new Operation(OperationId(s.Ticket.Id), s.Owner, s.Character);
+        return service.Claim5060(op, s.Ticket) ? new(service, inspect, s, op) : null;
     }
 
     Status Fail()
@@ -145,28 +144,40 @@ public sealed class BattleStageReceipt
 
     // Consume once. No separate reward/quest bypass. The existing replay
     // rechecks all phases and the active quest inside its own transaction.
-    // The extra revision guard is deliberately strict for isolated single-writer
-    // tests. Live multi-writer use requires an atomic encounter generation.
+    // The simulator owns the live snapshot. The store owns the current attempt,
+    // which is checked inside the same write that advances the trial.
     public QuestOutcome? Replay()
     {
         lock (sync)
         {
             if (closed) return null;
-            if (inspect() != original || service.Revision5060(op) != revision)
+            if (inspect() != original)
             {
                 closed = true;
                 return null;
             }
             if (phases.Phase != Stage.Cleared) return null;
             closed = true;
-            return service.SettleCastrum5060(op, trace, revision);
+            return service.SettleCastrum5060(op, trace, original.Ticket.Id);
         }
     }
 }
 
 public sealed partial class RunService
 {
-    internal long Revision5060(Operation op)
+    // Only an eligible isolated run can claim a ticket. A retry explicitly
+    // supersedes the previous generation, including when its collector failed.
+    // Abandon drops this exact QuestProgress and a fresh acceptance starts empty.
+    internal bool Claim5060(Operation op, BattleStageReceipt.Ticket ticket) =>
+        store.UpdateUntracked(op.CharacterId, state =>
+        {
+            if (!ticket.Valid || op.Id != BattleStageReceipt.OperationId(ticket.Id) ||
+                Eligible5060(state, op) is not { } progress || !ticket.Claim()) return false;
+            progress.Trial5060Attempt = ticket.Id;
+            return true;
+        });
+
+    private QuestProgress? Eligible5060(SaveState state, Operation op)
     {
         if (questRules?.Catalog.Find(70057) is not
             { IsTrial: true, Level: 49, Previous: [66058], QuestBattleIds: [5060], InstanceCfcIds: [],
@@ -178,12 +189,11 @@ public sealed partial class RunService
             q.Step(3) is not { Type: "quest-battle", QuestBattleId: 5060, TargetEobjs: [2002252] } entry ||
             !entry.TargetEobjPlacements.SetEquals([(2002252, 4301817)]) ||
             q.Step(4) is not { Type: "enter-area", ArrivalTerritory: 140 } ||
-            q.Step(255) is not { Type: "report", TargetNpcs: [1006578] }) return -1;
+            q.Step(255) is not { Type: "report", TargetNpcs: [1006578] }) return null;
 
-        return store.Read(state =>
-            state.Careers.TryGetValue(op.CharacterId, out var c) && c.OwnerId == op.OwnerId &&
+        return state.Careers.TryGetValue(op.CharacterId, out var c) && c.OwnerId == op.OwnerId &&
             c.ActiveRunId is null && Level(c, c.SelectedJobId) >= q.Level &&
             c.ClientQuests is { } log && log.Completed.Contains(66058) && !log.Completed.Contains(q.Id) &&
-            log.Active.TryGetValue(q.Id, out var p) && BattleStageReceipt.CanEngage5060(p) ? state.Revision : -1L);
+            log.Active.TryGetValue(q.Id, out var p) && BattleStageReceipt.CanEngage5060(p) ? p : null;
     }
 }
