@@ -49,13 +49,15 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V9_FILES), 1133)
         self.assertEqual(len(v.V10_FILES), 1154)
         self.assertEqual(len(v.V11_FILES), 1182)
-        self.assertEqual(len(v.FILES), 1192)
+        self.assertEqual(len(v.V12_FILES), 1192)
+        self.assertEqual(len(v.FILES), 1215)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
         self.assertEqual(len(v.V10_ABSENT), 97)
         self.assertEqual(len(v.V11_ABSENT), 107)
-        self.assertEqual(len(v.ABSENT), 121)
+        self.assertEqual(len(v.V12_ABSENT), 121)
+        self.assertEqual(len(v.ABSENT), 129)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -404,7 +406,56 @@ class BindingChecks(unittest.TestCase):
                            (66448, 66475, 66476, 66477, 66488), extra, ("spawns/encounters/1042.hp",))
 
     def test_return_sources(self):
-        self.check_segment(v.V11, v.PROFILE, 66488, (66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499), (66492,), (66492,))
+        self.check_segment(v.V11, v.V12, 66488, (66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499), (66492,), (66492,))
+
+    def test_garuda_sources(self):
+        extra = {"spawns/encounters/1047", "spawns/156"}
+        for qb, qid, zone, host in ((86, 66503, 330, 138), (62, 66519, 304, 155),
+                                     (63, 66540, 308, 156), (64, 66541, 309, 156), (65, 66057, 305, 156)):
+            folder = f"{v.CLIENT}/quest-battles"
+            binding, = self.table(f"{folder}/instance-qb{qb}.json")["battles"]
+            self.assertEqual((binding["questBattleId"], binding["questId"], binding["territoryTypeId"],
+                              binding["hostTerritoryId"]), (qb, qid, zone, host))
+            waves = self.table(f"{folder}/{qb}.json")
+            self.assertEqual((waves["questBattleId"], waves["quest"]["id"]), (qb, qid))
+            history = f"e27-{4 if qb == 86 else 3}/qb-{qb}"
+            evidence = self.table(f"{folder}/{history}.json")
+            self.assertEqual((evidence["questBattleId"], evidence["status"]), (qb, "closed"))
+            extra.update((f"quest-battles/{qb}", f"quest-battles/{history}"))
+            steps = self.table(f"{v.CLIENT}/quests/trial/{qid}.json")["steps"]
+            self.assertEqual([s["questBattleId"] for s in steps if s.get("questBattleId")], [qb])
+        duty = self.table(f"{v.CLIENT}/duties/cfc-58.json")["duty"]
+        self.assertEqual((duty["cfc"], duty["territoryType"], duty["unlock"]["msqQuest"]["id"]), (58, 1047, 66055))
+        field = self.table(f"{v.CLIENT}/spawns/encounters/1047.json")["territory"]
+        self.assertEqual((field["territoryType"], field["bg"]), (1047, duty["bg"]))
+        self.assertIn(f"{v.CLIENT}/spawns/1047.json", v.ABSENT)
+        overrides = (66503, 69406, 66055)
+        self.check_segment(v.V12, v.PROFILE, 66499, (66503, 69406, 66511, 66055, 66056), overrides,
+                           overrides, extra, ("spawns/encounters/1047.hp", "quests/trial/66514",
+                                              "quests/trial/66516", "quests/trial/66520"))
+        previous = 66056
+        folder = f"{v.CLIENT}/quests"
+        base = self.table(f"{folder}/playable.json")["quests"]
+        for qid in (66514, 66516, 66517, 66518, 66519, 66520, 66522, 66537, 66538, 69407, 66540, 66541, 66057, 66058):
+            trial = f"{folder}/trial/{qid}.json"
+            if qid in (66514, 66516, 66520):
+                self.assertIn(trial, v.ABSENT)
+                row, = [q for q in base if q["questId"] == qid]
+            else:
+                row = self.table(trial)
+            req = row["requirements"]
+            expected = {66538: [66522], 66540: [66537, 69407]}.get(qid, [previous])
+            self.assertEqual((req["previous"], req["previousJoin"]), (expected, "all"))
+            override = f"{folder}/trial/scenes/{qid}.json"
+            scene = f"scenes/{qid}.json"
+            use_override = qid in (66519, 66540, 66541, 66057, 66058)
+            self.assertEqual(row["sceneMapFile"], override if use_override else scene)
+            self.assertIn(override, v.FILES if use_override else v.ABSENT)
+            for path in [f"{folder}/{scene}"] + ([override] if use_override else []):
+                doc = self.table(path)
+                self.assertEqual((doc["questId"], doc["nativeId"]), (qid, row["nativeId"]))
+                self.assertTrue(doc["interactions"])
+            previous = qid
 
     def check_segment(self, before, after, previous, ids, trial_ids, overrides, extra=(), excluded=()):
         quests = f"{v.CLIENT}/quests"
@@ -1321,7 +1372,9 @@ class Index(unittest.TestCase):
                          "f3f59f8b3e8eb3b1e7faab47de0c49d3c2fabd370cd3dc66e626cd27c4e656cb")
         self.assertEqual(v.token(dict(profile=v.V11, files=v.V11_FILES, absent=v.V11_ABSENT)),
                          "d2b7a169eb5b0eb7c8e346c6a5231e4607481e31b5fbc44000a7e63d0559a756")
-        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10, v.V11):
+        self.assertEqual(v.token(dict(profile=v.V12, files=v.V12_FILES, absent=v.V12_ABSENT)),
+                         "95bfc9477e0212b8d0d4c4b5cdfb1bd22ee7f0da5b6f578e5e82dc98be49fb0a")
+        for profile in (v.V5, v.V6, v.V8, v.V9, v.V10, v.V11, v.V12):
             with self.subTest(profile=profile):
                 self.check_legacy_probes(profile)
 
@@ -1358,12 +1411,12 @@ class Index(unittest.TestCase):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
                                (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES), (v.V7, v.V7_FILES), (v.V8, v.V8_FILES),
-                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES), (v.V11, v.V11_FILES)):
+                               (v.V9, v.V9_FILES), (v.V10, v.V10_FILES), (v.V11, v.V11_FILES), (v.V12, v.V12_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT, v.V11: v.V11_ABSENT}
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT, v.V7: v.V7_ABSENT, v.V8: v.V8_ABSENT, v.V9: v.V9_ABSENT, v.V10: v.V10_ABSENT, v.V11: v.V11_ABSENT, v.V12: v.V12_ABSENT}
             self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):

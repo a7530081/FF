@@ -17,31 +17,50 @@ try
     Require(Environment.GetEnvironmentVariable("OF_QUEST_LOCK_INTERIM") == "0", "no temporary skill grants");
     var requested = QuestTrial.FromEnvironment();
     var profile = Environment.GetEnvironmentVariable("OF_ARR_PROFILE");
-    var returning = profile?.EndsWith("-return", StringComparison.Ordinal) == true;
-    var vigil = returning || profile?.EndsWith("-vigil", StringComparison.Ordinal) == true;
-    var highlands = vigil || profile?.EndsWith("-highlands", StringComparison.Ordinal) == true;
-    var aftermath = highlands || profile?.EndsWith("-aftermath", StringComparison.Ordinal) == true;
-    var titanCount = profile switch
+    var stages = new (string Name, int[] Trials, string[] Flags)[]
     {
-        "uldah-titan" => 54, "gridania-titan" => 57, "limsa-titan" => 58,
-        "uldah-aftermath" => 56, "gridania-aftermath" => 59, "limsa-aftermath" => 60,
-        "uldah-highlands" => 62, "gridania-highlands" => 65, "limsa-highlands" => 66,
-        "uldah-vigil" => 68, "gridania-vigil" => 71, "limsa-vigil" => 72,
-        "uldah-return" => 69, "gridania-return" => 72, "limsa-return" => 73,
-        _ => 0
+        ("titan", [66393], ["DUTY_TITAN_TRIAL"]),
+        ("aftermath", [66053,66412], []),
+        ("highlands", [66054,66422,66425,66426,66446,66447], []),
+        ("vigil", [66448,66463,66475,66476,66477,66488], ["QB60","QB61","DUTY_VIGIL_TRIAL"]),
+        ("return", [66492], []),
+        ("campfire", [66503,69406], ["QB86"]),
+        ("wind", [66055], ["DUTY_GARUDA_TRIAL", "SPARK_REPORT"]),
+        ("breakout", [66517,66518,66519,66522,66537,66538,69407], ["QB62"]),
+        ("council", [66540,66541,66057,66058], ["QB63","QB64","QB65","WORKSHOP_TRIAL"])
     };
-    Require(requested.Contains(66492) == returning, "return trial selection");
-    if (vigil) Require(new[] {66448,66463,66475,66476,66477,66488}.All(requested.Contains), "vigil trial selection");
-    if (highlands) Require(new[] {66054,66422,66425,66426,66446,66447}.All(requested.Contains) &&
-        requested.Contains(66448) == vigil, "highlands trial selection");
-    if (aftermath) Require(requested.Contains(66053) && requested.Contains(66412) &&
-        !requested.Contains(69403) && !requested.Contains(66414), "aftermath trial selection");
-    Require(titanCount == 0 ? requested.Count is >=17 and <=48 :
-        requested.Count == titanCount && requested.Contains(66393) && requested.Contains(66392), "trial quantity");
+    var parts = (profile ?? "").Split('-', 2);
+    int phase = parts.Length == 2 ? Array.FindIndex(stages, x => x.Name == parts[1]) : -1;
+    if (phase >= 0)
+    {
+        var baseCount = parts[0] switch
+        {
+            "uldah" => 53, "gridania" => 56, "limsa" => 57,
+            _ => throw new InvalidDataException("unknown city")
+        };
+        Require(requested.Count == baseCount + stages.Take(phase + 1).Sum(x => x.Trials.Length)
+            && requested.Contains(66392), "trial quantity");
+        for (int n = 0; n < stages.Length; n++)
+        {
+            foreach (var id in stages[n].Trials)
+                Require(requested.Contains(id) == (n <= phase), $"trial selection {id}");
+            foreach (var flag in stages[n].Flags)
+                Require((Environment.GetEnvironmentVariable("OF_" + flag) == "1") == (n <= phase), $"gate {flag}");
+        }
+        Require(!new[] {69403,66414,66511,66056,66514,66516,66520,70057}.Any(requested.Contains), "non-trial selection");
+    }
+    else Require(requested.Count is >=17 and <=48, "trial quantity");
     var merged = QuestTrial.Resolve(original, root, scratch, requested, _ => {});
     Require(merged != original, "unchanged source");
     var cat = QuestCatalog.LoadTrial(merged, original);
     Require(cat.Quests.Values.Where(q => q.IsTrial).Select(q => q.Id).Order().SequenceEqual(requested.Order()), "registration mismatch");
+    foreach (var (id, seq, qb) in new[] {(66503,3,86),(66519,2,62),(66540,2,63),(66541,10,64),(66057,5,65)})
+        if (requested.Contains(id))
+            Require(cat.Find(id)?.Steps.Where(x => x.QuestBattleId > 0).Select(x => (x.Seq,x.QuestBattleId))
+                .SequenceEqual(new[] {(seq,qb)}) == true, $"battle stage {id}");
+    if (requested.Contains(66055))
+        Require(cat.Find(66055)?.Steps.Where(x => x.DutyClearCfcId > 0).Select(x => (x.Seq,x.DutyClearCfcId))
+            .SequenceEqual(new[] {(2,(int?)58)}) == true, "wind duty stage");
     var tools = Environment.GetEnvironmentVariable("OF_LIMSA_TOOLS") == "1";
     Require(tools == requested.Contains(65643), "unexpected starter-rule overlay");
     Require(cat.Find(66004)?.Step(1)?.Kills is { Count: 2 } kills &&

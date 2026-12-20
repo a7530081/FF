@@ -132,3 +132,28 @@ $dir = 'work/codex/integration/arr-continuation'
 & $py -I -S -B -X utf8 "$dir/verify_return.py"
 & "$dir/check-host.ps1" -Stage return
 ```
+
+## 從營火到議會
+
+本輪將既有 19 站資料加入四段三城選用設定。舊的 camp 與 limsa-rescue 維持原意。每段的主機測試各用一份合成前置、初始等級及角色。前端採模擬回覆。三城共 12 組離線主機載入通過，前端與規則逐站的接取比對則涵蓋九段、三城、兩種系統設定，共 54 組。議會段含先前路段，每種系統設定共有 48 條路徑，7,506 次接取及 22,566 次拒絕。
+
+|選用設定後綴|範圍|八職檢查|證據與限制|
+|---|---|---:|---|
+|campfire|66503、69406、66511|913|43 級配 42 級裝備，輔助定位。QB86 六波 22 隻及守衛由場地戰鬥結算。失敗、放棄及逾時為注入。|
+|wind|66055、66056、66514、66516|758|風神場地 1047，核對 4246177/239，拒絕同名 4246419/1570。這組測試注入擊殺回呼。66056 交任啟用既有 SPARK_REPORT，畫面淡入仍待驗證。|
+|breakout|66517 至 69407|2,447|66522 後的 66537、66538 分支可交換順序。含足跡、敬禮、交付及 QB62 重試。擊殺與戰果為注入。|
+|council|66540、66541、66057、66058|2,929|66540 必須同時完成 66537 和 69407。驗證制服、工房、乘騎、塔門及回區。QB63、64、65 以合成戰果驗進度。|
+
+```powershell
+$py = 'work/original-client-study/venv/Scripts/python.exe'
+$dir = 'work/codex/integration/arr-continuation'
+& $py -I -S -B -X utf8 "$dir/verify_titan.py" --all --workers 3
+if ($LASTEXITCODE) { throw 'offer checks' }
+foreach ($stage in 'camp','wind','rescue','council') {
+    & $py -I -S -B -X utf8 "$dir/verify_$stage.py"
+    if ($LASTEXITCODE) { throw $stage }
+    & "$dir/check-host.ps1" -Stage $stage
+}
+```
+
+[70057 的戰果驗證](../stage-receipts/README.md)另跑 415 項通過，含另外八個離線邊界。此路線在 66058 結束。70057 目前只透過 LoadOfflineContinuation 使用隔離資料，沒有正式的戰鬥事件來源，不接受直接報勝。實機清單保留營火自然進場與重試、風神入退場與 66056 的畫面恢復、工房乘騎和回區。

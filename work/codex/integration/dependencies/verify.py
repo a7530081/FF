@@ -22,8 +22,9 @@ V8 = "integration-external-v8"
 V9 = "integration-external-v9"
 V10 = "integration-external-v10"
 V11 = "integration-external-v11"
-PROFILE = "integration-external-v12"
-PROFILES = (PROFILE, V11, V10, V9, V8, V7, V6, V5, V4, V3, V2, LEGACY)
+V12 = "integration-external-v12"
+PROFILE = "integration-external-v13"
+PROFILES = (PROFILE, V12, V11, V10, V9, V8, V7, V6, V5, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -334,7 +335,7 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
-    if profile in (V5, V6, V7, V8, V9, V10, V11, PROFILE):
+    if profile in (V5, V6, V7, V8, V9, V10, V11, V12, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
                                 ("field_model_lookup", "expansion_fields"))
         groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
@@ -347,12 +348,12 @@ def table(profile=PROFILE):
         ]
         # 129/135, warps, territories and zone-lines already occur above.
         groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
-    if profile in (V6, V7, V8, V9, V10, V11, PROFILE):
+    if profile in (V6, V7, V8, V9, V10, V11, V12, PROFILE):
         groups["bridge"].append(f"{FRONT}/expansion_scene_proof.py")
         # The trial plan, XDEF, dispatch, MSQ and NPC tables already occur
         # above. Do not infer more paths from the clip table or from a glob.
         groups["scene-proof"] = [SCENE_PROOF, *paths("data/story/scenes", SCENE_PROOF_IDS)]
-    if profile in (V7, V8, V9, V10, V11, PROFILE):
+    if profile in (V7, V8, V9, V10, V11, V12, PROFILE):
         # Profile sources arr_profile, local_services and continuation, plus
         # station_flow, event_flow and scene_flow, already occur above.
         groups["startup"] = list(STARTUP_FILES)
@@ -383,20 +384,20 @@ def table(profile=PROFILE):
             *paths(f"{CLIENT}/quests/trial", BANQUET_TRIALS),
             *client("quests/trial/scenes/66391 spawns/encounters/1041"),
         ]
-    if profile in (V8, V9, V10, V11, PROFILE):
+    if profile in (V8, V9, V10, V11, V12, PROFILE):
         groups["titan"] = list(client("quests/trial/66393 quests/scenes/66393 spawns/encounters/1046"))
-    if profile in (V9, V10, V11, PROFILE):
+    if profile in (V9, V10, V11, V12, PROFILE):
         groups["aftermath"] = [
             *paths(f"{CLIENT}/quests/scenes", (66053, 69403, 66412, 66414)),
             *client("quests/trial/66053 quests/trial/66412 quests/trial/scenes/66412"),
         ]
-    if profile in (V10, V11, PROFILE):
+    if profile in (V10, V11, V12, PROFILE):
         groups["highlands"] = [
             *paths(f"{CLIENT}/quests/scenes", (66054, 66419, 66420, 66422, 66423, 66425, 66426, 66433, 66446, 66447)),
             *paths(f"{CLIENT}/quests/trial", (66054, 66422, 66425, 66426, 66446, 66447)),
             *paths(f"{CLIENT}/quests/trial/scenes", (66054, 66422, 66425, 66426, 66447)),
         ]
-    if profile in (V11, PROFILE):
+    if profile in (V11, V12, PROFILE):
         groups["vigil"] = [
             *paths(f"{CLIENT}/quests/scenes", (66448, 69404, 66460, 66463, 69405, 66474, 66475, 66476, 66477, 66488)),
             *paths(f"{CLIENT}/quests/trial", (66448, 66463, 66475, 66476, 66477, 66488)),
@@ -405,11 +406,23 @@ def table(profile=PROFILE):
         ]
         # Historical evidence only. These are not playable instance bindings.
         groups["vigil-evidence"] = client("quest-battles/e27-3/qb-60 quest-battles/e27-3/qb-61")
-    if profile == PROFILE:
+    if profile in (V12, PROFILE):
         groups["return"] = [
             *paths(f"{CLIENT}/quests/scenes", (66489, 66491, 66492, 66495, 66496, 66497, 66498, 66499)),
             *client("quests/trial/66492 quests/trial/scenes/66492"),
         ]
+    if profile == PROFILE:
+        # The fourteen later stages already belong to the legacy inventory.
+        groups["garuda"] = [
+            *paths(f"{CLIENT}/quests/scenes", (66503, 69406, 66511, 66055, 66056)),
+            *paths(f"{CLIENT}/quests/trial", (66503, 69406, 66055)),
+            *paths(f"{CLIENT}/quests/trial/scenes", (66503, 69406, 66055)),
+            *client("spawns/encounters/1047 spawns/156"),
+            *paths(f"{CLIENT}/quest-battles", (86, 62, 63, 64, 65)),
+        ]
+        groups["garuda-evidence"] = client(
+            "quest-battles/e27-4/qb-86 quest-battles/e27-3/qb-62 quest-battles/e27-3/qb-63 "
+            "quest-battles/e27-3/qb-64 quest-battles/e27-3/qb-65")
     return groups
 
 
@@ -467,10 +480,18 @@ V11_ABSENT = (
 )
 
 
-ABSENT = (
+V12_ABSENT = (
     *V11_ABSENT,
     *(f"{CLIENT}/quests/trial/{qid}.json" for qid in (66489, 66491, 66495, 66496, 66497, 66498, 66499)),
     *(f"{CLIENT}/quests/trial/scenes/{qid}.json" for qid in (66489, 66491, 66495, 66496, 66497, 66498, 66499)),
+)
+
+
+ABSENT = (
+    *V12_ABSENT,
+    *(f"{CLIENT}/quests/trial/{qid}.json" for qid in (66511, 66056, 66514, 66516, 66520)),
+    *(f"{CLIENT}/quests/trial/scenes/{qid}.json" for qid in (66511, 66056)),
+    f"{CLIENT}/spawns/encounters/1047.hp.json",
 )
 
 
@@ -483,6 +504,8 @@ def absent(profile):
         raise CheckError("Unknown input profile")
     if profile == PROFILE:
         return ABSENT
+    if profile == V12:
+        return V12_ABSENT
     if profile == V11:
         return V11_ABSENT
     if profile == V10:
@@ -546,6 +569,7 @@ def inventory(profile=PROFILE):
 FILES = inventory()
 V10_FILES = inventory(V10)
 V11_FILES = inventory(V11)
+V12_FILES = inventory(V12)
 V9_FILES = inventory(V9)
 V8_FILES = inventory(V8)
 V7_FILES = inventory(V7)
@@ -560,7 +584,7 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V11: V11_FILES, V10: V10_FILES, V9: V9_FILES, V8: V8_FILES, V7: V7_FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
+    return {PROFILE: FILES, V12: V12_FILES, V11: V11_FILES, V10: V10_FILES, V9: V9_FILES, V8: V8_FILES, V7: V7_FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
             V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 

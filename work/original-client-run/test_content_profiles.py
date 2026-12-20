@@ -37,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 63)
-        self.assertEqual(len(set(profiles.PROFILES)), 63)
+        self.assertEqual(len(profiles.PROFILES), 75)
+        self.assertEqual(len(set(profiles.PROFILES)), 75)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -68,7 +68,9 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | profiles._VIGIL_FLAGS | {CONTEST, BRAY, profiles._TITAN}, profiles.KEYS)
+        self.assertEqual(keys | profiles._VIGIL_FLAGS | {CONTEST, BRAY, profiles._TITAN,
+            "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
+            "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -140,6 +142,23 @@ class ContentProfiles(unittest.TestCase):
                        {"OF_QUEST_REPORT_TRADE": "0"}, {"OF_QUEST_VARS_SEED": "off"}):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "limsa-banquet", **manual})
+
+    def test_late_settings(self):
+        for phase, key in (("campfire", "QB86"), ("wind", "SPARK_REPORT"), ("breakout", "QB62"),
+                           ("council", "WORKSHOP_TRIAL")):
+            self.assertEqual(profiles.resolve({SELECT: "uldah-" + phase})["OF_" + key], "1")
+            with self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-return", "OF_" + key: "1"})
+        original = profiles._dependency
+        for path, old, new in (
+                ("quests/trial/66540.json", b"66537", b"66522"),
+                ("quest-battles/86.json", b"66503", b"66511"),
+                ("spawns/encounters/1047.json", b"4246177", b"4246419")):
+            def changed(name, limit):
+                raw = original(name, limit)
+                return raw.replace(old, new) if name == path else raw
+            with patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-council"})
 
     def test_return(self):
         for city in ("limsa", "uldah", "gridania"):
