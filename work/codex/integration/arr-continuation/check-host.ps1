@@ -1,5 +1,5 @@
 # Each project has its own synthetic state. Reuse the shared host build between stages.
-param([ValidateSet('aftermath','highlands','vigil','return','camp','wind','rescue','council','finale','dawn','relay','all')][string]$Stage='all')
+param([ValidateSet('aftermath','highlands','vigil','return','camp','wind','rescue','council','finale','dawn','trail','relay','all')][string]$Stage='all')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/../../../..").Path
 $cache=Join-Path $root 'work/codex/cache/arr-route-host'
@@ -24,9 +24,9 @@ try {
         if (Test-Path -LiteralPath $relay) { throw 'Existing relay' }
         [void][IO.Directory]::CreateDirectory($relay)
     }
-    foreach ($name in 'Aftermath','Highlands','Vigil','Return','Camp','Wind','Rescue','Council','Finale','Dawn') {
+    foreach ($name in 'Aftermath','Highlands','Vigil','Return','Camp','Wind','Rescue','Council','Finale','Dawn','Trail') {
         if ($Stage -eq 'relay') {
-            if ($name -notin 'Finale','Dawn') { continue }
+            if ($name -notin 'Finale','Dawn','Trail') { continue }
         } elseif ($Stage -ne 'all' -and $Stage -ne $name) { continue }
         $folder=$name.ToLowerInvariant()+'-host'
         & $dotnet build "$PSScriptRoot/$folder/$name.csproj" --source work/engine_route/nuget --artifacts-path $cache -c Release -p:NuGetAudit=false -p:UseSharedCompilation=false --disable-build-servers -m:1 -v:q

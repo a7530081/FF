@@ -42,7 +42,8 @@ REJECTIONS = {
     "leves-op": "bad-op", "retainer-op": "retainer-request", "saucer-games-op": "unknown-operation",
     "weather-op": "bad-message", "appearance-op": "appearance-unknown-operation",
 }
-CITIES = (*arr_profile.PROFILES, *continuation.CORE)
+OBSERVE_FIRST = tuple(city + "-sastasha-check" for city in continuation.CITIES)
+CITIES = (*arr_profile.PROFILES, *continuation.CORE, *OBSERVE_FIRST)
 STACKED = tuple("systems+" + name for name in CITIES if name.endswith(("-copperbell", "-coast")))
 DELIVERY = {"delivery-one": (65741,), "delivery-all": ARTISAN_HANDINS,
             "delivery-invalid": (1,), "delivery-multistage": (66149,)}
@@ -93,6 +94,15 @@ def csv(ids):
 
 
 def settings(name):
+    if name in OBSERVE_FIRST:
+        base = {content_profiles.SELECTOR: name, **arr_profile._COMMON}
+        actual = {**base, **content_profiles.resolve(base)}
+        expected = settings(name.removesuffix("-check"))
+        if (actual["OF_QUEST_TRIAL"] != expected["OF_QUEST_TRIAL"]
+                or actual["OF_DUTY_WIRE"] != "spawnid,acs-late,finder"
+                or actual["OF_DUTY_SASTASHA_GATE"] != "1" or actual["OF_DUTY_EOBJ_HANDLER"] != "coral"):
+            raise ValueError("First duty profile drift")
+        return actual
     if name == "disabled":
         return {}
     if name in MIGRATED:

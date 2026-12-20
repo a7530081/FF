@@ -9,12 +9,27 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
 _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parents[1]
-_DATA = _ROOT / "data" / "original-client"
+
+def _data_directory(root):
+    # The isolated launcher shares exactly one project data tree. Never trust
+    # an arbitrary environment root or resolve every child link as legitimate.
+    data = root / "data"
+    if (root.parent.parts[-3:] == ("work", "codex", "cache")
+            and re.fullmatch(r"live-[0-9a-f]{8}", root.name)):
+        expected = root.parents[3] / "data"
+        if data.resolve(strict=True) != expected or expected.resolve(strict=True) != expected:
+            raise ValueError("Unexpected isolated data directory")
+        data = expected
+    return data / "original-client"
+
+
+_DATA = _data_directory(_ROOT)
 
 # Reuse both existing menus. New stages extend an already validated coast route.
 sys.path[:0] = [str(_HERE), str(_HERE.parent / "codex/integration/arr-continuation")]
@@ -78,11 +93,15 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
 _LATE_FLAGS = _STAGE_FLAGS["council"]
-PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE)
+# An explicit observation profile for the first city convergence. Do not
+# change normal progression, grant an unlock or auto-confirm duty entry.
+_SASTASHA_CHECK = {f"{city}-sastasha-check": f"{city}-sastasha" for city in continuation.CITIES}
+_PROBE_FLAGS = {"OF_DUTY_SASTASHA_GATE": "1", "OF_DUTY_EOBJ_HANDLER": "coral"}
+PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE) + tuple(_SASTASHA_CHECK)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
-KEYS = _LATE_FLAGS | frozenset("OF_" + key for key in """
+KEYS = frozenset(_PROBE_FLAGS) | _LATE_FLAGS | frozenset("OF_" + key for key in """
 AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_TITAN_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
 E27_GC FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
@@ -354,7 +373,9 @@ def _arr(env):
     if not options:
         return {}
     selected = options[SELECTOR]
-    name = _CONTEST_BASE.get(selected, selected)
+    name = _SASTASHA_CHECK.get(selected, _CONTEST_BASE.get(selected, selected))
+    if options.keys() & _PROBE_FLAGS.keys():
+        raise ValueError("Dedicated duty checks require the named selection")
     provider = continuation if name in continuation.PROFILES else arr_profile
     if _LATE_FLAGS.intersection(options):
         raise ValueError("Vigil switches must come from a named profile")
@@ -378,6 +399,12 @@ def _arr(env):
     provider.validate(merged, expected_profile=name, exists=_exists)
     if overlay.pop(SELECTOR, None) != name or {_BRAY, _CONTEST, _TITAN}.intersection(overlay):
         raise ValueError("Unapproved ARR profile output")
+    if selected in _SASTASHA_CHECK:
+        if (merged.get("OF_DUTY_WIRE") != "spawnid,acs-late" or merged.get("OF_DUTY_COMBAT") != "1"
+                or "65781" not in merged[continuation.IDS].split(",")):
+            raise ValueError("First duty dependencies are incomplete")
+        overlay.update(_PROBE_FLAGS)
+        overlay["OF_DUTY_WIRE"] = "spawnid,acs-late,finder"
     if selected in _CONTEST_BASE:
         base = _validate_contest()
         overlay[_CONTEST] = "1"

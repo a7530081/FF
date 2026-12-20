@@ -8,7 +8,16 @@ function Get-ProjectContentOverlay {
     if ($LASTEXITCODE -ne 0 -or -not $raw) { throw 'Invalid or unsupported content profile.' }
     $settings = $raw | ConvertFrom-Json
     $overlay = @{}
+    $observation = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-sastasha-check$'
+    $specific = @{OF_DUTY_SASTASHA_GATE='1'; OF_DUTY_EOBJ_HANDLER='coral'; OF_DUTY_WIRE='spawnid,acs-late,finder'}
     foreach ($entry in $settings.PSObject.Properties) {
+        if ($observation -and $specific.ContainsKey($entry.Name)) {
+            if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
+                $entry.Value -cne $specific[$entry.Name]) { throw 'Unexpected first duty option.' }
+            $overlay.Add($entry.Name,$entry.Value)
+            continue
+        }
+        if ($entry.Name -in 'OF_DUTY_SASTASHA_GATE','OF_DUTY_EOBJ_HANDLER') { throw 'Unexpected duty probe.' }
         if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
             $entry.Value -cnotmatch '^(?:[01]|instance|candidate|spawnid,acs-late|[0-9]{5}(?:,[0-9]{5})*)$') {
             throw 'Invalid value in content profile.'
@@ -17,6 +26,12 @@ function Get-ProjectContentOverlay {
     }
     if ($env:OF_CONTENT_PROFILE -and -not $overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Missing chapter selection.' }
     if ($env:OF_ARR_PROFILE -and -not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
+    if ($observation) {
+        foreach ($key in $specific.Keys) {
+            if ($overlay[$key] -cne $specific[$key]) { throw 'Incomplete first duty selection.' }
+        }
+        Write-Host "Selected first duty check $($env:OF_ARR_PROFILE)"
+    }
     return $overlay
 }
 
