@@ -20,9 +20,11 @@ public sealed class DutyQuestResults
     };
 
     internal static bool AllowsProjection(QuestDef q,int seq,int cfc,int? zone) =>
-        !Returns.TryGetValue(q.Id,out var r) ||
+        // A bare CFC, including the public legacy completion API, must not
+        // advance a batch route or consume its pending return.
+        !q.BatchRoute && (!Returns.TryGetValue(q.Id,out var r) ||
         (r.Cfc==cfc && r.Zone==zone && r.Clear==seq && q.Step(seq)?.DutyClearCfcId==cfc &&
-         ValidReturn(q,seq+1,cfc));
+         ValidReturn(q,seq+1,cfc)));
     private readonly Dictionary<(int Cfc, int Quest), Contract> contracts = [];
 
     public DutyQuestResults(string contractDirectory, bool? multiQuest = null)

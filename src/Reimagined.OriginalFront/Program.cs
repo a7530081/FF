@@ -647,7 +647,8 @@ public sealed partial class Bridge : IDisposable
             if (dutyHost.EquipmentSyncLimit is { } limitOf)
                 foreach (var limit in loadedDuties.Duties.Values.Select(limitOf).Where(n => n > 0).Distinct())
                     if (ItemLevelSync.Create(itemData, limit) is { } ceiling) dutyItemCaps[limit] = ceiling;
-            expansionDuties = ExpansionDutyHost.Attach(project, dutyHost.Catalog, Console.WriteLine);
+            expansionDuties = ExpansionDutyHost.Attach(project, dutyHost.Catalog, Console.WriteLine,
+                key=>territories.PrivateDutyTerrain(key.Cfc,key.Territory)!=null);
             if (openingOn && OpeningNoExit) dutyHost.InOpening = () => IsOpeningTerritory(territory);   // E26-duty, behind OF_OPENING_NO_EXIT=1 (E26-fix): no duty registration from an opening territory
             Console.WriteLine($"DUTY attached (OF_DUTY=1): {dutyHost.Catalog.Duties.Count} duties; code only, never run live");
         }
@@ -1559,7 +1560,10 @@ public sealed partial class Bridge : IDisposable
                 break;
             case "duty-sync" or "duty-op":
                 if (dutyHost is null) { Emit(new { type = "duty-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? type, accepted = false, reason = "duty-disabled", action = "none" }); break; }
-                if (expansionDuties?.Handle(m, runs, Owner, CharacterId, dutyHost.Active != null) is { } expansionDutyAnswer)
+                if (expansionDuties?.Handle(m, runs, Owner, CharacterId, dutyHost.Active != null ||
+                    !clientReady || deathReturning || qbInstance?.Current!=null || fields.InQuestBattle(CharacterId) ||
+                    fields.InCombat(CharacterId) || fields.InCombatNow(CharacterId) ||
+                    territories.Map(territory)?.Kind=="instance") is { } expansionDutyAnswer)
                 {
                     Emit(expansionDutyAnswer);
                     break;

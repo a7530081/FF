@@ -309,6 +309,11 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (!log.Active.TryGetValue(q.Id,out var p) || p.BatchVersion != 1 || p.Seq != seq ||
             log.Completed.Contains(q.Id) || !q.Previous.All(log.Completed.Contains)) return "batch-stage-invalid";
+        if (seq==255 && ExpansionDutySteps.ForQuest(q.Id) is {} route &&
+            (route.IsBound(q) || p.ExpansionRegistration!=null) &&
+            (!ExpansionDutySteps.Enabled || !route.IsBound(q) || p.PendingDutyReturn!=null ||
+             p.ExpansionRegistration is not {Returned:true,Instance:>0,Token.Length:32}))
+            return "expansion-return-required";
         if (q.BatchCarryUntil>0 && q.BatchItemFrom>q.BatchCarryUntil &&
             (!MsqRide.WaterEnabled || !log.Completed.Contains(MsqRide.Lesson) ||
              career.ClientTravel is not {Swimming:true,Diving:true,Flying:false,Mounted:0}))

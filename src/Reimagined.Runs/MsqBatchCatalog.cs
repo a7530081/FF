@@ -271,7 +271,7 @@ public sealed partial class MsqBatchCatalog
             InstanceCfcIds = clears
         };
         Need(targetRows.All(s => QuestVars.Collision(def, s) == null), "target flag collision");
-        return new(def, checks, clears, stages);
+        return new(ExpansionDutySteps.Bind(def,stages), checks, clears, stages);
     }
 
     // One virtual stack spans the entire handover chain. The UI field is

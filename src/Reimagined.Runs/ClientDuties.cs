@@ -501,6 +501,7 @@ public sealed partial class DutySession
     // ContentFinderCondition and InstanceContent IDs differ for both 70058 duties.
     public bool DirectorCleared(int instance, int territory, int content)
     {
+        if (HasExpansionObjectives(Duty.Cfc)) return ConfirmExpansion(instance,territory,content);
         // Review sessions must not turn a test director call into a reward.
         if (Duty.ThunderObservation != null || Duty.ThunderCombat != null || Duty.MoogleCombat != null || Duty.LeviathanCombat != null) return false;
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
@@ -552,6 +553,8 @@ public sealed partial class DutySession
     {
         if (Phase != DutyPhase.Registered) return "not-registered";
         if (DutyDifficultyCatalog.IsCandidate(Duty.Cfc)) return "difficulty-binding-required";
+        if (HasExpansionObjectives(Duty.Cfc) && (!ExpansionDutySteps.Enabled || !ExpansionRosterCurrent))
+            return "expansion-registration-required";
         if (Duty.LeviathanCombat!=null && !LeviathanPartyCurrent) return "leviathan-registration-required";
         if (Duty.MoogleCombat!=null && !MooglePartyCurrent) return "moogle-registration-required";
         Phase = DutyPhase.Entered; StartedTick = tick; return null;
@@ -562,6 +565,7 @@ public sealed partial class DutySession
     {
         if (Phase != DutyPhase.Entered) return "not-in-duty";
         if (Duty.Cfc==15) return "castrum-result-required";
+        if (HasExpansionObjectives(Duty.Cfc)) return "expansion-objective-required";
         // Only the observation-based field review lacks a final. An independent
         // 69421 result contract can supply its own authoritative encounter.
         if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null || Duty.ThunderCombat is not null || Duty.MoogleCombat is not null || Duty.LeviathanCombat is not null) return "director-result-required";

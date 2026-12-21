@@ -7,6 +7,9 @@ public sealed record ExpansionDutyProfile(int Level, int? ItemLevel, int? QuestS
 
 public sealed partial class RunService
 {
+    private static bool BusyForExpansion(SaveState state,Career c) =>
+        c.ActiveRunId is {} run && (!InFieldRun(state,c) || state.Runs[run].CharacterId!=c.CharacterId);
+
     // A readiness query may not initialize inventory, accept a quest, issue a receipt or recruit a party.
     public ExpansionDutyProfile ReadExpansionDutyProfile(string owner, string character, ExpansionDutyKey key) =>
         store.Read(state =>
@@ -16,11 +19,17 @@ public sealed partial class RunService
             var current = log?.Active.GetValueOrDefault(key.Quest);
             var quest = questRules?.Catalog.Find(key.Quest);
             bool bound = quest?.Step(key.Sequence) is { Type: "instance-entry", DutyClearCfcId: int id } &&
-                id == key.Cfc && quest.InstanceCfcIds.Contains(id);
+                id == key.Cfc && quest.InstanceCfcIds.Contains(id) &&
+                (!quest.BatchRoute || ExpansionDutySteps.Enabled &&
+                 ExpansionDutySteps.ForQuest(key.Quest) is {} route && route.Matches(key) && route.IsBound(quest));
+            // Open-world movement owns a Field run, including when waiting at
+            // the entrance. Treat only the current character's active visit as
+            // idle here. The host separately checks combat and private sessions.
+            bool occupied=BusyForExpansion(state,c);
             return new ExpansionDutyProfile(Level(c, c.SelectedJobId),
                 c.ClientInventory is null || items is null ? null : ItemRules().ItemLevel(c.ClientInventory),
                 current?.Seq, log?.Completed.Contains(key.Quest) == true, bound,
-                c.ActiveRunId is not null || current?.PendingDutyReturn is not null || current?.GatewayTransfer is { Arrived: false });
+                occupied || current?.PendingDutyReturn is not null || current?.GatewayTransfer is { Arrived: false });
         });
 }
 

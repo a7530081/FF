@@ -5,14 +5,14 @@ using Reimagined.Runs;
 namespace Reimagined.OriginalFront;
 
 /// <summary>Optional, query-only expansion checks. Never opens a session or emits a duty action.</summary>
-internal sealed class ExpansionDutyHost(ExpansionDutyCatalog catalog)
+internal sealed class ExpansionDutyHost(ExpansionDutyCatalog catalog, Func<ExpansionDutyKey,bool>? terrain = null)
 {
-    public static ExpansionDutyHost? Attach(string project, DutyCatalog main, Action<string> log)
+    public static ExpansionDutyHost? Attach(string project, DutyCatalog main, Action<string> log, Func<ExpansionDutyKey,bool>? terrain = null)
     {
         if (Environment.GetEnvironmentVariable("OF_EXPANSION_DUTIES") != "1") return null;
         var index = new ExpansionDutyCatalog(project, main);
         log($"Expansion duty checks: {index.Entries.Count()} keys, {index.Entries.Count(e => e.Source == "registered-inert")} inactive references. Registration remains with DutyHost.");
-        return new(index);
+        return new(index, terrain);
     }
 
     public object? Handle(JsonObject m, RunService runs, string owner, string character, bool active) =>
@@ -50,16 +50,21 @@ internal sealed class ExpansionDutyHost(ExpansionDutyCatalog catalog)
         var cfc = number is > 0 and <= int.MaxValue ? (int)number : 0;
         var entry = catalog.Find(cfc);
         if (op == "register" && (entry is null || entry.MainOwned)) return null;
+        bool? groundChecked = null;
         object Reject(string reason, IReadOnlyList<string> blockers) => new
         {
             type = "duty-result", ctx, op, cfc, accepted = false, action = "none", reason,
-            eligible = false, availability = entry is null ? null : Summary(entry), blockers
+            eligible = false, availability = entry is null ? null : Summary(entry), blockers, groundChecked
         };
         if (entry is null) return Reject("unknown-expansion-duty", ["unknown-expansion-duty"]);
         if (entry.MainOwned) return Reject("handled-by-duty-catalog", ["handled-by-duty-catalog"]);
         try
         {
             var blockers = entry.Blockers(read(entry.Key), active);
+            // Only an explicit, individual query can materialize a checked private
+            // collision pack. A list, registration or unknown duty never does.
+            if (op=="expansion-check" && entry.Source=="registered-inert" && !active)
+                groundChecked = terrain?.Invoke(entry.Key);
             return Reject(blockers[0], blockers);
         }
         catch (RuleException)

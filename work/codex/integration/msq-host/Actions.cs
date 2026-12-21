@@ -336,7 +336,8 @@ internal static partial class Probe
                 "replayed-move" => "batch-wrong-site",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
-                "repeat-stage" or "repeat-claim" or "inactive-gate" or "unfinished-hunt" => "batch-stage-invalid",
+                "repeat-stage" or "repeat-claim" or "inactive-gate" or "unfinished-hunt" or
+                    "return-not-confirmed" => "batch-stage-invalid",
                 _=>throw new InvalidDataException("unknown negative fixture")
             };
             ev.Refusals.Add(new(test,s.Seq,reason,

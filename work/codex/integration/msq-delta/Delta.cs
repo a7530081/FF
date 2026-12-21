@@ -165,6 +165,8 @@ internal static partial class Probe
                 return args[0] switch
                 {
                     "mapparity"=>CompareMaps(stage),
+                    "privateduty"=>PrivateDuties(stage,catalog),
+                    "dutysteps"=>PrivateDuties(stage,catalog,args[3]),
                     "senses"=>Senses(stage,catalog),
                     "fieldactions"=>FieldActions(stage),
                     "landing"=>LandingTerrain(stage,catalog,args[3]),

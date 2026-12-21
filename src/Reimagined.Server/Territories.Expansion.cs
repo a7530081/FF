@@ -143,6 +143,7 @@ public sealed partial class TerritoryCatalog
                 };
                 (map.Kind=="field" ? fieldMaps : maps).Add(id,published);
             }
+            PreparePrivateDuties();
         }
         catch (Exception e) when (InvalidPack(e))
         {
@@ -211,6 +212,7 @@ public sealed partial class TerritoryCatalog
 
     private bool? RegisterExpansionInstance(int id,string bg)
     {
+        if (RegisterPrivateDuty(id,bg) is {} privateDuty) return privateDuty;
         if (!expansionNames.TryGetValue(id,out var name))
             return expansionNames.ContainsValue(bg) ? false : null;
         if (bg!=name || !instanceCandidates.TryGetValue(id,out var candidate)) return false;
