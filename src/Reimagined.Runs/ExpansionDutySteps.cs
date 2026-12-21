@@ -39,6 +39,10 @@ public sealed record ExpansionDutySteps(int Quest,int Seq,int Cfc,int Content,in
     // Do not infer an item handoff, a missing finish predicate or an
     // alternative menu option from a nearby actor or from the previous quest.
     public bool ReportKnown => Quest is not (69210 or 69973);
+    // ReportKnown tracks the native listener predicate. Two verified reward scenes
+    // require the server return receipt even though the native trigger is unresolved.
+    public bool ServerReport => ReportKnown || (Quest,Receiver,ReportLevel,ReportScene) is
+        (69210,1032451,8227883,16) or (69973,1040159,8962249,27);
     public bool CandidateAvailable => Quest!=68680;
     public bool MatchesEntry(int territory,int level,int obj,int handler,int option,int guide) =>
         CandidateAvailable && territory==EntryZone && level==EntryLevel && obj==Object &&
@@ -47,7 +51,7 @@ public sealed record ExpansionDutySteps(int Quest,int Seq,int Cfc,int Content,in
     internal static QuestDef Bind(QuestDef quest,MsqBatchStage[] stages)
     {
         if (!Enabled || !quest.BatchRoute || ForQuest(quest.Id) is not {} p ||
-            !p.CandidateAvailable || !p.ReportKnown) return quest;
+            !p.CandidateAvailable || !p.ServerReport) return quest;
         if (!ExpansionDutyIndex.Keys.Any(p.Matches) || quest.InstanceCfcIds.Count!=0 ||
             p.Seq<1 || stages.Length!=p.Seq+3 ||
             stages.Take(p.Seq).Any(s=>s.Op=="blocked") ||

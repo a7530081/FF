@@ -11,25 +11,34 @@ internal static partial class Probe
         object? ResultFlow(Row row,ExpansionDutySteps pair,ExpansionDutyKey key,Evidence ev)
         {
             int id=pair.Quest, cfc=pair.Cfc, zone=pair.Zone, content=pair.Content;
-            var design=cfc switch
+            if(!DutySession.HasExpansionObjectives(cfc))
             {
-                844=>(32800,new (int,int)[]{(11241,14457),(11239,14444),(11238,14017)}),
-                896=>(35221,new (int,int)[]{(11992,15614),(10308,14705),(11995,15074)}),
-                824=>(38100,new (int,int)[]{(12699,16729),(12703,16733),(12705,16735)}),
-                _=>(0,Array.Empty<(int,int)>())
-            };
-            if (design.Item1==0)
-            {
-                Require(!DutySession.HasExpansionObjectives(cfc),"unreviewed encounter");
+                Require(!pair.CandidateAvailable,"missing encounter "+cfc);
                 return null;
             }
-            var main=DutyCatalog.Load(Path.Combine(Root,"data","original-client","duties"));
-            var duties=new ExpansionDutyCatalog(Root,main);
-            Require(!main.Duties.ContainsKey(cfc) && world.PrivateDutyTerrain(cfc,zone)!=null,
-                "trial must use isolated geometry and no live registration");
+            // Independent local catalogue. Read objective IDs, including gaps, from
+            // the source rather than copying the server's expected event numbers.
+            var dir=Path.Combine(Root,"data","original-client","duties");
+            var source=JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"e27-"+key.Tag,$"cfc-{cfc}.json")))!;
+            var body=source["boss"]!;
+            var mids=body["midBosses"]!.AsArray().Select(n=>n!).ToList();
+            if(cfc is 844 or 896) mids.Reverse();
+            if(cfc==714) mids.RemoveAll(n=>(int)n["bnpcNameId"]! ==9261);
+            if(cfc==777) mids.RemoveAll(n=>(int)n["bnpcNameId"]! ==10067);
+            mids.Add(body["finalBody"]!);
+            var actors=mids.Select(n=>((int)n["bnpcNameId"]!,(int)n["bnpcBase"]!)).ToArray();
+            var events=source["objectiveText"]!["rows"]!.AsArray().Select(n=>(int)n!["id"]!).ToList();
+            if(cfc is 657 or 832 or 182) events.Add(0);
+            int count=events.Count;
+            Require((int)source["territoryType"]! ==zone && (int)source["instanceContent"]! ==content &&
+                actors.Length==(pair.Party==8?1:3) && (count==actors.Length || count==actors.Length*2),
+                "duty content or roster mismatch");
+            bool ground=world.PrivateDutyTerrain(cfc,zone)!=null;
+            var main=DutyCatalog.Load(dir);
+            Require(!main.Duties.ContainsKey(cfc),"unexpected live registration");
             int instance=700000+cfc;
             long Fake(int i)=>1_800_000_000L+10*cfc+i;
-            var bosses=design.Item2.Select((b,i)=>new DutyBoss(i==2?"final":"mid",b.Item1,"fixture")
+            var bosses=actors.Select((b,i)=>new DutyBoss(i==actors.Length-1?"final":"mid",b.Item1,"fixture")
                 {RequiredSpawn=(Fake(i),b.Item2)}).ToArray();
             var duty=new DutyDef(cfc,"fixture",zone,pair.Party,key.Level,key.Sync,key.Minutes,id,
                 bosses,[],null,null,0) {InstanceContentRow=content};
@@ -40,25 +49,26 @@ internal static partial class Probe
             var original=Ledger(Read());
             var other=Attempt(duty);
             Require(other.Enter(0)!=null &&
-                !runs.BindExpansionDuty(Operation(),duties,session,entrance with {Level=0}) &&
-                !runs.BindExpansionDuty(Operation(),duties,Attempt(duty with {InstanceContentRow=cfc}),entrance) &&
-                !runs.BindExpansionDuty(Operation(),duties,Attempt(duty with {Bosses=[bosses[1],bosses[0],bosses[2]]}),entrance) &&
-                !runs.BindExpansionDuty(Operation(),duties,Attempt(duty with {Bosses=[bosses[0],bosses[1],bosses[2] with {RequiredSpawn=null}]}),entrance)
+                !host.RegisterExpansionEncounter(session,entrance with {Level=0}) &&
+                !host.RegisterExpansionEncounter(Attempt(duty with {InstanceContentRow=cfc}),entrance) &&
+                !host.RegisterExpansionEncounter(Attempt(duty with {Bosses=actors.Length==1 ? [] : bosses.Reverse().ToArray()}),entrance) &&
+                !host.RegisterExpansionEncounter(Attempt(duty with {Bosses=[..bosses.SkipLast(1),bosses[^1] with {RequiredSpawn=null}]}),entrance)
                 && original==Ledger(Read()),"invalid registration "+id);
-            Require(runs.BindExpansionDuty(Operation(),duties,session,entrance) &&
-                session.Enter(0)==null && !runs.BindExpansionDuty(Operation(),duties,session,entrance),"verified registration "+id);
+            Require(host.RegisterExpansionEncounter(session,entrance) &&
+                session.Enter(0)==null && !host.RegisterExpansionEncounter(session,entrance),"verified registration "+id);
             int refusals=6;
-            QuestOutcome Claim(int run,int observed)=>runs.ConfirmExpansionDuty(Operation(),session,run,observed);
+            QuestOutcome Claim(int run,int observed)=>host.CreditExpansionEncounter(session,run,observed);
             var start=Ledger(Read());
             Require(!Claim(instance,zone).Accepted && !session.DirectorCleared(instance,zone,content) &&
-                session.BossDown(pair.FinalName,Fake(2),pair.FinalBase)!=null && Ledger(Read())==start,
+                session.BossDown(actors[^1].Item1,Fake(actors.Length-1),actors[^1].Item2)!=null && Ledger(Read())==start,
                 "early award "+id);
             refusals+=3;
-            for(int i=0;i<6;i++)
+            for(int i=0;i<count;i++)
             {
-                var (name,baseId)=design.Item2[i/2];
-                var obs=new ExpansionDutyEvent(instance,zone,content,design.Item1+i);
-                if(i%2==1) obs=obs with {Name=name,Base=baseId,Placement=Fake(i/2)};
+                int index=count==actors.Length ? i : i/2;
+                var (name,baseId)=actors[index];
+                var obs=new ExpansionDutyEvent(instance,zone,content,events[i]);
+                if(count==actors.Length || i%2==1) obs=obs with {Name=name,Base=baseId,Placement=Fake(index)};
                 void Reject(ExpansionDutyEvent bad)
                 {
                     Require(!session.ObserveExpansion(bad) && session.ExpansionObjectives==i &&
@@ -68,7 +78,7 @@ internal static partial class Probe
                 Reject(obs with {Instance=instance-1});
                 Reject(obs with {Zone=pair.ReturnZone});
                 Reject(obs with {Content=cfc});
-                Reject(obs with {Objective=design.Item1+((i+2)%6)});
+                Reject(obs with {Objective=count==1 ? 1 : events[(i+1)%count]});
                 Reject(obs with {Placement=obs.Placement+1});
                 Reject(obs with {Name=obs.Name+1});
                 Reject(obs with {Base=obs.Base+1});
@@ -79,7 +89,7 @@ internal static partial class Probe
                 Require(session.ObserveExpansion(obs) && session.ExpansionObjectives==i+1 &&
                     !session.ObserveExpansion(obs),"objective transition "+id+"/"+i);
                 refusals++;
-                if(i<5)
+                if(i<count-1)
                 {
                     Require(!session.DirectorCleared(instance,zone,content),"early director "+id);
                     refusals++;
@@ -104,7 +114,7 @@ internal static partial class Probe
             var arrival=new ExpansionDutyReturn(instance,pair.ReturnZone,pair.ReturnLevel,pair.ReturnSlot,true);
             void DenyArrival(ExpansionDutyReturn bad)
             {
-                Require(!runs.ArriveExpansionDuty(Operation(),session,bad).Accepted &&
+                Require(!host.ReturnExpansionEncounter(session,bad).Accepted &&
                     Ledger(Read())==pending,"false return "+id);
                 refusals++;
             }
@@ -124,12 +134,15 @@ internal static partial class Probe
             DenyArrival(arrival with {Zone=zone});
             DenyArrival(arrival with {Level=pair.ClearLevel});
             DenyArrival(arrival with {Slot=pair.ClearSlot});
-            DenyArrival(arrival with {SequenceZeroExcluded=null});
-            DenyArrival(arrival with {SequenceZeroExcluded=false});
-            var returned=runs.ArriveExpansionDuty(Operation(),session,arrival);
+            if(pair.NeedsSeqZero==1)
+            {
+                DenyArrival(arrival with {SequenceZeroExcluded=null});
+                DenyArrival(arrival with {SequenceZeroExcluded=false});
+            }
+            var returned=host.ReturnExpansionEncounter(session,arrival);
             Require(returned is {Accepted:true,CompleteFlag:false,Reward:null,Entry.Seq:255} &&
                 Read().ClientQuests!.Active[id].PendingDutyReturn==null &&
-                !runs.ArriveExpansionDuty(Operation(),session,arrival).Accepted,"return "+id);
+                !host.ReturnExpansionEncounter(session,arrival).Accepted,"return "+id);
             Deny(row,report,ev,"wrong-instance",req=>req["instance"]=pair.ReturnLevel);
             var old=Read();
             var paid=SendReport(row,Request(row,report));
@@ -137,9 +150,9 @@ internal static partial class Probe
             Payout(row,ev,paid,old,Read());
             Deny(row,report,ev,"repeat-claim");
             Require(!host.InDuty && Read().FirstDutyClears?.Contains(cfc)!=true,"trial wrote a historical clear");
-            Progress.WriteLine($"DUTY RESULT {id} events=6 paid={ev.Paid} blocked={refusals} synthetic=true");
+            Progress.WriteLine($"DUTY RESULT {id} events={count} paid={ev.Paid} blocked={refusals} synthetic=true");
             return new{syntheticPlacements=true,syntheticDirector=true,syntheticArrival=true,
-                verifiedCombat=false,objectives=session.ExpansionObjectives,refusals,credited=credit.Entry!.Seq,
+                ground,nativeReportPredicate=pair.ReportKnown,verifiedCombat=false,objectives=session.ExpansionObjectives,refusals,credited=credit.Entry!.Seq,
                 report=returned.Entry!.Seq,paid=ev.Paid,repeatRefused=true,actualDutyClear=false};
         }
     }

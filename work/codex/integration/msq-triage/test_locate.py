@@ -109,6 +109,21 @@ class Locator(unittest.TestCase):
                 self.assertEqual(alt["sameCatalog"], receipt["catalogHash"] == batch["catalogHash"])
                 self.assertIsNotNone(row["code"])
 
+    def test_duty_receipt_never_promotes_synthetic_clears(self):
+        ref = m.supplemental_index()[67780]
+        try:
+            data = m.verified(m.directory(ref["run"]) / "duty-steps.json", ref["sha256"])
+        except FileNotFoundError:
+            self.skipTest("archived duty receipt absent")
+        result = m.precheck([x["id"] for x in data["rows"]])
+        for row in result["rows"]:
+            self.assertEqual(row["route"], "manifest-blocked")
+            self.assertEqual(row["supplemental"]["status"], "synthetic-duty-paid")
+        for edit in (dict(paid=False), dict(repeatRefused=False), dict(actualDutyClear=True), dict(report=5)):
+            rows = [dict(r, review=dict(r["review"], **edit)) for r in data["rows"]]
+            with self.assertRaisesRegex(ValueError, "invalid duty result"):
+                m.supplemental(67780, m.DEFAULT, reader=lambda *_: dict(data, rows=rows))
+
     def test_batch_rejects_failed_rows_and_swapped_quests(self):
         ref = m.supplemental_index()[68022]
         path = m.directory(ref["run"]) / "water-batch.json"

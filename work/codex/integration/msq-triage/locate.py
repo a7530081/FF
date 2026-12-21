@@ -292,10 +292,33 @@ def locate(qid, name=DEFAULT, focus_id=None, requested=None, *, reader=verified,
         observedInClient=False, sourceHints=hints(ctx, seq) if stage["block"] else {}, **source_info(stage, original))
 
 
+DUTY_RECEIPTS = [
+    ("msq-host-f8c42a352f304fa0bbac27cfeae42293",
+     "ff98f13669c8fef5ec4fb05d172b86bef4fec66fa96868452a28e581c55f5256",
+     [(67780, 171, 5, 4, 3),
+      (67878, 182, 3, 4, 6),
+      (68836, 676, 4, 4, 6),
+      (68856, 657, 2, 8, 1),
+      (69210, 692, 2, 4, 6),
+      (69305, 714, 2, 4, 6),
+      (69547, 746, 4, 4, 6),
+      (69598, 777, 3, 4, 6),
+      (69973, 787, 2, 4, 6),
+      (70430, 832, 4, 8, 1),
+      (70065, 844, 1, 4, 6),
+      (70210, 896, 3, 4, 6),
+      (70427, 824, 1, 4, 6)]),
+]
+
+
 @lru_cache(maxsize=1)
 def supplemental_index():
     # Only explicitly catalogued local receipts. No scanning player or run folders.
     items = json.loads(read(Path("work/codex/integration/msq-triage/supplemental.json")))
+    for run, digest, bindings in DUTY_RECEIPTS:
+        for qid, cfc, seq, party, count in bindings:
+            items.append(dict(quest=qid, kind="duty-steps", run=run, sha256=digest,
+                              binding=(cfc, seq, party, count)))
     check(len(items) == len({r["quest"] for r in items}), "duplicate supplemental quest")
     return {r["quest"]: r for r in items}
 
@@ -305,20 +328,33 @@ def supplemental(qid, name, *, reader=None):
     if not ref:
         return None
     mode, run = ref["kind"], ref["run"]
-    check(mode in ("water", "deep-water", "ruby-dive", "water-batch"), "unsupported supplemental kind")
+    check(mode in ("water", "deep-water", "ruby-dive", "water-batch", "duty-steps"), "unsupported supplemental kind")
     file = directory(run) / (mode + ".json")
     try:
         ev = (reader or verified)(file, ref["sha256"])
         view = ev["result"] if mode == "water" else ev
         check(view["schema"] == 1 and view["mode"] == mode and ev["liveClient"] is False and
-              ev["syntheticScenes"] is True and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
+              (mode == "duty-steps" or ev["syntheticScenes"] is True) and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
               "unexpected supplemental test")
         manifest = json.loads(read(RESULTS.parent / view["stage"] / "package/manifest.json"))
     except FileNotFoundError:
         return {"status": "unavailable"}
     check(view["release"] == manifest["release"] and len(ev["modules"]) == 5 and
           all(manifest["sha256"][k] == v for k, v in ev["modules"].items()), "wrong supplemental build")
-    if mode == "water":
+    if mode == "duty-steps":
+        proof = unique(ev["rows"], qid)
+        result = proof["review"]
+        check(ev["loads"] == 1 and ev["baseProfile"] == "chapters-batch" and
+              ev["profileFlags"] == ["OF_DUTY", "OF_EXPANSION_DUTIES"] and ev["baselinePromotions"] == 0 and
+              (proof["cfc"], proof["seq"], proof["party"], result["objectives"]) == ref["binding"] and
+              proof["bound"] is True and proof["actual"] >= proof["required"] and
+              proof["liveRegistration"] is proof["verifiedCombat"] is result["actualDutyClear"] is False and
+              result["syntheticPlacements"] is result["syntheticArrival"] is result["syntheticDirector"] is True and
+              result["credited"] == proof["seq"] + 1 and result["report"] == 255 and
+              result["paid"] is result["repeatRefused"] is True, "invalid duty result")
+        outcome = dict(status="synthetic-duty-paid", cfc=proof["cfc"], verifiedCombat=False,
+                       nativeReportPredicate=result["nativeReportPredicate"])
+    elif mode == "water":
         check(ev["profile"] == "chapters-batch" and view["quest"] == qid and view["result"] == run and
               view["dive"] is True and view["stepAccepted"] is True and view["paid"] is False and
               view["status"] == "advanced" and view["journalSeq"] == view["lastSuccess"] + 1,
@@ -341,7 +377,8 @@ def supplemental(qid, name, *, reader=None):
               "expected an underwater claim and replay denial")
         outcome = dict(status="paid")
     current = baseline(name)
-    return dict(receipt=file.as_posix(), release=view["release"], optIn="OF_DIVE",
+    return dict(receipt=file.as_posix(), release=view["release"],
+                optIn=None if mode == "duty-steps" else "OF_DIVE",
                 sameBuild=current["release"] == view["release"] and current["modules"] == ev["modules"],
                 sameCatalog=current["catalogHash"] == ev["catalogHash"], **outcome)
 
@@ -361,7 +398,7 @@ def precheck(ids, name=DEFAULT, *, allow_empty=False):
                  "manifest-blocked" if source == "manifest" else "review-host")
         results.append(dict(quest=qid, route=route, sequence=info["sequence"], code=info["code"],
                             release=info["release"], receipt=info["receipt"], sourceHints=info["sourceHints"]))
-        if route == "review-host":
+        if route == "review-host" or qid in supplemental_index():
             results[-1]["supplemental"] = supplemental(qid, name, reader=cached)
         if route == "manifest-blocked":
             reasons.setdefault(info["code"], []).append(qid)

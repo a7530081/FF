@@ -43,7 +43,7 @@ internal static partial class Probe
             try
             {
                 var pair=ExpansionDutySteps.ForQuest(id)!;
-                var bound=pair.ReportKnown && pair.CandidateAvailable;
+                var bound=pair.ServerReport && pair.CandidateAvailable;
                 var key=ExpansionDutyIndex.Keys.Single(k=>k.Cfc==pair.Cfc);
                 var q=catalog.Single(r=>r.Id==id);
                 var def=quests.Find(id) ?? throw new InvalidDataException("missing quest "+id);

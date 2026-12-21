@@ -11,13 +11,33 @@ public sealed partial class DutySession
 {
     // Verified ContentTodo order, not the order in the candidate's midBosses.
     // No actor placement is inferred here. A registered field plan must supply it.
-    private sealed record Encounter(int First,(int Name,int Base)[] Bosses);
+    // Zero denotes an actor-only death, never a wildcard or a client objective.
+    // Trials have one death. 171 has three clears, 692 has a non-contiguous final.
+    private sealed record Encounter(int[] Events,(int Name,int Base)[] Bosses)
+    {
+        public bool Death(int index)=>Events.Length==Bosses.Length || index%2==1;
+        public int Actor(int index)=>Events.Length==Bosses.Length ? index : index/2;
+    }
     private static readonly Dictionary<int,Encounter> Encounters=new()
     {
-        [844]=new(32800,[(11241,14457),(11239,14444),(11238,14017)]),
-        [896]=new(35221,[(11992,15614),(10308,14705),(11995,15074)]),
-        [824]=new(38100,[(12699,16729),(12703,16733),(12705,16735)])
+        [171]=new([12400,12401,12402],[(4943,5627),(4952,5468),(4954,15639)]),
+        [182]=new([13000,13001,13002,13003,13004,0],[(5265,6043),(5269,6047),(5272,6050)]),
+        [657]=new([0],[(8361,10221)]),
+        [676]=new([22100,22101,22102,22103,22104,22105],[(8299,10122),(8300,10123),(8301,10124)]),
+        [692]=new([23400,23401,23402,23403,23404,23418],[(9041,11290),(9044,11268),(9046,11283)]),
+        [714]=new([24100,24101,24102,24103,24104,24105],[(9260,11481),(9263,11518),(9264,11519)]),
+        [746]=new([25900,25901,25902,25903,25904,25905],[(9735,12300),(9738,12415),(9741,12299)]),
+        [777]=new([25100,25101,25102,25103,25104,25105],[(10075,12649),(10076,12716),(10077,12650)]),
+        [787]=new([30300,30301,30302,30303,30304,30305],[(10396,13091),(10398,13349),(10399,13450)]),
+        [832]=new([0],[(12854,16661)]),
+        [844]=new([32800,32801,32802,32803,32804,32805],[(11241,14457),(11239,14444),(11238,14017)]),
+        [896]=new([35221,35222,35223,35224,35225,35226],[(11992,15614),(10308,14705),(11995,15074)]),
+        [824]=new([38100,38101,38102,38103,38104,38105],[(12699,16729),(12703,16733),(12705,16735)]),
     };
+
+    internal bool ExpansionComplete => expansion is {} e &&
+        Encounters.TryGetValue(e.Route.Cfc,out var order) && ExpansionObjectives==order.Events.Length &&
+        BossesDown.SetEquals(order.Bosses.Select(b=>b.Name));
 
     private sealed record Enrolment(ExpansionDutySteps Route,string Token,string Owner,string Character,
         DutySlot[] Slots,long[] Placements);
@@ -33,13 +53,13 @@ public sealed partial class DutySession
             Phase!=DutyPhase.Registered || expansion!=null || Instance<=0 || ExpansionObjectives!=0 ||
             Duty.Cfc!=route.Cfc || Duty.Territory!=route.Zone || Duty.InstanceContentRow!=route.Content ||
             Duty.UnlockQuest!=route.Quest || Duty.TotalPlayers!=route.Party || !HasFullParty() ||
-            Launch.Territory!=route.EntryZone || Duty.Bosses.Count!=3 || BossesDown.Count!=0 ||
-            order.Bosses[2]!=(route.FinalName,route.FinalBase)) return false;
+            Launch.Territory!=route.EntryZone || Duty.Bosses.Count!=order.Bosses.Length || BossesDown.Count!=0 ||
+            (route.FinalName!=0 && order.Bosses[^1]!=(route.FinalName,route.FinalBase))) return false;
         var placements=new HashSet<long>();
-        for(int i=0;i<3;i++)
+        for(int i=0;i<order.Bosses.Length;i++)
         {
             var b=Duty.Bosses[i];
-            if(b.Role!=(i==2?"final":"mid") || b.RequiredSpawn is not {} spawn ||
+            if(b.Role!=(i==order.Bosses.Length-1?"final":"mid") || b.RequiredSpawn is not {} spawn ||
                 spawn.Instance<=0 || !placements.Add(spawn.Instance) ||
                 order.Bosses[i]!=(b.BNpcNameId,spawn.Base)) return false;
         }
@@ -60,19 +80,20 @@ public sealed partial class DutySession
     {
         if (!ExpansionDutySteps.Enabled || expansion is not {} e || !ExpansionRosterCurrent ||
             Phase!=DutyPhase.Entered || Instance!=fact.Instance || e.Route.Zone!=fact.Zone ||
-            fact.Content!=e.Route.Content || ExpansionObjectives is <0 or >=6 ||
-            !Encounters.TryGetValue(e.Route.Cfc,out var order) || fact.Objective!=order.First+ExpansionObjectives)
+            fact.Content!=e.Route.Content ||
+            !Encounters.TryGetValue(e.Route.Cfc,out var order) || ExpansionObjectives>=order.Events.Length ||
+            fact.Objective!=order.Events[ExpansionObjectives])
             return false;
-        int i=ExpansionObjectives/2;
-        if(ExpansionObjectives%2==0)
+        int i=order.Actor(ExpansionObjectives);
+        if(!order.Death(ExpansionObjectives))
         {
             if(fact.Placement!=0 || fact.Name!=0 || fact.Base!=0) return false;
         }
         else
         {
             if(order.Bosses[i]!=(fact.Name,fact.Base) || fact.Placement!=e.Placements[i] ||
-                Duty.Bosses.Count!=3 || Duty.Bosses[i] is not {RequiredSpawn:{} spawn} b ||
-                b.BNpcNameId!=fact.Name || b.Role!=(i==2?"final":"mid") ||
+                Duty.Bosses.Count!=order.Bosses.Length || Duty.Bosses[i] is not {RequiredSpawn:{} spawn} b ||
+                b.BNpcNameId!=fact.Name || b.Role!=(i==order.Bosses.Length-1?"final":"mid") ||
                 spawn!=(fact.Placement,fact.Base) || !BossesDown.Add(fact.Name)) return false;
         }
         ExpansionObjectives++;
@@ -80,13 +101,12 @@ public sealed partial class DutySession
     }
 
     // The final body's death by itself is not a result. Require a separate
-    // director confirmation from the registered session after all six events.
+    // director confirmation from the registered session after all required events.
     private bool ConfirmExpansion(int instance,int zone,int content)
     {
         if (!ExpansionDutySteps.Enabled || expansion is not {} e || !ExpansionRosterCurrent ||
-            Phase!=DutyPhase.Entered || ExpansionObjectives!=6 || Instance!=instance ||
-            e.Route.Zone!=zone || e.Route.Content!=content ||
-            !BossesDown.SetEquals(Encounters[e.Route.Cfc].Bosses.Select(b=>b.Name))) return false;
+            Phase!=DutyPhase.Entered || !ExpansionComplete || Instance!=instance ||
+            e.Route.Zone!=zone || e.Route.Content!=content) return false;
         Phase=DutyPhase.Cleared;
         return true;
     }

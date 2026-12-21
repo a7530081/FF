@@ -45,7 +45,7 @@ public sealed partial class RunService
             var id=session.Duty.UnlockQuest;
             if (!ExpansionDutySteps.Enabled || ExpansionDutySteps.ForQuest(id) is not {} route ||
                 session.Phase!=DutyPhase.Cleared || session.Instance!=instance || route.Zone!=territory ||
-                session.ExpansionObjectives!=6 || QRules().Catalog.Find(id) is not {} def || !route.IsBound(def) ||
+                !session.ExpansionComplete || QRules().Catalog.Find(id) is not {} def || !route.IsBound(def) ||
                 BatchProgressBlock(career,def,route.Seq)!=null ||
                 career.ClientQuests?.Active.GetValueOrDefault(id) is not {PendingDutyReturn:null} p ||
                 !session.Enrolled(op,route,p.ExpansionRegistration))

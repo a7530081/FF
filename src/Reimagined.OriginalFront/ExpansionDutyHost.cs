@@ -7,6 +7,8 @@ namespace Reimagined.OriginalFront;
 /// <summary>Optional, query-only expansion checks. Never opens a session or emits a duty action.</summary>
 internal sealed class ExpansionDutyHost(ExpansionDutyCatalog catalog, Func<ExpansionDutyKey,bool>? terrain = null)
 {
+    internal ExpansionDutyCatalog Index => catalog;
+
     public static ExpansionDutyHost? Attach(string project, DutyCatalog main, Action<string> log, Func<ExpansionDutyKey,bool>? terrain = null)
     {
         if (Environment.GetEnvironmentVariable("OF_EXPANSION_DUTIES") != "1") return null;
@@ -148,5 +150,34 @@ internal sealed class ExpansionDutyHost(ExpansionDutyCatalog catalog, Func<Expan
         manifest["enabled"] = true;
         check(Probe(item.Key) == "candidate-registration-conflict",
               "expansion duties: a candidate registration bit cannot override the duty catalog");
+    }
+}
+
+// Internal controller boundary. Never deserialize a director result from duty-op.
+// The capability is the registered session itself, not a CFC or a saved first clear.
+public sealed partial class Bridge
+{
+    public bool RegisterExpansionEncounter(DutySession session,ExpansionDutyEntrance entry)
+    {
+        lock(gate)
+        {
+            if(expansionDuties==null || dutyHost==null || dutyHost.Active!=null ||
+                territory!=entry.Zone || deathReturning || qbInstance?.Current!=null ||
+                fields.InQuestBattle(CharacterId) || fields.InCombat(CharacterId) ||
+                fields.InCombatNow(CharacterId) || territories.Map(territory)?.Kind=="instance")
+                return false;
+            return runs.BindExpansionDuty(Op("expansion-register"),expansionDuties.Index,session,entry);
+        }
+    }
+
+    public QuestOutcome CreditExpansionEncounter(DutySession session,int instance,int zone)
+    {
+        lock(gate) return runs.ConfirmExpansionDuty(Op("expansion-result"),session,instance,zone);
+    }
+
+    public QuestOutcome ReturnExpansionEncounter(DutySession session,ExpansionDutyReturn arrival)
+    {
+        lock(gate) return runs.ArriveExpansionDuty(Op("expansion-return"),session,
+            territory==arrival.Zone ? arrival : arrival with {Zone=0});
     }
 }
