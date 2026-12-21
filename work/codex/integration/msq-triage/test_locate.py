@@ -100,11 +100,31 @@ class Locator(unittest.TestCase):
         for row in report["rows"]:
             alt = row["supplemental"]
             if alt["status"] != "unavailable":
-                self.assertEqual(alt["status"], "advanced" if row["quest"] == 68022 else "paid")
+                self.assertEqual(alt["status"], "paid")
                 self.assertEqual(alt["optIn"], "OF_DIVE")
-                self.assertEqual(alt["sameBuild"], row["quest"] == 68020)
-                self.assertEqual(alt["sameCatalog"], row["quest"] == 68020)
+                receipt = m.baseline(m.DEFAULT)
+                self.assertEqual(alt["sameBuild"], receipt["release"] == alt["release"])
+                meta = m.supplemental_index()[row["quest"]]
+                batch = m.verified(m.directory(meta["run"]) / "water-batch.json", meta["sha256"])
+                self.assertEqual(alt["sameCatalog"], receipt["catalogHash"] == batch["catalogHash"])
                 self.assertIsNotNone(row["code"])
+
+    def test_batch_rejects_failed_rows_and_swapped_quests(self):
+        ref = m.supplemental_index()[68022]
+        path = m.directory(ref["run"]) / "water-batch.json"
+        try:
+            batch = m.verified(path, ref["sha256"])
+        except FileNotFoundError:
+            self.skipTest("archived water receipt absent")
+        with self.assertRaisesRegex(ValueError, "invalid underwater batch"):
+            m.supplemental(68022, m.DEFAULT, reader=lambda *_:
+                           dict(batch, totals=dict(batch["totals"], open=1)))
+        duplicate = [batch["rows"][0], *batch["rows"][:1], *batch["rows"][2:]]
+        with self.assertRaisesRegex(ValueError, "invalid underwater batch"):
+            m.supplemental(68022, m.DEFAULT, reader=lambda *_: dict(batch, rows=duplicate))
+        altered = [dict(row, additional=[]) if row["id"] == 68022 else row for row in batch["rows"]]
+        with self.assertRaisesRegex(ValueError, "wrong dive prerequisite"):
+            m.supplemental(68022, m.DEFAULT, reader=lambda *_: dict(batch, rows=altered))
 
     def test_refuse_paths(self):
         for name in ("../state", "msq-host-../a", "msq-host-" + "a"*32 + "/file"):

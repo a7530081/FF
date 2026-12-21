@@ -73,7 +73,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "b02d764bae271ef745d8b51227e860e9d1e8a3892c629a72d5ae615cdbc32a5f";
+    public const string IndexHash = "e21dfa8ea093f98191a94f5953d6b9b0af301cef2f7a93c604dfbc2eb00e26d7";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -207,9 +207,27 @@ public sealed partial class MsqBatchCatalog
         ValidateWild(stages,receiver);
         var spent = stages.Where(s=>s.Sites.Any(t=>t.ConsumeItem>0)).ToArray();
         var probes = stages.Where(s=>s.Op=="probe").ToArray();
-        if(probes.Length!=0)
-            Need(probes.Length==1 && spent.Length==0 && stages.All(s=>s.Counter==null &&
-                s.Departure==null && s.Op is "accept" or "talk" or "probe" or "wait" or "complete" &&
+        bool instrumentTrade=probes.Length!=0 && receiver is { EventItem:>0 };
+        if(instrumentTrade)
+        {
+            // GetEventItems changes the lamp's journal field when the stone
+            // becomes available. Its marker is separate from the search area.
+            Need(id==68022 && spent.Length==0 && stages is [
+                   {Op:"accept",Sites:[{Instance:6830040}]},
+                   {Op:"talk",Sites:[{Instance:6830086, Actor:1019978}]},
+                   {Op:"probe",Sites:[{Instance:6980248,Scenes:[7],Signal:{ProbeItem:2002243,Radius:9}}]},
+                   {Op:"wait",Sites:[{Instance:6830082,Actor:2007920,EventAction:2,Scenes:[13,14]}]},
+                   {Op:"complete",Sites:[{Instance:6830086,Actor:1019978,Scenes:[19,20],EventItem:2002095,HeldFrom:255}]}]
+                && stages.All(s=>s.Counter==null && s.Departure==null && s.Sites is [
+                    {Territory:613,Picker:null,Flag:null,Move:null,Pickup:null,Units:0,Clips.Length:0}])
+                && stages[2].Sites[0].Position==stages[3].Sites[0].Position
+                && stages[1].Sites[0].Position==stages[4].Sites[0].Position,
+                "invalid tool and pickup relationship");
+        }
+        else if(probes.Length!=0)
+            Need(probes.Length==1 && probes[0].Sites is [{Signal:{Radius:15}}] && spent.Length==0 &&
+                stages.All(s=>s.Counter==null && s.Departure==null &&
+                s.Op is "accept" or "talk" or "probe" or "wait" or "complete" &&
                 s.Sites.All(t=>t.EventItem==0 && t.Picker==null)), "ambiguous carried event item");
         if (spent.Length!=0)
             Need(spent.Length==1 && spent[0].Sites.Count==1 &&
@@ -246,7 +264,7 @@ public sealed partial class MsqBatchCatalog
             stages.Select(Projection).ToArray(), rewards)
         {
             IsTrial = true, BatchRoute = true, BatchItemFrom = receiver?.HeldFrom ?? 0,
-            BatchCarryUntil = probes.Length==1 ? 255 : spent.Length == 1 ? spent[0].Seq : 0,
+            BatchCarryUntil = instrumentTrade ? probes[0].Seq : probes.Length==1 ? 255 : spent.Length == 1 ? spent[0].Seq : 0,
             BatchPicker = selections.SingleOrDefault(), BatchDeliveries = deliveries,
             IssuerTerritory = issuer?.Territory ?? 0, ReceiverTerritory = receiver?.Territory ?? 0,
             Vars = targetRows.Length == 0 ? null : new QvQuest(id, false, false, targetRows),
@@ -623,7 +641,7 @@ public sealed partial class MsqBatchCatalog
         {
             keys=[..keys,"radius","probeItem"];
             signal=new(valueSite.GetProperty("radius").GetSingle(),ProbeItem:Number(valueSite,"probeItem"));
-            Need(signal.Radius==15 && signal.ProbeItem is >=2_000_000 and <3_000_000, "invalid quest instrument");
+            Need(signal.Radius==(signal.ProbeItem==2002243 ? 9 : 15) && signal.ProbeItem is >=2_000_000 and <3_000_000, "invalid quest instrument");
         }
         bool cylinder=op=="arrival" && valueSite.TryGetProperty("halfHeight",out _);
         if (cylinder)

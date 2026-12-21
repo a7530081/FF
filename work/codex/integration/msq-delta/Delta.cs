@@ -81,45 +81,56 @@ internal static partial class Probe
         return 0;
     }
 
-    // Keep the opt-in water probe separate from the ordinary baseline and release profile.
-    static int RubyDive(string stage, Row[] catalog)
+    // The same stage and catalog back every water result. Never merge these
+    // into the dry comparison baseline or weaken its feature settings.
+    static int WaterChecks(string stage,Row[] catalog,string mode,string ids)
     {
+        int[] allowed=[68020,68022,68023,69304,69951];
+        var selected=mode switch
+        {
+            "rubydive"=>[68023],
+            "water613"=>[68020],
+            "water813"=>[69304],
+            "water957"=>[69951],
+            "waterbatch"=>ids=="-" ? allowed : ids.Split(',').Select(int.Parse).ToArray(),
+            _=>throw new InvalidDataException("invalid water mode")
+        };
+        Require(selected.Length>0 && selected.Distinct().Count()==selected.Length &&
+            selected.All(allowed.Contains) && (mode=="waterbatch" || ids=="-"),"invalid water selection");
         const string variable="OF_DIVE";
         var old=Environment.GetEnvironmentVariable(variable);
+        var key=TerrainKey();
         try
         {
             Environment.SetEnvironmentVariable(variable,"1");
             using var session=new Session();
-            var proof=session.Run(catalog.Single(q=>q.Id==68023));
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            var proofs=new List<Evidence>();
+            foreach(int id in selected)
+            {
+                var row=catalog.Single(q=>q.Id==id);
+                var ev=session.Run(row);
+                CheckOutcome(ev,Visits(row));
+                proofs.Add(ev);
+                Progress.WriteLine($"WATER {id} steps={ev.Progress.Count} paid={ev.Paid} stop={ev.Fault??ev.Blocker??"none"}");
+            }
             CheckModules(stage);
-            var totals=Totals([proof]);
-            WriteNew("ruby-dive.json",new {schema=1,mode="ruby-dive",baseProfile=Profile,
-                stage,release,profileHash,catalogHash,modules,optIn=variable,assistedPlacement=true,
-                syntheticScenes=true,liveClient=false,totals,proof});
-            Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="ruby-dive",totals,proof.Fault,proof.Blocker}));
-            Require(proof.Fault==null && proof.Paid && proof.ClaimReplayRejected &&
-                proof.Additional.SequenceEqual([68020]),"water probe failed");
-            return 0;
-        }
-        finally { Environment.SetEnvironmentVariable(variable,old); }
-    }
-    static int WaterQuest(string stage, Row[] catalog, int id)
-    {
-        const string variable="OF_DIVE";
-        var old=Environment.GetEnvironmentVariable(variable);
-        try
-        {
-            Environment.SetEnvironmentVariable(variable,"1");
-            using var session=new Session();
-            var proof=session.Run(catalog.Single(q=>q.Id==id));
-            CheckModules(stage);
-            var totals=Totals([proof]);
-            WriteNew("deep-water.json",new {schema=1,mode="deep-water",baseProfile=Profile,
-                stage,release,profileHash,catalogHash,modules,optIn=variable,assistedPlacement=true,
-                syntheticScenes=true,liveClient=false,totals,proof});
-            Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="deep-water",totals,proof.Fault,proof.Blocker}));
-            Require(proof.Fault==null && proof.Paid && proof.ClaimReplayRejected &&
-                (id==68020 ? proof.Additional.Length==0 : proof.Additional.SequenceEqual([68020])),"water probe failed");
+            Require(key==TerrainKey() && catalogHash==Hash(CanonicalBytes(Path.Combine(Inputs,"index.json"))),
+                "water inputs changed during verification");
+            var rows=proofs.ToArray();
+            var totals=Totals(rows);
+            string label=mode=="waterbatch" ? "water-batch" : mode=="rubydive" ? "ruby-dive" : "deep-water";
+            if(mode=="waterbatch")
+                WriteNew(label+".json",new {schema=1,mode=label,baseProfile=Profile,stage,release,
+                    profileHash,catalogHash,terrainKey=key,modules,optIn=variable,assistedPlacement=true,
+                    syntheticScenes=true,liveClient=false,loads=1,elapsedMs=timer.ElapsedMilliseconds,totals,rows});
+            else
+                WriteNew(label+".json",new {schema=1,mode=label,baseProfile=Profile,stage,release,
+                    profileHash,catalogHash,terrainKey=key,modules,optIn=variable,assistedPlacement=true,
+                    syntheticScenes=true,liveClient=false,totals,proof=rows.Single()});
+            Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode=label,loads=1,totals}));
+            Require(rows.All(p=>p.Fault==null && p.Paid && p.ClaimReplayRejected &&
+                (p.Id==68020 ? p.Additional.Length==0 : p.Additional.SequenceEqual([68020]))),"water probe failed");
             return 0;
         }
         finally { Environment.SetEnvironmentVariable(variable,old); }
@@ -160,10 +171,8 @@ internal static partial class Probe
                     "rewardgear"=>RewardGear(stage,catalog),
                     "fields"=>Ambient(stage,catalog),
                     "shops"=>CheckShops(stage,catalog),
-                    "rubydive"=>RubyDive(stage,catalog),
-                    "water613"=>WaterQuest(stage,catalog,68020),
-                    "water957"=>WaterQuest(stage,catalog,69951),
-                    "water813"=>WaterQuest(stage,catalog,69304),
+                    "rubydive" or "water613" or "water957" or "water813" or "waterbatch"=>
+                        WaterChecks(stage,catalog,args[0],args[3]),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
                     "delta"=>Changed(stage,args[2],args[3],args[4],catalog,args.Length>=6 ? args[5] : "-",

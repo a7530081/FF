@@ -47,6 +47,11 @@ def stage_entry(plans, q, seq):
     if 'batchSelection' in stage:
         var, count = stage['batchSelection']
         entry.update(counters={var:count}, vars=list(ev.quest_vars({var:count})))
+    if q == 68022 and seq in (3, 255):
+        counts = {'UI8BL': 1}
+        if seq == 255:
+            counts['UI8BH'] = 1
+        entry.update(counters=counts, vars=list(ev.quest_vars(counts)))
     return entry
 
 
@@ -306,8 +311,14 @@ class MsqBatchTests(unittest.TestCase):
 
     @mock.patch.dict(os.environ, OF_DIVE='1')
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1180, interact=64, complete=635, wait=101,
-                                                 arrival=45, deliver=24, say=7, probe=1))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1195, interact=64, complete=641, wait=103,
+                                                 arrival=45, deliver=24, say=7, probe=2))
+
+    @mock.patch.dict(os.environ, OF_DIVE='1')
+    def test_lamp_collectives_and_coda_contacts(self):
+        routes = {68022, 68035, 68059, 68837, 70066, 70283, 70428}
+        self.assertEqual(self._replay(only=routes), Counter(accept=7, talk=22, complete=7,
+                                                           wait=2, probe=1))
 
     def test_ruby_lesson_requires_the_film_and_dive_option(self):
         q = 68020

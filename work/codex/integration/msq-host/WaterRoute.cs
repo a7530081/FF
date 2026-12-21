@@ -162,7 +162,9 @@ internal static partial class Probe
         }
 
         bool UseWaterRoute(Site site) =>
-            (site is {Territory:957,Instance:8952283 or 8952284 or 8952288} && Id=="probe-69951" ||
+            (site is {Territory:613,Instance:6980248 or 6830082 or 6830086} &&
+                rubyRow is {Id:68022} survey && !ReferenceEquals(site,survey.Steps[1].Sites[0]) ||
+             site is {Territory:957,Instance:8952283 or 8952284 or 8952288} && Id=="probe-69951" ||
              site is {Territory:813,Instance:8260365 or 8260366 or 8260367 or 7937220} && Id=="probe-69304") &&
             Environment.GetEnvironmentVariable("OF_DIVE")=="1";
 
@@ -170,8 +172,8 @@ internal static partial class Probe
         // or replace a rejected swimming step with a new position fixture.
         string? WaterApproach(Site site,bool far)
         {
-            if(!UseWaterRoute(site) || far) return "water-unexpected-approach";
-            int zone=site.Territory, quest=zone==957 ? 69951 : 69304;
+            if(!UseWaterRoute(site) || far && site.Kind!="probe") return "water-unexpected-approach";
+            int zone=site.Territory, quest=zone switch {613=>68022,957=>69951,_=>69304};
             string prefix=$"water{zone}-";
             var actor=Id;
             var character=Read();
@@ -195,6 +197,8 @@ internal static partial class Probe
                 travel.Diving==below && travel.Swimming==swimming;
             bool At(Vector3 p,float tolerance=.005f)=>Vector3.Distance(Feet,p)<tolerance;
             var ledger=Ledger(character);
+            var underwaterLedger=Ledger(character,true,true);
+            var ashoreLedger=Ledger(character,false,false);
             void Tick(int count)
             {
                 for(int i=0;i<count;i++){host.Tick();host.Drain();}
@@ -260,7 +264,7 @@ internal static partial class Probe
                         var actual=Feet;
                         var distance=Vector3.Distance(previous,actual);
                         if(!Mode(below)) return prefix+$"mode-lost/{i}";
-                        if(!(Vector3.Distance(actual,next)<.005f)) return prefix+$"step-refused/{i}";
+                        if(!(Vector3.Distance(actual,next)<.005f)) return prefix+$"step-refused/{i}/{previous}->{next}";
                         if(!(distance>0 && distance<=budget)) return prefix+$"speed/{i}";
                         metres+=distance;
                         previous=actual;
@@ -274,7 +278,8 @@ internal static partial class Probe
             {
                 var distance=Vector3.Distance(Feet,site.Point);
                 if(!(Math.Abs(distance-expected)<.02f)) return prefix+"site-distance";
-                if(!Mode(true) || Ledger(Read())!=ledger) return prefix+"dive-side-effect";
+                if(!Mode(true)) return prefix+"dive-mode-changed";
+                if(Ledger(Read())!=underwaterLedger) return prefix+"dive-side-effect";
                 lastWalk=Math.Round(metres,3);
                 return null;
             }
@@ -287,7 +292,7 @@ internal static partial class Probe
                 if(Swim(false,route) is {} crossing) return crossing;
                 if(Water("shore") is {} shore) return shore;
                 if(!At(bank,.05f) || !mover.CanStandAt(Feet)) return prefix+"invalid-shore";
-                if(Ledger(Read())!=ledger) return prefix+"exit-changed-ledger";
+                if(!Mode(false,false) || Ledger(Read())!=ashoreLedger) return prefix+"exit-changed-ledger";
 
                 // Exclude the vertical transition, shore snap and overland
                 // placement from the distance covered by position reports.
@@ -295,6 +300,78 @@ internal static partial class Probe
                 if(PlaceDry(site,far) is {} dry) return prefix+"land/"+dry;
                 lastWalk=Math.Round(lastWalk+metres,3);
                 return null;
+            }
+
+            if(zone==613)
+            {
+                if(!Mode(true) || rubyRow is not {Id:68022} task || rubyHeight!=25)
+                    return prefix+"unconfirmed-dive";
+                var origin=rubyOrigin+Vector3.UnitY*(rubyHeight*.45f);
+                var stone=task.Steps[2].Sites.Single().Point;
+                var over=stone with {Y=origin.Y};
+                var near=stone+Vector3.UnitY*4;
+                // Preflight a short corridor against the packaged server's own swept
+                // body, water-column and floor checks. A failed leg is never teleported.
+                // Both directions are required: the report is back at the same NPC.
+                Vector3[]? SurveyPath()
+                {
+                    var map=fields.Territories[zone].Map;
+                    var method=typeof(FieldWorlds).Assembly.GetType("Reimagined.Server.RubyDiveVolume")?
+                        .GetMethod("Clearance",BindingFlags.NonPublic|BindingFlags.Static);
+                    if(method?.ReturnType!=typeof(bool)) return null;
+                    var clear=method.CreateDelegate<Func<TerritoryMap,Vector3,Vector3,bool>>();
+                    bool Pass(Vector3 start,Vector3 goal)
+                    {
+                        var delta=goal-start;
+                        int count=(int)Math.Ceiling(delta.Length()/.4f);
+                        if(count==0) return false;
+                        var direction=Vector3.Normalize(delta);
+                        var previous=start;
+                        for(int i=1;i<=count;i++)
+                        {
+                            var next=i==count ? goal : start+direction*(.4f*i);
+                            if(!clear(map,previous,next)) return false;
+                            previous=next;
+                        }
+                        return true;
+                    }
+                    bool Both(Vector3 x,Vector3 y)=>Pass(x,y) && Pass(y,x);
+                    if(!clear(map,origin,origin) || !clear(map,near,near))
+                    {
+                        Console.WriteLine($"MSQ SURVEY unavailable start={origin} target={near} startClear={clear(map,origin,origin)} targetClear={clear(map,near,near)}");
+                        return null;
+                    }
+                    foreach(int rise in new[]{0,4,8,16,24,36,48})
+                    {
+                        var start=origin+rise*Vector3.UnitY;
+                        var end=over+rise*Vector3.UnitY;
+                        if(!(rise==0 || Both(origin,start)) || !Both(end,near) || !Both(start,end)) continue;
+                        Console.WriteLine($"MSQ SURVEY clearance=both rise={rise} entry={origin} target={near}");
+                        return rise==0 ? [origin,end,near] : [origin,start,end,near];
+                    }
+                    return null;
+                }
+                switch(seq,site.Instance)
+                {
+                    case (2,6980248):
+                        if(!At(origin) || !(Vector3.Distance(origin,stone)>9)) return prefix+"wrong-search-origin";
+                        if(far) return null;
+                        // A request to jump straight onto the pickup must not move the player.
+                        Tick(CombatWorld.TicksPerSecond/2);
+                        Report(near);
+                        Tick(1);
+                        if(!At(origin) || !Mode(true) || Ledger(Read())!=ledger) return prefix+"jump-accepted";
+                        if(SurveyPath() is not {} path) return prefix+"no-verified-route";
+                        return Swim(true,path[1..]) ?? Submerged(4);
+                    case (3,6830082):
+                        if(!At(near) || site.Point!=stone) return prefix+"pickup-origin";
+                        return Submerged(4);
+                    case (255,6830086):
+                        if(!At(near)) return prefix+"report-origin";
+                        if(SurveyPath() is not {} back) return prefix+"no-return-route";
+                        return Swim(true,back.Reverse().Skip(1).ToArray()) ?? Submerged(Vector3.Distance(origin,site.Point));
+                    default: return prefix+"wrong-stage";
+                }
             }
 
             if(zone==813)

@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-ca43d4e0b1ef4a03815668e850874b5a"
+DEFAULT = "msq-host-fc73e63d3a964a4685b54d4fa903f25b"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 
@@ -300,15 +300,15 @@ def supplemental_index():
     return {r["quest"]: r for r in items}
 
 
-def supplemental(qid, name):
+def supplemental(qid, name, *, reader=None):
     ref = supplemental_index().get(qid)
     if not ref:
         return None
     mode, run = ref["kind"], ref["run"]
-    check(mode in ("water", "deep-water", "ruby-dive"), "unsupported supplemental kind")
+    check(mode in ("water", "deep-water", "ruby-dive", "water-batch"), "unsupported supplemental kind")
     file = directory(run) / (mode + ".json")
     try:
-        ev = verified(file, ref["sha256"])
+        ev = (reader or verified)(file, ref["sha256"])
         view = ev["result"] if mode == "water" else ev
         check(view["schema"] == 1 and view["mode"] == mode and ev["liveClient"] is False and
               ev["syntheticScenes"] is True and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
@@ -325,7 +325,16 @@ def supplemental(qid, name):
               "expected a partial underwater check")
         outcome = dict(status="advanced", sequence=view["journalSeq"], blocker=view["nextBlock"])
     else:
-        proof = ev["proof"]
+        if mode == "water-batch":
+            ids = [r["id"] for r in ev["rows"]]
+            check(ev["loads"] == 1 and ev["assistedPlacement"] is True and
+                  len(ids) == len(set(ids)) and set(ids) <= {68020, 68022, 68023, 69304, 69951} and
+                  ev["totals"]["tested"] == ev["totals"]["paid"] == ev["totals"]["replayDenied"] == len(ids)
+                  and ev["totals"]["faults"] == ev["totals"]["open"] == 0, "invalid underwater batch")
+            proof = unique(ev["rows"], qid)
+            check(proof["additional"] == ([] if qid == 68020 else [68020]), "wrong dive prerequisite")
+        else:
+            proof = ev["proof"]
         check(ev["baseProfile"] == "chapters-batch" and ev["optIn"] == "OF_DIVE" and proof["id"] == qid
               and proof["fault"] is None and proof["paid"] is True and proof["accepted"] is True
               and proof["claimReplayRejected"] is True and proof["progress"][-1]["seq"] == 255,
@@ -353,7 +362,7 @@ def precheck(ids, name=DEFAULT, *, allow_empty=False):
         results.append(dict(quest=qid, route=route, sequence=info["sequence"], code=info["code"],
                             release=info["release"], receipt=info["receipt"], sourceHints=info["sourceHints"]))
         if route == "review-host":
-            results[-1]["supplemental"] = supplemental(qid, name)
+            results[-1]["supplemental"] = supplemental(qid, name, reader=cached)
         if route == "manifest-blocked":
             reasons.setdefault(info["code"], []).append(qid)
     stats = cached.cache_info()

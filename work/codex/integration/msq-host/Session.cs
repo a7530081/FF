@@ -211,7 +211,7 @@ internal static partial class Probe
             if(ids.Length==0) return;
             var allowed=row.Previous.Concat(Extras(row.Id)).ToHashSet();
             if(row.Id==69186) allowed.Add(68784);
-            if(ReferenceEquals(row,rubyRow) || Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304) allowed.Add(68020);
+            if(ReferenceEquals(row,rubyRow) || Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 68022) allowed.Add(68020);
             Require(ids.Distinct().Count()==ids.Length && ids.All(id=>id!=row.Id && allowed.Contains(id)),
                 "invalid prerequisite injection");
             runs.QuestGrant(Operation(),ids);
@@ -242,6 +242,13 @@ internal static partial class Probe
                     "unexpected ruby offer");
                 rubyRow=row;
             }
+            if(row.Id==68022 && Environment.GetEnvironmentVariable("OF_DIVE")=="1")
+            {
+                Require(row.Level==63 && row.Previous.SequenceEqual([68021]) &&
+                    row.Steps[1] is {Seq:1,Op:"talk",Sites:[{Territory:613,Actor:1019978,Instance:6830086}]},
+                    "unexpected underwater survey");
+                rubyRow=row;
+            }
             ev.Additional=Extras(row.Id);
             Require((row.Id==65899 && row.Clears.SequenceEqual([59,60,61])) ||
                 (row.Id!=65899 && row.Clears.Length==0),"unexpected duty requirements");
@@ -268,13 +275,13 @@ internal static partial class Probe
         void Qualify(Row row, Evidence ev, Stage offer)
         {
             Seed(row,row.Previous[..^1].Concat(ev.Additional).Distinct().ToArray());
-            if(ReferenceEquals(row,rubyRow))
+            if(ReferenceEquals(row,rubyRow) && row.Id==68023)
             {
                 Require(rubyHeight==25 && Read().ClientQuests!.Completed.SetEquals([68020]),"ruby ability fixture");
                 ev.Additional=[68020];
             }
             Deny(row,offer,ev,"missing-prerequisite");
-            if(Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304)
+            if(Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 68022)
             {
                 Seed(row,68020);
                 ev.Additional=[..ev.Additional,68020];
@@ -387,7 +394,7 @@ internal static partial class Probe
             return null;
         }
 
-        // Only Run's reviewed offer uses this path. Independent focus probes
+        // Reuse the same underwater contact for a mid-quest visit and the next offer. Focus probes
         // and sessions without the explicit dive profile retain normal placement.
         Row? rubyRow;
         int rubyHeight;
@@ -425,8 +432,11 @@ internal static partial class Probe
             if(rubyHeight<0)
             {
                 var initial=Read();
+                bool afterOffer=row.Id==68022;
                 Require(!far && actor=="probe-"+row.Id && initial.CharacterId==actor && initial.OwnerId==Bridge.Owner
-                    && (initial.ClientQuests?.Completed.Count??0)==0 && (initial.ClientQuests?.Active.Count??0)==0
+                    && (afterOffer ? initial.ClientQuests is {} log && log.Completed.SetEquals([68020,68021]) &&
+                        log.Active.Count==1 && log.Active.GetValueOrDefault(row.Id)?.Seq==1 :
+                        (initial.ClientQuests?.Completed.Count??0)==0 && (initial.ClientQuests?.Active.Count??0)==0)
                     && initial.RewardedQuestIds.Count==0 && !host.Auto && !host.InDuty,"invalid ruby fixture");
                 // Reuse the verified sloping column from WaterFocus. Only the
                 // collision-derived seabed is travel-assisted, outside reach.
@@ -443,13 +453,16 @@ internal static partial class Probe
                     && map.Collision.Mover.CanStandAt(rubyOrigin) && Vector3.DistanceSquared(rubyOrigin,site.Point)>36f,
                     "invalid ruby seabed");
                 if(Water("swim") is {} swim) return "ruby-swim/"+swim;
-                Require(Water("dive")=="ruby-dive-locked" && !diving(actor)
-                    && Read().ClientTravel is {Swimming:true,Diving:false},"unqualified ruby dive");
-                // The skill is independent of 68022. Keep that prerequisite
-                // absent until Qualify has observed the real refusal in range.
-                Seed(row,68020);
+                if(!afterOffer)
+                {
+                    Require(Water("dive")=="ruby-dive-locked" && !diving(actor)
+                        && Read().ClientTravel is {Swimming:true,Diving:false},"unqualified ruby dive");
+                    // The offer control needs the skill but still lacks its immediate prerequisite.
+                    Seed(row,68020);
+                }
                 if(Water("dive") is {} refusal) return "ruby-dive/"+refusal;
-                Require(Present() && diving(actor) && Read().ClientQuests!.Completed.SetEquals([68020])
+                Require(Present() && diving(actor) && Read().ClientQuests!.Completed.SetEquals(
+                    afterOffer ? new[]{68020,68021} : new[]{68020})
                     && fields.View(Read(),Field<long>(host,"tick"))?.Self is
                         {Movement:"dive",Speed:TravelCatalog.DiveSpeed},"ruby dive not confirmed");
                 rubyHeight=0;
@@ -487,7 +500,7 @@ internal static partial class Probe
         string? PlaceDry(Site site,bool far=false)
         {
             lastWalk=0;
-            if(rubyRow is {} row && ReferenceEquals(site,row.Steps[0].Sites[0]))
+            if(rubyRow is {} row && ReferenceEquals(site,row.Steps[row.Id==68022 ? 1 : 0].Sites[0]))
                 return ApproachRuby(row,site,far);
             if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
             float limit=VisitRadius(site);

@@ -125,6 +125,13 @@ public sealed partial class RunService
             entry.Counters["UI8BH"] = held;
             entry.Vars[1] = (entry.Vars[1] & 15) | (held << 4);
         }
+        // Only a catalog-validated probe followed by a separate handover can
+        // have both values. Keep the tool in the low nibble, even after pickup.
+        if (def.BatchCarryUntil>0 && def.BatchItemFrom>def.BatchCarryUntil && p.Seq>def.BatchCarryUntil)
+        {
+            entry.Counters["UI8BL"]=1;
+            entry.Vars[1]=(entry.Vars[1]&0xf0) | 1;
+        }
         return entry;
     }
 
@@ -302,6 +309,10 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (!log.Active.TryGetValue(q.Id,out var p) || p.BatchVersion != 1 || p.Seq != seq ||
             log.Completed.Contains(q.Id) || !q.Previous.All(log.Completed.Contains)) return "batch-stage-invalid";
+        if (q.BatchCarryUntil>0 && q.BatchItemFrom>q.BatchCarryUntil &&
+            (!MsqRide.WaterEnabled || !log.Completed.Contains(MsqRide.Lesson) ||
+             career.ClientTravel is not {Swimming:true,Diving:true,Flying:false,Mounted:0}))
+            return "batch-dive-required";
         if (q.Id==MsqRide.Delivery && seq>=4 && p.BatchRideLeg!=3) return "batch-ride-history";
         var job = career.SelectedJobId;
         if (QuestCatalog.ClassJobIds.GetValueOrDefault(job) <= 0 || !ItemRules().Items.CategoryAllows(142,job))

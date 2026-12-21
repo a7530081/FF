@@ -81,6 +81,9 @@ import msq_location_visits
 import msq_steppe_contacts
 import msq_survey_contacts
 import msq_gate_contacts
+import msq_lamp_probe
+import msq_quantity_proof
+import msq_coda_contacts
 
 
 # Reviewed providers reconstruct a complete route from the original stops. A
@@ -94,7 +97,7 @@ REVIEWED_BINDERS = (
     msq_location_visits.bind, msq_steppe_contacts.bind, msq_survey_contacts.bind, msq_amaro_loan.bind, msq_gate_contacts.bind,
     msq_hinterlands_entry.bind, msq_hw_entry.bind, msq_reviewed_passages.bind_range,
     msq_verified_visits.say_route, msq_reviewed_contacts.say_route,
-    msq_mine_contacts.bind, msq_dt_hunt.bind,
+    msq_mine_contacts.bind, msq_lamp_probe.bind, msq_quantity_proof.bind, msq_coda_contacts.bind, msq_dt_hunt.bind,
     msq_wave_search.bind, msq_winter_search.bind, msq_patrol_hunt.bind,
     msq_local_minigame.bind_signal, msq_elpis_search.bind, msq_doma_search.bind,
     msq_seek_contacts.bind, msq_verified_visits.bind, msq_choice_visits.bind, msq_choice_visits.bind_transfer,

@@ -226,7 +226,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         else:
             require(source["type"]=="unknown" and source["kinds"]==["other:special"] and len(targets)==1
                     and targets[0]["kind"]=="probe" and targets[0]["actor"]==5010000
-                    and targets[0]["radius"]==15 and not targets[0]["clips"]
+                    and targets[0]["radius"]==(9 if targets[0]["probeItem"]==2002243 else 15)
+                    and not targets[0]["clips"]
                     and integer(targets[0]["probeItem"], 2000000,2999999), "invalid event-item probe")
         return
     if stage.get("op") == "wild":

@@ -16,11 +16,14 @@ internal static partial class Probe
             return detail!=null && Regex.IsMatch(detail,@"\A[a-zA-Z0-9_.:-]{1,96}\z") ? detail : "unspecified";
         }
 
-        static string Ledger(Career c)=>Hash(JsonSerializer.SerializeToUtf8Bytes(new
+        static string Ledger(Career c,bool? expectedSwim=null,bool? expectedDive=null)=>Hash(JsonSerializer.SerializeToUtf8Bytes(new
         {
             c.SelectedJobId,c.Progress,c.Gil,c.ClientInventory,Log=c.ClientQuests??new ClientQuestLog(),c.RewardedQuestIds,c.FirstDutyClears,
-            Mounted=c.ClientTravel?.Mounted??0, OwnedMounts=c.ClientTravel?.Mounts,
-            Swimming=c.ClientTravel?.Swimming==true, Diving=c.ClientTravel?.Diving==true
+            Mounted=c.ClientTravel?.Mounted??0,
+            // TravelOf allocates a previously absent travel state on first swim.
+            // An empty set is valid then; ownership must never be granted here.
+            OwnedMounts=c.ClientTravel?.Mounts ?? (expectedSwim==true ? new SortedSet<int>() : null),
+            Swimming=expectedSwim ?? (c.ClientTravel?.Swimming==true), Diving=expectedDive ?? (c.ClientTravel?.Diving==true)
         }));
 
         // Send only the same keys used by event_flow. No player coordinates,
@@ -595,14 +598,16 @@ internal static partial class Probe
             if(step.Op=="wait") Deny(row,step,ev,"repeat-begin-after-login",begin:true);
         }
 
-        void VerifyHandover(int id, JsonObject reply, Career before, Career after, int expected)
+        void VerifyHandover(int id, JsonObject reply, Career before, Career after, int expected, int carried=0)
         {
             var snap=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==id);
             int packed=after.ClientQuests!.Active[id].VarBytes()[0];
             var entry=reply["entry"]!.AsObject();
             Require((int?)entry["seq"]==snap.Seq && snap.Counters.GetValueOrDefault("UI8BH")==expected &&
                 ((int?)entry["counters"]?["UI8BH"]??0)==expected &&
-                snap.Vars.SequenceEqual(new[]{packed,expected<<4,0,0,0,0}) &&
+                snap.Counters.GetValueOrDefault("UI8BL")==carried &&
+                ((int?)entry["counters"]?["UI8BL"]??0)==carried &&
+                snap.Vars.SequenceEqual(new[]{packed,(expected<<4)|carried,0,0,0,0}) &&
                 entry["vars"]!.AsArray().Select(n=>(int)n!).SequenceEqual(snap.Vars),
                 "handover token differs in journal and login");
             Require(JsonSerializer.Serialize(before.ClientInventory)==JsonSerializer.Serialize(after.ClientInventory),
@@ -836,7 +841,19 @@ internal static partial class Probe
                             m["scenes"]=new JsonArray(site.SayHint);
                         });
                     }
-                    if(s.Op=="probe") Deny(q,s,ev,"wrong-tool",m=>m["probeItem"]=site.ProbeItem%1_000_000);
+                    if(s.Op=="probe")
+                    {
+                        Deny(q,s,ev,"wrong-tool",m=>m["probeItem"]=site.ProbeItem%1_000_000);
+                        if(q.Id==68022)
+                        {
+                            var lampZone=Cylinder(site);
+                            Require(lampZone.Within(site.Point+9*Vector3.UnitX) &&
+                                !lampZone.Within(site.Point+9.01f*Vector3.UnitY) &&
+                                !lampZone.Within(new Vector3(-210.528f,-197.694f,203.233f)),
+                                "search hint substituted for the lamp radius");
+                            Deny(q,s,ev,"wrong-tool",m=>m["probeItem"]=2002095);
+                        }
+                    }
                     if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
                     if(s.Op=="complete" && q.Rewards.Optional.Length>0)
                     {
@@ -894,6 +911,7 @@ internal static partial class Probe
                     }
                     if(s.Op=="deliver" || s.Op=="complete" && site.TradeItem>0)
                     {
+                        if(q.Id==68022) Deny(q,s,ev,"wrong-item",m=>m["eventItem"]=2002243);
                         Require(site.TradeItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
                             (s.Op=="complete" ? s.Seq==255 && (site.TradeItems!=null || heldFrom>0 && (!site.Fade || site.Scenes.Length==2)) :
                                 site.Scenes.Length is 2 or 3 && (site.Clips.SequenceEqual(site.Scenes.Skip(2)) ||
@@ -986,7 +1004,9 @@ internal static partial class Probe
                     else Payout(q,ev,result,old,fresh);
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
-                    if(q.Steps.Any(t=>t.Op=="probe") && next.HasValue) VerifyHandover(q.Id,result,old,fresh,1);
+                    if(q.Steps.Any(t=>t.Op=="probe") && next.HasValue)
+                        VerifyHandover(q.Id,result,old,fresh,q.Id==68022 && next==3 ? 0 : 1,
+                            q.Id==68022 && next>=3 ? 1 : 0);
                     if(split!=null && next is int num && num>=split.HeldFrom &&
                         (site.TradeCount>0 || q.Steps.Skip(i+1).Any(t=>t.Sites[0].TradeCount>0)))
                         VerifySplit(q,i+1,result,old,fresh);
@@ -1008,7 +1028,7 @@ internal static partial class Probe
                     }
                     if(q.Id==65965 && next==255)
                         Require(fresh.ClientQuests!.Active[q.Id].OathWitnessed,"missing event-object receipt");
-                    if(heldFrom>0)
+                    if(heldFrom>0 && (q.Id!=68022 || next==null))
                     {
                         if(next is int seq)
                         {

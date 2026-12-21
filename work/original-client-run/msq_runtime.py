@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'b02d764bae271ef745d8b51227e860e9d1e8a3892c629a72d5ae615cdbc32a5f'
+INDEX_SHA256 = 'e21dfa8ea093f98191a94f5953d6b9b0af301cef2f7a93c604dfbc2eb00e26d7'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -23,6 +23,11 @@ ARRIVAL_LISTENER = 5020000
 # substitute for reaching the corresponding marker on the host's mount.
 _LOAN_QUEST = 68840
 _RUBY_LESSON = 68020
+_LAMP_QUEST = 68022
+# Level 6830083 bounds the search hints only. Scene 7 checks the distance
+# to LOC_MARKER_01 (6980248), which coincides with the actual pickup.
+_LAMP_SEARCH = dict(position=[-210.528, -197.694, 203.233], radius=203)
+_LAMP_POINT = [-220.657, -192.474, 221.541]
 _RIDE_MARKERS = {
     2: dict(kind='arrival', actor=5000000, instance=7943934, territory=813,
             position=[-163.4014, 7.447375, -84.8719], radius=7.284936, halfHeight=2.206862,
@@ -423,7 +428,8 @@ def _validate_site(qid, op, site, departure=None):
         else:
             _require(site['kind']=='probe' and site['actor']==5010000 and not site['clips']
                      and _ident(site['probeItem']) and 2000000 <= site['probeItem'] < 3000000
-                     and _ident(site['radius']) and site['radius']==15, 'invalid probe site')
+                     and _ident(site['radius']) and site['radius'] == (9 if qid == _LAMP_QUEST else 15),
+                     'invalid probe site')
         return
     # A two-scene report may move after the final film. A prelude with the
     # reward in the film itself only authorizes a same-territory landing.
@@ -661,6 +667,26 @@ def _delivery_balances(steps):
     return result
 
 
+def _validate_lamp(steps):
+    # The probe and its timed pickup are separate journal operations. Only
+    # ITEM1 goes to NpcTrade, even though GetEventItems still lists ITEM0.
+    _require([(s['seq'], s['op']) for s in steps] == [
+        (0, 'accept'), (1, 'talk'), (2, 'probe'), (3, 'wait'), (255, 'complete')]
+        and all('counter' not in s and 'departure' not in s for s in steps), 'invalid lamp sequence')
+    offer, guide, lamp, stone, report = (s['sites'][0] for s in steps)
+    _require(offer == dict(kind='npc', actor=1019971, instance=6830040, territory=613,
+                           position=[20.279, -197.563, -145.403], scenes=[0, 1], clips=[], fade=True)
+             and guide == dict(kind='npc', actor=1019978, instance=6830086, territory=613,
+                               position=[-227.861, -178.209, 185.763], scenes=[3], clips=[], fade=False)
+             and lamp == dict(kind='probe', actor=5010000, instance=6980248, territory=613, position=_LAMP_POINT,
+                              scenes=[7], clips=[], fade=False, probeItem=2002243, radius=9)
+             and stone == dict(kind='eobj', actor=2007920, instance=6830082, territory=613, position=_LAMP_POINT,
+                               scenes=[13, 14], clips=[], fade=False, eventAction=2)
+             and report == dict(kind='npc', actor=1019978, instance=6830086, territory=613,
+                                position=guide['position'], scenes=[19, 20], clips=[], fade=False,
+                                rewardScene=20, eventItem=2002095, heldFrom=255), 'invalid lamp pickup or report')
+
+
 def _validate_row(row):
     _require(_keys(row, 'id order name level category previous checks clears steps rewards')
              and _ident(row['id']) and _ident(row['order']) and _ident(row['level'])
@@ -680,7 +706,9 @@ def _validate_row(row):
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
     seqs = [s['seq'] for s in steps]
     _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
-    if any(st['op']=='probe' for st in steps):
+    if qid == _LAMP_QUEST and any(st['seq'] >= 2 and st['op'] != 'blocked' for st in steps):
+        _validate_lamp(steps)
+    elif any(st['op']=='probe' for st in steps):
         _require(sum(st['op']=='probe' for st in steps)==1 and all(
             st['op'] in ('accept','talk','probe','wait','complete') and 'counter' not in st
             and 'departure' not in st and not any(set(t).intersection(('eventItem','selectItem','consumeItem'))
@@ -1093,10 +1121,13 @@ def _progress(stage, entry, *, reply=False):
                 or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
             return None
     if stage and ('batchSelection' in stage or 'batchDelivery' in stage or 'batchCollection' in stage
+                  or 'batchKeys' in stage
                   or 'counter' in stage and 'flag' in stage['sites'][0]):
         # Some dialogues pack independent flags into the same six bytes used by
         # delivery quantities. The journal and its credited instances must agree.
-        expected = {}
+        expected = dict(stage.get('batchKeys', {}))
+        if 'batchKeys' in stage and reply and 'batchHeld' in entry:
+            return None
         for site in stage['sites']:
             if 'flag' in site:
                 key = site['flag']
@@ -1175,7 +1206,15 @@ class MsqRuntime:
             for use in row['steps']:
                 if use['op'] == 'probe':
                     for st in row['steps'][1:]:
-                        self.stages[q, st['seq']] = dict(st, batchItem=use['sites'][0]['probeItem'])
+                        active = dict(st)
+                        if q == _LAMP_QUEST:
+                            # Keep the lamp when the second item takes UI8BH.
+                            seq = st['seq']
+                            active['batchKeys'] = ({'UI8BH': 1} if seq <= use['seq'] else
+                                                   {'UI8BL': 1, 'UI8BH': 1} if seq == 255 else {'UI8BL': 1})
+                        if q != _LAMP_QUEST or st['seq'] <= use['seq']:
+                            active['batchItem'] = use['sites'][0]['probeItem']
+                        self.stages[q, st['seq']] = active
             for receiver in row['steps'][-1]['sites']:
                 if 'heldFrom' in receiver:
                     for st in row['steps']:
@@ -1369,12 +1408,19 @@ class MsqRuntime:
             if not stage or stage['op'] != mode:
                 continue
             for site in stage['sites']:
-                if (site['territory'] != flow.table.territory
-                        or site['instance'] in entry.get('batchSeen', ())
-                        or not _at(getattr(flow, 'attune_position', None), site, site.get('sayRadius', site.get('radius')))):
+                if site['territory'] != flow.table.territory or site['instance'] in entry.get('batchSeen', ()):
+                    continue
+                pos = getattr(flow, 'attune_position', None)
+                nearby = _at(pos, site, site.get('sayRadius', site.get('radius')))
+                if not nearby and not (q == _LAMP_QUEST and mode == 'probe'
+                                       and _at(pos, _LAMP_SEARCH, _LAMP_SEARCH['radius'])):
                     continue
                 ctx = dict(quest=q, seq=stage['seq'], slot=entry['slot'], returned=[], clips=[],
                            msq_seen=tuple(entry.get('batchSeen', ())), msq_stage=stage, msq_site=site)
+                if not nearby:
+                    # Native scene 7 gives distance hints and cancels. Never
+                    # promote this attempt if the character moves during play.
+                    ctx['msq_hint'] = True
                 if mode == 'say':
                     if site['sayText'] not in value:
                         continue
@@ -1395,7 +1441,7 @@ class MsqRuntime:
         q, stage, site, session = matches[0]
         step = Step()
         flow._start(session, step)
-        if self._site(flow, session, stage) is not site:
+        if not session.ctx.get('msq_hint') and self._site(flow, session, stage) is not site:
             flow._finish(session, step, result=0)
         else:
             flow._scene_begin(session, step, _interaction(stage, site), 'msq-batch')
@@ -1723,7 +1769,9 @@ class MsqRuntime:
                 return False
         elif (not old or old.get('seq') != req['seq'] or old.get('slot') != slot or s.ctx['slot'] != slot):
             return False
-        if 'eventItem' in req and ('tradeDone' in msg or _progress(stage, old) is None):
+        if 'eventItem' in req and 'tradeDone' in msg:
+            return False
+        if ('eventItem' in req or q == _LAMP_QUEST and old is not None) and _progress(stage, old) is None:
             return False
         if req['op'] == 'complete':
             return (msg.get('cleared') is True and msg.get('completeFlag') is True and entry is None
