@@ -83,7 +83,18 @@ internal sealed class DiveRegion
         if (this==Spring)
             return p.X is >=146f and <=196f && p.Z is >=126f and <=149f &&
                 MathF.Abs(p.Y+.2932014f)<=100f && SpringMap.Contains(p) && SpringBoard.Contains(p);
-        return this==Island && p.X is >= -670f and <= -623f && p.Z is >=723f and <=760f &&
+        // n4f1 7950477 and 7950474. Only extend the two approach lanes,
+        // never the entire rectangle spanning both underwater contacts.
+        static bool Lane(Vector3 point,Vector2 start,Vector2 end)
+        {
+            var offset=new Vector2(point.X,point.Z)-start;
+            var edge=end-start;
+            float t=Math.Clamp(Vector2.Dot(offset,edge)/edge.LengthSquared(),0f,1f);
+            return (offset-t*edge).LengthSquared()<=16f;
+        }
+        return this==Island && ((p.X is >= -670f and <= -623f && p.Z is >=723f and <=760f) ||
+            Lane(p,new(-628,750),new(-606.4553f,768.6754f)) ||
+            Lane(p,new(-655.5f,741.25f),new(-687.8006f,729.3782f))) &&
             MathF.Abs(p.Y-27.72881f)<=83.74053f && IslandMap.Contains(p) && IslandBoard.Contains(p);
     }
 

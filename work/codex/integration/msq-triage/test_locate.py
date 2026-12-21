@@ -94,8 +94,8 @@ class Locator(unittest.TestCase):
 
     @unittest.skipUnless((m.ROOT / m.directory(m.DEFAULT) / "baseline.json").is_file(), "archived evidence absent")
     def test_dive_never_changes_default_outcome(self):
-        report = m.precheck([68020, 68022, 68023, 69304, 69951])
-        self.assertEqual(report["groups"], {"review-host": 5})
+        report = m.precheck([68020, 68022, 68023, 69183, 69304, 69951])
+        self.assertEqual(report["groups"], {"review-host": 6})
         self.assertEqual(report["newlyVerified"], 0)
         for row in report["rows"]:
             alt = row["supplemental"]

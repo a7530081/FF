@@ -165,7 +165,8 @@ internal static partial class Probe
             (site is {Territory:613,Instance:6980248 or 6830082 or 6830086} &&
                 rubyRow is {Id:68022} survey && !ReferenceEquals(site,survey.Steps[1].Sites[0]) ||
              site is {Territory:957,Instance:8952283 or 8952284 or 8952288} && Id=="probe-69951" ||
-             site is {Territory:813,Instance:8260365 or 8260366 or 8260367 or 7937220} && Id=="probe-69304") &&
+             site is {Territory:813,Instance:8260365 or 8260366 or 8260367 or 7937220} && Id=="probe-69304" ||
+             site is {Territory:813,Instance:7950477 or 7950474 or 7937220} && Id=="probe-69183") &&
             Environment.GetEnvironmentVariable("OF_DIVE")=="1";
 
         // Only the ground legs are assisted. Never stage a submerged objective
@@ -173,14 +174,16 @@ internal static partial class Probe
         string? WaterApproach(Site site,bool far)
         {
             if(!UseWaterRoute(site) || far && site.Kind!="probe") return "water-unexpected-approach";
-            int zone=site.Territory, quest=zone switch {613=>68022,957=>69951,_=>69304};
+            int zone=site.Territory, quest=zone switch {613=>68022,957=>69951,813 when Id=="probe-69183"=>69183,_=>69304};
             string prefix=$"water{zone}-";
             var actor=Id;
             var character=Read();
             if(character.ClientQuests is not {} log || !log.Active.TryGetValue(quest,out var entry))
                 return prefix+"quest-inactive";
             var seq=entry.Seq;
-            if(site.Instance==7937220 && seq==2) return PlaceDry(site,far);
+            // Arrival validation rechecks the departure NPC after the swim has ended.
+            if(site.Instance==7937220 && ((quest==69304 && seq==2) || (quest==69183 && seq==4)))
+                return PlaceDry(site,far);
             if(!log.Completed.Contains(68020)) return prefix+"missing-skill";
             bool Present()=>Id==actor && Zone==zone && fields.Present(actor) && !host.Auto &&
                 !host.InDuty && !fields.InQuestBattle(actor);
@@ -302,6 +305,28 @@ internal static partial class Probe
                 return null;
             }
 
+            var map=fields.Territories[zone].Map;
+            var method=typeof(FieldWorlds).Assembly.GetType("Reimagined.Server.RubyDiveVolume")?
+                .GetMethod("Clearance",BindingFlags.NonPublic|BindingFlags.Static);
+            if(method?.ReturnType!=typeof(bool)) return prefix+"no-clearance";
+            var clear=method.CreateDelegate<Func<TerritoryMap,Vector3,Vector3,bool>>();
+            bool Pass(Vector3 start,Vector3 goal)
+            {
+                var delta=goal-start;
+                int count=(int)Math.Ceiling(delta.Length()/.4f);
+                if(count==0) return false;
+                var direction=Vector3.Normalize(delta);
+                var previous=start;
+                for(int i=1;i<=count;i++)
+                {
+                    var next=i==count ? goal : start+direction*(.4f*i);
+                    if(!clear(map,previous,next)) return false;
+                    previous=next;
+                }
+                return true;
+            }
+            bool Both(Vector3 x,Vector3 y)=>Pass(x,y) && Pass(y,x);
+
             if(zone==613)
             {
                 if(!Mode(true) || rubyRow is not {Id:68022} task || rubyHeight!=25)
@@ -315,27 +340,6 @@ internal static partial class Probe
                 // Both directions are required: the report is back at the same NPC.
                 Vector3[]? SurveyPath()
                 {
-                    var map=fields.Territories[zone].Map;
-                    var method=typeof(FieldWorlds).Assembly.GetType("Reimagined.Server.RubyDiveVolume")?
-                        .GetMethod("Clearance",BindingFlags.NonPublic|BindingFlags.Static);
-                    if(method?.ReturnType!=typeof(bool)) return null;
-                    var clear=method.CreateDelegate<Func<TerritoryMap,Vector3,Vector3,bool>>();
-                    bool Pass(Vector3 start,Vector3 goal)
-                    {
-                        var delta=goal-start;
-                        int count=(int)Math.Ceiling(delta.Length()/.4f);
-                        if(count==0) return false;
-                        var direction=Vector3.Normalize(delta);
-                        var previous=start;
-                        for(int i=1;i<=count;i++)
-                        {
-                            var next=i==count ? goal : start+direction*(.4f*i);
-                            if(!clear(map,previous,next)) return false;
-                            previous=next;
-                        }
-                        return true;
-                    }
-                    bool Both(Vector3 x,Vector3 y)=>Pass(x,y) && Pass(y,x);
                     if(!clear(map,origin,origin) || !clear(map,near,near))
                     {
                         Console.WriteLine($"MSQ SURVEY unavailable start={origin} target={near} startClear={clear(map,origin,origin)} targetClear={clear(map,near,near)}");
@@ -387,10 +391,48 @@ internal static partial class Probe
                 var c=new Vector3(-663,-26,737);
                 var bend=new Vector3(-645,-26,740);
 
-                // Visits reverses the three seq 3 contacts. The first arrival
+                var eastRock=new Vector3(-610.46f,-26.37f,764.9f);
+                Vector3[]? WesternApproach()
+                {
+                    // Survey a reversible lane above the reef before moving the actor.
+                    var rock=new Vector3(-687.8006f,-40.2964f,729.3782f);
+                    var queue=new PriorityQueue<Vector3,float>();
+                    var parent=new Dictionary<Vector3,Vector3>{{a,a}};
+                    var blocked=new HashSet<Vector3>();
+                    queue.Enqueue(a,0);
+                    float best=float.PositiveInfinity;
+                    Vector3 closest=a;
+                    while(queue.TryDequeue(out var here,out _) && parent.Count<5000)
+                    {
+                        float distance=Vector3.Distance(here,rock);
+                        if(distance<best) {best=distance;closest=here;}
+                        if(distance<=5.95f)
+                        {
+                            var path=new List<Vector3>{here};
+                            while(path[^1]!=a) path.Add(parent[path[^1]]);
+                            path.Reverse();
+                            return path.ToArray();
+                        }
+                        foreach(var axis in new[]{-Vector3.UnitX,-Vector3.UnitZ,Vector3.UnitY,-Vector3.UnitY,Vector3.UnitZ,Vector3.UnitX})
+                        {
+                            var next=here+axis;
+                            if(parent.ContainsKey(next) || blocked.Contains(next) || next.X>a.X+1 ||
+                                next.Y< -45 || next.Y> -24 || Math.Abs(next.Z-a.Z-(next.X-a.X)*.37f)>4) continue;
+                            if(!clear(map,next,next)){blocked.Add(next);continue;}
+                            if(!Both(here,next)) continue;
+                            parent.Add(next,here);
+                            queue.Enqueue(next,Vector3.Distance(next,rock));
+                        }
+                    }
+                    Console.WriteLine($"MSQ west closest={closest} d={best} seen={parent.Count} blocked={blocked.Count}");
+                    return null;
+                }
+
+                // Visits reverses both sets of contacts. The first arrival
                 // is on the surveyed dry ramp, never above an underwater EObj.
                 switch(seq,site.Instance)
                 {
+                    case (2,7950477):
                     case (3,8260367):
                         if(diving(actor) || character.ClientTravel is {Swimming:true} or {Diving:true} ||
                             !mover.CanStandAt(bank)) return prefix+"invalid-entry";
@@ -400,13 +442,21 @@ internal static partial class Probe
                         Ready();
                         Tick(1);
                         if(!Present() || !At(bank,.05f) || !mover.CanStandAt(Feet)) return prefix+"invalid-bank";
-                        Console.WriteLine($"MSQ WATER quest={quest} seq=3 assisted-land-to-bank={Feet}");
+                        Console.WriteLine($"MSQ WATER quest={quest} seq={seq} assisted-land-to-bank={Feet}");
                         if(Water("swim") is {} swim) return swim;
                         if(!At(ramp)) return prefix+"invalid-ramp";
                         if(Swim(false,corner,opening) is {} approach) return approach;
                         if(Water("dive") is {} dive) return dive;
                         if(!At(deep)) return prefix+"invalid-dive";
+                        if(quest==69183) return Swim(true,bend,b,eastRock) ?? Submerged(5.79f);
                         return Swim(true,c) ?? Submerged(1.88f);
+                    case (2,7950474):
+                        if(!At(eastRock) || !Mode(true)) return prefix+"lost-east-rock";
+                        if(WesternApproach() is not {} pathWest) return prefix+"western-path";
+                        return Swim(true,[b,..pathWest]) ?? Submerged(Vector3.Distance(pathWest[^1],site.Point));
+                    case (3,7937220):
+                        if(WesternApproach() is not {} backWest || !At(backWest[^1]) || !Mode(true)) return prefix+"lost-west-rock";
+                        return Swim(true,[..backWest.Reverse().Skip(1),deep]) ?? LeaveWater(bank,corner,ramp);
                     case (3,8260366):
                         if(!At(c) || !Mode(true)) return prefix+"lost-first-contact";
                         if(Swim(true,bend,b) is {} middle) return middle;

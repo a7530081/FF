@@ -85,7 +85,7 @@ internal static partial class Probe
     // into the dry comparison baseline or weaken its feature settings.
     static int WaterChecks(string stage,Row[] catalog,string mode,string ids)
     {
-        int[] allowed=[68020,68022,68023,69304,69951];
+        int[] allowed=[68020,68022,68023,69183,69304,69951];
         var selected=mode switch
         {
             "rubydive"=>[68023],

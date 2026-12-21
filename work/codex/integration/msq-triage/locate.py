@@ -328,7 +328,7 @@ def supplemental(qid, name, *, reader=None):
         if mode == "water-batch":
             ids = [r["id"] for r in ev["rows"]]
             check(ev["loads"] == 1 and ev["assistedPlacement"] is True and
-                  len(ids) == len(set(ids)) and set(ids) <= {68020, 68022, 68023, 69304, 69951} and
+                  len(ids) == len(set(ids)) and set(ids) <= {68020, 68022, 68023, 69183, 69304, 69951} and
                   ev["totals"]["tested"] == ev["totals"]["paid"] == ev["totals"]["replayDenied"] == len(ids)
                   and ev["totals"]["faults"] == ev["totals"]["open"] == 0, "invalid underwater batch")
             proof = unique(ev["rows"], qid)

@@ -211,7 +211,7 @@ internal static partial class Probe
             if(ids.Length==0) return;
             var allowed=row.Previous.Concat(Extras(row.Id)).ToHashSet();
             if(row.Id==69186) allowed.Add(68784);
-            if(ReferenceEquals(row,rubyRow) || Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 68022) allowed.Add(68020);
+            if(ReferenceEquals(row,rubyRow) || Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 69183 or 68022) allowed.Add(68020);
             Require(ids.Distinct().Count()==ids.Length && ids.All(id=>id!=row.Id && allowed.Contains(id)),
                 "invalid prerequisite injection");
             runs.QuestGrant(Operation(),ids);
@@ -281,7 +281,7 @@ internal static partial class Probe
                 ev.Additional=[68020];
             }
             Deny(row,offer,ev,"missing-prerequisite");
-            if(Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 68022)
+            if(Environment.GetEnvironmentVariable("OF_DIVE")=="1" && row.Id is 69951 or 69304 or 69183 or 68022)
             {
                 Seed(row,68020);
                 ev.Additional=[..ev.Additional,68020];
