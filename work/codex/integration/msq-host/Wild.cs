@@ -47,7 +47,8 @@ internal static partial class Probe
             items.All(id=>id is >=2_000_000 and <3_000_000) &&
             site.Scenes.Length is 2 or 3 && site.Scenes[0]>0 && site.RewardScene==site.Scenes[^1] &&
             site.Scenes.SequenceEqual(Enumerable.Range(site.Scenes[0],site.Scenes.Length)) &&
-            (site.Clips.Length==0 || site.Scenes.Length==3 && site.Clips.SequenceEqual(site.Scenes[1..2])),
+            (site.Clips.Length==0 || site.Scenes.Length==3 && (site.Clips.SequenceEqual(site.Scenes[1..2]) ||
+                !site.Fade && site.Clips.SequenceEqual(site.Scenes[2..]))),
             "invalid field trade "+row.Id);
     }
 

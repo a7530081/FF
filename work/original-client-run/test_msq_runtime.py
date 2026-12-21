@@ -311,7 +311,7 @@ class MsqBatchTests(unittest.TestCase):
 
     @mock.patch.dict(os.environ, OF_DIVE='1')
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1195, interact=64, complete=641, wait=103,
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1199, interact=66, complete=643, wait=107,
                                                  arrival=45, deliver=24, say=7, probe=2))
 
     @mock.patch.dict(os.environ, OF_DIVE='1')
@@ -1202,7 +1202,7 @@ class MsqBatchTests(unittest.TestCase):
                     vars=list(ev.quest_vars(counts)))
 
     def test_wild_death_mirror_and_delivery(self):
-        for q in (67144, 67148, 68490, 68850, 69150, 69184):
+        for q in (67144, 67148, 68019, 68037, 68490, 68850, 69150, 69184):
             with self.subTest(q=q):
                 stage, report = self.batch.routes[q]['steps'][-2:]
                 objectives = stage['objectives']
@@ -1239,6 +1239,32 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertEqual(sent.get('eventItem'), site['tradeItems'][0] if 'tradeItems' in site else None)
                 self.assertEqual(sent.get('tradeResult'), 1 if 'tradeItems' in site else None)
                 self.assertEqual(sent['scene'], site['scenes'][-1])
+
+    def test_waiting_and_wild_contacts(self):
+        rows = {68019, 68037, 69960, 70434, 70836}
+        self.assertEqual(self._replay(only=rows), Counter(accept=5, talk=10, interact=2, wait=4, complete=5))
+        offer = self.batch.routes[70434]['steps'][0]
+        self.assertEqual([s['role'] for s in rt._interaction(offer)['scenes']],
+                         ['offer', 'talk', 'accepted', 'cutscene'])
+        report = self.batch.routes[68037]['steps'][-1]
+        plan = rt._interaction(report)
+        self.assertEqual([(s['role'], s['isCutscene']) for s in plan['scenes']],
+                         [('item-hand-over', False), ('talk', False), ('reward', True)])
+        self.assertEqual(plan['playPlan'][1]['when'], dict(returnIndex=0, op='==', value=1))
+
+    def test_waiting_and_wild_invalid_continuations(self):
+        first = self.batch.routes[70434]['steps'][0]['sites'][0]
+        for replacement in (dict(instance=10306963), dict(clips=[2]), dict(fade=False),
+                            dict(move=dict(first['move'], pop=10307194))):
+            with self.subTest(change=replacement), self.assertRaises(ValueError):
+                rt._validate_site(70434, 'accept', dict(first, **replacement))
+        with self.assertRaises(ValueError):
+            rt._validate_site(70435, 'accept', first)
+        for replacement in (dict(fade=True), dict(clips=[2]), dict(scenes=[2, 4])):
+            row = deepcopy(self.batch.routes[68037])
+            row['steps'][-1]['sites'][0].update(replacement)
+            with self.subTest(change=replacement), self.assertRaises(ValueError):
+                rt._validate_row(row)
 
     def test_wild_opening_contacts(self):
         for q, op in ((67148,'talk'),(69150,'wait')):

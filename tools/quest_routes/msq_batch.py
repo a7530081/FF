@@ -526,7 +526,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                     and integer(reward, 2, 65535) and (pair or opening_film or final_movie or
                         site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
                         site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
-                        or "tradeItems" in site and not site["clips"])),
+                        or "tradeItems" in site and (not site["clips"] or site["clips"] == [reward] and not site["fade"]))),
                     "invalid report prelude")
         if "tradeItems" in site:
             fields.add("tradeItems")
@@ -674,7 +674,11 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             require(len(scenes) == 1 and site["fade"] is inline and clips == ([] if inline else scenes)
                     and (not inline or "departure" not in stage) and "move" not in site, "invalid arrival")
     require(type(scenes) is list and scenes and type(clips) is list and
-            (scenes == list(range(len(scenes))) and len(scenes) <= 3 if seq == 0 else 0 not in scenes) and
+            ((scenes == list(range(len(scenes))) and len(scenes) <= 3 or
+              verified_contact == stage and scenes == [0, 1, 2, 3] and clips == [3] and site["fade"] and
+              (site["actor"], site["instance"], site["territory"]) == (1047521, 10306962, 1189) and
+              site.get("move", {}).get("pop") == 10307193 and site["move"]["territory"] == 1189)
+             if seq == 0 else 0 not in scenes) and
             all(integer(n, 0, 65535) and script[n] == 1 for n in scenes + clips) and
             len(set(scenes)) == len(scenes) and clips == [n for n in scenes if n in clips],
             f"invalid scene binding: {seq}")
@@ -780,7 +784,8 @@ def compile_row(ctx, adapters):
         if stage["op"] == "mixed":
             require(middle.msq_followup_objects.matches_mixed(ctx,stage) or
                     stages is reviewed and (middle.msq_grouped_flags.matches(ctx,stage) or
-                    middle.msq_gate_contacts.matches(ctx,stage)), "mixed target mismatch")
+                    middle.msq_gate_contacts.matches(ctx,stage) or middle.msq_waiting_contacts.matches(ctx,stage)),
+                    "mixed target mismatch")
             contact = stage
         if stage["op"] == "deliver" and ("counter" in stage or any(
                 a["fade"] or len(a["scenes"]) == 2 and a["clips"] for a in stage["sites"])):

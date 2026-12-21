@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'e21dfa8ea093f98191a94f5953d6b9b0af301cef2f7a93c604dfbc2eb00e26d7'
+INDEX_SHA256 = '42841fd7ff032a2b3281e9685139b1301eae0a68932b44bc97358081417b78f5'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -626,14 +626,18 @@ def _validate_site(qid, op, site, departure=None):
                  or not timed_reward and (scenes == [reward-1, reward] and (clips in ([], [reward]) or opening_film or
                  'eventItem' not in site and 'prompt' not in site and not site['fade'] and clips == [reward-1])
                  or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
-                 and (returning or clips == [reward-1] or 'tradeItems' in site and not clips)
+                 and (returning or clips == [reward-1] or 'tradeItems' in site and (not clips or clips == [reward] and not site['fade']))
                  or 'eventItem' in site and scenes == [reward-2, reward-1, reward]
                  and clips == [reward] and not site['fade']), 'invalid MSQ report prelude')
     elif op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
     if op == 'accept':
-        _require(scenes == list(range(len(scenes))) and len(scenes) <= 3
+        # This offer has exactly one acceptance (2), before a film (3) and a verified arrival.
+        film_after = (qid == 70434 and scenes == [0, 1, 2, 3] and clips == [3] and site['fade']
+                      and (site['actor'], site['instance'], site['territory']) == (1047521, 10306962, 1189)
+                      and site.get('move', {}).get('pop') == 10307193 and site['move']['territory'] == 1189)
+        _require(scenes == list(range(len(scenes))) and (len(scenes) <= 3 or film_after)
                  and (len(scenes) == 1) == (qid in (68064, 70905)), 'invalid MSQ offer order')
 
 
@@ -1002,7 +1006,8 @@ def _interaction(stage, site=None):
     for i, n in enumerate(order):
         role = ('offer' if not i and op == 'accept'
                 else 'reward' if op == 'complete' and n == site.get('rewardScene', order[0])
-                else 'cutscene' if n in clips else 'accepted' if op == 'accept' else 'talk')
+                else 'cutscene' if n in clips else 'talk' if op == 'accept' and len(order) == 4 and i == 1
+                else 'accepted' if op == 'accept' else 'talk')
         trade = ('eventItem' in site or 'tradeItems' in site) and i == 0
         explicit = 'eventItem' in site or 'tradeItems' in site or site.get('prompt') == 'flag'
         when = dict(returnIndex=0, op='==', value=1) if explicit and i == 1 else None

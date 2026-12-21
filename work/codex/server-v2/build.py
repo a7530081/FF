@@ -1,5 +1,6 @@
 """Build and verify a versioned offline host. Never starts the network listener."""
 import argparse
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -67,6 +68,42 @@ def duty_hashes(root):
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def msq_preflight(root):
+    """Check the optional batch's three source pins without importing either Python source."""
+    path = root / "data/original-client/quests/msq-batch"
+    try:
+        if path.resolve() != path:
+            raise SystemExit("Redirected MSQ batch directory")
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return  # A core checkout can omit the entire batch.
+        path = path / "index.json"
+        if path.resolve(strict=True) != path or not path.is_file() or not 0 < path.stat().st_size <= 4096:
+            raise SystemExit("Invalid MSQ batch index.json")
+        # Match MsqBatchCatalog.Verified and msq_runtime._source on Windows checkouts.
+        digest = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for name, key in (
+            ("src/Reimagined.Runs/MsqBatchCatalog.cs", "IndexHash"),
+            ("work/original-client-run/msq_runtime.py", "INDEX_SHA256"),
+            ("work/codex/integration/dependencies/verify.py", "MSQ_CURRENT_INDEX"),
+        ):
+            path = root / name
+            if path.resolve(strict=True) != path or not path.is_file():
+                raise SystemExit("Invalid MSQ pin source: " + name)
+            source = path.read_text(encoding="utf-8-sig")
+            if path.suffix == ".cs":
+                pins = re.findall(r'^\s*public\s+const\s+string\s+IndexHash\s*=\s*"([^"]*)"\s*;', source, re.M)
+            else:
+                pins = [node.value.value if isinstance(node.value, ast.Constant) else None
+                        for node in ast.parse(source, filename=name).body if isinstance(node, ast.Assign)
+                        for target in node.targets if isinstance(target, ast.Name) and target.id == key]
+            if pins != [digest]:
+                raise SystemExit(f"MSQ index.json mismatch: {name} {key} must match SHA-256 {digest}")
+    except (OSError, RuntimeError, UnicodeError, SyntaxError) as error:
+        raise SystemExit(f"Missing or unreadable MSQ input: {path.relative_to(root)}") from error
 
 
 def release_id(hashes, duty=None):
@@ -142,6 +179,7 @@ def main():
     if args.verify is not None:
         verify_package(release_path(args.verify))
         return
+    msq_preflight(ROOT)
     external = duty_hashes(ROOT)
     env = run.base_env()
     env.update(NuGetAudit="false", RestoreSources=str(CACHE), DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",

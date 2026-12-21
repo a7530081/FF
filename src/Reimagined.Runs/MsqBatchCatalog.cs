@@ -73,7 +73,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "e21dfa8ea093f98191a94f5953d6b9b0af301cef2f7a93c604dfbc2eb00e26d7";
+    public const string IndexHash = "42841fd7ff032a2b3281e9685139b1301eae0a68932b44bc97358081417b78f5";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -687,6 +687,10 @@ public sealed partial class MsqBatchCatalog
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
             valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag, SnipeScene:snipeScene, TradeItems:tradeItems, ConsumeItem:consumed, Picker:picker, Units:units, QuantityField:field, Pickup:pickup, Signal:signal, SnipeAgain:again, SearchCounter:searchCounter);
+        if (seq==0 && scenes.Length>3)
+            Need(kind=="npc" && actor==1047521 && instance==10306962 && territory==1189 &&
+                scenes is [0,1,2,3] && clips is [3] && site.Fade &&
+                move is {Territory:1189,Pop:10307193},"invalid offer continuation");
         if(signal!=null && !cylinder)
             Need(move==null && !site.Fade && scenes is [>0] && (op=="probe" ?
                 clips.Length==0 : scenes[0]==signal.Hint+1 && (clips.Length==0 || clips.SequenceEqual(scenes))),
@@ -760,7 +764,8 @@ public sealed partial class MsqBatchCatalog
                 reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm || previewLanding ||
                     !trade && !prompted && !site.Fade && clips.Length==1 && clips[0]==scenes[0]) ||
                 reportReturn || three && (clips.Length == 1 && clips[0] == scenes[1] ||
-                    trade && lastFilm && !site.Fade || tradeItems!=null && clips.Length==0)), "invalid report prelude");
+                    (trade || tradeItems!=null) && lastFilm && !site.Fade ||
+                    tradeItems!=null && clips.Length==0)), "invalid report prelude");
         else if (op == "complete")
             Need(scenes is [> 0] || scenes is [> 0, _] && scenes[1] == scenes[0] + 1 &&
                 clips.Contains(scenes[1]), "invalid reward continuation");

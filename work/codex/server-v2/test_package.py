@@ -3,8 +3,67 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import build
+
+
+class MsqPreflightChecks(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.index = self.root / "data/original-client/quests/msq-batch/index.json"
+        self.digest = build.hashlib.sha256(b"{}\n").hexdigest()
+        self.pins = {
+            "IndexHash": ("src/Reimagined.Runs/MsqBatchCatalog.cs", f'    public const string IndexHash = "{self.digest}";'),
+            "INDEX_SHA256": ("work/original-client-run/msq_runtime.py", f"INDEX_SHA256 = '{self.digest}'\nraise AssertionError"),
+            "MSQ_CURRENT_INDEX": ("work/codex/integration/dependencies/verify.py",
+                                  f'MSQ_PREVIOUS_INDEX = "{"0" * 64}"\nMSQ_CURRENT_INDEX = "{self.digest}"'),
+        }
+
+    def batch(self):
+        self.index.parent.mkdir(parents=True)
+        self.index.write_bytes(b"{}\r\n")
+        for name, text in self.pins.values():
+            path = self.root / name
+            path.parent.mkdir(parents=True)
+            path.write_text(text, encoding="utf-8")
+
+    def test_core_only_or_complete_batch(self):
+        build.msq_preflight(self.root)
+        self.batch()
+        build.msq_preflight(self.root)
+        self.index.unlink()
+        with self.assertRaisesRegex(SystemExit, "index.json"):
+            build.msq_preflight(self.root)
+
+    def test_each_pin_required(self):
+        self.batch()
+        for key, (name, text) in self.pins.items():
+            with self.subTest(key=key):
+                path = self.root / name
+                path.write_text(text.replace(self.digest, "1" * 64), encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, key):
+                    build.msq_preflight(self.root)
+                path.write_text(text, encoding="utf-8")
+
+    def test_previous_or_duplicate_current_is_insufficient(self):
+        self.batch()
+        name, text = self.pins["MSQ_CURRENT_INDEX"]
+        for invalid in (f'MSQ_PREVIOUS_INDEX = "{self.digest}"', text + "\n" + text):
+            (self.root / name).write_text(invalid, encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "MSQ_CURRENT_INDEX"):
+                build.msq_preflight(self.root)
+
+    def test_changed_index_stops_before_build(self):
+        self.batch()
+        self.index.write_bytes(b"[]\n")
+        for args in ([], ["--publish"]):
+            with patch.object(build, "ROOT", self.root), patch.object(build.sys, "argv", ["build.py", *args]), \
+                    patch.object(build, "duty_hashes", side_effect=AssertionError):
+                with self.assertRaisesRegex(SystemExit, "MSQ index.json mismatch"):
+                    build.main()
 
 
 class PackageChecks(unittest.TestCase):
@@ -101,6 +160,12 @@ class PackageChecks(unittest.TestCase):
 
     def test_clean(self):
         build.verify_package(self.target)
+
+    def test_verify_skips_source_preflight(self):
+        with patch.object(build.sys, "argv", ["build.py", "--verify", self.target.name]), \
+                patch.object(build, "release_path", return_value=self.target), \
+                patch.object(build, "msq_preflight", side_effect=AssertionError):
+            build.main()
 
     def test_changed_even_with_updated_manifest(self):
         self.file.write_bytes(b"changed")

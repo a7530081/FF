@@ -18,6 +18,8 @@ from msq_sites import validate_site
 _REVIEW = {
     67144: (397, (7, 8, 9), "5dd428ed3b8aa1a09db748669174b06c3114f97484ab113d58c58a4764e0cbbf"),
     67148: (398, (6, 7), "fcb9a63438c2abc17bc1c2689a1a256da051bfffd69768ed90ba0565d7b11a45"),
+    68019: (613, (16, 17), "78aec5c1fb48831d733f4eb52751ca558d6f4e412ad04561d2f3ffbc7241d6d9"),
+    68037: (622, (2, 3, 4), "d3eb0a4be8e70927da823ed78ceee4645d5fe7e5960dbb2e2c19314e86b6a73f"),
     68490: (620, (3, 4), "38e5c4659ea3b98212706e7aa1256ed4a05ec12fce35c9d1427246b136338ac4"),
     68850: (816, (13,), "4734a787ffce851ebb10a79c11ecfb2e4c346bc3e9c463235429834c77d70053"),
     69150: (815, (14, 15, 16), "6fc740c926c2e927152934ed59f8da9cfaf652aef71d17d08ec7d3f1d20f49f4"),
@@ -25,10 +27,11 @@ _REVIEW = {
 }
 _FILES = {
     397: "e27-xter-hw/spawns/397.json", 398: "e27-xter-hw/spawns/398.json",
-    620: "spawns-sb/620.ambient.json", 815: "spawns-shb/815.json",
+    613: "spawns-sb/613.ambient.json", 620: "spawns-sb/620.ambient.json",
+    622: "spawns-sb/622.ambient.json", 815: "spawns-shb/815.json",
     816: "spawns-shb/816.json", 818: "spawns-shb/818.json",
 }
-_FIELDS = "32654bb4d57d4dd1ee14e9d42d83eff1dbdc012db0760d0c3a9db6f4d1945fb9"
+_FIELDS = "cd701227f2bbb3e8f01e347ef5d77030332d9e6e080240f01bb94a5b42a6a193"
 _ERRORS = (KeyError, ValueError, TypeError, AttributeError, IndexError, StopIteration, OverflowError, OSError)
 _SEQ = "p1:GetQuestSequence(p0:GetQuestId())"
 
@@ -74,6 +77,21 @@ def _counter(key):
     return {"expr": f"p1:GetQuest{key}(p0:GetQuestId())"}
 
 
+def _ambient_placement(q, kill, listener, name):
+    placement = kill["placement"]
+    if q in (68019, 68037):
+        # SB-2 emits one null Level record for a zero layout listener.
+        # An actual Level, even a partial one, needs independent review.
+        row = _one(placement["levelRows"])
+        fields = {"levelRow", "territoryId", "position", "radius", "levelType"}
+        _check(placement["instances"] == 1 and set(row) == fields | {"evidence"}
+               and all(row[k] is None for k in fields) and listener["layoutInstanceId"] == 0
+               and listener["uint8A"] == 9 and kill["nameStatus"] == "bound-text-macro")
+    else:
+        _check(placement["levelRows"] == []
+               and listener["layoutInstanceId"] == (0 if q == 67148 else name))
+
+
 def _objectives(ctx, step, zone):
     story, raw, seq = ctx["story"], ctx["raw"], step["seq"]
     _check(step["type"] == "kill" and step["kinds"] == ["kill"] and step["kills"]
@@ -92,9 +110,9 @@ def _objectives(ctx, step, zone):
         key = f"ENEMY{i}"
         _check(base == raw["defines"][key]["value"] == listener["id"]
                == _one(p["value"] for p in story["questParams"] if p["instruction"] == key)
-               and listener["kind"] == "BNpcBase" and kill["placement"]["levelRows"] == []
+               and listener["kind"] == "BNpcBase"
                and idx == todo["index"] == local["index"] == area["todoIndex"] == listener["todoIndex"] == var["todoIndex"]
-               and qty == todo["qty"] == local["qty"] == var["max"] > 0
+               and qty == todo["qty"] == local["qty"] > 0
                and todo["levels"] == [area["levelRow"]] == [hint["levelId"]]
                and area["territoryId"] == hint["territoryId"] == zone and hint["levelType"] == area["levelType"] == 51
                and area["position"] == hint["position"] and area["radius"] == hint["radius"] > 0)
@@ -107,12 +125,21 @@ def _objectives(ctx, step, zone):
         else:
             name = macros["BNpcName"]
             label = _one(v["name"] for v in kill["names"] if v["bnpcNameId"] == name)
-        _check(listener["layoutInstanceId"] == (0 if ctx["id"] == 67148 else name))
+        _ambient_placement(ctx["id"], kill, listener, name)
         levels = _levels(field, zone, base, name, label, hint, qty)
-        counter = var["var"]
         branch = " and ".join([f"not (p2 == {j})" for j in range(idx)] + [f"p2 == {idx}"])
         call = _one(v for v in raw["hooks"]["GetTodoArgs"]["steps"] if v.get("condition") == branch)
-        _check(call["args"] == [_counter(counter), qty])
+        if ctx["id"] == 68019:
+            # The one carapace is a checkbox. GetEventItems, checked below
+            # at both sequence 3 and FINISH, owns the actual item count.
+            checked = _one(v for v in raw["hooks"]["IsTodoChecked"]["steps"] if v.get("condition") == branch)
+            _check((seq, idx, qty, macros["EventItem"]) == (3, 2, 1, 2002094)
+                   and var["var"] is None and var["max"] is None
+                   and call["args"] == [0, 0] and checked["args"] == [True])
+            counter = "UI8BH"
+        else:
+            counter = var["var"]
+            _check(var["max"] == qty and call["args"] == [_counter(counter), qty])
         result.append(dict(baseId=base, nameId=name, zone=zone, levels=levels, quantity=qty,
                            counter=counter, item=macros.get("EventItem", 0), reportCounter=""))
     _items(ctx, seq, result)
@@ -137,6 +164,8 @@ def _items(ctx, seq, rows):
         _check(item["instruction"] == key and row["item"] == item["eventItemId"] == raw["defines"][key]["value"])
         # EventItem counts change slots at 255 for the two drops of 68490.
         report_var = _one(k for k in ("UI8BH", "UI8BL") if report["args"][3*i+1] == _counter(k))
+        if ctx["id"] in (68019, 68037):
+            _check(report_var == row["counter"] == "UI8BH")
         for call, counter in ((held, row["counter"]), (report, report_var)):
             _check(call["args"][3*i:3*i+3] == [{"define": key}, _counter(counter), False])
         row["reportCounter"] = report_var
@@ -187,6 +216,13 @@ def _report(ctx, stage, scenes, rows):
     if ctx["id"] == 67144:
         _check(site["clips"] == [8] and [v["cutsceneIds"] for v in script[8] if v["method"] == "PlayCutScene"]
                == [[807], [808], [809], [810], [811]])
+    elif ctx["id"] == 68037:
+        # Dispatch only assigns the reward. The trade and intervening
+        # conversation both address Cirina before the final movie.
+        _check(scenes == [2, 3, 4] and receiver == "ACTOR0" and site["clips"] == [4] and not site["fade"]
+               and [v["cutsceneIds"] for v in script[4] if v["method"] == "PlayCutScene"] == [[1436]]
+               and all(any(v["method"] == "Talk" and v["actor"] == "target" and v["speakerKey"] == "CIRINA"
+                           for v in script[n]) for n in (2, 3)))
     elif ctx["id"] == 69150:
         _check("謝謝，我收下了" in _one(v["text"] for v in script[15] if v["method"] == "Talk"))
     site["tradeItems"] = [v["item"] for v in rows]
