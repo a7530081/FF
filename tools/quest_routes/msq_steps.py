@@ -82,6 +82,7 @@ import msq_steppe_contacts
 import msq_survey_contacts
 import msq_gate_contacts
 import msq_waiting_contacts
+import msq_transit_contacts
 import msq_lamp_probe
 import msq_quantity_proof
 import msq_coda_contacts
@@ -96,7 +97,7 @@ ENCOUNTER_BINDERS = (msq_sin_hunt, msq_contact_hunt, msq_repeated_hunts,
 REVIEWED_BINDERS = (
     *(module.bind for module in ENCOUNTER_BINDERS), msq_arr_investigations.bind,
     msq_location_visits.bind, msq_steppe_contacts.bind, msq_survey_contacts.bind, msq_amaro_loan.bind, msq_gate_contacts.bind,
-    msq_waiting_contacts.bind, msq_hinterlands_entry.bind, msq_hw_entry.bind, msq_reviewed_passages.bind_range,
+    msq_transit_contacts.bind, msq_waiting_contacts.bind, msq_hinterlands_entry.bind, msq_hw_entry.bind, msq_reviewed_passages.bind_range,
     msq_verified_visits.say_route, msq_reviewed_contacts.say_route,
     msq_mine_contacts.bind, msq_lamp_probe.bind, msq_quantity_proof.bind, msq_coda_contacts.bind, msq_dt_hunt.bind,
     msq_wave_search.bind, msq_winter_search.bind, msq_patrol_hunt.bind,
@@ -528,6 +529,10 @@ def _cosmetic_menu(ctx, calls):
     # the local result. Do not treat a returned choice, cancel or retry as OK.
     before = True
     used = set()
+    # In this reviewed menu all three answers change only the dialogue
+    # and camera. A race-specific shot on answer two has no server result.
+    three = ctx["id"] == 67879 and i == 182 and len(keys) == 4
+    answers = range(1, len(keys) if three else len(keys)-1)
     for op in calls:
         if op is menu:
             before = False
@@ -542,12 +547,13 @@ def _cosmetic_menu(ctx, calls):
                     term = term[5:-1]
                 elif term.startswith("not "):
                     term = term[4:]
-                _need(term in (f"ret#{i} == 1", f"ret#{i} == 2") and
-                      int(term[-1]) < len(keys) - 1, "scene-choice")
+                if three and term == "p1:GetRace() == RACE_LALAFELL":
+                    continue
+                _need(term in {f"ret#{i} == {n}" for n in answers}, "scene-choice")
                 used.add(int(term[-1]))
         _need(not _uses_result(op.get("args"), i),
               "scene-choice")
-    _need(used == set(range(1, len(keys) - 1)), "scene-choice")
+    _need(used == set(answers), "scene-choice")
 
 
 def _witness(ctx, step, kind, actor, following, *, local=False, area=False, pin_check=None):

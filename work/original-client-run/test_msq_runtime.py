@@ -311,8 +311,8 @@ class MsqBatchTests(unittest.TestCase):
 
     @mock.patch.dict(os.environ, OF_DIVE='1')
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1199, interact=66, complete=643, wait=107,
-                                                 arrival=45, deliver=24, say=7, probe=2))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1204, interact=66, complete=643, wait=109,
+                                                 arrival=51, deliver=24, say=7, probe=2))
 
     @mock.patch.dict(os.environ, OF_DIVE='1')
     def test_lamp_collectives_and_coda_contacts(self):
@@ -737,6 +737,21 @@ class MsqBatchTests(unittest.TestCase):
         self.assertFalse(step.rules)
         self.assertFalse(f.on_scene_return(68875,12,0x32,[0,0]).rules)
         self.assertEqual(f.mirror.active[68875]['seq'], 2)
+
+    def test_transit_and_story_arrivals(self):
+        ids = {67126,67879,69183,69315,69318,70433}
+        self.assertEqual(self._replay(only=ids), Counter(accept=6, talk=14, wait=2, arrival=6, complete=6))
+        self._guide_checks((q, n) for (q, n), stage in self.batch.stages.items()
+                           if q in ids and 'departure' in stage)
+        # The guard into the Ocular moves the player without visiting 351.
+        route = self.batch.stages[69318,1]
+        self.assertEqual((route['departure']['move']['territory'],route['sites'][0]['move']['territory']),
+                         (844,351))
+        f, site = self.start(69318,1)
+        self.assertFalse(click(f,69318,site).rules)
+        self.assertFalse(f.on_scene_return(69318,3,0x32,[0,0]).rules)
+        self.assertNotIn(69318,f.open)
+        self.assertEqual(f.mirror.active[69318]['seq'],1)
 
     def test_entry_choices_and_reentry(self):
         ids = {67130, 67772, 67893, 68012, 68083, 68681, 69182, 69988, 70286, 70400, 70448, 70489, 70780, 70903}

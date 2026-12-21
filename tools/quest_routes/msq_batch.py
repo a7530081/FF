@@ -201,7 +201,7 @@ def _validate_move(move, seq):
 
 
 def validate_stage(source, stage, script, *, verified_delivery=None, verified_hunt=None, verified_search=None,
-                   verified_contact=None, trial_trade=False):
+                   verified_contact=None, trial_trade=False, quest_id=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
     if stage["op"] in ("say", "probe"):
@@ -446,13 +446,32 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                  len(site["scenes"]) == 3 and site["clips"] == site["scenes"][1:2])), "unexpected movement objective")
         fields.add("move")
         _validate_move(site["move"], seq)
+    # Another quest can use this very NPC without boarding a transport.
+    transit_pair = (quest_id, seq) in ((69183, 4), (69318, 1))
+    require(not transit_pair or "departure" in stage, "missing linked departure")
     if "departure" in stage:
         contact = stage["departure"]
+        # The gap in the first passage consists of five bystander scenes.
+        # The second passage continues onward after a fresh confirmation.
+        linked = transit_pair and verified_contact == stage and type(contact) is dict and (
+            (op == "arrival" and seq == 4 and site["actor"] == 5020000 and site["instance"] == 10810334
+             and site["territory"] == 818 and site["scenes"] == site["clips"] == [24] and not site["fade"]
+             and "move" not in site and contact.get("actor") == 1030333 and contact.get("instance") == 7937220
+             and contact.get("territory") == 813 and contact.get("scenes") == [30] and not contact.get("fade")
+             and contact.get("move", {}).get("pop") == 7954162) or
+            (op == "talk" and seq == 1 and site["actor"] == 1033888 and site["instance"] == 8370933
+             and site["territory"] == 844 and site["scenes"] == [3] and not site["clips"] and site["fade"]
+             and site.get("prompt") == "normal" and site.get("move", {}).get("pop") == 8401635
+             and site["move"]["territory"] == 351 and contact.get("actor") == 1030533
+             and contact.get("instance") == 8049587 and contact.get("territory") == 819
+             and contact.get("scenes") == [10] and contact.get("fade") is True
+             and contact.get("move", {}).get("pop") == 8011414))
+        require(not transit_pair or linked, "wrong linked departure")
         require(type(contact) is dict and set(contact) == fields | {"move"} and
                 contact["kind"] == "npc" and contact["territory"] != site["territory"] and
                 contact["move"]["territory"] == site["territory"] and
                 contact["clips"] == [] and len(contact["scenes"]) == 1 and
-                ((contact["scenes"] == [site["scenes"][-1] + 1] or verified_contact == stage and
+                (linked or ((contact["scenes"] == [site["scenes"][-1] + 1] or verified_contact == stage and
                   contact["scenes"] == [site["scenes"][-1] + 2] and len(site["scenes"]) == 1 and
                   site["clips"] == site["scenes"] and not site["fade"] and "move" not in site) if op == "arrival" else
                  report_return and contact["scenes"][0] > site["scenes"][-1] or
@@ -472,7 +491,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                    (site["clips"] == site["scenes"] or op == "talk" and verified_contact == stage and
                     site["fade"] and not site["clips"]) and
                    (op == "complete" and "move" not in site or op == "talk" and
-                    site.get("move", {}).get("territory") == contact["territory"])))),
+                    site.get("move", {}).get("territory") == contact["territory"]))))),
                 "invalid departure contact")
         # Travel through a gate never claims a reward, even at the report step.
         travel_seq = min(seq, 254)
@@ -654,7 +673,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             f"invalid location: {seq}")
     if op == "arrival":
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
-            (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
+            (212, 6446152, 15), (212, 6433933, 8), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
         if cylinder:
             require(len(scenes) == 1 and (not site["fade"] and not clips if ride_range else
@@ -846,7 +865,7 @@ def compile_row(ctx, adapters):
             if stage["seq"] in (1, 255):
                 contact = stage
         validate_stage(original, stage, script, verified_delivery=trade, verified_hunt=verified,
-                       verified_search=verified_search, verified_contact=contact, trial_trade=trial_trade)
+                       verified_search=verified_search, verified_contact=contact, trial_trade=trial_trade, quest_id=q)
         if project_look:
             stages[pos] = middle.msq_actor_appearance.project(stage)
         for site in stage["sites"] + stage.get("triggers", []) + ([stage["departure"]] if "departure" in stage else []):

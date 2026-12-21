@@ -73,7 +73,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "42841fd7ff032a2b3281e9685139b1301eae0a68932b44bc97358081417b78f5";
+    public const string IndexHash = "af7b603cbdb5549084a883b42c5a2adbd10e9adb83c50ee9bf829e98ff7e86bb";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -196,7 +196,7 @@ public sealed partial class MsqBatchCatalog
         var entries = row.GetProperty("steps");
         int n = entries.GetArrayLength();
         Need(n is >= 2 and <= 256, $"stage count {id}");
-        var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i)).ToArray();
+        var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i, id)).ToArray();
         MsqRide.Attach(id,stages);
         foreach (var step in stages.Where(s=>s.Op=="arrival" && s.Departure==null && s.Sites[0].Move!=null && s.Sites[0].Signal==null))
             Need(step.Seq==1 && stages[0].Sites.SingleOrDefault()?.Territory==step.Sites[0].Move!.Territory,
@@ -323,8 +323,12 @@ public sealed partial class MsqBatchCatalog
         return result;
     }
 
-    private static MsqBatchStage Stage(JsonElement value, int seq)
+    private static MsqBatchStage Stage(JsonElement value, int seq, int quest)
     {
+        bool linkedTrip=(quest,seq) is (69183,4) or (69318,1);
+        if (linkedTrip && Text(value,"op")!="blocked")
+            Need(value.TryGetProperty("departure",out _) && Text(value,"op")==(quest==69183?"arrival":"talk"),
+                "missing linked departure");
         if (Text(value,"op")=="wild") return Wild(value,seq);
         bool counted = value.TryGetProperty("counter", out _);
         bool passage = value.TryGetProperty("departure", out var departure);
@@ -451,13 +455,22 @@ public sealed partial class MsqBatchCatalog
         if (from != null)
         {
             var to = all[0];
+            // Some scripts reserve intervening scenes for bystanders, or continue to a third zone.
+            bool bystanders = quest==69183 && seq==4 &&
+                from is {Actor:1030333,Instance:7937220,Territory:813,Scenes:[30],Fade:false,Move:{Pop:7954162}} &&
+                to is {Actor:5020000,Instance:10810334,Territory:818,Scenes:[24],Clips:[24],Fade:false,Move:null};
+            bool onward = quest==69318 && seq==1 && op=="talk" &&
+                from is {Actor:1030533,Instance:8049587,Territory:819,Scenes:[10],Fade:true,Move:{Pop:8011414}} &&
+                to is {Actor:1033888,Instance:8370933,Territory:844,Scenes:[3],Clips:[],Fade:true,Move:{Territory:351,Pop:8401635}} &&
+                sites[0].TryGetProperty("prompt",out var onwardPrompt) && onwardPrompt.GetString()=="normal";
+            Need(!linkedTrip || bystanders || onward, "wrong linked departure");
             Need(from.Territory != to.Territory && from.Move?.Territory == to.Territory &&
-                (op == "arrival" ? (from.Scenes[0] == to.Scenes[^1] + 1 ||
+                (op == "arrival" ? (bystanders || from.Scenes[0] == to.Scenes[^1] + 1 ||
                     from.Scenes[0] == to.Scenes[^1] + 2 && to is {Scenes:[_],Fade:false,Move:null} &&
                     to.Clips.SequenceEqual(to.Scenes)) &&
                     (to.Move == null || to.Move.Territory == from.Territory) &&
                     (!to.Fade || to.Move != null || to.Scenes.Length == 2)
-                : op == "talk" && to.Fade && to.Scenes.Length == 2 && to.Scenes[1] == to.Scenes[0]+1 &&
+                : onward || op == "talk" && to.Fade && to.Scenes.Length == 2 && to.Scenes[1] == to.Scenes[0]+1 &&
                     from.Scenes[0] == to.Scenes[1]+1 && to.Clips is [var last] && last == to.Scenes[1] &&
                     to.Move?.Territory == from.Territory ||
                   op == "complete" && to is {Fade:false, Move:null, Scenes:[_,_], Clips:[var end]} &&

@@ -8,6 +8,8 @@ from msq_area_evidence import _check, _one
 
 # The TC script, journal, definition and dispatch are reviewed as a set.
 _SOURCES = {
+    67879: "edec22d5ce7749a2a15e77681312081368096d3aa3ee0ef0bfdaeaced03e4bd9",
+    69315: "0438707a7ea30e698c37cdfdd9d6be2f4dbfa2b59dba63b6e1f28ad1b1cb866f",
     67877: "1634484873e34a4bab7a3e2f2dfbd7fe620951c5aee5b5c101bbcb29aceed9b1",
     68838: "ab4705232bb42c898ac0342832657227d8837754a99f7fd94430eda4de86eaa0",
 }
@@ -153,6 +155,99 @@ def delivery(ctx, step, following):
     return None
 
 
+# Two independently witnessed speakers lead to a player entering another
+# territory. A type-51 objective is never a teleport or a proximity radius.
+_STORY = {
+    # speaker step, scene, identity and level, arrival step, target level, scene
+    67879: (2, 7, (1016818, 6273615, 418), 3, (212, 6433933), 8),
+    69315: (3, 12, (1033865, 8371193, 815), 5, (820, 8371164), 17),
+}
+
+
+def _story(ctx, stages, gaps):
+    import msq_steps as st
+    import msq_transit_contacts as tc
+    import msq_batch as batch
+
+    q = ctx["id"]
+    seq, talk, pin, reached, dest, film = _STORY[q]
+    _check(gaps == {seq: "scene-unbound" if q == 67879 else "special-objective",
+                    reached: "objective-unknown"} and
+           stages == [sites.make_offer(ctx), *st.make_steps(ctx), sites.make_report(ctx)])
+    step = ctx["definition"]["steps"][seq]
+    st._qualification(ctx, seq)
+    listeners = _one(s["listeners"] for s in ctx["story"]["objectives"]["sequences"] if s["seq"] == seq)
+    actor = _one(r for r in listeners if r["role"] != "present")
+    _check(actor["id"] == pin[0] and actor["todoIndex"] == seq-1 and _one(step["todos"])["qty"] == 1
+           and actor["role"] == ("target" if q == 67879 else "area-target"))
+
+    def confirm(x, n, entry, source):
+        _check(n == seq and entry["confidence"] == source["confidence"] == "order-dp"
+               and source["headScene"] == entry["headScene"] == talk)
+        if q == 69315:
+            _check([v["id"] for v in listeners] == [1033865, 1033866])
+            st._verify_hook(x["raw"], n, ["ACTOR9", "ACTOR10"])
+        else:
+            _check(entry["completesStep"] and len(listeners) == 1 and source["actorDefine"] == "ACTOR5")
+
+    _check(st._witness(ctx, step, "npc", pin[0], seq+1, area=q == 69315, pin_check=confirm) == [talk])
+    st._script(ctx, [talk], local=True)
+    site = tc._contact(ctx, step, pin[0], pin, (talk,))
+    _check(site["fade"] and "move" not in site)
+    result = list(stages)
+    result[seq] = dict(seq=seq, op="talk", block="", sites=[site])
+    if q == 69315:
+        # The offer returns exactly once before the standalone film. The
+        # next scene (3) and the three talks after film 17 belong to others.
+        offer = _one(result[0]["sites"])
+        calls = sites._script(ctx)
+        _check(offer["actor"] == 1033860 and offer["instance"] == 8370826 and
+               offer["scenes"] == [0, 1] and ctx["dispatch"]["unusedScenes"] == [dict(scene=2, role="cutscene")]
+               and [(n, v["method"]) for n in (0, 1, 2) for v in calls[n]
+                    if v["method"] in ("QuestOffer","QuestAccepted","PlayCutScene")] ==
+                   [(0, "QuestOffer"), (1, "QuestAccepted"), (2, "PlayCutScene")]
+               and [v["cutsceneIds"] for v in calls[2] if v["method"] == "PlayCutScene"] == [[2386]]
+               and sites._returns(calls, 1) == sites._returns(calls, 2) == [([], None)])
+        st._script(ctx, [2])
+        extended = sites.validate_site(ctx, "npc", 1033860, 8370826, 819, offer["position"], [0,1,2])
+        _check(extended["clips"] == [2] and not extended["fade"])
+        result[0] = dict(result[0], sites=[extended])
+    target = ctx["definition"]["steps"][reached]
+    _check(target["type"] == "unknown" and target["kinds"] == ["zone-arrival"])
+    result[reached] = arrival._arrival(ctx, target, 255, paired=True)
+    trigger = _one(result[reached]["sites"])
+    _check((trigger["territory"], trigger["instance"]) == dest and trigger["scenes"] == [film]
+           and trigger["actor"] == arrival.LISTENER and trigger["territory"] != _one(result[reached-1]["sites"])["territory"]
+           and not any(s["block"] for s in result) and not batch.unbound_content(ctx, result))
+    return result
+
+
+def _story_listener(ctx, step, src, hit, scene):
+    """Disambiguate the arrival from bystander dialogue by listener and event order."""
+    import msq_steps as st
+    _review(ctx)
+    q = ctx["id"]
+    seq, _, _, reached, _, film = _STORY[q]
+    _check(step["seq"] == reached and scene["scene"] == film and
+           src["confidence"] == hit["confidence"] == "order-dp")
+    adjacent = ([(6,1,1016205), (7,seq,1016818), (8,reached,5020000), (9,255,1006325)] if q == 67879 else
+                [(16,4,1033866), (17,reached,5020000), (18,reached,1033865), (19,reached,1033866),
+                 (20,reached,1033867), (21,255,1033868)])
+    _check([(s["scene"], row["sequence"], row["actor"]["id"]) for row in ctx["dispatch"]["interactions"]
+            for s in row["scenes"] if adjacent[0][0] <= s["scene"] <= adjacent[-1][0]] == adjacent)
+    st._script(ctx, [film])
+    if q == 67879:
+        calls = sites._script(ctx)[film]
+        _check(scene["role"] == "talk" and scene["hasFade"] and not scene["isCutscene"]
+               and [v["method"] for v in calls if v["method"] in ("FadeIn", "FadeOut")] == ["FadeIn","FadeOut"]*2
+               and ctx["raw"]["defines"]["LOC_MARKER0"]["value"] == 6449269
+               and sum(1 for v in calls if v["method"] == "Talk") == 20)
+    else:
+        _check(scene["role"] == "cutscene" and scene["isCutscene"] and not scene["hasFade"]
+               and [v["cutsceneIds"] for v in sites._script(ctx)[film] if v["method"] == "PlayCutScene"] == [[2330]])
+    return q == 67879
+
+
 def bind(ctx, stages):
     """Recover both gaps or keep the exact input. Entry into the territory remains mandatory."""
     import msq_steps as st
@@ -164,6 +259,8 @@ def bind(ctx, stages):
             return stages
         _review(ctx)
         gaps = {v["seq"]: v["block"] for v in stages if v["block"]}
+        if q in _STORY:
+            return _story(ctx, stages, gaps)
         plan = ({1: "scene-gap", 2: "objective-unknown"} if q == 67877
                 else {1: "objective-unknown", 4: "deliver-item"})
         _check(gaps == plan and stages == [sites.make_offer(ctx), *st.make_steps(ctx), sites.make_report(ctx)])

@@ -36,7 +36,7 @@ def resolve(ctx, step, following, reason):
         return None
 
 
-def _arrival(ctx, step, following):
+def _arrival(ctx, step, following, *, paired=False):
     from msq_steps import _need, _one, _qualification
 
     why = "arrival"
@@ -114,6 +114,12 @@ def _arrival(ctx, step, following):
           and all(v["playPlan"] == [{"scene": n, "playAfter": None, "when": None}]
                   and not (v.get("handsOverItems") or v.get("startsQuestBattle") or v.get("needsFadeOrZoneMove")
                            or v.get("isAcceptConflict")) for v in (src, hit)), why)
+    if paired:
+        from msq_arrival_followups import _story_listener
+        staged = _story_listener(ctx, step, src, hit, scene)
+        return dict(seq=seq, op="arrival", block="", sites=[dict(kind="arrival", actor=LISTENER,
+                    instance=level, territory=zone, position=marker["position"], scenes=[n],
+                    clips=[] if staged else [n], fade=staged)])
     if ctx["id"] in _TALKS:
         _talk(ctx, step, following, actors, target, src, hit, scene)
         return dict(seq=seq, op="arrival", block="", sites=[dict(kind="arrival", actor=LISTENER,

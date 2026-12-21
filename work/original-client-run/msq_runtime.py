@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '42841fd7ff032a2b3281e9685139b1301eae0a68932b44bc97358081417b78f5'
+INDEX_SHA256 = 'af7b603cbdb5549084a883b42c5a2adbd10e9adb83c50ee9bf829e98ff7e86bb'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -293,6 +293,8 @@ def _validate_stage(qid, stage):
              and isinstance(stage['block'], str), 'invalid MSQ stage')
     op, seq, sites = stage['op'], stage['seq'], stage['sites']
     _require(not passage or op in ('arrival', 'talk', 'complete'), 'unexpected MSQ departure')
+    if op != 'blocked' and (qid, seq) in ((69183, 4), (69318, 1)):
+        _require(passage and op == ('arrival' if qid == 69183 else 'talk'), 'missing MSQ linked departure')
     _require(not triggered or op == 'kill', 'unexpected MSQ triggers')
     if op == 'kill':
         _require(not (multi or passage or stage['block']) and 0 < seq < 255, 'invalid MSQ encounter stage')
@@ -363,7 +365,16 @@ def _validate_stage(qid, stage):
         _require(departure['move']['territory'] == arrival['territory']
                  and departure['territory'] != arrival['territory'], 'invalid MSQ destination')
         if op == 'arrival':
-            _require((departure['scenes'] == [arrival['scenes'][-1] + 1] or
+            # Other NPCs own scenes 25 through 29. Do not treat them as alternate travel replies.
+            bystanders = (qid == 69183 and seq == 4 and arrival['actor'] == 5020000
+                          and arrival['instance'] == 10810334 and arrival['territory'] == 818
+                          and arrival['scenes'] == arrival['clips'] == [24] and not arrival['fade']
+                          and 'move' not in arrival and departure['actor'] == 1030333
+                          and departure['instance'] == 7937220 and departure['territory'] == 813
+                          and departure['scenes'] == [30] and not departure['fade']
+                          and departure['move']['pop'] == 7954162)
+            _require((qid, seq) != (69183, 4) or bystanders, 'invalid MSQ linked voyage')
+            _require((bystanders or departure['scenes'] == [arrival['scenes'][-1] + 1] or
                       departure['scenes'] == [arrival['scenes'][-1] + 2] and len(arrival['scenes']) == 1
                       and arrival['clips'] == arrival['scenes'] and not arrival['fade'] and 'move' not in arrival) and (
                      not arrival['fade'] or 'move' in arrival or len(arrival['scenes']) == 2)
@@ -371,7 +382,16 @@ def _validate_stage(qid, stage):
                      'invalid MSQ departure')
         else:
             gap = departure['scenes'][0] - arrival['scenes'][0]
-            _require(op == 'talk' and arrival['fade'] and gap == 2 and
+            onward = (qid == 69318 and seq == 1 and op == 'talk' and arrival['actor'] == 1033888
+                      and arrival['instance'] == 8370933 and arrival['territory'] == 844
+                      and arrival['scenes'] == [3] and not arrival['clips'] and arrival['fade']
+                      and arrival.get('prompt') == 'normal' and arrival.get('move', {}).get('pop') == 8401635
+                      and arrival['move']['territory'] == 351 and departure['actor'] == 1030533
+                      and departure['instance'] == 8049587 and departure['territory'] == 819
+                      and departure['scenes'] == [10] and departure['fade']
+                      and departure['move']['pop'] == 8011414)
+            _require((qid, seq) != (69318, 1) or onward, 'invalid MSQ onward transfer')
+            _require(onward or op == 'talk' and arrival['fade'] and gap == 2 and
                      arrival['scenes'] == [departure['scenes'][0]-2, departure['scenes'][0]-1] and
                      arrival['clips'] == arrival['scenes'][1:] and
                      arrival.get('move', {}).get('territory') == departure['territory'] or
