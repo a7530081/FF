@@ -13,11 +13,20 @@ from locate import volume, catalog, check
 HERE = Path(__file__).resolve().parent
 
 
+def placements(mob):
+    nested=mob.get("placement",{}).get("levelRows",[])
+    if nested:
+        return nested
+    # Older definitions store a Level reference directly on each enemy.
+    # Check the type against the native row below, never infer it from slot.
+    return [mob] if mob.get("levelRow") else []
+
+
 def native_levels(steps):
     # Read all referenced TC rows once, without enumerating unrelated assets.
     import ambient_expansion as tc
     ids = {p["levelRow"] for step in steps for mob in step["kills"]
-           for p in mob.get("placement",{}).get("levelRows",[]) if p.get("levelRow")}
+           for p in placements(mob) if p.get("levelRow")}
     if not ids:
         return {}
     return tc.tc.read(tc.EXD, "Level", rows=ids)
@@ -26,7 +35,7 @@ def native_levels(steps):
 def site_match(pos, base, raw):
     if not raw or (raw["Column5"],raw["Column6"],raw["Column9"]) != (9,base,pos.get("territoryId")):
         return False
-    if pos.get("levelObject") not in (None, base) or pos.get("levelType") != 9:
+    if pos.get("levelObject") not in (None, base) or pos.get("levelType") not in (None,9):
         return False
     point = pos.get("position") or []
     return len(point)==3 and all(abs(raw[f"Column{i}"]-value) <= 0.001 for i,value in enumerate(point))
@@ -63,6 +72,10 @@ def classify(step, levels):
     ids = set()
     reasons = set()
     candidates = []
+    if any(x.get("sheet")=="EventItem" for x in todo.get("textMacros",[])):
+        reasons.add("item-outcome")
+    if set(step.get("kinds",[]))-{"kill"} or step.get("targetEnpc") or step.get("targetEobj"):
+        reasons.add("trigger-required")
     if not step["kills"]:
         reasons.add("missing-listener")
     for mob in step["kills"]:
@@ -70,13 +83,15 @@ def classify(step, levels):
         names = mob.get("names") or []
         name = names[0].get("bnpcNameId") if len(names) == 1 else None
         status = mob.get("nameStatus")
-        if not name or status != "bound-reference-observation":
+        macro_ids={x.get("id") for x in todo.get("textMacros",[]) if x.get("sheet")=="BNpcName"}
+        named_by_todo=(status=="bound-text-macro" and len(step["kills"])==1 and macro_ids=={name})
+        if not name or not (status=="bound-reference-observation" or named_by_todo):
             reasons.add("unverified-name")
         if mob["todoIndex"] != todo["index"]:
             reasons.add("other-objective")
         sites = []
         recovered = []
-        for pos in mob.get("placement", {}).get("levelRows", []):
+        for pos in placements(mob):
             key = (pos.get("territoryId"), pos.get("levelRow"))
             if not all(key) or not site_match(pos,base,levels.get(key[1])):
                 reasons.add("indirect-location")
@@ -95,7 +110,7 @@ def classify(step, levels):
         reasons.add("shared-site")
     if not qty or len(seen) != qty:
         reasons.add("placement-count")
-    if len(ids) != len(candidates):
+    if len(ids) != len(candidates) and not all(m.get("levelRow") for m in step["kills"]):
         reasons.add("repeated-base")
     return dict(quantity=qty, distinctSites=len(seen), flags=sorted(reasons), candidates=candidates)
 
