@@ -64,6 +64,16 @@ from paired import paired_ids
 paired=paired_ids()
 check(paid=={67142,69174,67180,68085}|paired and len(ev['results'])==len(paid)
       and all(r['denied']>=15 for r in ev['results'] if r['id'] in paired),'incomplete solo check')
+escort_raw=file(base+'escort-source.json')
+check(sha256(escort_raw).hexdigest()=="c63c73d6731559a6157025a6d0471611cfcaf8b54f7b6976f1d0465d4b7200e5","escort receipt mismatch")
+escort=json.loads(escort_raw)
+check(escort['stage']==escort['release']=='source' and escort['synthetic'] is True and
+      not escort['verifiedFollowing'] and not escort['liveClient'] and
+      escort['flag']=='OF_CHAPTER_ESCORT' and escort['catalogHash']==ev['catalogHash'],
+      'unexpected escort evidence')
+check([(r['id'],r['denied']) for r in escort['results'] if r['paid'] and r['replayDenied']]
+      ==[(69972,40),(70470,30)] and len(escort['results'])==2,'incomplete escort check')
+paid.update(r['id'] for r in escort['results'])
 added=paid.intersection(ids)
 candidates={k:v for k,v in matches.items() if k not in paid and any(x[2] in ('talk','interact-eobj') for x in v)}
 duties=json.loads(file('work/codex/integration/expansion-duty/readiness.json'))['rows']

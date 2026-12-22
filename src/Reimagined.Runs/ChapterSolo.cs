@@ -9,8 +9,39 @@ public sealed record ChapterSoloFact(int Quest,int Sequence,int Territory,int Ac
 public sealed record ChapterSoloResult(int Quest,int Battle,int Cfc,int Arena,int Instance,string Token,
     bool Complete,bool Won);
 
+// Trusted in-process observations. The map marker is a search hint only.
+// The caller must establish range membership and actual companion presence.
+public sealed record ChapterEscortFact(int Quest,int Sequence,int Territory,int Marker,int Actor,
+    int Companion,int Second,bool Active,bool Inside,bool Completed,bool Cancelled);
+
 public sealed partial class RunService
 {
+    private static ChapterEscortFact? EscortStep(int quest,int seq)
+    {
+        int marker=(quest,seq) switch
+        {
+            (69972,1)=>8962229,(69972,2)=>8962231,(69972,3)=>8962233,(69972,4)=>8962235,
+            (70470,4)=>10508706,(70470,5)=>10554525,(70470,6)=>10508710,_=>0
+        };
+        if(marker==0) return null;
+        return quest==69972
+            ? new(quest,seq,961,marker,1040149,1040149,0,true,true,true,false)
+            : new(quest,seq,1186,marker,1048065,1048065,1048066,true,true,true,false);
+    }
+
+    public bool ChapterEscort(Operation op,ChapterEscortFact fact) =>
+        store.Mutate(op,new {kind="chapter-escort",fact},state=>
+        {
+            var c=Own(state,op);
+            if(Environment.GetEnvironmentVariable("OF_CHAPTER_ESCORT")!="1" ||
+                EscortStep(fact.Quest,fact.Sequence)!=fact || QRules().Catalog.Find(fact.Quest) is not {} q ||
+                BatchProgressBlock(c,q,fact.Sequence)!=null || BusyForExpansion(state,c) ||
+                c.ClientQuests?.Active.GetValueOrDefault(q.Id) is not {ChapterSolo:null} p ||
+                q.NextSeq(fact.Sequence)!=(fact.Sequence==(q.Id==69972?4:6)?255:fact.Sequence+1)) return false;
+            QuestRules.Advance(q,p);
+            return true;
+        });
+
     private static bool ChapterSoloEnabled => MsqBatchCatalog.Enabled &&
         Environment.GetEnvironmentVariable("OF_CHAPTER_SOLO")=="1";
 

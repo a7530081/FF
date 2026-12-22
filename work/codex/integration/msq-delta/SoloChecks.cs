@@ -2,6 +2,23 @@ using Reimagined.Runs;
 
 internal static partial class Probe
 {
+    static int EscortChecks(string stage,Row[] rows)
+    {
+        const string flag="OF_CHAPTER_ESCORT";
+        var old=Environment.GetEnvironmentVariable(flag);
+        try
+        {
+            Environment.SetEnvironmentVariable(flag,"1");
+            using var session=new Session();
+            var results=new[]{69972,70470}.Select(id=>session.EscortReview(rows.Single(r=>r.Id==id))).ToArray();
+            CheckModules(stage);
+            WriteNew("chapter-escort.json",new {stage,release,modules,catalogHash,synthetic=true,
+                liveClient=false,verifiedFollowing=false,flag,results});
+            return 0;
+        }
+        finally { Environment.SetEnvironmentVariable(flag,old); }
+    }
+
     static int SoloChecks(string stage,Row[] rows)
     {
         const string flag="OF_CHAPTER_SOLO";
@@ -23,6 +40,56 @@ internal static partial class Probe
 
     sealed partial class Session
     {
+        public object EscortReview(Row q)
+        {
+            int id=q.Id,denied=0;
+            var ev=Run(q);
+            bool one=id==69972;
+            int seq=one?1:4;
+            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==seq &&
+                ev.Blocker==(one?"manifest/qualification-status":"manifest/mixed-objective"),
+                $"escort entry {id} {ev.Fault??ev.Blocker}");
+            (int marker,float[] pos)[] stops=one ?
+                [(8962229,[464.241f,142.322f,-381.432f]),(8962231,[489.914f,134.843f,-195.748f]),
+                 (8962233,[770.942f,143.87f,-197.128f]),(8962235,[761.258f,142.026f,-411.905f])] :
+                [(10508706,[-318.911f,6.629f,-0.88f]),(10554525,[-366.023f,10.618f,126.647f]),
+                 (10508710,[-396.113f,9.152f,266.114f])];
+            void Reject(ChapterEscortFact f)
+            {
+                var before=Ledger(Read());
+                Require(!host.OnChapterEscort(f) && Ledger(Read())==before,$"escort denial {id}/{denied}");
+                denied++;
+            }
+            foreach(var (marker,pos) in stops)
+            {
+                int zone=one?961:1186,actor=one?1040149:1048065;
+                string? issue=Place(new("arrival",5020000,marker,zone,pos,[],[],false));
+                Require(issue==null && Zone==zone,$"escort location {id}/{seq} {issue}");
+                var fact=new ChapterEscortFact(id,seq,zone,marker,actor,actor,one?0:1048066,true,true,true,false);
+                Reject(fact with {Active=false});
+                Reject(fact with {Territory=0});
+                Reject(fact with {Second=one?1:0});
+                Reject(fact with {Companion=0});
+                Reject(fact with {Marker=0});
+                Reject(fact with {Actor=0});
+                Reject(fact with {Inside=false});
+                Reject(fact with {Completed=false});
+                Reject(fact with {Cancelled=true});
+                Require(host.OnChapterEscort(fact),$"escort advance {id}/{seq}");
+                Reject(fact);
+                seq++;
+            }
+            var report=q.Steps[^1];
+            Require(Read().ClientQuests!.Active[id].Seq==255 && Place(report.Sites.Single())==null,"escort report");
+            var prior=Read();
+            var paid=SendReport(q,Request(q,report));
+            Require((bool?)paid["accepted"]==true,"escort payment "+id);
+            Payout(q,ev,paid,prior,Read());
+            Deny(q,report,ev,"repeat-claim");
+            Progress.WriteLine($"ESCORT {id} paid={ev.Paid} refused={denied} replayDenied=true synthetic=true");
+            return new {id,ev.Paid,denied,replayDenied=true};
+        }
+
         public object SoloReview(Row q)
         {
             var ev=Run(q);

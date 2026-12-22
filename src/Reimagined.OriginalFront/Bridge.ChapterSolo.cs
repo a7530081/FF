@@ -21,6 +21,14 @@ public sealed partial class Bridge
             fact.Sequence==2 && fact.Level==6872405);
     }
 
+    public bool OnChapterEscort(ChapterEscortFact fact)
+    {
+        lock(gate) return territory==fact.Territory && !InDuty && !deathReturning &&
+            qbInstance?.Current==null && !fields.InQuestBattle(CharacterId) &&
+            !fields.InCombat(CharacterId) && !fields.InCombatNow(CharacterId) &&
+            runs.ChapterEscort(Op("chapter-escort"),fact);
+    }
+
     public bool OnChapterLook(ChapterSoloFact fact)
     {
         lock(gate) return SoloContact(fact) && runs.ChapterLook(Op("chapter-look"),fact);
