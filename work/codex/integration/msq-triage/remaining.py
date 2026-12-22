@@ -65,7 +65,7 @@ paired=paired_ids()
 check(paid=={67142,69174,67180,68085}|paired and len(ev['results'])==len(paid)
       and all(r['denied']>=15 for r in ev['results'] if r['id'] in paired),'incomplete solo check')
 escort_raw=file(base+'escort-source.json')
-check(sha256(escort_raw).hexdigest()=="851391cb9def98a07ee3dfc4e3127a2f5c3ab6097789843df63368c53bdbdc9a","escort receipt mismatch")
+check(sha256(escort_raw).hexdigest()=="cd0ef93f3b70a9bb2e1d33c9a8f2c19362c085a38cf3c34d8dad0d703f51e03d","escort receipt mismatch")
 escort=json.loads(escort_raw)
 check(escort['stage']==escort['release']=='source' and escort['synthetic'] is True and
       not escort['verifiedFollowing'] and not escort['liveClient'] and

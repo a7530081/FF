@@ -31,6 +31,38 @@ def verify_escort(receipt, routes):
         if "兩位同行者" in todo["text"] and (not second or names[npc] not in todo["text"]):
             raise ValueError(f"escort dialogue mismatch {key}")
         counts[quest] += 1
+    group_pattern = r'\((\d+),(\d+)\) => new\("(UI8A[HL])",\[(.+?)\]\),'
+    for match in re.finditer(group_pattern, text):
+        quest, seq = map(int, match.groups()[:2])
+        key = quest, seq
+        if key in seen:
+            raise ValueError(f"duplicate stage {key}")
+        seen.add(key)
+        context = msq_batch.context(ROOT, quest)
+        todo, = [s for s in context["story"]["objectives"]["todos"] if s["completesSeq"] == seq]
+        stage, = [s for s in context["definition"]["steps"] if s["seq"] == seq]
+        counter, = stage["counters"]
+        people = {t["id"] for t in todo["targets"] if t["kind"] == "ENpcResident"}
+        steps = routes[quest]["steps"]
+        index, = [i for i, s in enumerate(steps) if s["seq"] == seq and s["block"]]
+        if counter["var"] != match[3] or counter["max"] != todo["qty"]:
+            raise ValueError(f"counter mismatch {key}")
+        contacts = set()
+        for member in match[4].split("),new("):
+            values, coords = member.removeprefix("new(").split(",new(")
+            zone, marker, npc, first, second, successor = map(int, values.split(","))
+            point, = [p for p in todo["levelDetails"] if p["levelId"] == marker]
+            xyz = [float(v.removesuffix("f")) for v in coords.removesuffix(")").removesuffix("),false").split(",")]
+            companions = {first, second} - {0}
+            if (npc in contacts or npc not in people - companions or not companions <= people
+                    or len(people - companions) != todo["qty"] or point["position"] != xyz
+                    or point["object"] != npc or point["territoryId"] != zone
+                    or successor != steps[index+1]["seq"]):
+                raise ValueError(f"escort interview mismatch {key}")
+            contacts.add(npc)
+        if len(contacts) != todo["qty"]:
+            raise ValueError(f"escort coverage mismatch {key}")
+        counts[quest] += len(contacts)
     results = receipt["results"]
     if not counts or len(counts) != len(results) or any(
             not r["paid"] or not r["replayDenied"] or r["denied"] != 10 * counts[r["id"]]

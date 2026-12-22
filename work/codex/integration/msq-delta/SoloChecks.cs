@@ -13,7 +13,7 @@ internal static partial class Probe
 
     static int EscortChecks(string stage,Row[] rows,string ids)
     {
-        var selected=SelectChapterIds(ids,[69894,69903,69906,69914,69980,70068,70397,70398,69972,70470]);
+        var selected=SelectChapterIds(ids,[70132,70281,70900,69894,69903,69906,69914,69980,70068,70397,70398,69972,70470]);
         const string flag="OF_CHAPTER_ESCORT";
         var old=Environment.GetEnvironmentVariable(flag);
         try
@@ -57,7 +57,7 @@ internal static partial class Probe
             var ev=Run(q);
             int seq=q.Steps.First(s=>RunService.EscortStep(id,s.Seq)!=null).Seq;
             Require(ev.Accepted && !ev.Paid && ev.StoppedAt==seq &&
-                ev.Blocker is "manifest/qualification-status" or "manifest/mixed-objective" or "manifest/scene-action",
+                ev.Blocker is "manifest/qualification-status" or "manifest/mixed-objective" or "manifest/scene-action" or "manifest/scene-unbound",
                 $"escort entry {id} {ev.Fault??ev.Blocker}");
             void Reject(ChapterEscortFact f)
             {
@@ -65,7 +65,7 @@ internal static partial class Probe
                 Require(!host.OnChapterEscort(f) && Ledger(Read())==before,$"escort denial {id}/{denied}");
                 denied++;
             }
-            while(RunService.EscortStep(id,seq) is {} stop)
+            void CheckContact(RunService.EscortStop stop)
             {
                 var pos=stop.Position;
                 string? issue=Place(new(stop.Area?"arrival":"npc",stop.Area?5020000:stop.Actor,
@@ -83,7 +83,30 @@ internal static partial class Probe
                 Reject(fact with {Cancelled=true});
                 Require(host.OnChapterEscort(fact),$"escort advance {id}/{seq}");
                 Reject(fact);
-                seq=stop.Next;
+            }
+            while(seq!=255)
+            {
+                if(RunService.EscortContacts(id,seq) is {} group)
+                {
+                    int count=0;
+                    foreach(var contact in group.Members.Reverse())
+                    {
+                        CheckContact(contact);
+                        if(++count<group.Members.Length)
+                        {
+                            var journal=Read().ClientQuests!.Active[id];
+                            Require(journal.Seq==seq && journal.Counters.GetValueOrDefault(group.Counter)==count,
+                                "escort unique credit");
+                        }
+                    }
+                    seq=group.Members[0].Next;
+                }
+                else if(RunService.EscortStep(id,seq) is {} stop)
+                {
+                    CheckContact(stop);
+                    seq=stop.Next;
+                }
+                else break;
                 Require(Read().ClientQuests!.Active[id].Seq==seq,"escort successor");
             }
             if(seq!=255)

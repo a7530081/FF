@@ -75,6 +75,27 @@ public sealed partial class RunService
         (70470,4) => new(1186,10508706,1048065,1048065,1048066,5,new(-318.911f,6.629f,-0.88f),true),
         (70470,5) => new(1186,10554525,1048065,1048065,1048066,6,new(-366.023f,10.618f,126.647f),true),
         (70470,6) => new(1186,10508710,1048065,1048065,1048066,255,new(-396.113f,9.152f,266.114f),true),
+        (70132,1) => new(1077,9330157,1043822,1043822,0,2,new(-30.026f,-0.51f,33.803f),false),
+        (70132,3) => new(1077,9330406,1043822,1043822,0,4,new(28.819f,-3.228f,-12.632f),true),
+        (70132,4) => new(1077,9330407,1043822,1043822,0,5,new(26.659f,-3.138f,-3.182f),true),
+        (70132,5) => new(1077,9441798,1043822,1043822,0,6,new(97.323f,-7.006f,-5.64f),true),
+        (70132,6) => new(1077,9330403,1043833,1043822,0,7,new(61.711f,-0.148f,46.474f),false),
+        (70132,7) => new(1077,9330404,1043834,1043822,0,8,new(56.221f,16.517f,82.23f),false),
+        (70132,8) => new(1077,9330405,1043835,1043822,0,255,new(134.432f,24.3f,60.513f),false),
+        (70281,2) => new(820,9930690,1045639,1045639,0,3,new(21.958f,82.048f,18.479f),false),
+        (70281,4) => new(820,9930672,1045636,1045639,1045640,255,new(27.97f,82.05f,-8.255f),false),
+        (70900,2) => new(1186,11859350,1054509,1054509,0,3,new(291.456f,50.75f,153.798f),false),
+        (70900,5) => new(1186,12086938,1056092,1054509,0,255,new(350.816f,60.0f,76.803f),false),
+        _ => null
+    };
+
+    public sealed record EscortGroup(string Counter,EscortStop[] Members);
+    public static EscortGroup? EscortContacts(int quest,int seq) => (quest,seq) switch
+    {
+        (70132,2) => new("UI8AL",[new(1077,9330261,1043829,1043822,0,3,new(-47.25f,-0.51f,-22.557f),false),new(1077,9330262,1043830,1043822,0,3,new(35.157f,-0.51f,-38.641f),false),new(1077,9330263,1043831,1043822,0,3,new(-12.696f,-0.51f,-49.425f),false)]),
+        (70281,3) => new("UI8AL",[new(820,9930656,1045634,1045639,1045640,4,new(-93.395f,-0.82f,28.559f),false),new(820,9930655,1045633,1045639,1045640,4,new(14.782f,23.1f,11.527f),false),new(820,9930657,1045635,1045639,1045640,4,new(39.283f,83.001f,-61.358f),false)]),
+        (70900,3) => new("UI8AH",[new(1186,11859348,1054508,1054509,0,4,new(377.319f,50.75f,115.129f),false),new(1186,12086936,1056090,1054509,0,4,new(341.298f,50.736f,146.685f),false),new(1186,12086937,1056091,1054509,0,4,new(349.172f,50.736f,198.413f),false)]),
+        (70900,4) => new("UI8AH",[new(1186,11859342,1054506,1054509,0,5,new(465.458f,60.0f,196.598f),false),new(1186,11859347,1054507,1054509,0,5,new(465.3f,59.979f,149.801f),false)]),
         _ => null
     };
 
@@ -82,12 +103,27 @@ public sealed partial class RunService
         store.Mutate(op,new {kind="chapter-escort",fact},state=>
         {
             var c=Own(state,op);
-            if(Environment.GetEnvironmentVariable("OF_CHAPTER_ESCORT")!="1" ||
-                EscortStep(fact.Quest,fact.Sequence) is not {} stop ||
+            var group=EscortContacts(fact.Quest,fact.Sequence);
+            var stop=group==null ? EscortStep(fact.Quest,fact.Sequence) :
+                group.Members.SingleOrDefault(m=>m.Actor==fact.Actor);
+            if(Environment.GetEnvironmentVariable("OF_CHAPTER_ESCORT")!="1" || stop==null ||
                 stop.Expected(fact.Quest,fact.Sequence)!=fact || QRules().Catalog.Find(fact.Quest) is not {} q ||
                 BatchProgressBlock(c,q,fact.Sequence)!=null || BusyForExpansion(state,c) ||
                 c.ClientQuests?.Active.GetValueOrDefault(q.Id) is not {ChapterSolo:null} p ||
                 q.NextSeq(fact.Sequence)!=stop.Next) return false;
+            if(group!=null)
+            {
+                int count=p.Credited?.Count??0;
+                if(count>=group.Members.Length || p.Counters.GetValueOrDefault(group.Counter)!=count ||
+                    p.Credited!=null && !p.Credited.IsSubsetOf(group.Members.Select(m=>((long)m.Actor<<32)|(uint)m.Marker)) ||
+                    !(p.Credited??=[]).Add(((long)stop.Actor<<32)|(uint)stop.Marker)) return false;
+                if(p.Credited.Count<group.Members.Length)
+                {
+                    p.Counters[group.Counter]=p.Credited.Count;
+                    return true;
+                }
+                p.Counters.Remove(group.Counter);
+            }
             QuestRules.Advance(q,p);
             return true;
         });
