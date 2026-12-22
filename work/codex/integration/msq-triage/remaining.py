@@ -100,13 +100,19 @@ check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
 from hunt_check import verify_receipt
 hunt_raw=file(base+'hunt-source.json')
-check(sha256(hunt_raw).hexdigest()=="0563e1a125ef679920dd50d5d6f3bb0c4790594f520d703bc25aee5cde315032","hunt receipt mismatch")
+check(sha256(hunt_raw).hexdigest()=="9da196e60e911fa0dc43f9683cdfa97be9a20c39870d2a92c572b77bf462cacc","hunt receipt mismatch")
 hunt=json.loads(hunt_raw)
 check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
       hunt['liveClient'] is False and hunt['verifiedCombat'] is False and
       hunt['flag']=='OF_CHAPTER_HUNT_REVIEW' and hunt['catalogHash']==ev['catalogHash'],
       'unexpected hunt evidence')
 verify_receipt(hunt)
+check(hunt['collections']==[
+ dict(id=68847,seq=2,paid=True,synthetic=True),
+ dict(id=69957,seq=255,paid=False,synthetic=True)] and hunt['mixed']==[70475,70486],
+ 'collection result mismatch')
+check(68847 not in paid and 69957 not in paid,"duplicate collection")
+paid.add(68847)
 check(paid.isdisjoint(r["id"] for r in hunt["results"]),"duplicate hunt")
 paid.update(r["id"] for r in hunt["results"])
 added=paid.intersection(ids)
@@ -146,6 +152,6 @@ for d in duties:
 check(len(installed)==723 and len(ids)==363,'refresh audit before changing scope')
 print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(refs),
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
- entryOnly=entry_points,sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
+ collectionReportOnly={69957:255},mixedStageOnly=[[70475,5],[70486,2]],entryOnly=entry_points,sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
  proposals=candidates,workQueue=ranked,marginalBatches=batches,updatedOrder=marginal(groups)),sort_keys=True,indent=2))

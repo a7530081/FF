@@ -3285,6 +3285,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 return null;
             }
             RefreshSpawns();
+            if(FieldCollection.Find(kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level,0)!=null)
+                return new {type="quest-update",collection=0,entry=Entry(e)};
             return new { type="quest-update", hunt=spawn.InstanceId,
                 wild=new[]{spawn.BNpcBaseId,kill.BNpcNameId,kill.Level},entry=Entry(e) };
         }
@@ -3298,6 +3300,17 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     {
         static int Number(JsonNode? value) =>
             value is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1;
+        if(Batch!=null && m.Count==3 && m["target"] is JsonValue v &&
+            v.TryGetValue<string>(out var wild) && wild is {Length:>0 and <=96} &&
+            Number(m["subdueItem"]) is 2002572 or 2003232)
+        {
+            var capture=op("wild-capture");
+            int tool=Number(m["subdueItem"]);
+            if(capture.CharacterId!=characterId || fields.CaptureWild(runs,capture,wild,tool)
+                is not {Accepted:true,Entry:{} entry}) return SubdueDenied();
+            RefreshSpawns();
+            return new {type="quest-update",collection=tool,entry=Entry(entry)};
+        }
         if (Batch==null || m.Count!=6 || m["target"] is not JsonValue raw ||
             !raw.TryGetValue<string>(out var target) || target is not { Length: >0 and <=96 } ||
             !TryEventIdentity(target,out int id,out int seq,out int row) ||

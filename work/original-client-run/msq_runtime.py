@@ -1097,6 +1097,20 @@ def _trigger_progress(stage, seen, values, held, counters):
     return tuple(seen) if packed == values else None
 
 
+def _collection_change(q, active, entry, tool, zone):
+    rule = {67150: (3, 4, 0, 398), 68847: (1, 2, 2002572, 816), 69957: (2, 255, 2003232, 961)}.get(q)
+    if not rule or (active.get('seq'), tool, zone) != (rule[0], rule[2], rule[3]):
+        return False
+    if q == 69957 and active.get('vars') == [0, 0, 16, 0, 0, 0]:
+        return (entry.get('seq') == 2 and entry.get('vars') == [16, 0, 17, 0, 0, 0]
+                and entry.get('counters') == {'UI8AH': 1, 'UI8CH': 1, 'UI8CL': 1})
+    if q == 69957 and active.get('vars') != [16, 0, 17, 0, 0, 0]:
+        return False
+    qty = 2 if q == 69957 else 1
+    return (entry.get('seq') == rule[1] and entry.get('vars') == [0, qty << 4, 0, 0, 0, 0]
+            and entry.get('counters') == {'UI8BH': qty})
+
+
 def _progress(stage, entry, *, reply=False):
     """Return the exact credited instances, or None for inconsistent journal state."""
     values = entry.get('vars')
@@ -1318,6 +1332,11 @@ class MsqRuntime:
     def subdue(self, flow, item, target):
         """Identify a journal target. The host alone can attest to its downed state."""
         if not isinstance(target, str) or len(target) > 96 or type(item) is not int:
+            return None
+        if item in (2002572, 2003232) and enabled() and target:
+            q, seq, zone = (68847, 1, 816) if item == 2002572 else (69957, 2, 961)
+            if q in self and flow.table.territory == zone and flow.mirror.active.get(q, {}).get('seq') == seq:
+                return dict(type='quest-subdue', subdueItem=item, target=target)
             return None
         m = re.fullmatch(r'qq([1-9][0-9]*)\.([1-9][0-9]*)\.([1-9][0-9]*)\.[1-9][0-9]*', target)
         if not m:
@@ -1766,6 +1785,18 @@ class MsqRuntime:
 
     def matches_reply(self, flow, msg):
         ctx, entry = msg.get('ctx'), msg.get('entry')
+        if 'collection' in msg:
+            if not enabled() or set(msg) != {'type', 'collection', 'entry'} or msg['type'] != 'quest-update':
+                return False
+            if not isinstance(entry, dict) or type(msg['collection']) is not int:
+                return False
+            q = entry.get('quest')
+            if type(q) is not int or q not in self:
+                return False
+            active = flow.mirror.active.get(q)
+            if not active or not _valid_slot(entry.get('slot')) or active.get('slot') != entry['slot']:
+                return False
+            return _collection_change(q, active, entry, msg['collection'], flow.table.territory)
         if 'hunt' in msg:
             return (msg.get('type') == 'quest-update' and ctx is None and not msg.get('updated')
                     and isinstance(entry, dict) and self.hunt_update(flow, msg, entry))
@@ -1825,6 +1856,10 @@ class MsqRuntime:
             if len(after) < len(stage['sites']) + len(stage.get('triggers', [])):
                 return entry['seq'] == stage['seq'] and _progress(stage, entry, reply=True) == after
         nxt = self.stages.get((q, flow.plans.next_seq(q, stage['seq'])))
+        if (q, stage['seq']) in ((68847, 0), (69957, 1)):
+            key, packed = ('UI8BH', [0, 16, 0, 0, 0, 0]) if q == 68847 else ('UI8CH', [0, 0, 16, 0, 0, 0])
+            return (nxt is not None and entry['seq'] == nxt['seq'] and entry.get('vars') == packed
+                    and entry.get('counters') == {key: 1})
         return nxt is not None and entry['seq'] == nxt['seq'] and _progress(nxt, entry, reply=True) == ()
 
     @staticmethod

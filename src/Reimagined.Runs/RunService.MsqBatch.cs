@@ -240,8 +240,9 @@ public sealed partial class RunService
                 if (MsqBatchEligibility.Block(route,snapshot,KnownClears(career),ItemRules().Items) is {} why)
                     return Refuse(action,id,why);
                 var (progress, entry) = QRules().Accept(log,def,snapshot.JobId);
+                FieldCollection.Supply(id,progress);
                 if (site.Move != null) checkpoint!.Capture(operation,catalog,id,null,progress);
-                return new QuestOutcome(action,id,true,null,JournalView(id,progress,entry),false,false,null,[],progress.Slot);
+                return new QuestOutcome(action,id,true,null,JournalView(id,progress,id==68847?null:entry),false,false,null,[],progress.Slot);
             }
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);
             if (site.EventAction > 0)
@@ -288,6 +289,7 @@ public sealed partial class RunService
                 current.BatchRideLeg=-1;
             }
             QuestRules.Advance(def,current);
+            FieldCollection.Supply(id,current);
             if (previous != null) checkpoint!.Capture(operation,catalog,id,previous,current);
             return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
         });

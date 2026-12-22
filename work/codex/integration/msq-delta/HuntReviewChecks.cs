@@ -10,9 +10,16 @@ internal static partial class Probe
             Environment.SetEnvironmentVariable(flag,"1");
             using var session=new Session();
             var results=new[]{69979,68056,68082}.Select(id=>session.RunHuntReview(rows.Single(q=>q.Id==id))).ToArray();
+            var drop=FieldCollection.Find(398,4467,3570,52,0)!;
+            var pending=new QuestProgress{BatchVersion=1,Seq=3};
+            if(!drop.Apply(pending,4467,3570) || drop.Apply(pending,4467,3570) ||
+                FieldCollection.Weakened(0,100) || FieldCollection.Weakened(25,100) ||
+                !FieldCollection.Weakened(24,100)) throw new InvalidDataException("collection guard");
+            var mixed=session.CheckMixed();
+            var collections=new[]{68847,69957}.Select(id=>session.RunCollection(rows.Single(q=>q.Id==id))).ToArray();
             CheckModules(stage);
             WriteNew("chapter-hunt.json",new {stage,release,modules,catalogHash,synthetic=true,
-                liveClient=false,verifiedCombat=false,flag,results});
+                liveClient=false,verifiedCombat=false,flag,results,collections,mixed});
             return 0;
         }
         finally {Environment.SetEnvironmentVariable(flag,old);}
@@ -20,6 +27,79 @@ internal static partial class Probe
 
     sealed partial class Session
     {
+        public int[] CheckMixed()
+        {
+            var apply=typeof(RunService).GetMethod("ApplyHuntObservation",
+                System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)!
+                .CreateDelegate<Func<QuestDef,QuestProgress,HuntObservation,bool>>();
+            var ids=new[]{70475,70486};
+            foreach(var id in ids)
+            {
+                var q=quests.Find(id)!;
+                var seq=id==70475?5:2;
+                var p=new QuestProgress{BatchVersion=1,Seq=seq};
+                var t=RunService.HuntStart(id,seq)!;
+                var touch=new HuntObservation(id,seq,t.Zone,t.Actor,t.Site,t.Scene,true,false,true);
+                var kill=touch with {Dead=true,Scene=0,Actor=id==70475?17703:17704,Site=id==70475?10506389:10396008};
+                Require(!apply(q,p,kill) && !apply(q,p,touch with {Scene=0}) &&
+                    apply(q,p,touch) && !apply(q,p,touch) && !apply(q,p,kill with {Site=1}) &&
+                    !apply(q,p,kill with {Owned=false}) && p.WildCredits==null &&
+                    apply(q,p,kill) && !apply(q,p,kill) && p.Seq==(id==70475?255:3) &&
+                    p.Counters["UI8BH"]==1 && p.WildCredits?[id==70475?2003577:2003504]==1,"mixed "+id);
+            }
+            return ids;
+        }
+
+        public object RunCollection(Row q)
+        {
+            var ev=Run(q);
+            int id=q.Id;
+            Require(ev.Accepted && !ev.Paid && ev.Blocker=="manifest/kill","collection prefix "+id+" "+ev.Blocker);
+            var method=typeof(RunService).GetMethod("CollectFieldItem",
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!;
+            var tool=id==68847?2002572:2003232;
+            var zone=id==68847?816:961;
+            var level=id==68847?72:86;
+            bool Observe(int basis,int name,int item,int area) =>
+                ((QuestOutcome)method.Invoke(runs,[Operation(),area,basis,name,level,900000961111L,0,item,
+                    Guid.NewGuid().ToString("N")])!).Accepted;
+            int basis=id==68847?10258:13448, name=id==68847?8581:10613;
+            var before=Ledger(Read());
+            Require(!Observe(basis,name,0,zone) && !Observe(basis,name+10,tool,zone) &&
+                !Observe(basis,name,tool,zone+1) && Ledger(Read())==before,"invalid collection");
+            Require(Observe(basis,name,tool,zone),"capture "+id);
+            Require(!Observe(basis,name,tool,zone),"duplicate species");
+            if(id==69957)
+            {
+                Require(Read().ClientQuests!.Active[id].Seq==2,"early capture");
+                Require(Observe(13447,10612,tool,zone),"second species");
+            }
+            var p=Read().ClientQuests!.Active[id];
+            Require(p.Seq==(id==68847?2:255) && p.WildCredits?[tool+1]==(id==68847?1:2)
+                && p.Counters["UI8BH"]==p.WildCredits[tool+1],"carry");
+            if(id==68847)
+            {
+                var trade=new ChapterTradeFact(id,2,816,1029017,7921732,13,2002573,1,true);
+                Require(Place(new("npc",trade.Actor,trade.Site,816,[-645f,35.862f,-223.09f],[13],[],false))==null,"recipient");
+                var previous=Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE");
+                try
+                {
+                    Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE","1");
+                    Require(!host.OnChapterTrade(trade with {Item=tool}) &&
+                        !host.OnChapterTrade(trade with {Confirmed=false}) &&
+                        host.OnChapterTrade(trade) && !host.OnChapterTrade(trade),"collection handover");
+                }
+                finally { Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE",previous); }
+                var report=q.Steps[^1];
+                Require(Place(report.Sites.Single())==null,"collection report");
+                var prior=Read();
+                var paid=SendReport(q,Request(q,report));
+                Require((bool?)paid["accepted"]==true,"collection claim");
+                Payout(q,ev,paid,prior,Read());
+                Deny(q,report,ev,"repeat-claim");
+            }
+            return new {id,p.Seq,ev.Paid,synthetic=true};
+        }
         public object RunHuntReview(Row q)
         {
             var ev=Run(q);

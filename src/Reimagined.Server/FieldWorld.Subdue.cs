@@ -5,6 +5,26 @@ namespace Reimagined.Server;
 
 public sealed partial class FieldWorlds
 {
+    internal QuestOutcome? CaptureWild(RunService service,Operation op,string target,int item)
+    {
+        if(!ReferenceEquals(runs,service) || item<=0 || !sessions.TryGetValue(op.CharacterId,out var s) ||
+           s.Owner!=op.OwnerId || s.Battle!=null || s.FullDutyParty!=null || s.AwaitingDutyParty ||
+           s.Territory.Map.Kind!="field" || s.DownSince>=0 || s.LastSeen<s.LoadingUntil ||
+           s.Mount!=0 || s.MountCall!=null || !s.ById.TryGetValue(target,out var m) ||
+           !m.Spawn.IsExpansionObservation || m.State!=MonsterState.Engaged || !s.Engaged.Contains(m) ||
+           !s.World.TryGetActor(s.Id,out var at,out var alive,out _) || alive<=0 ||
+           !s.World.TryGetEnemy(target,out var where,out var hp,out _) ||
+           !FieldCollection.Weakened(hp,m.Spawn.Template.MaxHealth) ||
+           !(Vector3.DistanceSquared(ToWorld(at),ToWorld(where))<=36f)) return null;
+        var a=m.Spawn;
+        int zone=s.Territory.Map.TerritoryId;
+        if(FieldCollection.Find(zone,a.BNpcBaseId,a.BNpcNameId,a.Level,item)==null) return null;
+        var result=runs.CollectFieldItem(op,zone,a.BNpcBaseId,a.BNpcNameId,a.Level,
+            a.InstanceId,m.Generation,item,Guid.NewGuid().ToString("N"));
+        if(result.Accepted) Disengage(s,m,s.LastSeen,"captured");
+        return result;
+    }
+
     // A subdued target remains dead in combat. Its proof belongs to the
     // triggered placement, never to a reusable monster name or a save file.
     private static TriggeredQuestActor? SubdueTarget(Session s, FieldSpawn spawn)

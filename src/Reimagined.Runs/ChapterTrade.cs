@@ -10,6 +10,9 @@ public sealed partial class RunService
     public sealed record TradePoint(int Site,Vector3 Position);
     public static TradePoint? TradeLocation(int id,int actor) => (id,actor) switch
     {
+        (68847,1029017) => new(7921732,new(-645f,35.862f,-223.09f)),
+        (67150,1011931) => new(5802670,new(56.851f,-49.922f,-135.908f)),
+        (70486,1047870) => new(10395786,new(-343.008f,0f,567.254f)),
         (68041,2008245) => new(6862016,new(562.0536f,9.7604f,-297.7882f)),
         (68041,2008246) => new(6862017,new(641.7992f,6.022f,-355.5825f)),
         (68041,2008247) => new(6862019,new(692.5867f,3.513f,-273.892f)),
@@ -55,6 +58,25 @@ public sealed partial class RunService
             if(Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE")!="1" || !f.Confirmed ||
                 TradeLocation(f.Quest,f.Actor) is not {} point || point.Site!=f.Site) return false;
             var c=Own(state,op);
+            if(f.Quest is 68847 or 67150 or 70486)
+            {
+                var (area,stage,expected,cut,next)=f.Quest switch
+                {
+                    68847 => (816,2,2002573,13,255),
+                    67150 => (398,4,2001579,27,255),
+                    _ => (1192,3,2003504,8,4)
+                };
+                if(f.Zone!=area || f.Seq!=stage || f.Item!=expected || f.Units!=1 || f.Scene!=cut ||
+                   f.Clip!=0 || QRules().Catalog.Find(f.Quest) is not {} def || def.NextSeq(stage)!=next ||
+                   BatchProgressBlock(c,def,stage)!=null || BusyForExpansion(state,c)) return false;
+                var current=LogOf(c).Active[f.Quest];
+                if(current.WildCredits is not {Count:1} bag || bag.GetValueOrDefault(expected)!=1 ||
+                   current.Counters.GetValueOrDefault("UI8BH")!=1) return false;
+                QuestRules.Advance(def,current);
+                current.WildCredits=null;
+                current.Counters.Remove("UI8BH");
+                return true;
+            }
             var (zone,collect,item,qty,npc,scene)=f.Quest switch
             {
                 68045 => (622,3,2002207,8,1020687,24),

@@ -1,0 +1,44 @@
+"""Server reply and active-slot guards for ambient mission items."""
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import msq_runtime as rt
+
+
+class CollectionMirrorTest(unittest.TestCase):
+    def test_ambient(self):
+        batch = object.__new__(rt.MsqRuntime)
+        batch.routes = {68847: {}, 67150: {}, 69957: {}}
+        with patch.object(rt, 'enabled', return_value=True):
+            for q, seq, zone, tool, nxt in ((68847, 1, 816, 2002572, 2),
+                                            (67150, 3, 398, 0, 4),
+                                            (69957, 2, 961, 2003232, 255)):
+                active = dict(seq=seq, slot=2, vars=[0, 0, 16, 0, 0, 0])
+                flow = SimpleNamespace(table=SimpleNamespace(territory=zone),
+                                       mirror=SimpleNamespace(active={q: active}))
+                if tool:
+                    self.assertEqual(batch.subdue(flow, tool, 'field.1'),
+                                     dict(type='quest-subdue', target='field.1', subdueItem=tool))
+                    self.assertIsNone(batch.subdue(flow, tool+1, 'field.1'))
+                qty = 2 if q == 69957 else 1
+                final = dict(quest=q, slot=2, seq=nxt, vars=[0, qty << 4, 0, 0, 0, 0],
+                             counters={'UI8BH': qty})
+                def accept(entry, item=tool):
+                    return batch.matches_reply(flow, dict(type='quest-update', collection=item, entry=entry))
+                if q == 69957:
+                    first = dict(quest=q, slot=2, seq=2, vars=[16, 0, 17, 0, 0, 0],
+                                 counters={'UI8AH': 1, 'UI8CH': 1, 'UI8CL': 1})
+                    self.assertFalse(accept(final))
+                    self.assertTrue(accept(first))
+                    active.update(first)
+                    self.assertFalse(accept(first))
+                self.assertTrue(accept(final))
+                self.assertFalse(accept(final, tool+1))
+                self.assertFalse(accept(dict(final, slot=1)))
+                self.assertFalse(accept(dict(final, counters={})))
+                flow.table.territory += 1
+                self.assertFalse(accept(final))
+
+
+if __name__ == '__main__':
+    unittest.main()

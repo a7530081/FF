@@ -108,6 +108,9 @@ public sealed partial class FieldWorlds
             Console.WriteLine($"WILD_REJECT {spawn.Id}: unavailable or spent death");
             return null;
         }
+        if(FieldCollection.Find(kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level,0)!=null)
+            return runs.CollectFieldItem(op,kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level,
+                spawn.InstanceId,kill.Generation,0,receipt);
         var active=runs.ActiveWild(op,kill.TerritoryId,spawn.BNpcBaseId,kill.BNpcNameId,kill.Level);
         if (active==null) return null;
         return runs.WildDefeat(op,active.Id,active.Seq,kill.TerritoryId,spawn.InstanceId,
