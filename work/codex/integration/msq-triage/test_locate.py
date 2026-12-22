@@ -151,6 +151,21 @@ class Locator(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.locate(qid)
 
+    def test_solo_result_cannot_claim_verified_combat(self):
+        ref = m.supplemental_index()[67180]
+        try:
+            data = m.verified(m.directory(ref["run"]) / "chapter-solo.json", ref["sha256"])
+        except FileNotFoundError:
+            self.skipTest("archived solo receipt absent")
+        for qid in (67180, 68085):
+            result = m.supplemental(qid, m.DEFAULT)
+            self.assertEqual(result["status"], "synthetic-solo-paid")
+            self.assertFalse(result["verifiedCombat"])
+            self.assertEqual(result["optIn"], "OF_CHAPTER_SOLO")
+        for change in (dict(verifiedCombat=True), dict(results=data["results"][:1]), dict(synthetic=False)):
+            with self.assertRaisesRegex(ValueError, "invalid chapter solo receipt"):
+                m.supplemental(67180, m.DEFAULT, reader=lambda *_: dict(data, **change))
+
     def test_battle_entry_is_not_the_first_block_by_default(self):
         for q, expected in [(67180, ["before-battle", "battle-prompt"]),
                             (68085, ["battle-prompt", "post-battle-arrival"])]:

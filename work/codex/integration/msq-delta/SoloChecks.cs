@@ -1,0 +1,102 @@
+using Reimagined.Runs;
+
+internal static partial class Probe
+{
+    static int SoloChecks(string stage,Row[] rows)
+    {
+        const string flag="OF_CHAPTER_SOLO";
+        var before=Environment.GetEnvironmentVariable(flag);
+        try
+        {
+            Environment.SetEnvironmentVariable(flag,"1");
+            using var session=new Session();
+            var results=new List<object>();
+            foreach(int id in new[]{67180,68085})
+                results.Add(session.SoloReview(rows.Single(x=>x.Id==id)));
+            CheckModules(stage);
+            WriteNew("chapter-solo.json",new {stage,release,modules,catalogHash,synthetic=true,
+                verifiedCombat=false,liveClient=false,flag,results});
+            return 0;
+        }
+        finally { Environment.SetEnvironmentVariable(flag,before); }
+    }
+
+    sealed partial class Session
+    {
+        public object SoloReview(Row q)
+        {
+            var ev=Run(q);
+            int id=q.Id;
+            bool look=id==67180;
+            int zone=look?401:621;
+            int stage=look?2:1;
+            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==1 && ev.Blocker=="manifest/quest-battle",
+                $"solo entry {id} {ev.Fault??ev.Blocker}");
+            void Move(Site site)
+            {
+                string? cause=Place(site);
+                Require(cause==null && Zone==zone,$"solo approach {id} {site.Instance} {cause}");
+            }
+            int denied=0;
+            void Reject(Func<bool> check)
+            {
+                var old=Ledger(Read());
+                Require(!check() && Ledger(Read())==old,$"solo rejection {id}/{denied}");
+                denied++;
+            }
+            if(look)
+            {
+                // Stage on the terrain beneath the map hints. Active range membership
+                // and the emote are synthetic observations, not a measured client range.
+                Move(new("eobj",5010000,5859635,401,[-709.528f,-63.544f,118.759f],[3],[],false));
+                var first=new ChapterSoloFact(id,1,401,5010000,5859631,3,true,true,false,22,true,true);
+                Reject(()=>host.OnChapterLook(first with {Inside=false}));
+                Reject(()=>host.OnChapterLook(first with {Emote=21}));
+                Require(host.OnChapterLook(first),"first lookout");
+                Reject(()=>host.OnChapterLook(first));
+                Move(new("eobj",5010000,5859638,401,[-765.067f,-49.813f,90.369f],[10],[],false));
+            }
+            else Move(new("npc",1021705,6870612,621,[-649.866f,50,-1.968f],[7],[],false));
+            var prompt=look?new ChapterSoloFact(id,2,401,5010000,5859634,10,true,true,false,22,true,true)
+                :new ChapterSoloFact(id,1,621,1021705,6870612,7,true,true,false);
+            Reject(()=>host.OnChapterPrompt(prompt with {Cancelled=true},101)!=null);
+            Reject(()=>host.OnChapterPrompt(prompt with {Dispatched=false},101)!=null);
+            Reject(()=>host.OnChapterPrompt(prompt with {Scene=0},101)!=null);
+            Reject(()=>host.OnChapterPrompt(prompt with {Level=0},101)!=null);
+            var firstTry=host.OnChapterPrompt(prompt,101)??throw new InvalidDataException("start "+id);
+            var loss=new ChapterSoloResult(id,look?107:158,look?401:467,look?461:686,101,firstTry.Token,true,false);
+            Reject(()=>host.OnChapterPrompt(prompt,102)!=null);
+            Require(host.OnChapterDirector(loss) && Read().ClientQuests!.Active[id].Seq==stage,"loss");
+            var retry=host.OnChapterPrompt(prompt,102)??throw new InvalidDataException("retry");
+            Reject(()=>host.OnChapterDirector(loss with {Won=true}));
+            var win=loss with {Instance=102,Token=retry.Token,Won=true};
+            Reject(()=>host.OnChapterDirector(win with {Complete=false}));
+            Reject(()=>host.OnChapterDirector(win with {Arena=zone}));
+            Reject(()=>host.OnChapterDirector(win with {Battle=0}));
+            Reject(()=>host.OnChapterDirector(win with {Cfc=0}));
+            Reject(()=>host.OnChapterDirector(win with {Token=firstTry.Token}));
+            Require(host.OnChapterDirector(win),"director "+id);
+            Reject(()=>host.OnChapterDirector(win));
+            if(!look)
+            {
+                Require(Read().ClientQuests!.Active[id].Seq==2,"pending return");
+                Move(new("arrival",5020000,6872405,621,[-696.804f,57.292f,-16.136f],[16],[],false));
+                var arrival=new ChapterSoloFact(id,2,621,5020000,6872405,16,true,true,false);
+                Reject(()=>host.OnChapterReturn(arrival,firstTry));
+                Reject(()=>host.OnChapterReturn(arrival with {Level=0},retry));
+                Require(host.OnChapterReturn(arrival,retry),"arrival");
+                Reject(()=>host.OnChapterReturn(arrival,retry));
+            }
+            var report=q.Steps[^1];
+            Require(Read().ClientQuests!.Active[id].Seq==255,"report stage");
+            Move(report.Sites.Single());
+            var prior=Read();
+            var paid=SendReport(q,Request(q,report));
+            Require((bool?)paid["accepted"]==true,"report "+id+" "+(string?)paid["reason"]);
+            Payout(q,ev,paid,prior,Read());
+            Deny(q,report,ev,"repeat-claim");
+            Progress.WriteLine($"SOLO {id} paid={ev.Paid} refused={denied} replayDenied=true synthetic=true");
+            return new {id,ev.Paid,denied,replayDenied=true};
+        }
+    }
+}

@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory,ParameterSetName='Stage')]
     [ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
     [Parameter(Mandatory,ParameterSetName='Source')][switch]$Source,
-    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','MapParity','PrivateDuty','DutySteps','WaterBatch','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
+    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','MapParity','PrivateDuty','DutySteps','SoloSteps','WaterBatch','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
     [ValidatePattern('\A[1-9][0-9]{4}(,[1-9][0-9]{4})*\z')][string]$Ids,
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,

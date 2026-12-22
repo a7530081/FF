@@ -1,0 +1,39 @@
+using Reimagined.Runs;
+using System.Numerics;
+namespace Reimagined.OriginalFront;
+
+// Trusted in-process callbacks. No player request supplies range or victory evidence.
+public sealed partial class Bridge
+{
+    private bool SoloContact(ChapterSoloFact fact)
+    {
+        if(territory!=fact.Territory || InDuty || deathReturning || qbInstance?.Current!=null ||
+            fields.InQuestBattle(CharacterId) || fields.InCombat(CharacterId) || fields.InCombatNow(CharacterId))
+            return false;
+        if(fact.Quest==67180) return fact.Active && fact.Inside && fact.Emote==22;
+        var feet=StudyPlayerFeet() ?? townFeet;
+        return fact.Quest==68085 && (fact.Sequence==1 &&
+            Vector3.DistanceSquared(feet,new(-649.866f,50,-1.968f))<=36 ||
+            fact.Sequence==2 && fact.Level==6872405);
+    }
+
+    public bool OnChapterLook(ChapterSoloFact fact)
+    {
+        lock(gate) return SoloContact(fact) && runs.ChapterLook(Op("chapter-look"),fact);
+    }
+
+    public ChapterSoloVisit? OnChapterPrompt(ChapterSoloFact fact,int instance)
+    {
+        lock(gate) return SoloContact(fact) ? runs.StartChapterSolo(Op("chapter-start"),fact,instance) : null;
+    }
+
+    public bool OnChapterDirector(ChapterSoloResult result)
+    {
+        lock(gate) return runs.EndChapterSolo(Op("chapter-result"),result);
+    }
+
+    public bool OnChapterReturn(ChapterSoloFact fact,ChapterSoloVisit attempt)
+    {
+        lock(gate) return SoloContact(fact) && runs.ReturnChapterSolo(Op("chapter-return"),fact,attempt);
+    }
+}

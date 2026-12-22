@@ -166,6 +166,7 @@ internal static partial class Probe
                 {
                     "mapparity"=>CompareMaps(stage),
                     "privateduty"=>PrivateDuties(stage,catalog),
+                    "solosteps"=>SoloChecks(stage,catalog),
                     "dutysteps"=>PrivateDuties(stage,catalog,args[3]),
                     "senses"=>Senses(stage,catalog),
                     "fieldactions"=>FieldActions(stage),

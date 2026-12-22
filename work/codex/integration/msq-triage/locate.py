@@ -338,6 +338,10 @@ DUTY_RECEIPTS = [
 def supplemental_index():
     # Only explicitly catalogued local receipts. No scanning player or run folders.
     items = json.loads(read(Path("work/codex/integration/msq-triage/supplemental.json")))
+    for qid in (67180, 68085):
+        items.append(dict(quest=qid, kind="chapter-solo",
+                          run="msq-host-8b9f841ae18b4ae582f9c12ff5321912",
+                          sha256="b6d7def791b4cbb56f5cdf76b8afda8f9c5acffc018d806b27942c82ac745a5d"))
     for run, digest, bindings in DUTY_RECEIPTS:
         for qid, cfc, seq, party, count in bindings:
             items.append(dict(quest=qid, kind="duty-steps", run=run, sha256=digest,
@@ -351,20 +355,29 @@ def supplemental(qid, name, *, reader=None):
     if not ref:
         return None
     mode, run = ref["kind"], ref["run"]
-    check(mode in ("water", "deep-water", "ruby-dive", "water-batch", "duty-steps"), "unsupported supplemental kind")
+    check(mode in ("water", "deep-water", "ruby-dive", "water-batch", "duty-steps", "chapter-solo"), "unsupported supplemental kind")
     file = directory(run) / (mode + ".json")
     try:
         ev = (reader or verified)(file, ref["sha256"])
         view = ev["result"] if mode == "water" else ev
-        check(view["schema"] == 1 and view["mode"] == mode and ev["liveClient"] is False and
-              (mode == "duty-steps" or ev["syntheticScenes"] is True) and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
+        if mode == "chapter-solo":
+            check(ev["synthetic"] is True and ev["verifiedCombat"] is False and
+                  ev["flag"] == "OF_CHAPTER_SOLO" and [r["id"] for r in ev["results"]] == [67180, 68085] and
+                  all(r["paid"] is True and r["replayDenied"] is True and r["denied"] >= 15
+                      for r in ev["results"]), "invalid chapter solo receipt")
+        else:
+            check(view["schema"] == 1 and view["mode"] == mode and
+                  (mode == "duty-steps" or ev["syntheticScenes"] is True), "unexpected supplemental test")
+        check(ev["liveClient"] is False and re.fullmatch(r"v2-[a-z0-9_-]{6,40}", view["stage"]),
               "unexpected supplemental test")
         manifest = json.loads(read(RESULTS.parent / view["stage"] / "package/manifest.json"))
     except FileNotFoundError:
         return {"status": "unavailable"}
     check(view["release"] == manifest["release"] and len(ev["modules"]) == 5 and
           all(manifest["sha256"][k] == v for k, v in ev["modules"].items()), "wrong supplemental build")
-    if mode == "duty-steps":
+    if mode == "chapter-solo":
+        outcome = dict(status="synthetic-solo-paid", verifiedCombat=False)
+    elif mode == "duty-steps":
         proof = unique(ev["rows"], qid)
         result = proof["review"]
         check(ev["loads"] == 1 and ev["baseProfile"] == "chapters-batch" and
@@ -401,7 +414,7 @@ def supplemental(qid, name, *, reader=None):
         outcome = dict(status="paid")
     current = baseline(name)
     return dict(receipt=file.as_posix(), release=view["release"],
-                optIn=None if mode == "duty-steps" else "OF_DIVE",
+                optIn={"duty-steps": None, "chapter-solo": "OF_CHAPTER_SOLO"}.get(mode, "OF_DIVE"),
                 sameBuild=current["release"] == view["release"] and current["modules"] == ev["modules"],
                 sameCatalog=current["catalogHash"] == ev["catalogHash"], **outcome)
 
@@ -475,6 +488,12 @@ def priorities(name, limit, *, expansion=None, single_step=False):
         if len({s["block"] for s in closed}) == 1:
             rank["singleCause"] += 1
             rank["ids"].append(qid)
+            if stop == "manifest/quest-battle":
+                review = supplemental(qid, name, reader=cached)
+                if review and review["status"] == "synthetic-solo-paid":
+                    rank.setdefault("syntheticSoloOnly", []).append(qid)
+                else:
+                    rank.setdefault("needsSoloReview", []).append(qid)
             if stop == "manifest/instance-entry":
                 review = supplemental(qid, name, reader=cached)
                 # Keep the default failure visible. A matching old rules receipt can
