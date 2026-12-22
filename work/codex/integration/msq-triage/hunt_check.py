@@ -115,6 +115,47 @@ def classify(step, levels):
     return dict(quantity=qty, distinctSites=len(seen), flags=sorted(reasons), candidates=candidates)
 
 
+def ambient_matches(inputs,checks):
+    # Observation IDs may exceed UInt32. Keep them distinct from Level IDs.
+    import hashlib
+    import math
+    root=ROOT/"data/original-client"
+    index=json.loads((root/"ambient-expansion.json").read_bytes())
+    paths={int(path.stem):path for pattern in ("spawns-shb","e27-xter-hw/spawns",
+            "ew-territories/spawns-ew","spawns-dt") for path in (root/pattern).glob("*.json")
+            if path.stem.isdecimal()}
+    for (_,_,step),result in zip(inputs,checks,strict=True):
+        if "missing-placement" not in result["flags"]:
+            continue
+        areas=step.get("areaRows",[])
+        zones={x["territoryId"] for x in areas}
+        if len(zones)!=1 or not zones.issubset(paths):
+            continue
+        zone,=zones
+        data=paths[zone].read_bytes().replace(bytes([13,10]),bytes([10]))
+        check(hashlib.sha256(data).hexdigest()==index["sources"][str(zone)].lower(),"spawn digest")
+        doc=json.loads(data)
+        check(doc["territory"]["territoryType"]==zone,"wrong spawn territory")
+        for mob,target in zip(step["kills"],result["candidates"],strict=True):
+            if target["sites"] or len(mob.get("names",[]))!=1:
+                continue
+            pair=[target["base"],mob["names"][0]["bnpcNameId"]]
+            if pair not in index["zones"][str(zone)]:
+                continue
+            points=[point for group in doc["ambient"]
+                    if [group["bnpcBase"]["value"],group["bnpcName"]["id"]["value"]]==pair
+                    for point in group["points"]]
+            check(len({p["instanceId"] for p in points})==len(points),"duplicate ambient id")
+            ranges=[min(math.dist(a["position"],pt["position"])-a["radius"] for a in areas)
+                    for pt in points]
+            target["ambient"]=dict(zone=zone,name=pair[1],observed=len(points),
+                inHint=sorted(pt["instanceId"] for dist,pt in zip(ranges,points) if dist<=0))
+        if all(c.get("ambient",{}).get("observed") for c in result["candidates"]):
+            result["flags"].remove("missing-placement")
+            result["flags"].append("ambient-only")
+            result["flags"].sort()
+
+
 def audit():
     pending = json.loads((HERE/"remaining.json").read_bytes())
     check(catalog()[0] == json.loads((HERE/"offline.json").read_bytes())["catalog"], "catalog changed")
@@ -132,6 +173,7 @@ def audit():
             inputs.append((q,seq,step))
     levels=native_levels([s for _,_,s in inputs])
     checks=[dict(quest=q,seq=seq,**classify(step,levels)) for q,seq,step in inputs]
+    ambient_matches(inputs,checks)
     return dict(quests=len({r["quest"] for r in checks}), stages=len(checks),
                 reviewOnly=[[r["quest"],r["seq"]] for r in checks if not r["flags"]],
                 overlappingFlags=Counter(k for r in checks for k in r["flags"]), rows=checks)
