@@ -27,7 +27,7 @@ public sealed partial class Bridge
         {
             if(territory!=fact.Zone || InDuty || deathReturning || qbInstance?.Current!=null ||
                 fields.InQuestBattle(CharacterId)) return false;
-            if(!fact.Dead && (RunService.HuntStart(fact.Quest,fact.Seq) is not {} start ||
+            if(!fact.Dead && (RunService.HuntStart(fact.Quest,fact.Seq,fact.Site) is not {} start ||
                 Vector3.DistanceSquared(StudyPlayerFeet() ?? townFeet,start.Point)>36)) return false;
             return runs.ReviewHunt(Op("chapter-hunt-review"),fact);
         }

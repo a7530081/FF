@@ -268,6 +268,20 @@ public sealed partial class MsqBatchCatalog
                 "per-target" : "mixed", "ok", s.Sites.Select(t =>
                     new QvTarget(t.Flag!, t.Kind, t.Actor, t.Flag!, s.Sites.Count(peer=>peer.Flag==t.Flag),
                         null, 0)).ToArray(), [], [])).ToArray();
+        if(id==68844 && stages is [{Seq:0},{Seq:1,Block:"kill"},{Seq:255,Block:"site-report-handover"}])
+        {
+            receiver=new("npc",1027655,7803868,816,new(-424.647f,60.464f,490.093f),
+                [11,12],[],false,EventItem:2002535);
+            stages[^1]=new(255,"complete",[receiver],"");
+        }
+        if(id==70461 && stages is [{Seq:0},{Seq:1},{Seq:2},{Seq:3,Block:"kill"},
+            {Seq:4,Block:"deliver-item"},{Seq:5,Block:"scene-unbound"},{Seq:255,Op:"complete"}])
+        {
+            stages[4]=new(4,"deliver",[new("npc",1047356,10443232,1190,new(-226.124f,0.809f,74.388f),
+                [35,36],[],false,EventItem:2003508)],"");
+            stages[5]=new(5,"talk",[new("npc",1046979,10443308,1190,new(-156.648f,15.936f,-311.015f),
+                [42],[],false)],"");
+        }
         if(id==67150 && stages is [{Seq:0},{Seq:1,Block:"objective-quantity"},{Seq:2,Op:"talk"},
             {Seq:3,Block:"kill"},{Seq:4,Block:"deliver-item"},{Seq:255,Op:"complete"}])
         {

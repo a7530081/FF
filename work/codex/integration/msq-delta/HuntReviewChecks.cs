@@ -18,11 +18,12 @@ internal static partial class Probe
                 FieldCollection.Weakened(0,100) || FieldCollection.Weakened(25,100) ||
                 !FieldCollection.Weakened(24,100)) throw new InvalidDataException("collection guard");
             var mixed=session.CheckMixed();
+            var paired=new[]{68844,70461}.Select(id=>session.RunPaired(rows.Single(q=>q.Id==id))).ToArray();
             var dropRoute=session.RunDrop(rows.Single(q=>q.Id==67150));
             var collections=new[]{68847,69957}.Select(id=>session.RunCollection(rows.Single(q=>q.Id==id))).ToArray();
             CheckModules(stage);
             WriteNew("chapter-hunt.json",new {stage,release,modules,catalogHash,synthetic=true,
-                liveClient=false,verifiedCombat=false,flag,results,collections,mixed,dropRoute});
+                liveClient=false,verifiedCombat=false,flag,results,collections,mixed,dropRoute,paired});
             return 0;
         }
         finally {Environment.SetEnvironmentVariable(flag,old);}
@@ -126,6 +127,69 @@ internal static partial class Probe
             Payout(q,ev,paid,prior,Read());
             Deny(q,report,ev,"repeat-claim");
             return new {id=q.Id,ev.Paid,synthetic=true,replayDenied=true};
+        }
+
+        public object RunPaired(Row q)
+        {
+            var ev=Run(q);
+            int id=q.Id,seq=id==68844?1:3,zone=id==68844?816:1190;
+            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==seq,"paired entry "+id+" "+ev.Blocker);
+            void Touch(int site)
+            {
+                var c=RunService.HuntStart(id,seq,site)!;
+                var v=c.Point;
+                var issue=Place(new("eobj",c.Actor,site,zone,[v.X,v.Y,v.Z],[c.Scene],[],false));
+                Require(issue==null,"paired place "+id+" "+issue);
+                var f=new HuntObservation(id,seq,zone,c.Actor,site,c.Scene,true,false,true);
+                Require(!host.OnHuntReview(f with {Scene=0}) && host.OnHuntReview(f) &&
+                    !host.OnHuntReview(f),"paired contact "+site);
+            }
+            HuntObservation Death(int actor,int site)=>new(id,seq,zone,actor,site,0,true,true,true);
+            void Kill(HuntObservation f)
+            {
+                Require(!host.OnHuntReview(f with {Owned=false}) && host.OnHuntReview(f) &&
+                    !host.OnHuntReview(f),"paired credit "+f.Site);
+            }
+            Stage report=q.Steps[^1];
+            if(id==68844)
+            {
+                var a=Death(10840,7946146);
+                var b=Death(10840,7946156);
+                Require(!host.OnHuntReview(b),"before contact");
+                Touch(7946141);
+                Require(!host.OnHuntReview(a),"other site");
+                Kill(b);
+                Require(Read().ClientQuests!.Active[id].Counters["UI8BL"]==1,"first item");
+                Touch(7946136);
+                Kill(a);
+                report=new(255,"complete",[new Site("npc",1027655,7803868,816,[-424.647f,60.464f,490.093f],
+                    [11,12],[],false,EventItem:2002535,RewardScene:12,TradeCount:2)],"");
+            }
+            else
+            {
+                Touch(10443246);
+                Kill(Death(17699,10443293));
+                Kill(Death(17700,10443301));
+                Require(Read().ClientQuests!.Active[id].WildCredits==null,"early item");
+                Kill(Death(17699,10443288));
+                var deliver=new Stage(4,"deliver",[new Site("npc",1047356,10443232,1190,[-226.124f,0.809f,74.388f],
+                    [35,36],[],false,EventItem:2003508)],"");
+                var talk=new Stage(5,"talk",[new Site("npc",1046979,10443308,1190,[-156.648f,15.936f,-311.015f],
+                    [42],[],false)],"");
+                foreach(var step in new[]{deliver,talk})
+                {
+                    Require(Place(step.Sites.Single())==null,"paired travel "+step.Seq);
+                    var answer=Send(Request(q,step));
+                    Require((bool?)answer["accepted"]==true,"paired step "+step.Seq+" "+answer["reason"]);
+                }
+            }
+            Require(Place(report.Sites.Single())==null,"paired report "+id);
+            var prior=Read();
+            var paid=SendReport(q,Request(q,report));
+            Require((bool?)paid["accepted"]==true,"paired report "+paid["reason"]);
+            Payout(q,ev,paid,prior,Read());
+            Deny(q,report,ev,"repeat-claim");
+            return new {id,ev.Paid,synthetic=true,replayDenied=true};
         }
 
         public int[] CheckMixed()

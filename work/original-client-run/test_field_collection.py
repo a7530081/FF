@@ -13,11 +13,14 @@ class CollectionMirrorTest(unittest.TestCase):
             stages = plans.msq_runtime.stages
             contacts = stages[67150, 1]
             self.assertEqual([s['instance'] for s in contacts['sites']], [5802613, 5802616, 5802668])
-            for q, seq, item in [(67150, 4, 2001579), (68847, 2, 2002573)]:
+            for q, seq, item in [(67150, 4, 2001579), (68847, 2, 2002573), (70461, 4, 2003508)]:
                 delivery = stages[q, seq]
                 self.assertEqual(rt._interaction(delivery)['tradeItems'], [dict(eventItemId=item)])
                 self.assertEqual(rt._progress(delivery, dict(vars=[0, 16, 0, 0, 0, 0], batchHeld=1)), ())
                 self.assertIsNone(rt._progress(delivery, dict(vars=[0]*6)))
+            paired = rt._interaction(stages[68844, 255])
+            self.assertEqual(paired['tradeItems'], [dict(eventItemId=2002535, count=2)])
+            self.assertEqual([v['scene'] for v in paired['playPlan']], [11, 12])
             stage = stages[69957, 255]
             plan = rt._interaction(stage)
             self.assertEqual(plan['tradeItems'], [dict(eventItemId=2003233, count=2)])

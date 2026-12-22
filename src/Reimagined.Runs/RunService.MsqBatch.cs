@@ -254,7 +254,7 @@ public sealed partial class RunService
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];
-            if(action=="deliver" && id is 67150 or 68847)
+            if(action=="deliver" && id is 67150 or 68847 or 70461)
             {
                 if(current.WildCredits is not {Count:1} bag || bag.GetValueOrDefault(site.EventItem)!=1 ||
                     current.Counters.GetValueOrDefault("UI8BH")!=1)

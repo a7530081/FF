@@ -1240,6 +1240,21 @@ class MsqRuntime:
             site = dict(kind='npc', actor=1029017, instance=7921732, territory=816,
                         position=[-645.0, 35.862, -223.09], scenes=[13], clips=[], fade=False, eventItem=2002573)
             self.stages[68847, 2] = dict(seq=2, op='deliver', sites=[site], block='')
+        if (self.stages.get((68844, 1), {}).get('block') == 'kill'
+                and self.stages.get((68844, 255), {}).get('block') == 'site-report-handover'):
+            site = dict(kind='npc', actor=1027655, instance=7803868, territory=816,
+                        position=[-424.647, 60.464, 490.093], scenes=[11, 12], clips=[],
+                        fade=False, rewardScene=12, eventItem=2002535, tradeCount=2)
+            self.stages[68844, 255] = dict(seq=255, op='complete', sites=[site], block='', captureReport=True)
+        if (self.stages.get((70461, 3), {}).get('block') == 'kill'
+                and self.stages.get((70461, 4), {}).get('block') == 'deliver-item'
+                and self.stages.get((70461, 5), {}).get('block') == 'scene-unbound'):
+            site = dict(kind='npc', actor=1047356, instance=10443232, territory=1190,
+                        position=[-226.124, 0.809, 74.388], scenes=[35, 36], clips=[], fade=False, eventItem=2003508)
+            self.stages[70461, 4] = dict(seq=4, op='deliver', sites=[site], block='')
+            site = dict(kind='npc', actor=1046979, instance=10443308, territory=1190,
+                        position=[-156.648, 15.936, -311.015], scenes=[42], clips=[], fade=False)
+            self.stages[70461, 5] = dict(seq=5, op='talk', sites=[site], block='')
         if (self.stages.get((69957, 2), {}).get('block') == 'kill'
                 and self.stages.get((69957, 255), {}).get('block') == 'site-report-handover'):
             site = dict(kind='npc', actor=1039998, instance=8960221, territory=961,
