@@ -27,9 +27,9 @@ if ($SampleOps -and (!$ChangedOps -or $Resume -or $Pairs -or $CompileOnly)) {thr
 if ($PlanOnly -and ($Resume -or $CompileOnly)) {throw 'PlanOnly cannot resume or just compile'}
 if ($Mode -eq 'Landing') {
     if ($Ids -notmatch '\A[1-9][0-9]{4}\z' -or $Resume -or $Pairs -or $Prior) {throw 'Landing requires one quest ID only'}
-} elseif ($Mode -in 'WaterBatch','DutySteps') {
+} elseif ($Mode -in 'WaterBatch','DutySteps','SoloSteps','EscortSteps') {
     if ($Resume) {throw 'This alternate check cannot resume default-profile results'}
-} elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids with Delta, Landing, DutySteps or WaterBatch'}
+} elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids with Delta, Landing, DutySteps, EscortSteps, SoloSteps or WaterBatch'}
 if ($Mode -eq 'Handoff' -and !$Pairs) {$Pairs='65899>65900,70839>70840'}
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 function Get-MsqInput([string]$Relative) {

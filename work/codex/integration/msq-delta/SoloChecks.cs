@@ -2,25 +2,36 @@ using Reimagined.Runs;
 
 internal static partial class Probe
 {
-    static int EscortChecks(string stage,Row[] rows)
+    static int[] SelectChapterIds(string ids,int[] allowed)
     {
+        if(ids=="-") return allowed;
+        var selected=ids.Split(',').Select(int.Parse).ToArray();
+        Require(selected.Distinct().Count()==selected.Length && selected.All(allowed.Contains),
+            "unknown or duplicate chapter id");
+        return selected;
+    }
+
+    static int EscortChecks(string stage,Row[] rows,string ids)
+    {
+        var selected=SelectChapterIds(ids,[69894,69903,69906,69914,69980,70068,70397,70398,69972,70470]);
         const string flag="OF_CHAPTER_ESCORT";
         var old=Environment.GetEnvironmentVariable(flag);
         try
         {
             Environment.SetEnvironmentVariable(flag,"1");
             using var session=new Session();
-            var results=new[]{69972,70470}.Select(id=>session.EscortReview(rows.Single(r=>r.Id==id))).ToArray();
+            var results=selected.Select(id=>session.EscortReview(rows.Single(r=>r.Id==id))).ToArray();
             CheckModules(stage);
-            WriteNew("chapter-escort.json",new {stage,release,modules,catalogHash,synthetic=true,
+            WriteNew(ids=="-"?"chapter-escort.json":"chapter-escort-subset.json",new {stage,release,modules,catalogHash,synthetic=true,
                 liveClient=false,verifiedFollowing=false,flag,results});
             return 0;
         }
         finally { Environment.SetEnvironmentVariable(flag,old); }
     }
 
-    static int SoloChecks(string stage,Row[] rows)
+    static int SoloChecks(string stage,Row[] rows,string ids)
     {
+        var selected=SelectChapterIds(ids,new[]{67775,67885,67999,68010,68563,69155,69167,69301,69551,69975,70130,70209,70419,70478,69174,67142,67180,68085});
         const string flag="OF_CHAPTER_SOLO";
         var before=Environment.GetEnvironmentVariable(flag);
         try
@@ -28,10 +39,10 @@ internal static partial class Probe
             Environment.SetEnvironmentVariable(flag,"1");
             using var session=new Session();
             var results=new List<object>();
-            foreach(int id in new[]{67775,67885,67999,68010,68563,69155,69167,69301,69551,69975,70130,70209,70419,70478,69174,67142,67180,68085})
+            foreach(int id in selected)
                 results.Add(session.SoloReview(rows.Single(x=>x.Id==id)));
             CheckModules(stage);
-            WriteNew("chapter-solo.json",new {stage,release,modules,catalogHash,synthetic=true,
+            WriteNew(ids=="-"?"chapter-solo.json":"chapter-solo-subset.json",new {stage,release,modules,catalogHash,synthetic=true,
                 verifiedCombat=false,liveClient=false,flag,results});
             return 0;
         }
@@ -44,31 +55,26 @@ internal static partial class Probe
         {
             int id=q.Id,denied=0;
             var ev=Run(q);
-            bool one=id==69972;
-            int seq=one?1:4;
+            int seq=q.Steps.First(s=>RunService.EscortStep(id,s.Seq)!=null).Seq;
             Require(ev.Accepted && !ev.Paid && ev.StoppedAt==seq &&
-                ev.Blocker==(one?"manifest/qualification-status":"manifest/mixed-objective"),
+                ev.Blocker is "manifest/qualification-status" or "manifest/mixed-objective" or "manifest/scene-action",
                 $"escort entry {id} {ev.Fault??ev.Blocker}");
-            (int marker,float[] pos)[] stops=one ?
-                [(8962229,[464.241f,142.322f,-381.432f]),(8962231,[489.914f,134.843f,-195.748f]),
-                 (8962233,[770.942f,143.87f,-197.128f]),(8962235,[761.258f,142.026f,-411.905f])] :
-                [(10508706,[-318.911f,6.629f,-0.88f]),(10554525,[-366.023f,10.618f,126.647f]),
-                 (10508710,[-396.113f,9.152f,266.114f])];
             void Reject(ChapterEscortFact f)
             {
                 var before=Ledger(Read());
                 Require(!host.OnChapterEscort(f) && Ledger(Read())==before,$"escort denial {id}/{denied}");
                 denied++;
             }
-            foreach(var (marker,pos) in stops)
+            while(RunService.EscortStep(id,seq) is {} stop)
             {
-                int zone=one?961:1186,actor=one?1040149:1048065;
-                string? issue=Place(new("arrival",5020000,marker,zone,pos,[],[],false));
-                Require(issue==null && Zone==zone,$"escort location {id}/{seq} {issue}");
-                var fact=new ChapterEscortFact(id,seq,zone,marker,actor,actor,one?0:1048066,true,true,true,false);
+                var pos=stop.Position;
+                string? issue=Place(new(stop.Area?"arrival":"npc",stop.Area?5020000:stop.Actor,
+                    stop.Marker,stop.Zone,[pos.X,pos.Y,pos.Z],[],[],false));
+                Require(issue==null && Zone==stop.Zone,$"escort location {id}/{seq} {issue}");
+                var fact=stop.Expected(id,seq);
                 Reject(fact with {Active=false});
                 Reject(fact with {Territory=0});
-                Reject(fact with {Second=one?1:0});
+                Reject(fact with {Second=fact.Second==0?1:0});
                 Reject(fact with {Companion=0});
                 Reject(fact with {Marker=0});
                 Reject(fact with {Actor=0});
@@ -77,7 +83,14 @@ internal static partial class Probe
                 Reject(fact with {Cancelled=true});
                 Require(host.OnChapterEscort(fact),$"escort advance {id}/{seq}");
                 Reject(fact);
-                seq++;
+                seq=stop.Next;
+                Require(Read().ClientQuests!.Active[id].Seq==seq,"escort successor");
+            }
+            if(seq!=255)
+            {
+                var talk=q.Steps.Single(s=>s.Seq==seq);
+                Require(id==69903 && seq==4 && Place(talk.Sites.Single())==null &&
+                    (bool?)Send(Request(q,talk))["accepted"]==true,"post-escort talk");
             }
             var report=q.Steps[^1];
             Require(Read().ClientQuests!.Active[id].Seq==255 && Place(report.Sites.Single())==null,"escort report");

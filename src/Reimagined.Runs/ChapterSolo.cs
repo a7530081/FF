@@ -16,28 +16,78 @@ public sealed record ChapterEscortFact(int Quest,int Sequence,int Territory,int 
 
 public sealed partial class RunService
 {
-    private static ChapterEscortFact? EscortStep(int quest,int seq)
+    // Position is a test staging hint. It must never substitute for a host range observation.
+    public sealed record EscortStop(int Zone,int Marker,int Actor,int First,int Second,int Next,
+        System.Numerics.Vector3 Position,bool Area)
     {
-        int marker=(quest,seq) switch
-        {
-            (69972,1)=>8962229,(69972,2)=>8962231,(69972,3)=>8962233,(69972,4)=>8962235,
-            (70470,4)=>10508706,(70470,5)=>10554525,(70470,6)=>10508710,_=>0
-        };
-        if(marker==0) return null;
-        return quest==69972
-            ? new(quest,seq,961,marker,1040149,1040149,0,true,true,true,false)
-            : new(quest,seq,1186,marker,1048065,1048065,1048066,true,true,true,false);
+        public ChapterEscortFact Expected(int quest,int seq) =>
+            new(quest,seq,Zone,Marker,Actor,First,Second,true,true,true,false);
     }
+
+    public static EscortStop? EscortStep(int quest,int seq) => (quest,seq) switch
+    {
+        (69894,1) => new(962,8927128,1038584,1038584,0,2,new(47.715f,-16.251f,147.021f),false),
+        (69894,2) => new(962,8927121,1038578,1038584,1038578,3,new(49.728f,-16.247f,145.234f),false),
+        (69894,3) => new(962,8946510,1038578,1038584,1038578,4,new(-56.842f,-19.999f,130.784f),true),
+        (69894,4) => new(962,8946511,1038578,1038584,1038578,5,new(0.0f,-1.46f,-0.345f),true),
+        (69894,5) => new(962,8946512,1038578,1038584,1038578,6,new(66.014f,0.816f,-63.259f),true),
+        (69894,6) => new(962,8946513,1038578,1038584,1038578,7,new(0.0f,36.996f,-142.415f),true),
+        (69894,7) => new(962,8946514,1038578,1038584,1038578,8,new(149.38f,14.429f,-142.152f),true),
+        (69894,8) => new(962,8946515,1038578,1038584,1038578,255,new(-83.0f,-3.367f,30.0f),true),
+        (69903,1) => new(962,8912332,1038745,1038745,0,2,new(1.677f,41.376f,-140.98f),false),
+        (69903,2) => new(962,8912333,1038746,1038745,1038746,3,new(2.567f,41.376f,-142.15f),false),
+        (69903,3) => new(962,8956815,1040284,1038745,1038746,4,new(219.226f,25.01f,-160.578f),false),
+        (69906,1) => new(957,8929590,1038608,1038608,0,2,new(197.561f,1.77f,738.0f),false),
+        (69906,2) => new(957,8865411,1037625,1038608,0,3,new(176.49f,1.874f,799.226f),false),
+        (69906,3) => new(957,8865412,1037626,1038608,0,4,new(166.64f,4.764f,681.752f),false),
+        (69906,4) => new(957,8865410,1037624,1038608,0,5,new(213.941f,15.137f,517.732f),false),
+        (69906,5) => new(957,9008956,1038608,1038608,0,255,new(200.0f,-0.6f,738.0f),true),
+        (69914,2) => new(963,8933558,1040255,1040255,0,3,new(57.27f,-27.0f,177.566f),false),
+        (69914,3) => new(963,8933560,1040256,1040255,0,4,new(-4.107f,-2.0f,85.435f),false),
+        (69914,4) => new(963,8933562,1040257,1040255,0,5,new(-99.345f,20.0f,110.523f),false),
+        (69914,5) => new(963,8933563,1040258,1040255,0,6,new(-149.408f,28.0f,171.131f),false),
+        (69914,6) => new(963,8933565,1040259,1040255,0,255,new(-341.91f,55.0f,-70.597f),false),
+        (69980,1) => new(956,8953934,1040402,1040402,0,2,new(494.807f,65.061f,-37.677f),false),
+        (69980,2) => new(956,9022480,1037985,1040402,0,3,new(481.831f,66.162f,-108.533f),false),
+        (69980,3) => new(956,8953946,1040402,1040402,0,4,new(423.876f,60.162f,-124.243f),true),
+        (69980,4) => new(956,8953954,1040402,1040402,0,5,new(405.079f,60.162f,-118.95f),true),
+        (69980,5) => new(956,8953971,1040402,1040402,0,6,new(462.797f,60.162f,-66.262f),true),
+        (69980,6) => new(956,8953985,1040402,1040402,0,7,new(485.278f,61.113f,-93.752f),true),
+        (69980,7) => new(956,9022480,1037985,1040402,0,255,new(481.831f,66.162f,-108.533f),false),
+        (70068,2) => new(962,9160746,1039614,1039614,0,3,new(-9.515f,2.8f,-15.222f),false),
+        (70068,3) => new(962,9160751,1039615,1039614,0,4,new(-297.132f,20.8f,-189.572f),false),
+        (70068,4) => new(962,9160809,1039616,1039614,0,5,new(227.077f,25.041f,-159.201f),false),
+        (70068,5) => new(962,9160861,1039614,1039614,0,255,new(-90.345f,-1.239f,8.982f),true),
+        (70397,1) => new(1185,10312555,1046504,1046504,0,2,new(112.391f,-16.587f,142.3f),false),
+        (70397,2) => new(1185,10359383,1046504,1046504,1046507,3,new(22.171f,-20.588f,94.377f),true),
+        (70397,3) => new(1185,10359384,1046504,1046504,1046507,4,new(-12.637f,-5.666f,21.69f),true),
+        (70397,4) => new(1185,10359385,1046504,1046504,1046507,5,new(104.829f,36.961f,-341.874f),true),
+        (70397,5) => new(1185,10359386,1046504,1046504,1046507,255,new(41.995f,41.205f,-413.019f),true),
+        (70398,1) => new(1185,10312581,1046509,1046509,0,2,new(43.147f,47.0f,-413.004f),false),
+        (70398,2) => new(1185,10359390,1046508,1046509,1046508,3,new(114.588f,39.657f,-125.959f),true),
+        (70398,3) => new(1185,10359391,1046508,1046509,1046508,4,new(-181.821f,30.217f,16.045f),true),
+        (70398,4) => new(1185,10359392,1046509,1046509,1046508,5,new(-321.808f,-2.709f,-12.645f),true),
+        (70398,5) => new(1185,10359393,1046508,1046509,1046508,255,new(-273.014f,-5.475f,129.57f),true),
+        (69972,1) => new(961,8962229,1040149,1040149,0,2,new(464.241f,142.322f,-381.432f),true),
+        (69972,2) => new(961,8962231,1040149,1040149,0,3,new(489.914f,134.843f,-195.748f),true),
+        (69972,3) => new(961,8962233,1040149,1040149,0,4,new(770.942f,143.87f,-197.128f),true),
+        (69972,4) => new(961,8962235,1040149,1040149,0,255,new(761.258f,142.026f,-411.905f),true),
+        (70470,4) => new(1186,10508706,1048065,1048065,1048066,5,new(-318.911f,6.629f,-0.88f),true),
+        (70470,5) => new(1186,10554525,1048065,1048065,1048066,6,new(-366.023f,10.618f,126.647f),true),
+        (70470,6) => new(1186,10508710,1048065,1048065,1048066,255,new(-396.113f,9.152f,266.114f),true),
+        _ => null
+    };
 
     public bool ChapterEscort(Operation op,ChapterEscortFact fact) =>
         store.Mutate(op,new {kind="chapter-escort",fact},state=>
         {
             var c=Own(state,op);
             if(Environment.GetEnvironmentVariable("OF_CHAPTER_ESCORT")!="1" ||
-                EscortStep(fact.Quest,fact.Sequence)!=fact || QRules().Catalog.Find(fact.Quest) is not {} q ||
+                EscortStep(fact.Quest,fact.Sequence) is not {} stop ||
+                stop.Expected(fact.Quest,fact.Sequence)!=fact || QRules().Catalog.Find(fact.Quest) is not {} q ||
                 BatchProgressBlock(c,q,fact.Sequence)!=null || BusyForExpansion(state,c) ||
                 c.ClientQuests?.Active.GetValueOrDefault(q.Id) is not {ChapterSolo:null} p ||
-                q.NextSeq(fact.Sequence)!=(fact.Sequence==(q.Id==69972?4:6)?255:fact.Sequence+1)) return false;
+                q.NextSeq(fact.Sequence)!=stop.Next) return false;
             QuestRules.Advance(q,p);
             return true;
         });

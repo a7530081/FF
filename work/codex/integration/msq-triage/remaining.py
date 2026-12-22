@@ -65,16 +65,29 @@ paired=paired_ids()
 check(paid=={67142,69174,67180,68085}|paired and len(ev['results'])==len(paid)
       and all(r['denied']>=15 for r in ev['results'] if r['id'] in paired),'incomplete solo check')
 escort_raw=file(base+'escort-source.json')
-check(sha256(escort_raw).hexdigest()=="c63c73d6731559a6157025a6d0471611cfcaf8b54f7b6976f1d0465d4b7200e5","escort receipt mismatch")
+check(sha256(escort_raw).hexdigest()=="851391cb9def98a07ee3dfc4e3127a2f5c3ab6097789843df63368c53bdbdc9a","escort receipt mismatch")
 escort=json.loads(escort_raw)
 check(escort['stage']==escort['release']=='source' and escort['synthetic'] is True and
       not escort['verifiedFollowing'] and not escort['liveClient'] and
       escort['flag']=='OF_CHAPTER_ESCORT' and escort['catalogHash']==ev['catalogHash'],
       'unexpected escort evidence')
-check([(r['id'],r['denied']) for r in escort['results'] if r['paid'] and r['replayDenied']]
-      ==[(69972,40),(70470,30)] and len(escort['results'])==2,'incomplete escort check')
+from escort_check import verify_escort
+verify_escort(escort,plans.msq_runtime.routes)
 paid.update(r['id'] for r in escort['results'])
 added=paid.intersection(ids)
+# Group by every unresolved stage, including blockers after the first stop.
+groups=defaultdict(list)
+for quest in sorted(set(ids)-added):
+ reasons=tuple(sorted({s["block"] for s in plans.msq_runtime.routes[quest]["steps"] if s["block"]}))
+ check(reasons,"missing blocker")
+ groups[reasons].append(quest)
+ranked=[]
+for reasons,quests in groups.items():
+ # Potential coverage only. Resolving a category still needs per-quest evidence.
+ covered=sorted(q for keys,values in groups.items() if set(keys)<=set(reasons) for q in values)
+ ranked.append(dict(reasons=reasons,exact=quests,covered=covered))
+ranked.sort(key=lambda r:(-len(r["covered"])/len(r["reasons"]),-len(r["covered"]),r["reasons"]))
+check(sum(len(r["exact"]) for r in ranked)==len(ids)-len(added),"incomplete queue")
 candidates={k:v for k,v in matches.items() if k not in paid and any(x[2] in ('talk','interact-eobj') for x in v)}
 duties=json.loads(file('work/codex/integration/expansion-duty/readiness.json'))['rows']
 zones=defaultdict(list)
@@ -85,4 +98,4 @@ print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(r
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
  sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
- proposals=candidates),sort_keys=True,indent=2))
+ proposals=candidates,workQueue=ranked),sort_keys=True,indent=2))
