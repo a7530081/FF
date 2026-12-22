@@ -84,6 +84,20 @@ check(trade['stage']==trade['release']=='source' and trade['synthetic'] is True 
 verify_trades(trade)
 check(paid.isdisjoint(r['id'] for r in trade['results']),'duplicate claim')
 paid.update(r['id'] for r in trade['results'])
+from dialogue_check import verify_dialogue
+from locate import catalog
+from marginal import marginal
+check(catalog()[0]==ev['catalogHash'],'catalog changed, refresh receipts')
+dialogue_raw=file(base+'dialogue-source.json')
+check(sha256(dialogue_raw).hexdigest()=="f432a13ee4f90c7f769a932dd795ab2f2d66a8dcfddc4ef07dd9fd8f0cc7981f","dialogue receipt mismatch")
+dialogue=json.loads(dialogue_raw)
+check(dialogue['stage']==dialogue['release']=='source' and dialogue['synthetic'] is True and
+      dialogue['liveClient'] is False and dialogue['verifiedScenes'] is False and
+      dialogue['flag']=='OF_CHAPTER_DIALOGUE' and dialogue['catalogHash']==ev['catalogHash'],
+      'unexpected dialogue evidence')
+verified=verify_dialogue(dialogue,plans.msq_runtime.routes)
+check(paid.isdisjoint(verified),'duplicate dialogue receipt')
+paid.update(verified)
 added=paid.intersection(ids)
 # Group by every unresolved stage, including blockers after the first stop.
 groups=defaultdict(list)
@@ -108,4 +122,4 @@ print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(r
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
  sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
- proposals=candidates,workQueue=ranked),sort_keys=True,indent=2))
+ proposals=candidates,workQueue=ranked,marginalBatches=marginal(groups)),sort_keys=True,indent=2))

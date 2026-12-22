@@ -168,6 +168,7 @@ internal static partial class Probe
                     "privateduty"=>PrivateDuties(stage,catalog),
                     "solosteps"=>SoloChecks(stage,catalog,args[3]),
                     "escortsteps"=>EscortChecks(stage,catalog,args[3]),
+                    "dialoguesteps"=>DialogueChecks(stage,catalog,args[3]),
                     "gathertrade"=>TradeChecks(stage,catalog),
                     "dutysteps"=>PrivateDuties(stage,catalog,args[3]),
                     "senses"=>Senses(stage,catalog),

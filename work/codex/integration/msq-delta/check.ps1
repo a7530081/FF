@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory,ParameterSetName='Stage')]
     [ValidatePattern('\Av2-[a-z0-9_-]{6,40}\z')][string]$Stage,
     [Parameter(Mandatory,ParameterSetName='Source')][switch]$Source,
-    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','MapParity','PrivateDuty','DutySteps','SoloSteps','EscortSteps','GatherTrade','WaterBatch','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
+    [ValidateSet('Baseline','Delta','Handoff','Shops','RubyDive','MapParity','PrivateDuty','DutySteps','SoloSteps','EscortSteps','DialogueSteps','GatherTrade','WaterBatch','Water613','Water957','Water813','Fields','Senses','FieldActions','Landing','RewardGear')][string]$Mode='Handoff',
     [ValidatePattern('\A[1-9][0-9]{4}(,[1-9][0-9]{4})*\z')][string]$Ids,
     [ValidatePattern('\A[1-9][0-9]{4}>[1-9][0-9]{4}(,[1-9][0-9]{4}>[1-9][0-9]{4})*\z')][string]$Pairs,
     [ValidatePattern('\Amsq-host-[a-f0-9]{32}\z')][string]$Prior,
@@ -27,9 +27,9 @@ if ($SampleOps -and (!$ChangedOps -or $Resume -or $Pairs -or $CompileOnly)) {thr
 if ($PlanOnly -and ($Resume -or $CompileOnly)) {throw 'PlanOnly cannot resume or just compile'}
 if ($Mode -eq 'Landing') {
     if ($Ids -notmatch '\A[1-9][0-9]{4}\z' -or $Resume -or $Pairs -or $Prior) {throw 'Landing requires one quest ID only'}
-} elseif ($Mode -in 'WaterBatch','DutySteps','SoloSteps','EscortSteps') {
+} elseif ($Mode -in 'WaterBatch','DutySteps','SoloSteps','EscortSteps','DialogueSteps') {
     if ($Resume) {throw 'This alternate check cannot resume default-profile results'}
-} elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids with Delta, Landing, DutySteps, EscortSteps, SoloSteps or WaterBatch'}
+} elseif ($Mode -ne 'Delta' -and ($Ids -or $Resume)) {throw 'Use -Ids with Delta, Landing, DutySteps, EscortSteps, SoloSteps, DialogueSteps or WaterBatch'}
 if ($Mode -eq 'Handoff' -and !$Pairs) {$Pairs='65899>65900,70839>70840'}
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 function Get-MsqInput([string]$Relative) {
