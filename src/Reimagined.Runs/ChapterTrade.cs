@@ -36,6 +36,16 @@ public sealed partial class RunService
         (69307,2011072) => new(8370622,new(-137.4603f,1.2843f,166.688f)),
         (69307,2011073) => new(8370623,new(-142.2674f,1.068f,173.4052f)),
         (69307,1033805) => new(8370616,new(-141.69f,0.0f,160.602f)),
+        (68045,1020687) => new(6864917,new(102.922f,114.905f,70.665f)),
+        (68045,1023089) => new(6978363,new(66.182f,114.905f,-8.071f)),
+        (68045,2008250) => new(6864895,new(109.575f,-51.2551f,-40.8789f)),
+        (68045,2008251) => new(6864896,new(-74.2352f,-57.7859f,59.4644f)),
+        (68045,2008252) => new(6864897,new(61.0322f,-72.0953f,11.1453f)),
+        (68045,2008253) => new(6864898,new(166.5647f,-62.9026f,27.4854f)),
+        (68045,2008254) => new(6864899,new(-78.2025f,-60.0896f,6.5461f)),
+        (68045,2008255) => new(6864904,new(134.7413f,-61.671f,-18.7656f)),
+        (68045,2008256) => new(6864905,new(-126.2645f,-54.6275f,93.4357f)),
+        (68045,2008257) => new(6864906,new(-194.2559f,-57.638f,105.9864f)),
         _ => null
     };
 
@@ -47,6 +57,7 @@ public sealed partial class RunService
             var c=Own(state,op);
             var (zone,collect,item,qty,npc,scene)=f.Quest switch
             {
+                68045 => (622,3,2002207,8,1020687,24),
                 68041 => (622,3,2002203,4,1020549,28),
                 70476 => (1191,1,2003578,5,1048111,15),
                 69307 => (819,5,2003000,3,1033805,44),
@@ -56,12 +67,13 @@ public sealed partial class RunService
             if(f.Zone!=zone || QRules().Catalog.Find(f.Quest) is not {} q ||
                 BatchProgressBlock(c,q,f.Seq)!=null || BusyForExpansion(state,c) ||
                 c.ClientQuests?.Active.GetValueOrDefault(q.Id) is not {} p ||
-                q.NextSeq(f.Seq)!=(f.Seq==collect+1 && f.Quest is 69307 or 70443 ? 255 : f.Seq+1)) return false;
+                q.NextSeq(f.Seq)!=(f.Seq==collect+1 && f.Quest is 68045 or 69307 or 70443 ? 255 : f.Seq+1)) return false;
             int held=p.Counters.GetValueOrDefault("UI8BH");
             if(f.Seq<collect)
             {
                 int intro=(f.Quest,f.Seq,f.Actor) switch
                 {
+                    (68045,1,1020687)=>5, (68045,2,1023089)=>6,
                     (68041,2,1020549)=>8, (69307,1,1027226)=>2,
                     (70443,1,1047655)=>9, (70443,1,1047656)=>10,
                     (70443,1,1047659)=>11,(70443,1,1047557)=>12,

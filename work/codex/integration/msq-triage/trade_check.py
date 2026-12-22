@@ -6,7 +6,7 @@ import json
 def verify_trades(receipt):
     source = (ROOT / "src/Reimagined.Runs/ChapterTrade.cs").read_text(encoding="utf-8-sig")
     results = receipt["results"]
-    if len(results) != 4 or {r["id"] for r in results} != {70443, 69307, 70476, 68041}:
+    if len(results) != 5 or {r["id"] for r in results} != {70443, 69307, 70476, 68041, 68045}:
         raise ValueError("incomplete trade receipt")
     for result in results:
         q = result["id"]

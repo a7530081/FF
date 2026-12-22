@@ -9,7 +9,7 @@ internal static partial class Probe
         {
             Environment.SetEnvironmentVariable(flag,"1");
             using var session=new Session();
-            var results=new[]{70443,69307,70476,68041}.Select(id=>session.TradeReview(rows.Single(q=>q.Id==id))).ToArray();
+            var results=new[]{68045,70443,69307,70476,68041}.Select(id=>session.TradeReview(rows.Single(q=>q.Id==id))).ToArray();
             CheckModules(stage);
             WriteNew("chapter-trade.json",new {stage,release,modules,catalogHash,synthetic=true,
                 liveClient=false,flag,results});
@@ -26,6 +26,7 @@ internal static partial class Probe
             int id=q.Id,denied=0;
             var (zone,seq,item,npc,scene,objects)=id switch
             {
+                68045=>(622,3,2002207,1020687,24,Enumerable.Range(2008250,8).ToArray()),
                 70443=>(1189,4,2003488,1047669,45,new[]{2013653,2013654,2013655,2013672,2013675}),
                 69307=>(819,5,2003000,1033805,44,new[]{2011071,2011072,2011073}),
                 68041=>(622,3,2002203,1020549,28,new[]{2008245,2008246,2008247,2008248}),
@@ -33,7 +34,7 @@ internal static partial class Probe
             };
             int qty=objects.Length;
             Require(ev.Accepted && !ev.Paid && ev.StoppedAt==(id==68041?2:1) &&
-                ev.Blocker==(id switch {70443=>"manifest/objective-quantity",69307=>"manifest/scene-unbound",_=>"manifest/special-objective"}),"trade entry "+id+" "+ev.Blocker);
+                ev.Blocker==(id switch {70443=>"manifest/objective-quantity",69307 or 68045=>"manifest/scene-unbound",_=>"manifest/special-objective"}),"trade entry "+id+" "+ev.Blocker);
             ChapterTradeFact Approach(int actor,int step,int clip,int key,int count)
             {
                 var site=RunService.TradeLocation(id,actor)!;
@@ -63,6 +64,17 @@ internal static partial class Probe
                 foreach(var step in q.Steps.Where(s=>s.Seq>1 && s.Seq<seq))
                     Require(Place(step.Sites.Single())==null && (bool?)Send(Request(q,step))["accepted"]==true,
                         $"conversation {id}/{step.Seq}");
+            }
+            if(id==68045)
+            {
+                var start=Approach(npc,1,5,0,0);
+                Reject(start with {Scene=6});
+                Require(host.OnChapterTrade(start),"initial contact");
+                var confirmation=Approach(1023089,2,6,0,0);
+                Reject(confirmation with {Confirmed=false});
+                Reject(confirmation with {Scene=23});
+                Require(host.OnChapterTrade(confirmation),"descent confirmation");
+                Reject(confirmation);
             }
             if(id==68041)
             {

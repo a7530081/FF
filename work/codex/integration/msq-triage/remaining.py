@@ -76,7 +76,7 @@ verify_escort(escort,plans.msq_runtime.routes)
 paid.update(r['id'] for r in escort['results'])
 from trade_check import verify_trades
 trade_raw=file(base+'trade-source.json')
-check(sha256(trade_raw).hexdigest()=="ff2773beede66bf700590cc413f4fcb2908581d769356e5ffa2a43c1fa73ab98","trade receipt mismatch")
+check(sha256(trade_raw).hexdigest()=="536601b248b67123cad882a3d8269c9907fcd73825fe25d9613034ef9169cd47","trade receipt mismatch")
 trade=json.loads(trade_raw)
 check(trade['stage']==trade['release']=='source' and trade['synthetic'] is True and
       trade['liveClient'] is False and trade['flag']=='OF_CHAPTER_TRADE' and
