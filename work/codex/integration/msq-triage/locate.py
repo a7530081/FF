@@ -69,6 +69,10 @@ def adapter():
           "unexpected compiler path")
     sys.path.insert(0, str(path))
     try:
+        # Actor projections import this helper lazily, after the temporary path is gone.
+        import ambient_expansion
+        check(Path(ambient_expansion.__file__).resolve() == path / "ambient_expansion.py",
+              "unexpected appearance reader")
         import msq_batch
         check(Path(msq_batch.__file__).resolve() == path / "msq_batch.py", "unexpected compiler")
         return msq_batch, msq_batch.providers()
