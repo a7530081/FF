@@ -201,7 +201,22 @@ internal static partial class Probe
                 Payout(q,ev,paid,prior,Read());
                 Deny(q,report,ev,"repeat-claim");
             }
-            return new {id,p.Seq,ev.Paid,synthetic=true};
+            else
+            {
+                var site=new Site("npc",1039998,8960221,961,[206.063f,20.562f,629.153f],
+                    [13,14,15],[],true,EventItem:2003233,RewardScene:15,TradeCount:2);
+                var report=new Stage(255,"complete",[site],"");
+                Require(Place(site)==null,"capture receiver");
+                var prior=Read();
+                var cancelled=Request(q,report);
+                cancelled["tradeResult"]=0;
+                Require((bool?)Send(cancelled)["accepted"]==false && Ledger(Read())==Ledger(prior),"capture cancel");
+                var paid=SendReport(q,Request(q,report));
+                Require((bool?)paid["accepted"]==true,"capture claim "+paid["reason"]);
+                Payout(q,ev,paid,prior,Read());
+                Deny(q,report,ev,"repeat-claim");
+            }
+            return new {id,p.Seq,ev.Paid,synthetic=true,replayDenied=true};
         }
         public object RunHuntReview(Row q)
         {

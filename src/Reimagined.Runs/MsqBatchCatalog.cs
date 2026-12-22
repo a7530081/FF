@@ -205,6 +205,15 @@ public sealed partial class MsqBatchCatalog
         var issuer = stages[0].Sites.SingleOrDefault();
         var receiver = stages[^1].Sites.SingleOrDefault();
         ValidateWild(stages,receiver);
+        // The original manifest cannot represent live capture. Bind the report
+        // only to its reviewed predecessor and leave unrelated blocks intact.
+        if(id==69957 && stages is [{Seq:0,Op:"accept"},{Seq:1,Op:"talk"},
+            {Seq:2,Block:"kill"},{Seq:255,Block:"site-report-handover",Sites.Count:0}])
+        {
+            receiver=new("npc",1039998,8960221,961,new(206.063f,20.562f,629.153f),
+                [13,14,15],[],true,EventItem:2003233);
+            stages[^1]=new(255,"complete",[receiver],"");
+        }
         var spent = stages.Where(s=>s.Sites.Any(t=>t.ConsumeItem>0)).ToArray();
         var probes = stages.Where(s=>s.Op=="probe").ToArray();
         bool instrumentTrade=probes.Length!=0 && receiver is { EventItem:>0 };

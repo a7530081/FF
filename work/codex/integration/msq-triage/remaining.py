@@ -100,7 +100,7 @@ check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
 from hunt_check import verify_receipt
 hunt_raw=file(base+'hunt-source.json')
-check(sha256(hunt_raw).hexdigest()=="2003973a6db65634d36e3ab4ed237df1396583c056b6a4a06d4a159c5a4c213e","hunt receipt mismatch")
+check(sha256(hunt_raw).hexdigest()=="626709d029c86bb84a9217bc2d20027a166057f4f68cefbbc71736aab02816c8","hunt receipt mismatch")
 hunt=json.loads(hunt_raw)
 check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
       hunt['liveClient'] is False and hunt['verifiedCombat'] is False and
@@ -108,13 +108,13 @@ check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
       'unexpected hunt evidence')
 verify_receipt(hunt)
 check(hunt['collections']==[
- dict(id=68847,seq=2,paid=True,synthetic=True),
- dict(id=69957,seq=255,paid=False,synthetic=True)] and hunt['mixed']==[70475,70486],
+ dict(id=68847,seq=2,paid=True,synthetic=True,replayDenied=True),
+ dict(id=69957,seq=255,paid=True,synthetic=True,replayDenied=True)] and hunt['mixed']==[70475,70486],
  'collection result mismatch')
 check(68847 not in paid and 69957 not in paid,"duplicate collection")
 check(hunt['dropRoute']==dict(id=67150,paid=True,synthetic=True,replayDenied=True)
       and 67150 not in paid,'drop route incomplete')
-paid.update([68847,67150])
+paid.update([68847,67150,69957])
 check(paid.isdisjoint(r["id"] for r in hunt["results"]),"duplicate hunt")
 paid.update(r["id"] for r in hunt["results"])
 added=paid.intersection(ids)
@@ -154,6 +154,6 @@ for d in duties:
 check(len(installed)==723 and len(ids)==363,'refresh audit before changing scope')
 print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(refs),
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
- collectionReportOnly={69957:255},mixedStageOnly=[[70475,5],[70486,2]],entryOnly=entry_points,sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
+ collectionReportOnly={},mixedStageOnly=[[70475,5],[70486,2]],entryOnly=entry_points,sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
  proposals=candidates,workQueue=ranked,marginalBatches=batches,updatedOrder=marginal(groups)),sort_keys=True,indent=2))

@@ -1123,6 +1123,9 @@ def _progress(stage, entry, *, reply=False):
         if not isinstance(counters, dict):
             return None
         held = counters.get('UI8BH', 0)
+    if stage and stage.get('captureReport'):
+        return () if (values == [0, 32, 0, 0, 0, 0] and not entry.get('batchSeen')
+                      and (not reply or counters == {'UI8BH': 2})) else None
     if stage and 'objectives' in stage:
         if 'batchSeen' in entry:
             return None
@@ -1220,6 +1223,12 @@ class MsqRuntime:
         _require(ESCORT not in routes, 'escort collision')
         self.routes = routes
         self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
+        if (self.stages.get((69957, 2), {}).get('block') == 'kill'
+                and self.stages.get((69957, 255), {}).get('block') == 'site-report-handover'):
+            site = dict(kind='npc', actor=1039998, instance=8960221, territory=961,
+                        position=[206.063, 20.562, 629.153], scenes=[13, 14, 15], clips=[],
+                        fade=True, rewardScene=15, eventItem=2003233, tradeCount=2)
+            self.stages[69957, 255] = dict(seq=255, op='complete', sites=[site], block='', captureReport=True)
         self.range_zones = frozenset(s['territory'] for st in self.stages.values() if st['op'] == 'arrival'
                                      for s in st['sites'] if 'halfHeight' in s)
         # Keep derived journal state out of the signed route and the player's regular inventory.

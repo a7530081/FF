@@ -1178,6 +1178,10 @@ public sealed partial class RunService
                 if (ticket.Consume(operation,career.SelectedJobId,wait.Catalog,questId,255,timedSite) is {} issue)
                     return Refuse("complete",questId,issue);
             }
+            if(questId==69957 && (log.Active[questId].WildCredits is not {Count:1} captured ||
+                captured.GetValueOrDefault(2003233)!=2 ||
+                log.Active[questId].Counters.GetValueOrDefault("UI8BH")!=2))
+                return Refuse("complete",questId,"batch-capture-required");
             if (batch.Steps[^2].Objectives is {} wanted &&
                 (!log.Active.TryGetValue(questId,out var proof) || !ValidWild(proof,wanted,true)))
                 return Refuse("complete",questId,"batch-field-receipt-required");

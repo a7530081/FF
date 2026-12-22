@@ -6,6 +6,18 @@ import msq_runtime as rt
 
 
 class CollectionMirrorTest(unittest.TestCase):
+    def test_report(self):
+        plans = SimpleNamespace(scenes_new=True, quests={})
+        with patch.dict('os.environ', dict.fromkeys(rt.GATES, '1')):
+            rt.apply(plans)
+            stage = plans.msq_runtime.stages[69957, 255]
+            plan = rt._interaction(stage)
+            self.assertEqual(plan['tradeItems'], [dict(eventItemId=2003233, count=2)])
+            self.assertEqual([v['scene'] for v in plan['playPlan']], [13, 14, 15])
+            self.assertEqual(plan['playPlan'][1]['when']['value'], 1)
+            self.assertIsNone(rt._progress(stage, dict(vars=[0, 16, 0, 0, 0, 0])))
+            self.assertEqual(rt._progress(stage, dict(vars=[0, 32, 0, 0, 0, 0])), ())
+
     def test_ambient(self):
         batch = object.__new__(rt.MsqRuntime)
         batch.routes = {68847: {}, 67150: {}, 69957: {}}
