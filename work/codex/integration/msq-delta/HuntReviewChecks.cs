@@ -1,4 +1,6 @@
 using Reimagined.Runs;
+using System.Text.Json.Nodes;
+using Reimagined.Combat;
 internal static partial class Probe
 {
     static int HuntReviewChecks(string stage,Row[] rows)
@@ -16,10 +18,18 @@ internal static partial class Probe
                 FieldCollection.Weakened(0,100) || FieldCollection.Weakened(25,100) ||
                 !FieldCollection.Weakened(24,100)) throw new InvalidDataException("collection guard");
             var mixed=session.CheckMixed();
+            var beforeTrade=Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE");
+            object dropRoute;
+            try
+            {
+                Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE","1");
+                dropRoute=session.RunDrop(rows.Single(q=>q.Id==67150));
+            }
+            finally { Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE",beforeTrade); }
             var collections=new[]{68847,69957}.Select(id=>session.RunCollection(rows.Single(q=>q.Id==id))).ToArray();
             CheckModules(stage);
             WriteNew("chapter-hunt.json",new {stage,release,modules,catalogHash,synthetic=true,
-                liveClient=false,verifiedCombat=false,flag,results,collections,mixed});
+                liveClient=false,verifiedCombat=false,flag,results,collections,mixed,dropRoute});
             return 0;
         }
         finally {Environment.SetEnvironmentVariable(flag,old);}
@@ -27,6 +37,99 @@ internal static partial class Probe
 
     sealed partial class Session
     {
+        void FightCollection(WildObjective t,int tool,int id,int expected)
+        {
+            bool collected=false;
+            var field=fields.Territories[t.Zone];
+            var leg=WildApproach(field,t,new()) ?? throw new InvalidDataException("no collection approach "+id);
+            var start=leg.Start;
+            Require(arrive.Invoke(host,[t.Zone,(double)start.X,(double)start.Y,(double)start.Z,0d,
+                "quest item approach"]) is true,"collection travel");
+            host.Drain();
+            Ready();
+            Act(new JsonObject {["type"]="pos",["x"]=(double)leg.End.X,["y"]=(double)leg.End.Y,
+                ["z"]=(double)leg.End.Z,["rot"]=0d});
+            var target=leg.Spawn.Id;
+            var hp=leg.Spawn.Template.MaxHealth;
+            var request=new JsonObject {["type"]="quest-subdue",["target"]=target,["subdueItem"]=tool};
+            if(tool!=0) Require(!Act(request).Any(x=>(string?)x["type"]=="quest-update"),"healthy capture");
+            try
+            {
+                FieldParty(true);
+                Act(new JsonObject {["type"]="player-target",["target"]=target});
+                for(int tick=0;tick<150*CombatWorld.TicksPerSecond;tick++)
+                {
+                    host.Tick();
+                    var messages=host.Drain().ToArray();
+                    var view=fields.View(Read(),Field<long>(host,"tick"))!;
+                    var m=view.Monsters.FirstOrDefault(x=>x.Id==target);
+                    if(tool!=0 && m!=null && FieldCollection.Weakened(m.Health,hp))
+                    {
+                        var result=Act((JsonObject)request.DeepClone());
+                        Require(result.Any(x=>(int?)x["collection"]==tool && (int?)x["entry"]?["quest"]==id),
+                            "capture refused "+id);
+                    }
+                    else if(!messages.Any(line=>line.Contains("\"collection\"",StringComparison.Ordinal)))
+                    {
+                        if(m?.Health==0 || view.Self.Down) throw new InvalidDataException("lost collection "+id);
+                        continue;
+                    }
+                    Require(Read().ClientQuests!.Active[id].Seq==expected,"field progression "+id);
+                    collected=true;
+                    Console.WriteLine($"FIELD ITEM {id} site={leg.Spawn.InstanceId} tool={tool} seq={expected}");
+                    break;
+                }
+                Require(collected,"field timeout "+id);
+            }
+            finally
+            {
+                if(host.Auto) FieldParty(false);
+                for(int i=0;i<15*CombatWorld.TicksPerSecond && (fields.InCombat(Id)||fields.InCombatNow(Id));i++)
+                {
+                    host.Tick();
+                    host.Drain();
+                }
+            }
+            Require(!fields.InCombat(Id) && !fields.InCombatNow(Id),"combat did not clear "+id);
+        }
+
+        public object RunDrop(Row q)
+        {
+            var ev=Run(q);
+            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==1,"drop entry "+ev.Blocker);
+            void Contact(int npc,int seq,int scene,int item=0)
+            {
+                var t=RunService.TradeLocation(q.Id,npc)!;
+                var v=t.Position;
+                Require(Place(new("npc",npc,t.Site,398,[v.X,v.Y,v.Z],[scene],[],false))==null,"drop npc "+npc);
+                var f=new ChapterTradeFact(q.Id,seq,398,npc,t.Site,scene,item,item==0?0:1,true);
+                Require(!host.OnChapterTrade(f with {Scene=0}) && !host.OnChapterTrade(f with {Item=item+1}) &&
+                    host.OnChapterTrade(f) && !host.OnChapterTrade(f),"drop contact "+npc);
+            }
+            Contact(1011930,1,9);
+            Contact(1011928,1,7);
+            Require(Read().ClientQuests!.Active[q.Id].Counters["UI8AL"]==2,"wrong contact count");
+            Contact(1011929,1,8);
+            var step=q.Steps[2];
+            Require(Place(step.Sites.Single())==null && (bool?)Send(Request(q,step))["accepted"]==true,"drop briefing");
+            var method=typeof(RunService).GetMethod("CollectFieldItem",
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!;
+            bool Observe(int name) => ((QuestOutcome)method.Invoke(runs,[Operation(),398,4467,name,52,
+                2039800349L,0,0,Guid.NewGuid().ToString("N")])!).Accepted;
+            Require(!Observe(3571),"wrong enemy");
+            FightCollection(new(4467,3570,398,[52],1,"UI8BH",2001579,"UI8BH"),0,q.Id,4);
+            Require(!Observe(3570),"duplicate drop");
+            Contact(1011931,4,27,2001579);
+            var report=q.Steps[^1];
+            Require(Place(report.Sites.Single())==null,"drop report");
+            var prior=Read();
+            var paid=SendReport(q,Request(q,report));
+            Require((bool?)paid["accepted"]==true,"drop claim");
+            Payout(q,ev,paid,prior,Read());
+            Deny(q,report,ev,"repeat-claim");
+            return new {id=q.Id,ev.Paid,synthetic=true,replayDenied=true};
+        }
+
         public int[] CheckMixed()
         {
             var apply=typeof(RunService).GetMethod("ApplyHuntObservation",
@@ -67,12 +170,12 @@ internal static partial class Probe
             var before=Ledger(Read());
             Require(!Observe(basis,name,0,zone) && !Observe(basis,name+10,tool,zone) &&
                 !Observe(basis,name,tool,zone+1) && Ledger(Read())==before,"invalid collection");
-            Require(Observe(basis,name,tool,zone),"capture "+id);
+            FightCollection(new(basis,name,zone,[level],1,"UI8BL",tool+1,"UI8BH"),tool,id,2);
             Require(!Observe(basis,name,tool,zone),"duplicate species");
             if(id==69957)
             {
                 Require(Read().ClientQuests!.Active[id].Seq==2,"early capture");
-                Require(Observe(13447,10612,tool,zone),"second species");
+                FightCollection(new(13447,10612,zone,[level],1,"UI8CL",tool+1,"UI8BH"),tool,id,255);
             }
             var p=Read().ClientQuests!.Active[id];
             Require(p.Seq==(id==68847?2:255) && p.WildCredits?[tool+1]==(id==68847?1:2)

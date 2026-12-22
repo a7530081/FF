@@ -100,7 +100,7 @@ check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
 from hunt_check import verify_receipt
 hunt_raw=file(base+'hunt-source.json')
-check(sha256(hunt_raw).hexdigest()=="9da196e60e911fa0dc43f9683cdfa97be9a20c39870d2a92c572b77bf462cacc","hunt receipt mismatch")
+check(sha256(hunt_raw).hexdigest()=="2003973a6db65634d36e3ab4ed237df1396583c056b6a4a06d4a159c5a4c213e","hunt receipt mismatch")
 hunt=json.loads(hunt_raw)
 check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
       hunt['liveClient'] is False and hunt['verifiedCombat'] is False and
@@ -112,7 +112,9 @@ check(hunt['collections']==[
  dict(id=69957,seq=255,paid=False,synthetic=True)] and hunt['mixed']==[70475,70486],
  'collection result mismatch')
 check(68847 not in paid and 69957 not in paid,"duplicate collection")
-paid.add(68847)
+check(hunt['dropRoute']==dict(id=67150,paid=True,synthetic=True,replayDenied=True)
+      and 67150 not in paid,'drop route incomplete')
+paid.update([68847,67150])
 check(paid.isdisjoint(r["id"] for r in hunt["results"]),"duplicate hunt")
 paid.update(r["id"] for r in hunt["results"])
 added=paid.intersection(ids)

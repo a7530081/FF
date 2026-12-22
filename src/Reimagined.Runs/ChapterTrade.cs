@@ -11,6 +11,9 @@ public sealed partial class RunService
     public static TradePoint? TradeLocation(int id,int actor) => (id,actor) switch
     {
         (68847,1029017) => new(7921732,new(-645f,35.862f,-223.09f)),
+        (67150,1011928) => new(5802613,new(73.204f,-49.196f,-139.04f)),
+        (67150,1011929) => new(5802616,new(70.848f,-49.241f,-141.558f)),
+        (67150,1011930) => new(5802668,new(81.51f,-49.236f,-150.035f)),
         (67150,1011931) => new(5802670,new(56.851f,-49.922f,-135.908f)),
         (70486,1047870) => new(10395786,new(-343.008f,0f,567.254f)),
         (68041,2008245) => new(6862016,new(562.0536f,9.7604f,-297.7882f)),
@@ -58,6 +61,27 @@ public sealed partial class RunService
             if(Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE")!="1" || !f.Confirmed ||
                 TradeLocation(f.Quest,f.Actor) is not {} point || point.Site!=f.Site) return false;
             var c=Own(state,op);
+            if(f.Quest==67150 && f.Seq==1)
+            {
+                // Count only the three mapped ToDo targets. Extra dialogue is not an objective.
+                if(f.Zone!=398 || f.Actor is <1011928 or >1011930 ||
+                   f.Scene!=f.Actor-1011928+7 || f.Item!=0 || f.Units!=0 || f.Clip!=0 ||
+                   QRules().Catalog.Find(f.Quest) is not {} task || task.NextSeq(1)!=2 ||
+                   BatchProgressBlock(c,task,1)!=null || BusyForExpansion(state,c)) return false;
+                var progress=LogOf(c).Active[f.Quest];
+                var count=progress.Credited?.Count??0;
+                if(count>=3 || progress.Counters.GetValueOrDefault("UI8AL")!=count ||
+                   progress.Credited?.Any(key=>(key>>32) is <1011928 or >1011930 ||
+                       TradeLocation(f.Quest,(int)(key>>32))?.Site!=(int)key)==true ||
+                   !(progress.Credited??=[]).Add(((long)f.Actor<<32)|(uint)f.Site)) return false;
+                if(count<2) progress.Counters["UI8AL"]=count+1;
+                else
+                {
+                    QuestRules.Advance(task,progress);
+                    progress.Counters.Remove("UI8AL");
+                }
+                return true;
+            }
             if(f.Quest is 68847 or 67150 or 70486)
             {
                 var (area,stage,expected,cut,next)=f.Quest switch
@@ -66,7 +90,7 @@ public sealed partial class RunService
                     67150 => (398,4,2001579,27,255),
                     _ => (1192,3,2003504,8,4)
                 };
-                if(f.Zone!=area || f.Seq!=stage || f.Item!=expected || f.Units!=1 || f.Scene!=cut ||
+                if(f.Zone!=area || f.Quest==67150 && f.Actor!=1011931 || f.Seq!=stage || f.Item!=expected || f.Units!=1 || f.Scene!=cut ||
                    f.Clip!=0 || QRules().Catalog.Find(f.Quest) is not {} def || def.NextSeq(stage)!=next ||
                    BatchProgressBlock(c,def,stage)!=null || BusyForExpansion(state,c)) return false;
                 var current=LogOf(c).Active[f.Quest];
