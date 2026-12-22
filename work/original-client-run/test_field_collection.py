@@ -10,7 +10,15 @@ class CollectionMirrorTest(unittest.TestCase):
         plans = SimpleNamespace(scenes_new=True, quests={})
         with patch.dict('os.environ', dict.fromkeys(rt.GATES, '1')):
             rt.apply(plans)
-            stage = plans.msq_runtime.stages[69957, 255]
+            stages = plans.msq_runtime.stages
+            contacts = stages[67150, 1]
+            self.assertEqual([s['instance'] for s in contacts['sites']], [5802613, 5802616, 5802668])
+            for q, seq, item in [(67150, 4, 2001579), (68847, 2, 2002573)]:
+                delivery = stages[q, seq]
+                self.assertEqual(rt._interaction(delivery)['tradeItems'], [dict(eventItemId=item)])
+                self.assertEqual(rt._progress(delivery, dict(vars=[0, 16, 0, 0, 0, 0], batchHeld=1)), ())
+                self.assertIsNone(rt._progress(delivery, dict(vars=[0]*6)))
+            stage = stages[69957, 255]
             plan = rt._interaction(stage)
             self.assertEqual(plan['tradeItems'], [dict(eventItemId=2003233, count=2)])
             self.assertEqual([v['scene'] for v in plan['playPlan']], [13, 14, 15])

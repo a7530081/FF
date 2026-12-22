@@ -254,6 +254,14 @@ public sealed partial class RunService
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];
+            if(action=="deliver" && id is 67150 or 68847)
+            {
+                if(current.WildCredits is not {Count:1} bag || bag.GetValueOrDefault(site.EventItem)!=1 ||
+                    current.Counters.GetValueOrDefault("UI8BH")!=1)
+                    return Refuse(action,id,"batch-collection-missing");
+                current.WildCredits=null;
+                current.Counters.Remove("UI8BH");
+            }
             if (step.Ride is {} ride)
             {
                 bool retry=action=="remount";

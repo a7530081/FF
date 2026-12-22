@@ -100,7 +100,7 @@ check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
 from hunt_check import verify_receipt
 hunt_raw=file(base+'hunt-source.json')
-check(sha256(hunt_raw).hexdigest()=="626709d029c86bb84a9217bc2d20027a166057f4f68cefbbc71736aab02816c8","hunt receipt mismatch")
+check(sha256(hunt_raw).hexdigest()=="63956bde242598d782500f3b2b7c32802154fb85666a691cfc1b9cbfe0c7d8dc","hunt receipt mismatch")
 hunt=json.loads(hunt_raw)
 check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
       hunt['liveClient'] is False and hunt['verifiedCombat'] is False and

@@ -18,14 +18,7 @@ internal static partial class Probe
                 FieldCollection.Weakened(0,100) || FieldCollection.Weakened(25,100) ||
                 !FieldCollection.Weakened(24,100)) throw new InvalidDataException("collection guard");
             var mixed=session.CheckMixed();
-            var beforeTrade=Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE");
-            object dropRoute;
-            try
-            {
-                Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE","1");
-                dropRoute=session.RunDrop(rows.Single(q=>q.Id==67150));
-            }
-            finally { Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE",beforeTrade); }
+            var dropRoute=session.RunDrop(rows.Single(q=>q.Id==67150));
             var collections=new[]{68847,69957}.Select(id=>session.RunCollection(rows.Single(q=>q.Id==id))).ToArray();
             CheckModules(stage);
             WriteNew("chapter-hunt.json",new {stage,release,modules,catalogHash,synthetic=true,
@@ -102,9 +95,14 @@ internal static partial class Probe
                 var t=RunService.TradeLocation(q.Id,npc)!;
                 var v=t.Position;
                 Require(Place(new("npc",npc,t.Site,398,[v.X,v.Y,v.Z],[scene],[],false))==null,"drop npc "+npc);
-                var f=new ChapterTradeFact(q.Id,seq,398,npc,t.Site,scene,item,item==0?0:1,true);
-                Require(!host.OnChapterTrade(f with {Scene=0}) && !host.OnChapterTrade(f with {Item=item+1}) &&
-                    host.OnChapterTrade(f) && !host.OnChapterTrade(f),"drop contact "+npc);
+                var site=new Site("npc",npc,t.Site,398,[v.X,v.Y,v.Z],seq==1?[scene]:[scene,28],[],false,EventItem:item);
+                var stage=new Stage(seq,seq==1?"talk":"deliver",[site],"");
+                var wrong=Request(q,stage);
+                wrong["instance"]=1;
+                Require((bool?)Send(wrong)["accepted"]==false,"wrong site "+npc);
+                var reply=Send(Request(q,stage));
+                Require((bool?)reply["accepted"]==true && (bool?)Send(Request(q,stage))["accepted"]==false,
+                    "drop contact "+npc+" "+reply["reason"]);
             }
             Contact(1011930,1,9);
             Contact(1011928,1,7);
@@ -184,15 +182,14 @@ internal static partial class Probe
             {
                 var trade=new ChapterTradeFact(id,2,816,1029017,7921732,13,2002573,1,true);
                 Require(Place(new("npc",trade.Actor,trade.Site,816,[-645f,35.862f,-223.09f],[13],[],false))==null,"recipient");
-                var previous=Environment.GetEnvironmentVariable("OF_CHAPTER_TRADE");
-                try
-                {
-                    Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE","1");
-                    Require(!host.OnChapterTrade(trade with {Item=tool}) &&
-                        !host.OnChapterTrade(trade with {Confirmed=false}) &&
-                        host.OnChapterTrade(trade) && !host.OnChapterTrade(trade),"collection handover");
-                }
-                finally { Environment.SetEnvironmentVariable("OF_CHAPTER_TRADE",previous); }
+                var deliver=new Stage(2,"deliver",[new Site("npc",trade.Actor,trade.Site,816,
+                    [-645f,35.862f,-223.09f],[13],[],false,EventItem:trade.Item)],"");
+                var wrong=Request(q,deliver);
+                wrong["eventItem"]=tool;
+                Require((bool?)Send(wrong)["accepted"]==false,"wrong capture item");
+                var reply=Send(Request(q,deliver));
+                Require((bool?)reply["accepted"]==true && (bool?)Send(Request(q,deliver))["accepted"]==false,
+                    "capture handover "+reply["reason"]);
                 var report=q.Steps[^1];
                 Require(Place(report.Sites.Single())==null,"collection report");
                 var prior=Read();

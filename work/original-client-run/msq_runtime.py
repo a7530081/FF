@@ -1223,6 +1223,23 @@ class MsqRuntime:
         _require(ESCORT not in routes, 'escort collision')
         self.routes = routes
         self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
+        if (self.stages.get((67150, 1), {}).get('block') == 'objective-quantity'
+                and self.stages.get((67150, 3), {}).get('block') == 'kill'
+                and self.stages.get((67150, 4), {}).get('block') == 'deliver-item'):
+            contacts = [(1011928, 5802613, [73.204, -49.196, -139.04], 7),
+                        (1011929, 5802616, [70.848, -49.241, -141.558], 8),
+                        (1011930, 5802668, [81.51, -49.236, -150.035], 9)]
+            sites = [dict(kind='npc', actor=a, instance=i, territory=398, position=xyz,
+                          scenes=[scene], clips=[], fade=False) for a, i, xyz, scene in contacts]
+            self.stages[67150, 1] = dict(seq=1, op='talk', counter='UI8AL', sites=sites, block='')
+            site = dict(kind='npc', actor=1011931, instance=5802670, territory=398,
+                        position=[56.851, -49.922, -135.908], scenes=[27, 28], clips=[], fade=False, eventItem=2001579)
+            self.stages[67150, 4] = dict(seq=4, op='deliver', sites=[site], block='')
+        if (self.stages.get((68847, 1), {}).get('block') == 'kill'
+                and self.stages.get((68847, 2), {}).get('block') == 'deliver-item'):
+            site = dict(kind='npc', actor=1029017, instance=7921732, territory=816,
+                        position=[-645.0, 35.862, -223.09], scenes=[13], clips=[], fade=False, eventItem=2002573)
+            self.stages[68847, 2] = dict(seq=2, op='deliver', sites=[site], block='')
         if (self.stages.get((69957, 2), {}).get('block') == 'kill'
                 and self.stages.get((69957, 255), {}).get('block') == 'site-report-handover'):
             site = dict(kind='npc', actor=1039998, instance=8960221, territory=961,

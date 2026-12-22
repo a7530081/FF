@@ -268,6 +268,19 @@ public sealed partial class MsqBatchCatalog
                 "per-target" : "mixed", "ok", s.Sites.Select(t =>
                     new QvTarget(t.Flag!, t.Kind, t.Actor, t.Flag!, s.Sites.Count(peer=>peer.Flag==t.Flag),
                         null, 0)).ToArray(), [], [])).ToArray();
+        if(id==67150 && stages is [{Seq:0},{Seq:1,Block:"objective-quantity"},{Seq:2,Op:"talk"},
+            {Seq:3,Block:"kill"},{Seq:4,Block:"deliver-item"},{Seq:255,Op:"complete"}])
+        {
+            stages[1]=new(1,"talk",[
+                new("npc",1011928,5802613,398,new(73.204f,-49.196f,-139.04f),[7],[],false),
+                new("npc",1011929,5802616,398,new(70.848f,-49.241f,-141.558f),[8],[],false),
+                new("npc",1011930,5802668,398,new(81.51f,-49.236f,-150.035f),[9],[],false)],"","UI8AL");
+            stages[4]=new(4,"deliver",[new("npc",1011931,5802670,398,new(56.851f,-49.922f,-135.908f),
+                [27,28],[],false,EventItem:2001579)],"");
+        }
+        if(id==68847 && stages is [{Seq:0},{Seq:1,Block:"kill"},{Seq:2,Block:"deliver-item"},{Seq:255,Op:"complete"}])
+            stages[2]=new(2,"deliver",[new("npc",1029017,7921732,816,new(-645f,35.862f,-223.09f),
+                [13],[],false,EventItem:2002573)],"");
         var def = new QuestDef(id, name, level, Category142, 0, previous, "all",
             issuer is { Kind: "npc" } ? issuer.Actor : 0, receiver is { Kind: "npc" } ? receiver.Actor : 0,
             stages.Select(Projection).ToArray(), rewards)
