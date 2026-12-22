@@ -151,6 +151,12 @@ class Locator(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.locate(qid)
 
+    def test_battle_entry_is_not_the_first_block_by_default(self):
+        for q, expected in [(67180, ["before-battle", "battle-prompt"]),
+                            (68085, ["battle-prompt", "post-battle-arrival"])]:
+            hints = m.locate(q)["sourceHints"]
+            self.assertEqual([s["role"] for s in hints["battleStages"]], expected)
+
     def test_priority_rejects_stale_catalog(self):
         with patch.object(m, "baseline", return_value={"catalogHash": "stale"}):
             with self.assertRaisesRegex(ValueError, "stale"):

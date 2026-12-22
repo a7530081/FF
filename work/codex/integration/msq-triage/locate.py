@@ -122,6 +122,26 @@ def hints(ctx, seq):
                   for family, loc in (("instance", instance), ("resident", resident)) for r in loc.locations(ctx)]
         if arenas:
             sources["battleLocations"] = arenas
+            # Map each objective to its own entry, not the first blocked step.
+            # Never infer victory from a listener or a matching territory alone.
+            events = []
+            for row in ctx["story"]["objectives"]["sequences"]:
+                stage = row["seq"]
+                if stage in (0, 255):
+                    continue
+                listeners = {a["id"] for a in row["listeners"] if a["role"] != "present"}
+                prompts = sorted({(a["battle"], a["scene"]) for a in arenas if a["seq"] == stage})
+                if prompts:
+                    role = "battle-prompt" if len(prompts) == 1 else "ambiguous-prompt"
+                elif 5020000 in listeners and any(a["seq"] == stage - 1 for a in arenas):
+                    role = "post-battle-arrival"
+                elif any(a["seq"] is not None and stage < a["seq"] for a in arenas):
+                    role = "before-battle"
+                else:
+                    continue
+                events.append(dict(sequence=stage, role=role, prompts=prompts))
+            if events:
+                sources["battleStages"] = events
     if ctx["id"] == 68009:
         _, _, trail = source_tools()
         item = trail.project(ctx)
@@ -432,6 +452,7 @@ def priorities(name, limit, *, expansion=None, single_step=False):
     by_id = {i: (v, q) for i, v, q in all_rows}
     check(len(all_rows) == 723 and set(by_id) == {r["id"] for r in doc["rows"]}, "catalog set mismatch")
     ranks = {}
+    cached = lru_cache(None)(verified)
     for row in doc["rows"]:
         qid = row["id"]
         version, quest = by_id[qid]
@@ -454,6 +475,14 @@ def priorities(name, limit, *, expansion=None, single_step=False):
         if len({s["block"] for s in closed}) == 1:
             rank["singleCause"] += 1
             rank["ids"].append(qid)
+            if stop == "manifest/instance-entry":
+                review = supplemental(qid, name, reader=cached)
+                # Keep the default failure visible. A matching old rules receipt can
+                # skip redundant simulation but never means the duty is playable.
+                if review and review["status"] == "synthetic-duty-paid":
+                    rank.setdefault("syntheticDutyOnly", []).append(qid)
+                else:
+                    rank.setdefault("needsDutyReview", []).append(qid)
     selected = [r for r in ranks.values() if not single_step or r["ids"]]
     return sorted(selected, key=lambda r: (-r["singleCause"], -r["firstStops"], r["blocker"]))[:limit]
 
@@ -486,7 +515,7 @@ def main():
                 result = precheck(ids, args.result, allow_empty=True)
                 rows = result.pop("rows")
                 result["counts"] = {k: len(v) for k, v in result.pop("blockers").items()}
-                result["review"] = [r for r in rows if r["route"] != "manifest-blocked"]
+                result["review"] = [r for r in rows if r["route"] != "manifest-blocked" or r.get("supplemental")]
             else:
                 result = precheck([int(v) for v in args.batch.split(",")], args.result)
         elif args.priority is not None:
