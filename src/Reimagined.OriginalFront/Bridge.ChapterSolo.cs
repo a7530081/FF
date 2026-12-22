@@ -21,6 +21,16 @@ public sealed partial class Bridge
             fact.Sequence==2 && fact.Level==6872405);
     }
 
+    public bool OnChapterTrade(ChapterTradeFact fact)
+    {
+        lock(gate) return territory==fact.Zone && !InDuty && !deathReturning &&
+            qbInstance?.Current==null && !fields.InQuestBattle(CharacterId) &&
+            !fields.InCombat(CharacterId) && !fields.InCombatNow(CharacterId) &&
+            RunService.TradeLocation(fact.Quest,fact.Actor) is {} point &&
+            Vector3.DistanceSquared(StudyPlayerFeet() ?? townFeet,point.Position)<=36 &&
+            runs.ChapterTrade(Op("chapter-trade"),fact);
+    }
+
     public bool OnChapterEscort(ChapterEscortFact fact)
     {
         lock(gate) return territory==fact.Territory && !InDuty && !deathReturning &&

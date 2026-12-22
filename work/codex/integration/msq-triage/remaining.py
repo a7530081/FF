@@ -74,6 +74,16 @@ check(escort['stage']==escort['release']=='source' and escort['synthetic'] is Tr
 from escort_check import verify_escort
 verify_escort(escort,plans.msq_runtime.routes)
 paid.update(r['id'] for r in escort['results'])
+from trade_check import verify_trades
+trade_raw=file(base+'trade-source.json')
+check(sha256(trade_raw).hexdigest()=="ff2773beede66bf700590cc413f4fcb2908581d769356e5ffa2a43c1fa73ab98","trade receipt mismatch")
+trade=json.loads(trade_raw)
+check(trade['stage']==trade['release']=='source' and trade['synthetic'] is True and
+      trade['liveClient'] is False and trade['flag']=='OF_CHAPTER_TRADE' and
+      trade['catalogHash']==ev['catalogHash'],'unexpected trade evidence')
+verify_trades(trade)
+check(paid.isdisjoint(r['id'] for r in trade['results']),'duplicate claim')
+paid.update(r['id'] for r in trade['results'])
 added=paid.intersection(ids)
 # Group by every unresolved stage, including blockers after the first stop.
 groups=defaultdict(list)
