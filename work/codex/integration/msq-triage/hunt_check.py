@@ -13,7 +13,49 @@ from locate import volume, catalog, check
 HERE = Path(__file__).resolve().parent
 
 
-def classify(step):
+def native_levels(steps):
+    # Read all referenced TC rows once, without enumerating unrelated assets.
+    import ambient_expansion as tc
+    ids = {p["levelRow"] for step in steps for mob in step["kills"]
+           for p in mob.get("placement",{}).get("levelRows",[]) if p.get("levelRow")}
+    if not ids:
+        return {}
+    return tc.tc.read(tc.EXD, "Level", rows=ids)
+
+
+def site_match(pos, base, raw):
+    if not raw or (raw["Column5"],raw["Column6"],raw["Column9"]) != (9,base,pos.get("territoryId")):
+        return False
+    if pos.get("levelObject") not in (None, base) or pos.get("levelType") != 9:
+        return False
+    point = pos.get("position") or []
+    return len(point)==3 and all(abs(raw[f"Column{i}"]-value) <= 0.001 for i,value in enumerate(point))
+
+
+def verify_receipt(receipt):
+    source = (ROOT/"src/Reimagined.Runs/ChapterHunt.cs").read_text(encoding="utf-8-sig")
+    required = {68056:6,68082:4,69979:3}
+    check(sorted(r["id"] for r in receipt["results"])==sorted(required),"hunt coverage")
+    for row in receipt["results"]:
+        q=row["id"]
+        seq=required[q]
+        ctx=msq_batch.context(ROOT,q)
+        step, = [s for s in ctx["definition"]["steps"] if s["seq"]==seq]
+        sites=native_levels([step])
+        expected=set()
+        for mob in step["kills"]:
+            for pos in mob["placement"]["levelRows"]:
+                site=pos["levelRow"]
+                base=mob["bnpcBaseId"]
+                check(site_match(pos,base,sites.get(site)), "hunt placement mismatch")
+                check(f"({q},{seq},{pos['territoryId']},{base},{site})" in source, "missing hunt rule")
+                expected.add(site)
+        check(row["paid"] and row["replayDenied"] and row["denied"]>=7*len(expected)
+              and len(row["sites"])==len(expected)==step["todos"][0]["qty"]
+              and set(row["sites"])==expected,"invalid hunt receipt")
+
+
+def classify(step, levels):
     todo, = step["todos"]
     qty = todo["qty"]
     seen = set()
@@ -33,11 +75,14 @@ def classify(step):
         if mob["todoIndex"] != todo["index"]:
             reasons.add("other-objective")
         sites = []
+        recovered = []
         for pos in mob.get("placement", {}).get("levelRows", []):
             key = (pos.get("territoryId"), pos.get("levelRow"))
-            if not all(key) or pos.get("levelType") != 9 or pos.get("levelObject") != base:
+            if not all(key) or not site_match(pos,base,levels.get(key[1])):
                 reasons.add("indirect-location")
                 continue
+            if pos.get("levelObject") is None:
+                recovered.append(key[1])
             if key in seen:
                 ambiguous.add(key)
             seen.add(key)
@@ -45,7 +90,7 @@ def classify(step):
         if not sites:
             reasons.add("missing-placement")
         ids.add(base)
-        candidates.append(dict(base=base, nameSource=status, sites=sites))
+        candidates.append(dict(base=base, nameSource=status, sites=sites, recovered=recovered))
     if ambiguous:
         reasons.add("shared-site")
     if not qty or len(seen) != qty:
@@ -61,7 +106,7 @@ def audit():
     ids = [i for batch in pending["marginalBatches"] for i in batch["potential"]]
     check(len(ids) == len(set(ids)) == pending["remainingAfterSource"], "bad work queue")
     by_id = {q: row for v in catalog()[1] for q,row in volume(v).items()}
-    checks = []
+    inputs = []
     for q in ids:
         stages = [s["seq"] for s in by_id[q]["steps"] if s["block"] == "kill"]
         if not stages:
@@ -69,7 +114,9 @@ def audit():
         ctx = msq_batch.context(ROOT,q)
         for seq in stages:
             step, = [s for s in ctx["definition"]["steps"] if s["seq"] == seq]
-            checks.append(dict(quest=q, seq=seq, **classify(step)))
+            inputs.append((q,seq,step))
+    levels=native_levels([s for _,_,s in inputs])
+    checks=[dict(quest=q,seq=seq,**classify(step,levels)) for q,seq,step in inputs]
     return dict(quests=len({r["quest"] for r in checks}), stages=len(checks),
                 reviewOnly=[[r["quest"],r["seq"]] for r in checks if not r["flags"]],
                 overlappingFlags=Counter(k for r in checks for k in r["flags"]), rows=checks)

@@ -98,6 +98,17 @@ check(dialogue['stage']==dialogue['release']=='source' and dialogue['synthetic']
 verified=verify_dialogue(dialogue,plans.msq_runtime.routes)
 check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
+from hunt_check import verify_receipt
+hunt_raw=file(base+'hunt-source.json')
+check(sha256(hunt_raw).hexdigest()=="0563e1a125ef679920dd50d5d6f3bb0c4790594f520d703bc25aee5cde315032","hunt receipt mismatch")
+hunt=json.loads(hunt_raw)
+check(hunt['stage']==hunt['release']=='source' and hunt['synthetic'] is True and
+      hunt['liveClient'] is False and hunt['verifiedCombat'] is False and
+      hunt['flag']=='OF_CHAPTER_HUNT_REVIEW' and hunt['catalogHash']==ev['catalogHash'],
+      'unexpected hunt evidence')
+verify_receipt(hunt)
+check(paid.isdisjoint(r["id"] for r in hunt["results"]),"duplicate hunt")
+paid.update(r["id"] for r in hunt["results"])
 added=paid.intersection(ids)
 # Group by every unresolved stage, including blockers after the first stop.
 groups=defaultdict(list)
@@ -112,6 +123,17 @@ for reasons,quests in groups.items():
  ranked.append(dict(reasons=reasons,exact=quests,covered=covered))
 ranked.sort(key=lambda r:(-len(r["covered"])/len(r["reasons"]),-len(r["covered"]),r["reasons"]))
 check(sum(len(r["exact"]) for r in ranked)==len(ids)-len(added),"incomplete queue")
+# Preserve owner-selected batch numbers even when the remaining marginal costs change.
+plan=json.loads(file(base+'batch-plan.json'))
+scope=[q for batch in plan for q in batch['potential']]
+pending=set(ids)-added
+check(len(plan)==39 and len(scope)==len(set(scope))==320 and pending<=set(scope),'plan drift')
+batches=[]
+for number,batch in enumerate(plan,1):
+ left=[q for q in batch['potential'] if q in pending]
+ batches.append(dict(batch=number,addReasons=batch['addReasons'],potential=left,count=len(left),
+                     sourceChecks=sorted(set(batch['potential'])-pending)))
+check(sum(b['count'] for b in batches)==len(pending),'plan count mismatch')
 candidates={k:v for k,v in matches.items() if k not in paid and any(x[2] in ('talk','interact-eobj') for x in v)}
 duties=json.loads(file('work/codex/integration/expansion-duty/readiness.json'))['rows']
 zones=defaultdict(list)
@@ -122,4 +144,4 @@ print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(r
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
  sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
- proposals=candidates,workQueue=ranked,marginalBatches=marginal(groups)),sort_keys=True,indent=2))
+ proposals=candidates,workQueue=ranked,marginalBatches=batches,updatedOrder=marginal(groups)),sort_keys=True,indent=2))

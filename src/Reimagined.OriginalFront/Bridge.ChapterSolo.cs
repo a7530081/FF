@@ -21,6 +21,18 @@ public sealed partial class Bridge
             fact.Sequence==2 && fact.Level==6872405);
     }
 
+    public bool OnHuntReview(HuntObservation fact)
+    {
+        lock(gate)
+        {
+            if(territory!=fact.Zone || InDuty || deathReturning || qbInstance?.Current!=null ||
+                fields.InQuestBattle(CharacterId)) return false;
+            if(!fact.Dead && (RunService.HuntStart(fact.Quest,fact.Seq) is not {} start ||
+                Vector3.DistanceSquared(StudyPlayerFeet() ?? townFeet,start.Point)>36)) return false;
+            return runs.ReviewHunt(Op("chapter-hunt-review"),fact);
+        }
+    }
+
     public bool OnChapterDialogue(DialogueObservation fact)
     {
         lock(gate) return territory==fact.Zone && !InDuty && !deathReturning &&
