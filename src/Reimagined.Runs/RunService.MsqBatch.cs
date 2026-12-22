@@ -309,9 +309,9 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (!log.Active.TryGetValue(q.Id,out var p) || p.BatchVersion != 1 || p.Seq != seq ||
             log.Completed.Contains(q.Id) || !q.Previous.All(log.Completed.Contains)) return "batch-stage-invalid";
-        if (seq==255 && q.Id is 67180 or 68085 &&
+        if (SoloFor(q.Id) is {} solo && seq>solo.Prompt.Sequence &&
             (!ChapterSoloEnabled || p.ChapterSolo is not {Won:true,Instance:>0,Token.Length:32} proof ||
-             proof.Battle!=(q.Id==67180?107:158))) return "chapter-solo-required";
+             proof.Battle!=solo.Battle)) return "chapter-solo-required";
         if (seq==255 && ExpansionDutySteps.ForQuest(q.Id) is {} route &&
             (route.IsBound(q) || p.ExpansionRegistration!=null) &&
             (!ExpansionDutySteps.Enabled || !route.IsBound(q) || p.PendingDutyReturn!=null ||

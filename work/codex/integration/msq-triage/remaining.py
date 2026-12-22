@@ -52,13 +52,24 @@ for q,(reason,seq) in sorted(ids.items()):
     if isinstance(step,dict) and step.get('Stage')==seq:
      matches[q].append([ref,seq,step.get('Kind')])
 
-candidates={k:v for k,v in matches.items() if any(x[2] in ('talk','interact-eobj') for x in v)}
+from hashlib import sha256
+raw=file(base+'solo-source.json')
+check(sha256(raw).hexdigest()=="7164cf48253dd2169597af1e19ccfdfb6286befac813797c04a856aefd6a66d0","source receipt mismatch")
+ev=json.loads(raw)
+check(ev['stage']==ev['release']=='source' and ev['synthetic'] is True and
+      not ev['verifiedCombat'] and not ev['liveClient'] and ev['flag']=='OF_CHAPTER_SOLO' and
+      ev['catalogHash']==json.loads(file(base+'offline.json'))['catalog'],'unexpected solo evidence')
+paid={r['id'] for r in ev['results'] if r['paid'] and r['replayDenied'] and r['denied']>=12}
+check(paid=={67142,69174,67180,68085} and len(ev['results'])==4,'incomplete solo check')
+added=paid.intersection(ids)
+candidates={k:v for k,v in matches.items() if k not in paid and any(x[2] in ('talk','interact-eobj') for x in v)}
 duties=json.loads(file('work/codex/integration/expansion-duty/readiness.json'))['rows']
 zones=defaultdict(list)
 for d in duties:
  zones[d['zone']].append(d['cfc'])
 check(len(installed)==723 and len(ids)==363,'refresh audit before changing scope')
 print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(refs),
- stageMatches=len(matches),reviewOnly=len(candidates),newClaims=0,
+ stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
+ sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
  proposals=candidates),sort_keys=True,indent=2))

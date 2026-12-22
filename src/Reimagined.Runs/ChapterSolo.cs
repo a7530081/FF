@@ -27,6 +27,16 @@ public sealed partial class RunService
             return true;
         });
 
+    private sealed record SoloRoute(ChapterSoloFact Prompt,int Battle,int Cfc,int Arena);
+    private static SoloRoute? SoloFor(int id) => id switch
+    {
+        67180 => new(new(id,2,401,5010000,5859634,10,true,true,false,22,true,true),107,401,461),
+        68085 => new(new(id,1,621,1021705,6870612,7,true,true,false),158,467,686),
+        69174 => new(new(id,1,814,1030239,7943557,3,true,true,false),192,665,864),
+        67142 => new(new(id,1,397,1011905,5789885,5,true,true,false),108,397,457),
+        _ => null
+    };
+
     private sealed record PromptReceipt(ChapterSoloVisit? Visit);
 
     public ChapterSoloVisit? StartChapterSolo(Operation op,ChapterSoloFact fact,int instance) =>
@@ -34,14 +44,11 @@ public sealed partial class RunService
         {
             var c=Own(state,op);
             int id=fact.Quest;
-            var expected=id==67180
-                ? new ChapterSoloFact(67180,2,401,5010000,5859634,10,true,true,false,22,true,true)
-                : new ChapterSoloFact(68085,1,621,1021705,6870612,7,true,true,false);
-            if(!ChapterSoloEnabled || fact!=expected || instance<=0 ||
+            if(!ChapterSoloEnabled || SoloFor(id) is not {} route || fact!=route.Prompt || instance<=0 ||
                 QRules().Catalog.Find(id) is not {} q || BatchProgressBlock(c,q,fact.Sequence)!=null ||
                 c.ClientQuests?.Active.GetValueOrDefault(id) is not {ChapterSolo:null} p ||
                 p.Counters.GetValueOrDefault("UI8AL")!=0 || BusyForExpansion(state,c)) return new PromptReceipt(null);
-            p.ChapterSolo=new(id==67180?107:158,instance,Guid.NewGuid().ToString("N"),false);
+            p.ChapterSolo=new(route.Battle,instance,Guid.NewGuid().ToString("N"),false);
             return new PromptReceipt(p.ChapterSolo);
         }).Visit;
 
@@ -50,10 +57,10 @@ public sealed partial class RunService
         {
             var c=Own(state,op);
             int id=result.Quest;
-            if(!ChapterSoloEnabled || (id,result.Battle,result.Cfc,result.Arena) is not
-                    ((67180,107,401,461) or (68085,158,467,686)) ||
+            if(!ChapterSoloEnabled || SoloFor(id) is not {} route ||
+                (result.Battle,result.Cfc,result.Arena)!=(route.Battle,route.Cfc,route.Arena) ||
                 !result.Complete || QRules().Catalog.Find(id) is not {} q ||
-                BatchProgressBlock(c,q,id==67180?2:1)!=null ||
+                BatchProgressBlock(c,q,route.Prompt.Sequence)!=null ||
                 c.ClientQuests?.Active.GetValueOrDefault(id) is not {ChapterSolo:{Won:false} visit} p ||
                 visit.Instance!=result.Instance || visit.Token!=result.Token || visit.Battle!=result.Battle)
                 return false;

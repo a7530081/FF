@@ -515,37 +515,58 @@ public sealed partial class DutySession
             var token=Duty.Cfc switch {66 or 72=>TrialRegistration,77=>ThunderRegistration,27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,84=>RiftRegistration,_=>null};
             if (string.IsNullOrEmpty(token) || Duty.Bosses.Count!=0 || !HasFullParty()) return false;
         }
+        if (Duty.Cfc is 15 or 16 or 830 && Duty.Bosses.Count>0 && !AllSitesDefeated) return false;
+        if (Duty.Cfc==15 && Duty.Bosses.Count>0 && !BossesDown.IsSupersetOf([557,2116,2118])) return false;
+        if (Duty.Cfc==16 && Duty.Bosses.Count>0 && !BossesDown.IsSupersetOf([2134,2135,2136])) return false;
         if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;
         Phase=DutyPhase.Cleared;
         return true;
     }
 
-    // Both rooms use name 2137. Keep the first death out of the award set.
-    public bool UltimaSecondPhase { get; private set; }
-    public bool ExpectedUltima(int nameId,long site,int baseId) =>
-        Phase==DutyPhase.Entered && Instance>0 && nameId==2137 &&
-        Duty is {Cfc:830,Territory:1048,UnlockQuest:70058,TotalPlayers:4,Bosses.Count:2} &&
-        (site,baseId)==(UltimaSecondPhase ? (4305719L,1975) : (4305689L,1974)) &&
-        Duty.Bosses[UltimaSecondPhase?1:0].RequiredSpawn==(site,baseId);
+    // The current group can finish in any order. A phase marker ends a group,
+    // so another body with the same display name cannot consume it twice.
+    private readonly HashSet<(long Site,int Base)> defeatedSites = [];
+    private bool AllSitesDefeated => Duty.Bosses.Count>0 && Duty.Bosses.All(b=>
+        b.RequiredSpawn is {} key && defeatedSites.Contains(key));
 
-    // Field events only. Defeated instance actors do not respawn. Count the set in any
-    // order so defeating the last-room actor early cannot strand a party.
+    private DutyBoss? CurrentTarget(int nameId,long site,int baseId)
+    {
+        if (Phase!=DutyPhase.Entered || Instance<=0 || defeatedSites.Contains((site,baseId))) return null;
+        foreach(var boss in Duty.Bosses)
+        {
+            if (boss.RequiredSpawn is not {} key) return null;
+            if (defeatedSites.Contains(key)) continue;
+            if (boss.BNpcNameId==nameId && key==(site,baseId)) return boss;
+            if (boss.Role=="phase") break;
+        }
+        return null;
+    }
+
+    public bool UltimaSecondPhase => Duty.Cfc==830 && defeatedSites.Contains((4305689L,1974));
+    public bool ExpectedUltima(int nameId,long site,int baseId) =>
+        nameId==2137 && Duty is {Cfc:830,Territory:1048,UnlockQuest:70058,TotalPlayers:4,Bosses.Count:2} &&
+        (site,baseId)==(UltimaSecondPhase ? (4305719L,1975) : (4305689L,1974)) &&
+        Duty.Bosses[UltimaSecondPhase?1:0].RequiredSpawn==(site,baseId) &&
+        CurrentTarget(nameId,site,baseId)!=null;
+
     public string? TrialDefeat(int nameId,long site,int baseId)
     {
-        if (Duty.Cfc==830)
+        bool ultima=Duty.Cfc==830;
+        if (ultima && !ExpectedUltima(nameId,site,baseId)) return "ultima-phase-required";
+        if (!ultima && (Duty is not {TotalPlayers:4,Bosses.Count:3} ||
+            (Duty.Cfc,Duty.Territory,Duty.UnlockQuest) is not ((15,1043,69409) or (16,1044,70058))))
+            return "trial-placement-required";
+        if (CurrentTarget(nameId,site,baseId) is not {} target) return "trial-placement-required";
+        int content=Duty.Cfc switch {15=>15,16=>86,830=>20082,_=>0};
+        if (Duty.InstanceContentRow!=0 && Duty.InstanceContentRow!=content) return "trial-placement-required";
+        if (target.Role!="phase" && !BossesDown.Add(nameId)) return "trial-placement-required";
+        defeatedSites.Add((site,baseId));
+        if (AllSitesDefeated && !DirectorCleared(Instance,Duty.Territory,content))
         {
-            if (!ExpectedUltima(nameId,site,baseId)) return "ultima-phase-required";
-            if (!UltimaSecondPhase) { UltimaSecondPhase=true; return null; }
-            if (!BossesDown.Add(nameId) || !DirectorCleared(Instance,1048,20082)) return "ultima-result-required";
-            return null;
+            defeatedSites.Remove((site,baseId));
+            if (target.Role!="phase") BossesDown.Remove(nameId);
+            return ultima ? "ultima-result-required" : "trial-placement-required";
         }
-        if (Phase!=DutyPhase.Entered || Instance<=0 ||
-            Duty is not {TotalPlayers:4,Bosses.Count:3} ||
-            (Duty.Cfc,Duty.Territory,Duty.UnlockQuest) is not ((15,1043,69409) or (16,1044,70058)) ||
-            !Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(site,baseId)) ||
-            !BossesDown.Add(nameId)) return "trial-placement-required";
-        if (Duty.Cfc==15 && BossesDown.IsSupersetOf([557,2116,2118])) DirectorCleared(Instance,1043,15);
-        if (Duty.Cfc==16 && BossesDown.IsSupersetOf([2134,2135,2136])) DirectorCleared(Instance,1044,86);
         return null;
     }
 
