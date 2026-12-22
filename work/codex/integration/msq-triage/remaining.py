@@ -1,0 +1,64 @@
+"""Check only unresolved routes against the installed front and historical proposals."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from locate import ROOT as root, read, check
+
+
+def safe(p):
+    path = root / p
+    check(path.resolve() == path and path.is_relative_to(root) and '..' not in path.parts, "bad evidence path")
+    return path
+
+
+def file(p):
+    return read(safe(p).relative_to(root))
+
+
+base='work/codex/integration/msq-triage/'
+g=json.loads(file(base+'offline.json'))['firstBlockerQuestAndSeq']
+ids={i:(k,s) for k,v in g.items() for i,s in v}
+files=list(safe('work/codex/expansion-handoff').glob('*/*quest-status.json'))
+from types import SimpleNamespace
+from unittest.mock import patch
+from collections import defaultdict
+sys.path.insert(0,str(root/'work/original-client-run'))
+import msq_runtime as r
+plans=SimpleNamespace(scenes_new=True,quests={})
+with patch.dict('os.environ',dict.fromkeys(r.GATES,'1')):
+ installed=r.apply(plans)
+refs=defaultdict(set)
+for f in files:
+ for a in json.loads(file(f)):
+  if isinstance(a,dict) and a.get('id') in ids and a.get('status')=='paid' and a.get('reference'):
+   refs[a['id']].add(a['reference'])
+matches=defaultdict(list)
+for q,(reason,seq) in sorted(ids.items()):
+ row=plans.quests[q]
+ stages=plans.msq_runtime.routes[q]['steps']
+ blocked=[(s['seq'],s['block']) for s in stages if s['op']=='blocked']
+ check(blocked and blocked[0]==(seq,reason.split('/',1)[1]),str(q))
+ check([(s['seq'],s['block']) for s in row['steps']]==[(s['seq'],s['block']) for s in stages],str(q))
+ for ref in sorted(refs.get(q,())):
+  folder=safe('work/codex/'+ref)
+  if not (folder/'verified.json').is_file():continue
+  old=json.loads(file(folder/'verified.json'))
+  if not isinstance(old,dict) or old.get('registered') is not False or old.get('synthetic') is not True:continue
+  for plan in old.get('plans',[]):
+   if not isinstance(plan,dict) or plan.get('Id',plan.get('Quest'))!=q:continue
+   for step in plan.get('Steps',[plan]):
+    if isinstance(step,dict) and step.get('Stage')==seq:
+     matches[q].append([ref,seq,step.get('Kind')])
+
+candidates={k:v for k,v in matches.items() if any(x[2] in ('talk','interact-eobj') for x in v)}
+duties=json.loads(file('work/codex/integration/expansion-duty/readiness.json'))['rows']
+zones=defaultdict(list)
+for d in duties:
+ zones[d['zone']].append(d['cfc'])
+check(len(installed)==723 and len(ids)==363,'refresh audit before changing scope')
+print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(refs),
+ stageMatches=len(matches),reviewOnly=len(candidates),newClaims=0,
+ sharedZones={k:v for k,v in zones.items() if len(v)>1},
+ proposals=candidates),sort_keys=True,indent=2))
