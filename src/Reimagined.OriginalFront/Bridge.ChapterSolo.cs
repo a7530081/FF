@@ -12,6 +12,8 @@ public sealed partial class Bridge
             return false;
         if(fact.Quest==67180) return fact.Active && fact.Inside && fact.Emote==22;
         var feet=StudyPlayerFeet() ?? townFeet;
+        if(RunService.PairedSolo(fact.Quest)?.Contact is {} point)
+            return Vector3.DistanceSquared(feet,point)<=36;
         if(fact.Quest==69174) return Vector3.DistanceSquared(feet,new(-467.765f,417.229f,-648.829f))<=36;
         if(fact.Quest==67142) return Vector3.DistanceSquared(feet,new(617.503f,78.429f,217.308f))<=36;
         return fact.Quest==68085 && (fact.Sequence==1 &&

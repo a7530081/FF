@@ -11,7 +11,7 @@ internal static partial class Probe
             Environment.SetEnvironmentVariable(flag,"1");
             using var session=new Session();
             var results=new List<object>();
-            foreach(int id in new[]{69174,67142,67180,68085})
+            foreach(int id in new[]{67775,67885,67999,68010,68563,69155,69167,69301,69551,69975,70130,70209,70419,70478,69174,67142,67180,68085})
                 results.Add(session.SoloReview(rows.Single(x=>x.Id==id)));
             CheckModules(stage);
             WriteNew("chapter-solo.json",new {stage,release,modules,catalogHash,synthetic=true,
@@ -28,15 +28,16 @@ internal static partial class Probe
             var ev=Run(q);
             int id=q.Id;
             bool look=id==67180;
-            int zone=id switch {69174=>814,67142=>397,67180=>401,_=>621};
-            var expectedBlock=id switch {69174=>"manifest/listener-conflict",67142=>"manifest/scene-target-count",_=>"manifest/quest-battle"};
-            int stage=look?2:1;
-            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==1 && ev.Blocker==expectedBlock,
+            var pair=RunService.PairedSolo(id);
+            int zone=pair?.Prompt.Territory ?? id switch {69174=>814,67142=>397,67180=>401,_=>621};
+            var expectedBlock=pair!=null?"manifest/scene-reply":id switch {69174=>"manifest/listener-conflict",67142=>"manifest/scene-target-count",_=>"manifest/quest-battle"};
+            int stage=pair?.Prompt.Sequence ?? (look?2:1);
+            Require(ev.Accepted && !ev.Paid && ev.StoppedAt==(pair?.Prompt.Sequence??1) && ev.Blocker==expectedBlock,
                 $"solo entry {id} {ev.Fault??ev.Blocker}");
             void Move(Site site)
             {
                 string? cause=Place(site);
-                Require(cause==null && Zone==zone,$"solo approach {id} {site.Instance} {cause}");
+                Require(cause==null && Zone==site.Territory,$"solo approach {id} {site.Instance} {cause}");
             }
             int denied=0;
             void Reject(Func<bool> check)
@@ -45,7 +46,15 @@ internal static partial class Probe
                 Require(!check() && Ledger(Read())==old,$"solo rejection {id}/{denied}");
                 denied++;
             }
-            if(look)
+            if(pair?.Contact is {} pos)
+            {
+                var f=pair.Prompt;
+                Move(new("npc",f.Actor,f.Level,zone,[pos.X,pos.Y,pos.Z],[f.Scene],[],false));
+                Reject(()=>host.OnChapterPrompt(f with {ReplyAccepted=false},101)!=null);
+                Reject(()=>host.OnChapterPrompt(f with {ReplyScene=0},101)!=null);
+                Reject(()=>host.OnChapterPrompt(f with {ClipIds=null},101)!=null);
+            }
+            else if(look)
             {
                 // Stage on the terrain beneath the map hints. Active range membership
                 // and the emote are synthetic observations, not a measured client range.
@@ -60,7 +69,7 @@ internal static partial class Probe
             else if(id==69174) Move(new("npc",1030239,7943557,814,[-467.765f,417.229f,-648.829f],[3],[],false));
             else if(id==67142) Move(new("npc",1011905,5789885,397,[617.503f,78.429f,217.308f],[5],[],false));
             else Move(new("npc",1021705,6870612,621,[-649.866f,50,-1.968f],[7],[],false));
-            var prompt=id==69174?new ChapterSoloFact(id,1,814,1030239,7943557,3,true,true,false):
+            var prompt=pair!=null?pair.Prompt:id==69174?new ChapterSoloFact(id,1,814,1030239,7943557,3,true,true,false):
                 id==67142?new ChapterSoloFact(id,1,397,1011905,5789885,5,true,true,false):look?new ChapterSoloFact(id,2,401,5010000,5859634,10,true,true,false,22,true,true)
                 :new ChapterSoloFact(id,1,621,1021705,6870612,7,true,true,false);
             Reject(()=>host.OnChapterPrompt(prompt with {Cancelled=true},101)!=null);
@@ -68,7 +77,7 @@ internal static partial class Probe
             Reject(()=>host.OnChapterPrompt(prompt with {Scene=0},101)!=null);
             Reject(()=>host.OnChapterPrompt(prompt with {Level=0},101)!=null);
             var firstTry=host.OnChapterPrompt(prompt,101)??throw new InvalidDataException("start "+id);
-            var (battle,cfc,arena)=id switch {69174=>(192,665,864),67142=>(108,397,457),67180=>(107,401,461),_=>(158,467,686)};
+            var (battle,cfc,arena)=pair!=null?(pair.Battle,pair.Cfc,pair.Arena):id switch {69174=>(192,665,864),67142=>(108,397,457),67180=>(107,401,461),_=>(158,467,686)};
             var loss=new ChapterSoloResult(id,battle,cfc,arena,101,firstTry.Token,true,false);
             Reject(()=>host.OnChapterPrompt(prompt,102)!=null);
             Require(host.OnChapterDirector(loss) && Read().ClientQuests!.Active[id].Seq==stage,"loss");
@@ -82,9 +91,9 @@ internal static partial class Probe
             Reject(()=>host.OnChapterDirector(win with {Token=firstTry.Token}));
             Require(host.OnChapterDirector(win),"director "+id);
             Reject(()=>host.OnChapterDirector(win));
-            if(id==67142)
+            if(id is 67142 or 67775)
             {
-                var talk=q.Steps[2];
+                var talk=q.Steps[^2];
                 Move(talk.Sites.Single());
                 Require((bool?)Send(Request(q,talk))["accepted"]==true,"post-battle talk");
             }
