@@ -396,6 +396,9 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         expected["interact-eobj"] = "wait"
     if seq == 255 and source["type"] == "interact-eobj" and verified_contact == stage:
         expected["interact-eobj"] = "complete"
+    if (source["type"] == "instance-entry" and source.get("kinds") == ["zone-arrival"]
+            and (quest_id, seq) in {(67890, 1), (69945, 1), (69945, 2)}):
+        expected["instance-entry"] = "arrival"
     if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage
                                            or stage == verified_contact and source.get("kinds") == ["talk", "zone-arrival"]):
         expected["unknown"] = "arrival"
@@ -673,7 +676,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
             f"invalid location: {seq}")
     if op == "arrival":
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
-            (212, 6446152, 15), (212, 6433933, 8), (639, 6994561, 6), (433, 5912488, 14)}
+            (351, 6487638, 3), (987, 8951434, 2), (212, 6446152, 15), (212, 6433933, 8), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
         if cylinder:
             require(len(scenes) == 1 and (not site["fade"] and not clips if ride_range else
@@ -719,6 +722,43 @@ def unbound_content(ctx, stages):
     # to a separate optional interaction. Do not guess that they are skippable.
     projected = {n for s in stages for site in s["sites"] for n in site["clips"]}
     return "unbound-clip" if movie_scenes(ctx) - projected else ""
+
+
+def approach_arrivals(ctx, source, stages):
+    """A territory listener before a duty pair cannot credit the duty itself."""
+    plan = {
+        67890: (6, 219, ((351, 6487638, 3, False),)),
+        69945: (4, 789, ((987, 8951434, 2, False), (957, 8951443, 4, True))),
+    }.get(ctx["id"])
+    if not plan:
+        return stages
+    seq, cfc, visits = plan
+    story = ctx["story"]
+    require([v["cfcId"] for v in story["content"]["instanceContent"]] == [cfc] and
+            [s["seq"] for s in stages if s["block"]] == [*range(1, len(visits)+1), seq, seq+1] and
+            all(s["block"] == "instance-entry" for s in stages if s["block"]), "changed duty stages")
+    out = list(stages)
+    for n, (zone, level, scene, movie) in enumerate(visits, 1):
+        step = source[n]
+        marker, = step["areaRows"]
+        actors, = (s["listeners"] for s in story["objectives"]["sequences"] if s["seq"] == n)
+        active, = (a for a in actors if a["role"] != "present")
+        event, = (v for v in step["interactions"] if v["actorId"] == 5020000)
+        name = f"TERRITORYTYPE{n-1}"
+        condition = (f"p1:GetQuestSequence(p0:GetQuestId()) == SEQ_{n} and p3 == BASE_ID_TERRITORY_TYPE"
+                     f" and p2 == OBJ_KIND_PC and p0:GetCurrentTerritoryType() == {name}")
+        hooks = ctx["raw"]["hooks"]["IsAcceptEvent"]["steps"]
+        require(step["kinds"] == ["zone-arrival"] and active["id"] == 5020000 and active["uint8A"] == 15
+                and marker["todoIndex"] == active["todoIndex"] and marker["levelType"] == 51
+                and (marker["levelRow"], marker["territoryId"]) == (level, zone)
+                and [v["value"] for v in story["questParams"] if v["instruction"] == name] == [zone]
+                and event["scenes"] == [scene] and (scene in movie_scenes(ctx)) == movie
+                and sum((h.get("condition") or "").endswith(condition) and h["method"] == "return"
+                        and h["args"] == [True] for h in hooks) == 1, "invalid pre-duty arrival")
+        out[n] = dict(seq=n, op="arrival", block="", sites=[dict(kind="arrival", actor=5020000,
+                      instance=level, territory=zone, position=marker["position"], scenes=[scene],
+                      clips=[scene] if movie else [], fade=not movie)])
+    return out
 
 
 def compile_row(ctx, adapters):
@@ -792,6 +832,7 @@ def compile_row(ctx, adapters):
                 candidate = middle.msq_hunt.bind_report(ctx, candidate) or candidate
             if not unbound_content(ctx, candidate):
                 stages = candidate
+    stages = approach_arrivals(ctx, source, stages)
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
     riding = middle.msq_amaro_loan.loan(ctx, stages) if stages is reviewed and q == 68840 else None

@@ -19,6 +19,7 @@ TAGS = ("hw", "sb", "shb", "ew", "dt")
 # Only these reviewed quest, lane, sequence and CFC combinations can be exported.
 # Other quests with an extra instance-entry (e.g. 69945) require separate evidence.
 SCOPE = {
+    67890: ("hw-4", 6, 219), 69945: ("ew-2", 4, 789),
     67780: ("hw-4", 5, 171), 67878: ("hw-4", 3, 182), 68680: ("sb-4", 2, 585),
     68836: ("shb-1", 4, 676), 68856: ("shb-2", 2, 657), 69210: ("shb-3", 2, 692),
     69305: ("shb-4", 2, 714), 69547: ("shb-4", 4, 746), 69598: ("shb-4", 3, 777),
@@ -31,6 +32,7 @@ EXTRA_TARGET = {69305: 2010953, 70065: 1039589, 70210: 1044263}
 # Reviewed ContentTodo, group and first of the six consecutive UI text rows.
 # This binds the sequence, not an encounter or an actual monster placement.
 OBJECTIVES = {
+    69945: (33, 0, 30200),
     68836: (6, 0, 22100), 69305: (14, 0, 24100), 69547: (20, 0, 25900),
     69598: (28, 0, 25100), 69973: (30, 0, 30300), 70065: (45, 0, 32800),
     70210: (58, 0, 35221), 70427: (72, 10, 38100),
@@ -152,8 +154,14 @@ def check_steps(q, case, r):
             "extra batch blocker")
     same(stages[-3:-1], [dict(seq=i, op="blocked", block="instance-entry", sites=[])
                          for i in (seq, seq + 1)], "batch pair")
+    arrivals = {67890: [(351, 6487638, 3)], 69945: [(987, 8951434, 2), (957, 8951443, 4)]}.get(q, [])
     same([s["seq"] for s in x["steps"] if s["type"] == "instance-entry"],
-         [seq, seq + 1], "extra XDEF entry")
+         [*range(1, len(arrivals)+1), seq, seq + 1], "extra XDEF entry")
+    for n, (zone, level, scene) in enumerate(arrivals, 1):
+        fields(x["steps"][n], kinds=["zone-arrival"])
+        fields(stages[n], op="arrival")
+        fields(unique(stages[n]["sites"], "pre-duty marker"), kind="arrival", actor=RETURN,
+               instance=level, territory=zone, scenes=[scene])
     story_rows = story["objectives"]
     fields(story_rows, todoCount=seq + 2)
     same([v["index"] for v in story_rows["todos"]], list(range(seq + 2)), "todo order")
@@ -168,18 +176,23 @@ def check_steps(q, case, r):
         fields(slots[slot][1], id=actor, role=role)
     listeners = [(stage, v["id"], v["todoIndex"], v["uint8A"]) for stage, v in slots
                  if v["id"] in (CLEAR, RETURN) or v["role"] == "content-result"]
-    expected = []
+    expected = [(n, RETURN, n-1, 15) for n in range(1, len(arrivals)+1)]
     for index, (listener, level_key, zone_key) in enumerate(
             [(CLEAR, "clearLevel", "zone"), (RETURN, "returnLevel", "returnZone")]):
         n = seq + index
         task = match(story_rows["todos"], "completesSeq", n)
         marker, zone = r[level_key], r[zone_key]
-        fields(task, qty=1, levels=[marker])
-        fields(unique(task["levelDetails"], "Type 51 result marker"), levelId=marker,
+        escort = q == 69945 and index == 1
+        fields(task, qty=1, levels=[marker, 9058412] if escort else [marker])
+        details = task["levelDetails"]
+        if escort:
+            fields(details[1], levelId=9058412, territoryId=957, levelType=8, object=1039684)
+            details = [details[0], *details[2:]]
+        fields(unique(details, "Type 51 result marker"), levelId=marker,
                levelType=51, territoryId=zone, object=0)
-        extras = [EXTRA_TARGET[q]] if index and q in EXTRA_TARGET else []
+        extras = [1039684] if escort else [EXTRA_TARGET[q]] if index and q in EXTRA_TARGET else []
         same([(a["id"], a["role"]) for a in task["targets"]],
-             [(listener, "content-result"), *((a, "area-target") for a in extras)], "task targets")
+             [(listener, "content-result"), *((a, "target" if escort else "area-target") for a in extras)], "task targets")
         expected.append((n, listener, task["index"], 15 if index else 1))
         step = x["steps"][n]
         extra_kind = (["interact-eobj"] if q == 69305 else ["talk"]) if extras else []
@@ -201,7 +214,7 @@ def check_steps(q, case, r):
             fields(actor, trigger="duty-entry")
         same(no_scene + [a["actorId"] for a in triggered], [listener], "XDEF result listener")
     same(listeners, expected, "native listener sequence")
-    return [item[2] for item in expected]
+    return [item[2] for item in expected[-2:]]
 
 def check_duty(q, case, r, todos):
     seq, cfc, zone, party = (r[key] for key in ("seq", "cfc", "zone", "party"))
@@ -322,6 +335,9 @@ def check_objective(q, case, r):
            candidate=r["objectivePair"], mode=r["objectiveMode"])
     if q not in OBJECTIVES:
         fields(obj, mode="noTodo", todo=0, objectives=[], candidate=None)
+        if q == 67890:
+            same(r["e27DeathFilter"], [5564, 6461], "Baelsar actor")
+            return 5564, 6461
         return 0, 0
     todo, group, first = OBJECTIVES[q]
     fields(obj, todo=todo, group=group, mode="lookup" if q in (68836, 69305) else "literal")

@@ -34,15 +34,15 @@ class TestPairs(unittest.TestCase):
                 pairs.generate({**self.data, q: case})
 
     def test_numeric_schema_and_reviewed_values(self):
-        self.assertEqual(len(self.rows), 14)
+        self.assertEqual(len(self.rows), 16)
         self.assertEqual(list(self.by_quest), sorted(pairs.SCOPE))
         for row in self.rows:
             self.assertEqual(list(row), pairs.FIELDS)
             self.assertTrue(all(type(v) is int for v in row.values()))
-        # Intentional drift alarm for every emitted integer in the reviewed 14 rows.
+        # Intentional drift alarm for every emitted integer in the reviewed 16 rows.
         raw = json.dumps(self.rows, separators=(",", ":"), sort_keys=True).encode()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
-                         "307bd5b06b10cac32237055b1de24e5355d4f73d84f5b8343960f6ccfcc24944")
+                         "795608f8eb01d868e1a9d1a7c808626a1e69e1371e98a24c5e2b07b44a0a7bd7")
         self.assertEqual(list(self.by_quest[70210].values()),
                          [70210, 3, 896, 89, 1097, 4, 958, 9553503, 2013225, 854656, 0, 1900820, 1,
                           9564106, 15, 9564110, 1119, 23, 1, 1044270, 9563513, 27, 11995, 15074])

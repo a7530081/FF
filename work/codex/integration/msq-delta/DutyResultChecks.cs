@@ -28,7 +28,7 @@ internal static partial class Probe
             mids.Add(body["finalBody"]!);
             var actors=mids.Select(n=>((int)n["bnpcNameId"]!,(int)n["bnpcBase"]!)).ToArray();
             var events=source["objectiveText"]!["rows"]!.AsArray().Select(n=>(int)n!["id"]!).ToList();
-            if(cfc is 657 or 832 or 182) events.Add(0);
+            if(cfc is 657 or 832 or 182 or 219) events.Add(0);
             int count=events.Count;
             Require((int)source["territoryType"]! ==zone && (int)source["instanceContent"]! ==content &&
                 actors.Length==(pair.Party==8?1:3) && (count==actors.Length || count==actors.Length*2),

@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'af7b603cbdb5549084a883b42c5a2adbd10e9adb83c50ee9bf829e98ff7e86bb'
+INDEX_SHA256 = '2aabeb589e5aedbc602e5f52187043b0346825a7a155611e6a5edf8235334af3'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}

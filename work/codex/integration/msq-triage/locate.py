@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-46794c2a7e8a41349476bcab7ccac8dd"
+DEFAULT = "msq-host-1ae78bcc573940349b8b7702f9371c74"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 
@@ -293,6 +293,9 @@ def locate(qid, name=DEFAULT, focus_id=None, requested=None, *, reader=verified,
 
 
 DUTY_RECEIPTS = [
+    ("msq-host-9a48c94543ea48d8ababf7ace319f630",
+     "71d620f022ad7b4230f4e1fb5ab61289034aed40645aed8660d14ddee1bb65a7",
+     [(67890, 219, 6, 4, 6), (69945, 789, 4, 4, 6)]),
     ("msq-host-f8c42a352f304fa0bbac27cfeae42293",
      "ff98f13669c8fef5ec4fb05d172b86bef4fec66fa96868452a28e581c55f5256",
      [(67780, 171, 5, 4, 3),
