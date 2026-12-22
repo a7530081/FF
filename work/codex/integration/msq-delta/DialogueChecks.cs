@@ -5,7 +5,7 @@ internal static partial class Probe
     {
         const string flag="OF_CHAPTER_DIALOGUE";
         var old=Environment.GetEnvironmentVariable(flag);
-        var selected=SelectChapterIds(ids,[67783,68503,69299,69548,69954,70131,70280,70418,70440]);
+        var selected=SelectChapterIds(ids,[67783,68503,69299,69548,69954,70131,70280,70418,70440,68610,69179,69313,69934,70128,70415,70481,70495,70840,70907]);
         try
         {
             Environment.SetEnvironmentVariable(flag,"1");
@@ -37,6 +37,15 @@ internal static partial class Probe
             foreach(var s in q.Steps[start..^1])
             {
                 Require(Read().ClientQuests!.Active[id].Seq==s.Seq,"dialogue stage "+id);
+                if(s.Block=="instance-entry")
+                {
+                    var journal=Read().ClientQuests!;
+                    Require(!ev.Paid && !journal.Completed.Contains(id) &&
+                        journal.Active[id].Seq==s.Seq,"premature completion");
+                    Reject(new DialogueObservation(id,s.Seq,Zone,0,0,0,"",false,false,true,false));
+                    Progress.WriteLine($"ENTRY {id} held={s.Seq} paid=false contacts={contacts} denied={denied}");
+                    return new {id,paid=false,denied,contacts,entry=s.Seq,replayDenied=false};
+                }
                 if(s.Op=="talk")
                 {
                     Require(Place(s.Sites.Single())==null && (bool?)Send(Request(q,s))["accepted"]==true,

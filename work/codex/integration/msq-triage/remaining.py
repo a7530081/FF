@@ -89,13 +89,13 @@ from locate import catalog
 from marginal import marginal
 check(catalog()[0]==ev['catalogHash'],'catalog changed, refresh receipts')
 dialogue_raw=file(base+'dialogue-source.json')
-check(sha256(dialogue_raw).hexdigest()=="f432a13ee4f90c7f769a932dd795ab2f2d66a8dcfddc4ef07dd9fd8f0cc7981f","dialogue receipt mismatch")
+check(sha256(dialogue_raw).hexdigest()=="9cfd00717ecd637687c9aab4f0ea473a583df23e02e6a9e2d47a7266dc73fc09","dialogue receipt mismatch")
 dialogue=json.loads(dialogue_raw)
 check(dialogue['stage']==dialogue['release']=='source' and dialogue['synthetic'] is True and
       dialogue['liveClient'] is False and dialogue['verifiedScenes'] is False and
       dialogue['flag']=='OF_CHAPTER_DIALOGUE' and dialogue['catalogHash']==ev['catalogHash'],
       'unexpected dialogue evidence')
-verified=verify_dialogue(dialogue,plans.msq_runtime.routes)
+verified,entry_points=verify_dialogue(dialogue,plans.msq_runtime.routes)
 check(paid.isdisjoint(verified),'duplicate dialogue receipt')
 paid.update(verified)
 from hunt_check import verify_receipt
@@ -127,6 +127,10 @@ check(sum(len(r["exact"]) for r in ranked)==len(ids)-len(added),"incomplete queu
 plan=json.loads(file(base+'batch-plan.json'))
 scope=[q for batch in plan for q in batch['potential']]
 pending=set(ids)-added
+check(entry_points.keys()<=pending,"entry-only evidence credited")
+for q,seq in entry_points.items():
+ groups_at_entry=[s for s in plans.msq_runtime.routes[q]["steps"] if s["seq"]==seq]
+ check(len(groups_at_entry)==1 and groups_at_entry[0]["block"]=="instance-entry","stale duty entry")
 check(len(plan)==39 and len(scope)==len(set(scope))==320 and pending<=set(scope),'plan drift')
 batches=[]
 for number,batch in enumerate(plan,1):
@@ -142,6 +146,6 @@ for d in duties:
 check(len(installed)==723 and len(ids)==363,'refresh audit before changing scope')
 print(json.dumps(dict(installed=len(installed),blocked=len(ids),historical=len(refs),
  stageMatches=len(matches),reviewOnly=len(candidates),newClaims=len(added),
- sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
+ entryOnly=entry_points,sourceSyntheticOnly=sorted(added),remainingAfterSource=len(ids)-len(added),
  sharedZones={k:v for k,v in zones.items() if len(v)>1},
  proposals=candidates,workQueue=ranked,marginalBatches=batches,updatedOrder=marginal(groups)),sort_keys=True,indent=2))

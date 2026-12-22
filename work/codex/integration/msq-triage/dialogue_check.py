@@ -5,16 +5,26 @@ from paired import ROOT, msq_batch
 def verify_dialogue(receipt, routes):
     source = (ROOT / "src/Reimagined.Runs/ChapterDialogue.cs").read_text(encoding="utf-8-sig")
     checked = set()
+    entries = {}
     total = 0
     for result in receipt["results"]:
         qid = result["id"]
-        if qid in checked or not result["paid"] or not result["replayDenied"]:
+        entry = result.get("entry")
+        if qid in checked or qid in entries or result["paid"] != (entry is None) or result["replayDenied"] != (entry is None):
             raise ValueError(f"unverified dialogue {qid}")
-        checked.add(qid)
+        if entry is None:
+            checked.add(qid)
+        else:
+            entries[qid] = entry
         ctx = msq_batch.context(ROOT, qid)
         steps = routes[qid]["steps"]
+        expected_entry = next((s["seq"] for s in steps if s["block"] == "instance-entry"), None)
+        if expected_entry != entry:
+            raise ValueError(f"wrong duty boundary {qid}")
         count = 0
         for stage, following in zip(steps, steps[1:]):
+            if stage["seq"] == entry:
+                break
             if not stage["block"]:
                 if stage["op"] not in ("accept", "talk"):
                     raise ValueError(f"unexpected operation {qid}")
@@ -49,9 +59,9 @@ def verify_dialogue(receipt, routes):
                 if source.count(signature) != 1:
                     raise ValueError(f"stale contact {qid}/{seq}/{site}")
                 count += 1
-        if count == 0 or count != result["contacts"] or result["denied"] != count * 10:
+        if count == 0 or count != result["contacts"] or result["denied"] != count * 10 + int(entry is not None):
             raise ValueError(f"missing refusal checks {qid}")
         total += count
     if source.count("        new(") != total:
         raise ValueError("incomplete dialogue coverage")
-    return checked
+    return checked, entries
