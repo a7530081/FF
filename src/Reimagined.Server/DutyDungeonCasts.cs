@@ -77,19 +77,30 @@ internal static class DutyDungeonCasts
             bool add=a.TryGetProperty("hitboxAdd",out var hb) && hb.GetBoolean();
             Require(!a.GetProperty("isAuto").GetBoolean() && S(a,"shape")==step.Shape &&
                 S(a,"origin")==(step.Target ? "target" : "self") && D(a,"radius")==radius &&
-                add==(step.Type==5) && (step.Type!=4 || D(a,"width")==step.Width && D(a,"xAxisModifier")==step.Width),
+                add==(step.Type==5) && (step.Type!=4 || D(a,"width")==step.Width && D(a,"xAxisModifier")==step.Width) &&
+                (step.Type is not (3 or 13) || D(a,"angle")==step.Angle),
                 $"geometry changed {step.Action}");
             if (add) radius+=MonsterSkillTable.DefaultHitbox;
         }
         else if (area.Adapter=="d1")
         {
+            // This self-centred burst has a TC radius and no separate shape
+            // record. Leave visual casts and helper-owned effects unbound.
+            if (area is { Cfc:56, Territory:1045 } && actor is { Name:1185, Base:207, Instance:4126276 } &&
+                step is { Action:454, Type:5, Instant:true, Radius:16, Range:16 } &&
+                a.GetProperty("shape").ValueKind==JsonValueKind.Null)
+            {
+                Require(I(a,"casterBase")==actor.Base && S(a,"target")=="self" &&
+                    S(a,"castTypeLabel")=="circle around self (EffectRange)", "invalid burst");
+                return (radius,D(a,"recastSec"));
+            }
             var shape=a.GetProperty("shape").EnumerateArray().Single();
             var param=shape.GetProperty("parameters");
             bool geometry=step.Type switch
             {
                 2 => step.Target && D(param,"radius")==radius && step.Range==radius,
                 5 => D(param,"radius")==radius,
-                13 => D(param,"radius")==radius && D(param,"half_angle_degrees")*2==step.Angle &&
+                3 or 13 => D(param,"radius")==radius && D(param,"half_angle_degrees")*2==step.Angle &&
                     D(param,"full_angle_degrees")==step.Angle,
                 10 => D(param,"inner_radius")==step.Inner && D(param,"outer_radius")==radius,
                 _ => false

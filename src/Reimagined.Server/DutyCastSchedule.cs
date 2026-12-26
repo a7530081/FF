@@ -20,7 +20,8 @@ internal static class DutyCastSchedule
         double Angle = 0, double Width = 0, double Inner = 0, bool Target = false, string? Key = null,
         bool Once = false, string? After = null, double Below = 0, double Damage = 8,
         double? First = null, double? Cooldown = null, bool Cover = false,
-        bool Avoidable = true, bool? Interruptible = null)
+        bool Avoidable = true, bool? Interruptible = null,
+        bool Instant = false, double Push = 0)
     {
         [JsonIgnore]
         internal string Shape => Type switch { 3 or 13 => "cone", 4 => "line", 10 => "donut", _ => "circle" };
@@ -108,7 +109,9 @@ internal static class DutyCastSchedule
                 step.Action>0 && step.Action!=actor.Auto && step.Type is 2 or 3 or 4 or 5 or 6 or 10 or 13 &&
                 (!lastUse.TryGetValue(step.Action,out var earlier) || step.After==earlier) &&
                 (step.Type==10 ? step.Inner>0 && step.Inner<step.Radius : step.Inner==0) &&
-                step.Seconds is >= .01 and <= 300 && step.Range is > 0 and <= 200 &&
+                (step.Instant ? step.Seconds==0 && !step.Avoidable && step.Interruptible==false &&
+                    !step.Target && step.Type is 2 or 3 or 5 : step.Seconds is >= .01 and <= 300) &&
+                step.Push is >= 0 and <= 20 && step.Range is > 0 and <= 200 &&
                 step.Radius is > 0 and <= 250 && (step.Type==2 ? step.Target || !step.Avoidable : !step.Target) &&
                 (step.Type is 3 or 13 ? step.Angle is > 0 and <= 360 : step.Angle==0) &&
                 (step.Type==4 ? step.Width>0 && step.Width/2<step.Radius : step.Width==0) &&
@@ -124,10 +127,13 @@ internal static class DutyCastSchedule
                 $"invalid timing or radius {key}");
             lastUse[step.Action]=key;
             if (step.Once) once.Add(key,step.Below);
-            kit.Add(new EnemyAttackDefinition(key,step.Shape,step.Seconds,radius,
+            // Verify the real zero first. Only the engine uses the minimum
+            // step for instant hits, exactly as it does for native mob autos.
+            kit.Add(new EnemyAttackDefinition(key,step.Shape,step.Instant ? .01 : step.Seconds,radius,
                 InnerRadius:step.Type==10 ? step.Inner : step.Width/2, AngleDegrees:step.Angle==0 ? 70 : step.Angle,
                 Damage:0, RecoverySeconds:MonsterSkillTable.SkillRecovery, TargetsPlayerPosition:step.Target,
                 DamageKind:actor.DamageKind, AvoidableGroundWarning:step.Avoidable,
+                KnockbackMeters:step.Push,
                 Interruptible:step.Interruptible, ActionId:step.Action, CooldownSeconds:cooldown,
                 FirstUseSeconds:first, HealthBelow:step.Below, DamagePercent:step.Damage)
                 { Once=step.Once, AfterResolved=step.After, Cover=step.Cover ? cover : null });

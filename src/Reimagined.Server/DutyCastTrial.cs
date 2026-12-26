@@ -24,6 +24,7 @@ internal static class DutyCastTrial
             string root=Path.GetFullPath(Path.Combine(dir,"..",".."));
             string file=area.Adapter switch
             {
+                "d1" when area.Cfc==56 => "e28-arr-d1/cfc56-ifrit.json",
                 "d1" when area.Cfc==2 => "e28-arr-d1/cfc2-tam-tara.json",
                 "d1" when area.Cfc==3 => "e28-arr-d1/cfc3-copperbell.json",
                 "d2" => $"e28-arr-d2/enc-{area.Cfc}.json",
