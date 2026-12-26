@@ -51,7 +51,7 @@ def main():
     out.mkdir()
     cfg=out/'NuGet.Config'
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-    env=dict(os.environ,DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'packages'),PYTHONUTF8='1',
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'packages'),PYTHONUTF8='1',
              REIMAGINED_QUESTS_TMP=str(out/'lane-events/quests'),DOTNET_CLI_TELEMETRY_OPTOUT='1',
              DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1')
     sdk=ROOT/'work/engine_route/dotnet/dotnet.exe'

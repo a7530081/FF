@@ -9,7 +9,7 @@ if not root.is_relative_to(layer) or not (root/'.git').is_dir():raise ValueError
 out=root/'verify'
 sdk=layer.parents[3]/'work/engine_route/dotnet/dotnet.exe'
 # layer is work/codex/arr-base/<layer>; parents[3] is the project root.
-env=dict(os.environ,DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1')
+env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1')
 def run(*args):
  return subprocess.check_output(list(map(str,args)),cwd=root,env=env,stderr=subprocess.STDOUT).decode('utf8',errors='replace')
 art=out/'build'

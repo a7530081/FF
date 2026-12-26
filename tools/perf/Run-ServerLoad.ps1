@@ -6,6 +6,7 @@ $ErrorActionPreference='Stop'
 $projectPath=(Get-Item -LiteralPath (Join-Path $PSScriptRoot '..\..')).FullName
 $listener=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,17431)
 try{$listener.Start()}catch{throw 'port in use'}finally{$listener.Stop()}
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME=Join-Path $projectPath 'work/engine_route/dotnet-home'
 $env:Logging__Console__FormatterName='simple'
 $env:Logging__Console__FormatterOptions__TimestampFormat='HH:mm:ss.fff '

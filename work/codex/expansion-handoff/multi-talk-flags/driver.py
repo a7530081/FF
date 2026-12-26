@@ -33,7 +33,7 @@ def replay(here,base,patches,setup,extra=()):
     with TemporaryDirectory(dir=here) as loc:
         tree=Path(loc)
         env={k:v for k,v in os.environ.items() if not k.startswith("OF_")}
-        env.update(GIT_CEILING_DIRECTORIES=str(here),DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
+        env.update(GIT_CEILING_DIRECTORIES=str(here),DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
                    DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
         def invoke(cmd,where=tree):
             res=subprocess.run(cmd,cwd=where,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)

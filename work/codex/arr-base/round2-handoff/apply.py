@@ -42,7 +42,7 @@ def replay(tree,base):
     testroot.mkdir()
     cfg=testroot/'NuGet.Config'
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-    env=dict(os.environ,DOTNET_CLI_HOME=str(testroot/'cli'),NUGET_PACKAGES=str(testroot/'pkg'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_QUESTS_TMP=str(tree/'lane-events/quests'))
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(testroot/'cli'),NUGET_PACKAGES=str(testroot/'pkg'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_QUESTS_TMP=str(tree/'lane-events/quests'))
     sdk=ROOT/'work/engine_route/dotnet/dotnet.exe'
     def probe(name,source,*args):
         tmp=testroot/name

@@ -62,7 +62,7 @@ def main():
         (probe/"Probe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/><Compile Include="'+comparison.as_posix()+'" Link="Program.cs"/></ItemGroup></Project>', encoding="utf8")
         cfg=tree/"NuGet.Config";cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
-        env=dict(os.environ,DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",DOTNET_CLI_TELEMETRY_OPTOUT="1")
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",DOTNET_CLI_TELEMETRY_OPTOUT="1")
         run([sdk,"restore","--configfile",cfg,"--disable-build-servers"],probe,env)
         result=tree/"result.json"
         run([sdk,"run","--no-restore","--disable-build-servers","-p:UseSharedCompilation=false","--",data,native,tree/"single.json",result],probe,env)

@@ -44,7 +44,7 @@ def main():
         scratch.mkdir()
         config=scratch/'NuGet.Config'
         config.write_text('<configuration><packageSources><clear /></packageSources></configuration>',encoding='utf-8')
-        env=dict(os.environ,DOTNET_CLI_HOME=str(scratch/'cli'),NUGET_PACKAGES=str(scratch/'nuget'),DOTNET_NOLOGO='1',
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(scratch/'cli'),NUGET_PACKAGES=str(scratch/'nuget'),DOTNET_NOLOGO='1',
                DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',
                REIMAGINED_QUESTS_TMP=str(repo/'lane-events/quests'))
         sample=scratch/'sample'

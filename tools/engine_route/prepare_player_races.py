@@ -30,7 +30,7 @@ def native_materials(src,menu,native,variant,overrides,stains=(0,0)):
         if not bridge.is_file():
             subprocess.run([DOTNET,"build",PROJECT/"tools/engine_route/AssetBridge/AssetBridge.csproj","-c","Release",
                 "--no-restore","-o",bridge.parent],cwd=PROJECT,check=True,
-                env={**os.environ,"DOTNET_CLI_HOME":str(PROJECT/"state/test-work/dotnet-cli")})
+                env={**os.environ,"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME":str(PROJECT/"state/test-work/dotnet-cli")})
         write_json(part/"clan-overrides.json",selected)
         stain_args=["--stains",str(stains[0]),str(stains[1])] if any(stains) else []
         subprocess.run([DOTNET,bridge,SQPACK,native,part,"--material-variant",str(variant),"--neutral-hair",*stain_args,

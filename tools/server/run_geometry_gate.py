@@ -55,7 +55,7 @@ def main() -> int:
     only = set(sys.argv[2:])
     index = json.loads((PROJECT / "data/territories/served-index.json").read_text("utf-8"))["territories"]
     previous = json.loads(OUT.read_text("utf-8"))["packs"] if OUT.exists() else {}
-    env = dict(os.environ, DOTNET_CLI_HOME=str(PROJECT / "work/engine_route/dotnet-home"), DOTNET_NOLOGO="1")
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(PROJECT / "work/engine_route/dotnet-home"), DOTNET_NOLOGO="1")
     packs = dict(previous)
     for bg, entry in index.items():
         if not entry.get("served") or (only and bg not in only):

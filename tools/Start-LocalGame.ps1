@@ -22,6 +22,7 @@ catch { throw 'The local game port is in use. Close the other local game instanc
 finally { $listener.Stop() }
 
 New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $routeTools 'dotnet-home'
 & $dotnet build (Join-Path $projectPath 'src/Reimagined.Server/Reimagined.Server.csproj') -c Release -o $serverOutput --nologo --verbosity quiet
 if ($LASTEXITCODE -ne 0) { throw 'Unable to build the local game server.' }

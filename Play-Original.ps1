@@ -23,6 +23,7 @@ $contentOverlay = Get-ProjectContentOverlay -Python $py
 # E16: refuse before anything starts when Windows has no physical display (read-only check, never wakes anything)
 . "$run\display_check.ps1"; $disp = Test-PhysicalDisplay
 if (-not $disp.Ok) { $disp.Message; "($($disp.Detail))"; exit 2 }
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $dotnet="$root\work\engine_route\dotnet\dotnet.exe"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
 $dll="$root\work\original-front-build\bin\Reimagined.OriginalFront\release\Reimagined.OriginalFront.dll"
 Set-Location $run

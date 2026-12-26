@@ -61,7 +61,7 @@ def formal(tree, location_rows):
     cfg = tree/"offline.config"
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
     sdk = ROOT/"work/engine_route/dotnet/dotnet.exe"
-    env = dict(os.environ, DOTNET_CLI_HOME=str(tree/"cli"), NUGET_PACKAGES=str(tree/"nuget"),
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"), NUGET_PACKAGES=str(tree/"nuget"),
                DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     run([sdk,"restore",proj,"--configfile",cfg,"--disable-build-servers","-p:NuGetAudit=false"], tree, env)
     run([sdk,"run","--project",proj,"--no-restore","--disable-build-servers","-p:UseSharedCompilation=false",

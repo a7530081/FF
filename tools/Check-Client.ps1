@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 $projectPath = Split-Path $PSScriptRoot
 $workspacePath = $projectPath
 $env:APPDATA = Join-Path $workspacePath 'work/client-user'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $workspacePath 'work/engine_route/dotnet-home'
 $serverExe = Join-Path $workspacePath 'work/engine_route/dotnet/dotnet.exe'
 $serverDll = Join-Path $projectPath 'src/Reimagined.Server/bin/Release/net8.0/Reimagined.Server.dll'

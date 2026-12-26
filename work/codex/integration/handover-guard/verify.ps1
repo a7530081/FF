@@ -26,6 +26,7 @@ function Invoke-DeliveryReplay([string[]]$Arguments, [string]$Executable = $dotn
     }
     $config.Environment['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
     $config.Environment['DOTNET_GENERATE_ASPNET_CERTIFICATE'] = 'false'
+    $config.Environment['DOTNET_ADD_GLOBAL_TOOLS_TO_PATH'] = 'false'
     $config.Environment['DOTNET_NOLOGO'] = '1'
     $config.Environment['DOTNET_SKIP_FIRST_TIME_EXPERIENCE'] = '1'
     $config.Environment['DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE'] = 'true'

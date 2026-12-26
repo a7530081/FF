@@ -582,7 +582,7 @@ def main():
     args = cli.parse_args()
     require(SCRATCH.resolve() == SCRATCH and RESULT.resolve() == RESULT, 'unexpected path redirection')
     env = {key: value for key, value in os.environ.items() if not key.startswith(('OF_', 'FFXIV_'))}
-    env.update(DOTNET_CLI_HOME=str(SCRATCH / 'cli'), DOTNET_NOLOGO='1',
+    env.update(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(SCRATCH / 'cli'), DOTNET_NOLOGO='1',
                DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_DbgEnableMiniDump='0',
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true', TEMP=str(SCRATCH), TMP=str(SCRATCH))
     env.update(DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', DOTNET_GENERATE_ASPNET_CERTIFICATE='false',

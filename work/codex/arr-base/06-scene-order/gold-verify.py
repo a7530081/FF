@@ -63,7 +63,7 @@ def main():
     dotnet = ROOT / "work/engine_route/dotnet/dotnet.exe"
     temp = run_dir / "tmp"
     temp.mkdir()
-    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), DOTNET_CLI_HOME=str(run_dir / "cli"),
+    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(run_dir / "cli"),
                NUGET_PACKAGES=str(run_dir / "packages"), DOTNET_NOLOGO="1",
                DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                MSBUILDDISABLENODEREUSE="1", MSBuildEnableWorkloadResolver="false",

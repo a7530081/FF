@@ -60,7 +60,7 @@ def check(tree,sdk):
     cfg=tree/'offline.config'
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
     env={k:v for k,v in os.environ.items() if not k.startswith('OF_') and k.upper() not in ('RESTORESOURCES','RESTOREADDITIONALPROJECTSOURCES')}
-    env.update(DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true',MSBuildEnableWorkloadResolver='false',DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'nuget'),DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
+    env.update(DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true',MSBuildEnableWorkloadResolver='false',DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'nuget'),DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
     def probe(name,arg):
         sub=tree/name
         sub.mkdir()

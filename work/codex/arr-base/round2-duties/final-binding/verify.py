@@ -83,7 +83,7 @@ def main():
         config=proj/'NuGet.Config'
         config.write_text('<configuration><packageSources><clear /></packageSources></configuration>')
         sdk=ROOT/'work/engine_route/dotnet/dotnet.exe'
-        env=dict(os.environ,DOTNET_CLI_HOME=str(proj/'cli'),NUGET_PACKAGES=str(proj/'nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',MSBUILDDISABLENODEREUSE='1')
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(proj/'cli'),NUGET_PACKAGES=str(proj/'nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',MSBUILDDISABLENODEREUSE='1')
         run([sdk,'restore',csproj,'--configfile',config,'-p:NuGetAudit=false','--disable-build-servers'],repo,env)
         output=run([sdk,'run','--project',csproj,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',repo],repo,env).strip()
         write(HERE/'verification.json',dict(base=run(G+['rev-parse','HEAD'],repo).strip(),currentIndexesUnchanged=True,proof=proof,checks=output.splitlines()))

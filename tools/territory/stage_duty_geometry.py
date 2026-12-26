@@ -191,7 +191,7 @@ def check_cache():
 
 def bake(tmp, plan, level):
     os.environ.update(BLK_ROOT=str(ROOT), FFXIV_SQPACK=str(stage.NATIVE), TEMP=str(tmp), TMP=str(tmp),
-                      TMPDIR=str(tmp), DOTNET_CLI_HOME=str(tmp / "home"), DOTNET_NOLOGO="1",
+                      TMPDIR=str(tmp), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tmp / "home"), DOTNET_NOLOGO="1",
                       DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                       DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true", OPENBLAS_NUM_THREADS="1")
     import bake_collision

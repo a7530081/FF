@@ -12,7 +12,7 @@ def main():
     dotnet = tools / "dotnet/dotnet.exe"
     output = folder / ".scratch"
     output.mkdir(exist_ok=True)
-    env = dict(os.environ, DOTNET_ROOT=str(dotnet.parent), DOTNET_CLI_HOME=str(output),
+    env = dict(os.environ, DOTNET_ROOT=str(dotnet.parent), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(output),
                DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1",
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="1", MSBUILDDISABLENODEREUSE="1",
                DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER="1", NUGET_PACKAGES=str(output / "packages"),

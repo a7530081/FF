@@ -39,7 +39,7 @@ with TemporaryDirectory(dir=HERE) as tmp:
     cs.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>',encoding="utf8")
     cfg=src/"NuGet.Config";cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>',encoding="utf8")
     sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
-    env=dict(os.environ,DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
     run([sdk,"restore","--configfile",cfg,"--disable-build-servers"],src,env)
     result=run([sdk,"run","--no-restore","--disable-build-servers","-p:UseSharedCompilation=false","--",tree],src,env)
     print(json.dumps(dict(base=base,sourceBlob=run(["git","rev-parse",base+":"+tracked],ROOT),duties=sorted(files),result=result),indent=2))

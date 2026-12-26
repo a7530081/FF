@@ -4,6 +4,7 @@ $sdk = Join-Path $project 'work/engine_route/dotnet/dotnet.exe'
 $packages = Join-Path $project 'work/engine_route/nuget'
 $out = Join-Path $PSScriptRoot '.artifacts'
 $null = New-Item -ItemType Directory -Force -Path $out
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $out 'cli'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'

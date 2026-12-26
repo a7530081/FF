@@ -223,7 +223,7 @@ def run():
     print('Stage', scratch.relative_to(ROOT).as_posix(), flush=True)
     os.environ.update(BLK_ROOT=str(ROOT), FFXIV_SQPACK=str(NATIVE),
                       TEMP=str(scratch), TMP=str(scratch), TMPDIR=str(scratch),
-                      DOTNET_CLI_HOME=str(scratch / 'dotnet-home'), DOTNET_NOLOGO='1',
+                      DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(scratch / 'dotnet-home'), DOTNET_NOLOGO='1',
                       DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',
                       DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true', OPENBLAS_NUM_THREADS='1')
     sys.path[:0] = [str(TOOLS / 'territory'), str(TOOLS / 'job_audit')]

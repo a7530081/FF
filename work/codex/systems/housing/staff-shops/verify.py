@@ -70,7 +70,7 @@ def main():
         shutil.copyfile(tree/'StaffShop.cs',project/'StaffShop.cs');shutil.copyfile(HERE/'Check.cs',project/'Program.cs')
         proj=project/'Test.csproj';proj.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
         cfg=project/'offline.config';cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_CLI_HOME=tmp,NUGET_PACKAGES=str(project/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1')
+        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=tmp,NUGET_PACKAGES=str(project/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1')
         call(tree,sdk,'restore',proj,'--configfile',cfg,'--disable-build-servers','-p:NuGetAudit=false',env=env)
         call(tree,sdk,'run','--project',proj,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',tree,env=env)
         save('verified.json',dict(base=base,staticTradePermissions=0,hostProofForReplay='synthetic-only',contextRejections=failed,selectedRoute=candidate,

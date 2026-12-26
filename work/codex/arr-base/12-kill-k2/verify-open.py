@@ -37,7 +37,7 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     config = tmp / 'NuGet.Config'
     config.write_text('<configuration><packageSources><clear/></packageSources></configuration>', encoding='utf-8')
-    env = dict(os.environ, PYTHONUTF8='1', DOTNET_CLI_HOME=str(tmp / 'cli'), NUGET_PACKAGES=str(tmp / 'packages'),
+    env = dict(os.environ, PYTHONUTF8='1', DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tmp / 'cli'), NUGET_PACKAGES=str(tmp / 'packages'),
                DOTNET_NOLOGO='1', DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', DOTNET_CLI_TELEMETRY_OPTOUT='1',
                MSBUILDDISABLENODEREUSE='1', REIMAGINED_QUESTS_TMP=str(root / 'lane-events' / args.layer))
     py = [sys.executable, '-B', '-X', 'utf8']

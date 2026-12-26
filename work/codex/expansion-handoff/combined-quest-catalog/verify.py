@@ -93,7 +93,7 @@ def main(export=None):
         config = tree / "offline.config"
         config.write_text("<configuration><packageSources><clear/></packageSources></configuration>", encoding="utf8")
         sdk = ROOT / "work/engine_route/dotnet/dotnet.exe"
-        env = os.environ | {"DOTNET_CLI_HOME":str(tree / "cli"), "NUGET_PACKAGES":str(tree / "packages"),
+        env = os.environ | {"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME":str(tree / "cli"), "NUGET_PACKAGES":str(tree / "packages"),
                             "DOTNET_CLI_TELEMETRY_OPTOUT":"1", "DOTNET_NOLOGO":"1"}
         run(sdk, "restore", "--configfile", config, "--disable-build-servers", "-p:NuGetAudit=false", cwd=probe, env=env)
         result = run(sdk, "run", "--no-restore", "--disable-build-servers", "-p:UseSharedCompilation=false", "--",

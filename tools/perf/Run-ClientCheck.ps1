@@ -12,6 +12,7 @@ New-Item -ItemType Directory -Force -Path $outAbs | Out-Null
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,$Port)
 try { $listener.Start() } catch { throw "Port $Port is in use." } finally { $listener.Stop() }
 $env:APPDATA = Join-Path $projectPath 'work/client-user'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $projectPath 'work/engine_route/dotnet-home'
 $serverExe = Join-Path $projectPath 'work/engine_route/dotnet/dotnet.exe'
 $serverDll = if ($ServerDll) { $ServerDll } else { Join-Path $projectPath 'src/Reimagined.Server/bin/Release/net8.0/Reimagined.Server.dll' }

@@ -23,7 +23,7 @@ for s in stack:
 delta=git(tree,'diff','--cached','--name-only',base,'--',*files).decode().splitlines()
 assert not delta,delta
 git(tree,'checkout','--detach',base)
-env=dict(os.environ,DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_QUESTS_TMP=str(tree/'lane-events/quests'),REIMAGINED_DUTY_TMP=str(tree/'duty'))
+env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_QUESTS_TMP=str(tree/'lane-events/quests'),REIMAGINED_DUTY_TMP=str(tree/'duty'))
 cfg=tree/'NuGet.Config'
 cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
 sdk=repo/'work/engine_route/dotnet/dotnet.exe'

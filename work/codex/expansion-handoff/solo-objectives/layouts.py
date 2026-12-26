@@ -21,7 +21,7 @@ def audit(root,here,instances,exit_ids):
         by_bg.setdefault(r['bg'],[]).append(r)
     with TemporaryDirectory(dir=here) as td:
         temp=Path(td);out=temp/'plan.json'
-        env=dict(os.environ,DOTNET_CLI_HOME=td,DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=td,DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
         for bg,records in by_bg.items():
             bases={a['base'] for r in records for a in r['nameAndBaseCandidates']}
             bases.update(r['nativeBoss']['id'] for r in records if r['nativeBoss'])

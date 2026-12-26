@@ -15,7 +15,8 @@ $base = Join-Path $project 'work/e27/suite/estate-transaction'
 $check = Join-Path $base 'EstateCheck.csproj'
 $artifacts = Join-Path $base 'artifacts'
 $settings = @{
-    DOTNET_CLI_HOME=$base; DOTNET_ROOT=(Split-Path -Parent $dotnet); NUGET_PACKAGES=$packages
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+DOTNET_CLI_HOME=$base; DOTNET_ROOT=(Split-Path -Parent $dotnet); NUGET_PACKAGES=$packages
     DOTNET_CLI_TELEMETRY_OPTOUT='1'; DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='1'; DOTNET_NOLOGO='1'
     DOTNET_MULTILEVEL_LOOKUP='0'; DOTNET_GENERATE_ASPNET_CERTIFICATE='false'; DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'
     DOTNET_PROCESSOR_COUNT='2'; TEMP=$base; TMP=$base

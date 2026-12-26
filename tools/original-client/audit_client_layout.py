@@ -75,7 +75,7 @@ def cached_audit():
 
 def fetch(native, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "DOTNET_CLI_HOME": str(ROOT / "work/engine_route/dotnet-home"), "DOTNET_NOLOGO": "1"}
+    env = {**os.environ, "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME": str(ROOT / "work/engine_route/dotnet-home"), "DOTNET_NOLOGO": "1"}
     proc = subprocess.run([str(DOTNET), str(ASSET_BRIDGE), SQPACK, native, str(out_dir), "--raw"], capture_output=True, text=True, env=env)
     target = out_dir / "native-lumina.mdl"
     if proc.returncode != 0 or not target.exists():
@@ -84,7 +84,7 @@ def fetch(native, out_dir):
 
 
 def scene_bridge(native, out_json):
-    env = {**os.environ, "DOTNET_CLI_HOME": str(ROOT / "work/engine_route/dotnet-home"), "DOTNET_NOLOGO": "1"}
+    env = {**os.environ, "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME": str(ROOT / "work/engine_route/dotnet-home"), "DOTNET_NOLOGO": "1"}
     subprocess.run([str(DOTNET), str(SCENE_BRIDGE_VARIANT), SQPACK, native, str(out_json), "--full-markers"], capture_output=True, text=True, env=env)
     return json.loads(out_json.read_text("utf-8-sig")) if out_json.exists() else None
 

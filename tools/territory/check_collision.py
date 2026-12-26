@@ -39,7 +39,7 @@ FLOOD_PACK = None
 
 
 def build_checks():
-    env = dict(os.environ, DOTNET_CLI_HOME=str(P.DOTNET8_HOME), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(P.DOTNET8_HOME), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     subprocess.run([str(P.DOTNET8), "build", str(CHECKS_PROJECT), "-c", "Release", "-v", "q", "-nologo"], check=True, env=env,
                    stdout=subprocess.DEVNULL)
 

@@ -265,7 +265,7 @@ def main():
     if not os.path.exists(DLL):
         check('bridge DLL built (sh work/original-front-build.sh)', False, DLL); return
     port = free_port(); state = tempfile.mkdtemp(prefix='of-bridge-test-')
-    env = dict(os.environ, DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
     host = subprocess.Popen([DOTNET, DLL, '--project-root', ROOT, '--state', state, '--port', str(port), '--start-near-monster'],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding='utf-8')
     try:

@@ -28,7 +28,7 @@ projrefs=''.join(f'<ProjectReference Include="{src}/src/Reimagined.{n}/Reimagine
 cfg=temp/'NuGet.Config'
 cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
 sdk=repo/'work/engine_route/dotnet/dotnet.exe'
-env=dict(os.environ,DOTNET_CLI_HOME=str(temp/'cli'),NUGET_PACKAGES=str(temp/'pkg'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
+env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(temp/'cli'),NUGET_PACKAGES=str(temp/'pkg'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
 run(sdk,'restore','Probe.csproj','--configfile',cfg,'--disable-build-servers',env=env)
 result=json.loads(run(sdk,'run','--project','Probe.csproj','--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',src,temp,env=env).decode().splitlines()[-1])
 (here/'replay.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')

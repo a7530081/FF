@@ -6,7 +6,7 @@ for rel in ['work/e25c/out/playable-before-e25c.json','work/e24/quest-tools/out/
  if src.is_file():dst=W/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dst)
 (O/'NuGet.Config').write_text('<configuration><packageSources><clear/></packageSources></configuration>',encoding='utf-8')
 def check(label):
- env=os.environ.copy();env.update({'DOTNET_CLI_HOME':str(O/'dotnet-home'),'NUGET_PACKAGES':str(R/'work/engine_route/nuget'),'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':'1','DOTNET_CLI_TELEMETRY_OPTOUT':'1','MSBUILDDISABLENODEREUSE':'1','REIMAGINED_QUESTS_TMP':str(O/'tmp/lane-events'/label)})
+ env=os.environ.copy();env.update({"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", 'DOTNET_CLI_HOME':str(O/'dotnet-home'),'NUGET_PACKAGES':str(R/'work/engine_route/nuget'),'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':'1','DOTNET_CLI_TELEMETRY_OPTOUT':'1','MSBUILDDISABLENODEREUSE':'1','REIMAGINED_QUESTS_TMP':str(O/'tmp/lane-events'/label)})
  dot=str(R/'work/engine_route/dotnet/dotnet.exe');out=O/'out'/label;out.mkdir(parents=True,exist_ok=True)
  cmd=[dot,'build',str(W/'tests/Reimagined.Quests.Checks/Reimagined.Quests.Checks.csproj'),'--configfile',str(O/'NuGet.Config'),'--artifacts-path',str(out),'-c','Release','-m:1','--disable-build-servers','-p:UseSharedCompilation=false']
  start=time.monotonic();p=subprocess.run(cmd,cwd=W,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(O/(label+'-build.local.log')).write_bytes(p.stdout)

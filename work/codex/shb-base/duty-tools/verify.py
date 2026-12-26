@@ -44,7 +44,7 @@ def main():
         cfg=test/'NuGet.Config'
         cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         sdk=ROOT/'work/engine_route/dotnet/dotnet.exe'
-        env=dict(os.environ,DOTNET_CLI_HOME=str(test/'cli'),NUGET_PACKAGES=str(test/'nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(test/'cli'),NUGET_PACKAGES=str(test/'nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
         run(tree,[sdk,'restore',csproj,'--configfile',cfg,'--disable-build-servers'],env)
         results=run(tree,[sdk,'run','--project',csproj,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',tree,args.slug],env)
         assert f'{len(manifests)}/{len(manifests)} positive'  in results and not git(tree,'diff','HEAD','--name-only','--','data/original-client/duties/index.json','data/original-client/quests/playable.json')

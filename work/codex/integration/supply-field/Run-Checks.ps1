@@ -19,6 +19,7 @@ foreach ($key in 'TEMP','TMP','DOTNET_CLI_HOME','NUGET_PACKAGES','NUGET_HTTP_CAC
     [Environment]::SetEnvironmentVariable($key,$path,'Process')
 }
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH='false'
 $env:DOTNET_NOLOGO='1'
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'

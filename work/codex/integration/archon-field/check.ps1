@@ -6,6 +6,7 @@ $suite=Join-Path $root 'work\e27\suite\results'
 $out=Join-Path $suite ('archon-field-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $out
 $env:TEMP=$env:TMP=(New-Item -ItemType Directory -Path (Join-Path $out 'tmp')).FullName
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME=$out
 $env:DOTNET_NOLOGO='1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'

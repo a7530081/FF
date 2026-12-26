@@ -16,7 +16,7 @@ def main():
     output = host.PROJECT / "state/test-work/draft-reroll-server"
     subprocess.run([host.DOTNET, "build", host.PROJECT / "src/Reimagined.Server/Reimagined.Server.csproj",
                     "--no-restore", "-c", "Release", "-o", output], check=True,
-                   env={**os.environ, "DOTNET_CLI_HOME": str(host.ENGINE / "dotnet-home")})
+                   env={**os.environ, "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME": str(host.ENGINE / "dotnet-home")})
     host.DLL = output / "Reimagined.Server.dll"
     runs_hash = hashlib.sha256((output / "Reimagined.Runs.dll").read_bytes()).hexdigest()
     with socket.socket() as sock:

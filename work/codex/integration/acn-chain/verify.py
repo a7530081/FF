@@ -183,7 +183,7 @@ def run_probe():
     env = {k:v for k,v in os.environ.items() if k.upper() in {
         "PATH","SYSTEMROOT","WINDIR","COMSPEC","PATHEXT","PROCESSOR_ARCHITECTURE","NUMBER_OF_PROCESSORS",
         "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMDATA", "ALLUSERSPROFILE", "PROGRAMW6432"}}
-    env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_CLI_HOME=str(OUT / "cli"),
+    env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(OUT / "cli"),
                DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true", NUGET_PACKAGES=str(OUT/"packages"),
                NUGET_HTTP_CACHE_PATH=str(OUT/"cache"), TEMP=str(OUT/"tmp"), TMP=str(OUT/"tmp"),

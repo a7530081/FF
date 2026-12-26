@@ -11,6 +11,7 @@ if (Test-Path -LiteralPath $output) { throw "Refusing to overwrite $output" }
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,17431)
 try { $listener.Start() } catch { throw 'The local game port is in use. Close the other local game instance first.' } finally { $listener.Stop() }
 $env:APPDATA = Join-Path $projectPath 'work/client-user'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $projectPath 'work/engine_route/dotnet-home'
 # Timestamps on the authority's own request log lines (process environment only; no code or config change).
 $env:Logging__Console__FormatterName = 'simple'

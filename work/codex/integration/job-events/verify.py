@@ -12,7 +12,7 @@ def probe():
     scratch = OUT / "tmp"
     scratch.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OF_")}
-    env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_CLI_HOME=str(OUT / "cli"),
+    env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(OUT / "cli"),
                DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true", NUGET_PACKAGES=str(OUT / "packages"),
                NUGET_HTTP_CACHE_PATH=str(OUT / "http"), TEMP=str(scratch), TMP=str(scratch))

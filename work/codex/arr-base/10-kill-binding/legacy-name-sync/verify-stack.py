@@ -24,7 +24,7 @@ def main():
         parser.error("requires an isolated clone inside this layer")
     out = root / "verification"
     out.mkdir(exist_ok=True)
-    env = dict(os.environ, DOTNET_CLI_HOME=str(out/"cli"), NUGET_PACKAGES=str(out/"nuget"), DOTNET_NOLOGO="1",
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/"cli"), NUGET_PACKAGES=str(out/"nuget"), DOTNET_NOLOGO="1",
                DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1", MSBUILDDISABLENODEREUSE="1",
                REIMAGINED_QUESTS_TMP=str(root/"lane-events/quests"), REIMAGINED_DUTY_TMP=str(out/"duty"), PYTHONUTF8="1")
     def run(*args):

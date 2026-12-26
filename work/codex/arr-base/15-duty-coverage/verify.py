@@ -5,7 +5,7 @@ here=Path(__file__).resolve().parent
 root=Path(sys.argv[1]).resolve()
 if not root.is_relative_to(here) or not (root/'.git').is_dir():raise ValueError('private checkout required')
 out=root/'verify'; stack=json.loads((out/'stack.json').read_bytes())
-env=dict(os.environ,DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_DUTY_TMP=str(out/'duty'),REIMAGINED_QUESTS_TMP=str(root/'lane-events/quests'),PYTHONUTF8='1')
+env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/'cli'),NUGET_PACKAGES=str(out/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',REIMAGINED_DUTY_TMP=str(out/'duty'),REIMAGINED_QUESTS_TMP=str(root/'lane-events/quests'),PYTHONUTF8='1')
 sdk=here.parents[3]/'work/engine_route/dotnet/dotnet.exe'
 def run(tag,*argv):
  p=subprocess.run(list(map(str,argv)),cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)

@@ -61,7 +61,7 @@ foreach (var q in catalog.Quests.Values) {
     config=project/'NuGet.Config'
     config.write_text('<configuration><packageSources><clear /></packageSources></configuration>')
     sdk=ROOT/'work/engine_route/dotnet/dotnet.exe'
-    env=dict(os.environ,DOTNET_CLI_HOME=str(project/'cli'),NUGET_PACKAGES=str(project/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1')
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(project/'cli'),NUGET_PACKAGES=str(project/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1')
     run([sdk,'restore',csproj,'--configfile',config,'-p:NuGetAudit=false','--disable-build-servers'],repo,env)
     o=run([sdk,'run','--project',csproj,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',project/'manifest.json'],repo,env)
     replay={r['id']:r for r in [json.loads(s[6:]) for s in o.splitlines() if s.startswith('READY ')]}

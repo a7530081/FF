@@ -137,7 +137,7 @@ def main():
     (tool / "EnemyAudio.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup><ItemGroup>' + references + '</ItemGroup></Project>', "utf-8")
     (tool / "Program.cs").write_text(PROGRAM, "utf-8")
     dotnet = WORKSPACE / "work/engine_route/dotnet10/dotnet.exe"
-    env = dict(os.environ, DOTNET_CLI_HOME=str(WORKSPACE / 'work/engine_route/dotnet-home'),
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(WORKSPACE / 'work/engine_route/dotnet-home'),
         NUGET_PACKAGES=str(WORKSPACE / 'work/engine_route/nuget'), MSBuildEnableWorkloadResolver='false')
     result = subprocess.run([str(dotnet), 'build', str(tool / 'EnemyAudio.csproj'), '-c', 'Release', '--ignore-failed-sources', '-p:NuGetAudit=false', '-m:1', '-v:q'],
         capture_output=True, text=True, encoding='utf-8', errors='replace', creationflags=subprocess.CREATE_NO_WINDOW, env=env, timeout=120)

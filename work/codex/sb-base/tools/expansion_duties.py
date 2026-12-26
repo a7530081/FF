@@ -53,7 +53,7 @@ def main(tag,base):
         shutil=__import__('shutil');shutil.copyfile(Path(__file__).with_name('ExpansionDutyChecks.cs'),fixture/'Program.cs')
         cs=fixture/'Check.csproj';cs.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
         cfg=fixture/'NuGet.Config';cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_CLI_HOME=str(fixture/'cli'),NUGET_PACKAGES=str(fixture/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
+        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(fixture/'cli'),NUGET_PACKAGES=str(fixture/'nuget'),DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1')
         run([sdk,'restore',cs,'--configfile',cfg,'--disable-build-servers'],repo,env)
         result=run([sdk,'run','--project',cs,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',repo/target,repo/f'data/original-client/quests/proposals/{tag}-definitions.json'],repo,env)
         assert 'verified result contracts' in result

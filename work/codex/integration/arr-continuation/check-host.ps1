@@ -7,7 +7,8 @@ $cache=Join-Path $root 'work/codex/cache/arr-route-host'
 if ((Get-Item -LiteralPath $cache).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected cache link' }
 $dotnet=Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
 $settings=@{
-    TEMP=$cache; TMP=$cache; DOTNET_CLI_HOME=$cache; NUGET_PACKAGES="$cache/packages"
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+TEMP=$cache; TMP=$cache; DOTNET_CLI_HOME=$cache; NUGET_PACKAGES="$cache/packages"
     DOTNET_GENERATE_ASPNET_CERTIFICATE='false'; DOTNET_CLI_TELEMETRY_OPTOUT='1'
     DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true'; DOTNET_NOLOGO='1'
 }

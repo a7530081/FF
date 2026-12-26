@@ -18,7 +18,7 @@ shutil.copyfile(HERE/"RuleProbe.cs",out/"Program.cs")
 cfg=out/"NuGet.Config"
 cfg.write_text("<configuration><packageSources><clear/></packageSources></configuration>",encoding="utf8")
 tmp=out/"tmp";tmp.mkdir()
-env=dict(os.environ,DOTNET_CLI_HOME=str(out/"cli"),NUGET_PACKAGES=str(out/"nuget"),TEMP=str(tmp),TMP=str(tmp),
+env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/"cli"),NUGET_PACKAGES=str(out/"nuget"),TEMP=str(tmp),TMP=str(tmp),
          DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",MSBUILDDISABLENODEREUSE="1",MSBuildEnableWorkloadResolver="false")
 sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
 subprocess.run([sdk,"build",out/"probe.csproj","--configfile",cfg,"--artifacts-path",tree/"probe-art","-c","Release","-m:1","--disable-build-servers","-p:UseSharedCompilation=false"],cwd=tree,check=True,env=env)

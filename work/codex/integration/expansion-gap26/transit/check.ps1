@@ -10,7 +10,8 @@ if (Test-Path -LiteralPath $session) { throw 'Expected a fresh test directory' }
 $null = New-Item -ItemType Directory -Path $session
 Write-Output "work/e27/suite/results/$slot"
 $envs = @{
-    DOTNET_CLI_HOME = Join-Path $session 'home'
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+DOTNET_CLI_HOME = Join-Path $session 'home'
     DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     DOTNET_MULTILEVEL_LOOKUP = '0'
     DOTNET_NOLOGO = '1'

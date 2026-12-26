@@ -66,7 +66,7 @@ def main():
     tmp = out / "tmp"
     tmp.mkdir()
     env = dict(os.environ, TEMP=str(tmp), TMP=str(tmp), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
-               DOTNET_CLI_HOME=str(out / "cli"), NUGET_PACKAGES=str(out / "nuget"), DOTNET_NOLOGO="1",
+               DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out / "cli"), NUGET_PACKAGES=str(out / "nuget"), DOTNET_NOLOGO="1",
                REIMAGINED_QUESTS_TMP=str(out / "lane-events/quests"), DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",
                MSBUILDDISABLENODEREUSE="1", MSBuildEnableWorkloadResolver="false")

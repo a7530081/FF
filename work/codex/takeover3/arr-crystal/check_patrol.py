@@ -925,7 +925,7 @@ def run():
     with tempfile.TemporaryDirectory(prefix='patrol-') as tmp:
         tree = Path(tmp)
         env = {k:v for k,v in os.environ.items() if not k.startswith('OF_')}
-        env.update(DOTNET_CLI_HOME=tmp, DOTNET_NOLOGO='1', DOTNET_CLI_TELEMETRY_OPTOUT='1',
+        env.update(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=tmp, DOTNET_NOLOGO='1', DOTNET_CLI_TELEMETRY_OPTOUT='1',
                    DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='1', MSBuildEnableWorkloadResolver='false',
                    NuGetAudit='false', GIT_CEILING_DIRECTORIES=tmp)
         def invoke(*args):

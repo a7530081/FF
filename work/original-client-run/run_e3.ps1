@@ -22,7 +22,8 @@ $stamp=[int][double]::Parse((Get-Date -UFormat %s)); $tag="-$Name"
 $host_=$null
 if ($Bridge) {
   if (Get-NetTCPConnection -State Listen -LocalPort 54996 -ErrorAction SilentlyContinue) { "PORT 54996 BUSY"; exit 1 }
-  $root="D:\Download\remake"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
+  $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$root="D:\Download\remake"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
   $dll="$root\work\original-front-build\bin\Reimagined.OriginalFront\release\Reimagined.OriginalFront.dll"
   if (-not (Test-Path $dll)) { "BRIDGE NOT BUILT: sh work/original-front-build.sh"; exit 1 }
   $hargs=('"{0}" --project-root "{1}" --state "{1}\{2}" --port 54996 {3}' -f $dll, $root, $BridgeState, $BridgeArgs).Trim()

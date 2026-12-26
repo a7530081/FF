@@ -11,7 +11,8 @@ $scratch = Join-Path $results ('qb59-world-' + [Guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $scratch) { throw 'Output exists' }
 $settings = @{
     DOTNET_ROOT = Join-Path $root 'work/engine_route/dotnet'
-    DOTNET_CLI_HOME = Join-Path $scratch 'home'
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+DOTNET_CLI_HOME = Join-Path $scratch 'home'
     APPDATA = Join-Path $scratch 'home/roaming'
     LOCALAPPDATA = Join-Path $scratch 'home/local'
     DOTNET_CLI_UI_LANGUAGE = 'en-US'

@@ -70,7 +70,7 @@ def main():
         cfg=tree/"offline.config"
         cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
-        env=os.environ|dict(DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
+        env=os.environ|dict(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
                             DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                             GIT_CEILING_DIRECTORIES=str(HERE))
         run(["git","apply","--no-index",patch],tree,env)

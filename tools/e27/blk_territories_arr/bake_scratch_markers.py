@@ -31,7 +31,7 @@ def bridge(scratch: Path, lgb: str, out: Path):
     if out.exists():
         return json.loads(out.read_text("utf-8-sig"))
     out.parent.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, TEMP=str(scratch), TMP=str(scratch), TMPDIR=str(scratch), DOTNET_CLI_HOME=str(scratch / "dotnet-home"), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
+    env = dict(os.environ, TEMP=str(scratch), TMP=str(scratch), TMPDIR=str(scratch), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(scratch / "dotnet-home"), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     r = subprocess.run([str(C.DOTNET), str(C.SCENE_BRIDGE), str(SQPACK), lgb, str(out), "--full-markers"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if r.returncode not in (0, 3, 4):
         raise SystemExit("SceneBridge %s exit %d: %s" % (lgb, r.returncode, (r.stderr or r.stdout)[-400:]))

@@ -1,7 +1,7 @@
 from pathlib import Path
 import os,sys,subprocess,json,re
 O=Path(__file__).resolve().parent;R=O.parents[2];W=O/'wt';label=sys.argv[1];tag=label+'-corrected-quests';art=O/'out'/tag;tmp=O/'tmp/lane-events'/tag;tmp.mkdir(parents=True,exist_ok=True)
-env=os.environ.copy();env.update(DOTNET_CLI_HOME=str(O/'dotnet-home'),NUGET_PACKAGES=str(R/'work/engine_route/nuget'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',DOTNET_CLI_UI_LANGUAGE='en',MSBuildEnableWorkloadResolver='false',REIMAGINED_QUESTS_TMP=str(tmp),TEMP=str(O/'tmp'),TMP=str(O/'tmp'))
+env=os.environ.copy();env.update(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(O/'dotnet-home'),NUGET_PACKAGES=str(R/'work/engine_route/nuget'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',MSBUILDDISABLENODEREUSE='1',DOTNET_CLI_UI_LANGUAGE='en',MSBuildEnableWorkloadResolver='false',REIMAGINED_QUESTS_TMP=str(tmp),TEMP=str(O/'tmp'),TMP=str(O/'tmp'))
 dot=R/'work/engine_route/dotnet/dotnet.exe'
 cmd=[dot,'build',W/'tests/Reimagined.Quests.Checks/Reimagined.Quests.Checks.csproj','--configfile',O/'NuGet.Config','--artifacts-path',art,'-c','Release','-m:1','--disable-build-servers','-p:UseSharedCompilation=false']
 p=subprocess.run([str(x) for x in cmd],cwd=W,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(O/(tag+'-build.local.log')).write_bytes(p.stdout);assert p.returncode==0,p.stdout[-1500:]

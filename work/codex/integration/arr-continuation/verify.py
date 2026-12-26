@@ -229,7 +229,7 @@ def dotnet_env(settings):
           "NUMBER_OF_PROCESSORS", "PATH", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
           "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData", "ALLUSERSPROFILE") if key in os.environ}
     env.update(settings, TMP=str(OUT), TEMP=str(OUT), DOTNET_ROOT=str(DOTNET.parent),
-               DOTNET_CLI_HOME=str(OUT / "dotnet-home"), DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1", DOTNET_NOLOGO="1",
+               DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(OUT / "dotnet-home"), DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1", DOTNET_NOLOGO="1",
                DOTNET_MULTILEVEL_LOOKUP="0", DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_DbgEnableMiniDump="0",
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true", DOTNET_CLI_UI_LANGUAGE="en-US",
                NUGET_PACKAGES=str(menu.ROOT / "work/engine_route/nuget"))

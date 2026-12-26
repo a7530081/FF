@@ -92,6 +92,7 @@ def child_env(host_env, base=None, root=None):
     base = dict(os.environ if base is None else base)
     env = {k: v for k, v in base.items() if not k.startswith('OF_')}
     env.update(host_env)
+    env["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false"
     env['DOTNET_CLI_HOME'] = os.path.join(root or project_root(), 'work', 'engine_route', 'dotnet-home')
     env.setdefault('DOTNET_CLI_TELEMETRY_OPTOUT', '1'); env.setdefault('DOTNET_NOLOGO', '1')
     return env

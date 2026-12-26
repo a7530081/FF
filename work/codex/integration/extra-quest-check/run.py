@@ -14,7 +14,7 @@ ARTIFACTS = OUT / "artifacts"
 def main():
     env = dict(os.environ)
     env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
-               DOTNET_CLI_HOME=str(OUT/"dotnet-home"), NUGET_PACKAGES=str(OUT/"nuget"), DOTNET_PROCESSOR_COUNT="2",
+               DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(OUT/"dotnet-home"), NUGET_PACKAGES=str(OUT/"nuget"), DOTNET_PROCESSOR_COUNT="2",
                DOTNET_EnableDiagnostics="0", DOTNET_DbgEnableMiniDump="0", COMPlus_DbgEnableMiniDump="0")
     def run(*args):
         subprocess.run([str(a) for a in args], cwd=ROOT, env=env, check=True)

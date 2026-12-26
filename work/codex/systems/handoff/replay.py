@@ -18,7 +18,7 @@ def main():
     out=HERE/"local"/args.label
     out.mkdir(parents=True,exist_ok=False)
     tree=out/"tree"
-    env=dict(os.environ,DOTNET_CLI_HOME=str(out/"cli"),NUGET_PACKAGES=str(out/"packages"),DOTNET_NOLOGO="1",
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(out/"cli"),NUGET_PACKAGES=str(out/"packages"),DOTNET_NOLOGO="1",
              DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",MSBUILDDISABLENODEREUSE="1",PYTHONDONTWRITEBYTECODE="1",
              PYTHONUTF8="1",REIMAGINED_QUESTS_TMP=str(out/"lane-events/quests"),REIMAGINED_TRAVEL_TMP=str(out/"lane-travel/travel"))
     def run(*cmd,cwd=out):

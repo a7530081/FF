@@ -15,7 +15,8 @@ if (!(Test-Path -LiteralPath $dotnet -PathType Leaf) -or !(Test-Path -LiteralPat
 $out = Join-Path $project ('work/e27/suite/results/arcade-practice-' + [Guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $out) { throw 'New test directory required.' }
 $vars = @{
-    DOTNET_CLI_HOME = Join-Path $out 'home'
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+DOTNET_CLI_HOME = Join-Path $out 'home'
     DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
     DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = 'true'

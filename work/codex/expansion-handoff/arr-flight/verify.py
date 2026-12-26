@@ -64,7 +64,7 @@ def main():
         test=tree/'probe';test.mkdir();shutil.copyfile(HERE/'Check.cs',test/'Program.cs')
         proj=test/'Test.csproj';proj.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
         cfg=test/'offline.config';cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_CLI_HOME=tmp,NUGET_PACKAGES=str(test/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1')
+        sdk=ROOT/'work/engine_route/dotnet/dotnet.exe';env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=tmp,NUGET_PACKAGES=str(test/'packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1')
         call(tree,sdk,'restore',proj,'--configfile',cfg,'--disable-build-servers','-p:NuGetAudit=false',env=env)
         call(tree,sdk,'run','--project',proj,'--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',tree,env=env)
         save(HERE/'verified.json',dict(base=main,sourceRows=dict(r10=rr,territoriesScanned=len(tt),groupRow=allsets[19],currentQuest=70058,mountCondition2Quest=66060,quests={q:quest[q] for q in (70058,66060)}),nativeHeaderSHA256={k:sha(EXD/(k+'.exh')) for k in ['AetherCurrentCompFlgSet','AetherCurrent','TerritoryType','Quest','MountFlyingCondition','PlaceName']},r10SHA256=sha(ref),zones=zones,projectMilestones=source['milestones'],replay=read(tree/'result.json')))

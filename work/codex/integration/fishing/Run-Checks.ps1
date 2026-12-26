@@ -8,13 +8,14 @@ if (!(Test-Path -LiteralPath $dotnet -PathType Leaf) -or !(Test-Path -LiteralPat
     throw "Offline SDK and packages required."
 }
 $before = @{}
-foreach ($key in "DOTNET_CLI_TELEMETRY_OPTOUT","DOTNET_CLI_HOME","DOTNET_NOLOGO","DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+foreach ($key in "DOTNET_CLI_TELEMETRY_OPTOUT",'DOTNET_ADD_GLOBAL_TOOLS_TO_PATH',"DOTNET_CLI_HOME","DOTNET_NOLOGO","DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
         "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE","DOTNET_GENERATE_ASPNET_CERTIFICATE","NUGET_PACKAGES",
         "NUGET_HTTP_CACHE_PATH","APPDATA","LOCALAPPDATA","TEMP","TMP") {
     $before[$key] = [Environment]::GetEnvironmentVariable($key, "Process")
 }
 try {
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $artifacts "cli"
 $env:DOTNET_NOLOGO = "1"
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = "1"

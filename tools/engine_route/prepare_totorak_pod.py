@@ -19,7 +19,7 @@ def main():
         raise ValueError("Expected the pod's native shared-group model")
     if rows["ModelChara"]["Column3"]!=ids["ExportedSG"]: raise ValueError("Unexpected ExportedSG row")
     sgb = rows["ExportedSG"]["Column0"]
-    env = {**os.environ,"DOTNET_CLI_HOME":str(PROJECT/"state/test-work/dotnet-cli"),"DOTNET_CLI_TELEMETRY_OPTOUT":"1","DOTNET_NOLOGO":"1"}
+    env = {**os.environ,"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false", "DOTNET_CLI_HOME":str(PROJECT/"state/test-work/dotnet-cli"),"DOTNET_CLI_TELEMETRY_OPTOUT":"1","DOTNET_NOLOGO":"1"}
     layout_tool = cache/"layout-tool"
     subprocess.run([DOTNET,"build","tools/scene_bridge","-c","Release","--no-restore","-o",layout_tool],cwd=PROJECT,env=env,check=True)
     subprocess.run([DOTNET,layout_tool/"SceneBridge.dll",SQPACK,sgb,pod/"layout.json"],check=True)

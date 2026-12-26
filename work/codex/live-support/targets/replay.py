@@ -36,7 +36,7 @@ def test(here,patches,setup):
         save(proj/"Program.cs",(here/"Probe.cs").read_text(encoding="utf8"))
         cfg=tree/"NuGet.Config"
         save(cfg,"<configuration><packageSources><clear/></packageSources></configuration>")
-        env=dict(os.environ,DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"pkg"),DOTNET_CLI_TELEMETRY_OPTOUT="1",
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"pkg"),DOTNET_CLI_TELEMETRY_OPTOUT="1",
                  DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",MSBUILDDISABLENODEREUSE="1",DOTNET_NOLOGO="1",
                  TEMP=str(tree),TMP=str(tree),DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true")
         run([SDK,"restore",proj,"--configfile",cfg,"--disable-build-servers","-p:NuGetAudit=false"],tree,env)

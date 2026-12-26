@@ -95,6 +95,7 @@ def texture_store_path(native_texture: str) -> Path:
 
 def bridge_env():
     env = dict(os.environ)
+    env["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false"
     env["DOTNET_CLI_HOME"] = str(DOTNET_HOME)
     env["DOTNET_NOLOGO"] = "1"
     env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"

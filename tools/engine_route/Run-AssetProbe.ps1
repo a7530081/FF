@@ -16,6 +16,7 @@ if (-not $OutputDirectory) {
 }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_HOME = Join-Path $workspace 'work/engine_route/dotnet10-home'
 $env:NUGET_PACKAGES = Join-Path $workspace 'work/engine_route/nuget'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'

@@ -71,7 +71,7 @@ with TemporaryDirectory(dir=HERE) as td:
     cfg=probe/"NuGet.Config"
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>',encoding="utf8")
     sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
-    env=dict(os.environ,DOTNET_CLI_HOME=str(temp/"cli"),NUGET_PACKAGES=str(temp/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
+    env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(temp/"cli"),NUGET_PACKAGES=str(temp/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
     run([sdk,"restore","--configfile",cfg,"--disable-build-servers"],probe,env)
     result=run([sdk,"run","--no-restore","--disable-build-servers","-p:UseSharedCompilation=false","--",proposal],probe,env)
     assert "PASS CFC 867" in result

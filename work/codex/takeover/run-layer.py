@@ -6,7 +6,7 @@ for f in FIX:
  if (R/f).is_file(): (W/f).parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(R/f,W/f)
 (O/'NuGet.Config').write_text('<configuration><packageSources><clear/></packageSources></configuration>',encoding='utf-8')
 label=sys.argv[1];out=O/'out'/label;out.mkdir(parents=True,exist_ok=False);tmp=O/'tmp'/label;tmp.mkdir(parents=True,exist_ok=True)
-env=os.environ.copy();env.update(PYTHONIOENCODING='utf-8',PYTHONDONTWRITEBYTECODE='1',PYTHONPYCACHEPREFIX=str(tmp/'pycache'),TEMP=str(tmp),TMP=str(tmp),DOTNET_CLI_HOME=str(O/'dotnet-home'),NUGET_PACKAGES=str(R/'work/engine_route/nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',MSBUILDDISABLENODEREUSE='1',MSBuildEnableWorkloadResolver='false',DOTNET_CLI_UI_LANGUAGE='en')
+env=os.environ.copy();env.update(PYTHONIOENCODING='utf-8',PYTHONDONTWRITEBYTECODE='1',PYTHONPYCACHEPREFIX=str(tmp/'pycache'),TEMP=str(tmp),TMP=str(tmp),DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(O/'dotnet-home'),NUGET_PACKAGES=str(R/'work/engine_route/nuget'),DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',MSBUILDDISABLENODEREUSE='1',MSBuildEnableWorkloadResolver='false',DOTNET_CLI_UI_LANGUAGE='en')
 results=[]
 def save(): (O/(label+'-results.json')).write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
 def run(name,cmd,cwd=W,timeout=240):

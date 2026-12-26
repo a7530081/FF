@@ -44,7 +44,7 @@ KNOWN_BITS = {
 
 
 def run_bridge(bg_dir: str, out: Path):
-    env = dict(__import__("os").environ, DOTNET_CLI_HOME=str(P.DOTNET10_HOME), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
+    env = dict(__import__("os").environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(P.DOTNET10_HOME), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     if not P.BRIDGE_DLL.exists():
         subprocess.run([str(P.DOTNET10), "build", str(P.BRIDGE_PROJECT), "-c", "Release", "-v", "q"], check=True, env=env)
     r = subprocess.run([str(P.DOTNET10), str(P.BRIDGE_DLL), str(P.SQPACK), bg_dir, str(P.RAW), str(out)],

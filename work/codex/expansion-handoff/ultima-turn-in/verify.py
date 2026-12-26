@@ -63,7 +63,7 @@ def main():
         proj.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
         cfg=tree/"offline.config";cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
-        env=dict(os.environ,DOTNET_CLI_HOME=td,NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",MSBUILDDISABLENODEREUSE="1",OF_QUEST_EXP_V0="0")
+        env=dict(os.environ,DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=td,NUGET_PACKAGES=str(tree/"nuget"),DOTNET_NOLOGO="1",DOTNET_CLI_TELEMETRY_OPTOUT="1",MSBUILDDISABLENODEREUSE="1",OF_QUEST_EXP_V0="0")
         run([sdk,"restore",proj,"--configfile",cfg,"--disable-build-servers","-p:NuGetAudit=false"],tree,env)
         run([sdk,"run","--project",proj,"--no-restore","--disable-build-servers","-p:UseSharedCompilation=false","--",tree],tree,env)
         result=dict(base=BASE,native=proof,replay=json.loads((tree/"result.json").read_bytes()))

@@ -139,7 +139,7 @@ def main():
         with zipfile.ZipFile(io.BytesIO(run(["git","archive","--format=zip",BASE,*files],ROOT))) as z:
             z.extractall(tree)
         env={k:v for k,v in os.environ.items() if not k.startswith("OF_")}
-        env.update(GIT_CEILING_DIRECTORIES=str(HERE),DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
+        env.update(GIT_CEILING_DIRECTORIES=str(HERE),DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=str(tree/"cli"),NUGET_PACKAGES=str(tree/"packages"),
                    DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_NOLOGO="1",DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
         def apply(path):
             run(["git","apply","--no-index",path],tree,env)

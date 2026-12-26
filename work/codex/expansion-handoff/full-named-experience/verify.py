@@ -34,7 +34,7 @@ def main(export=None):
         probe=tree/"probe";probe.mkdir();shutil.copy(HERE/"Check.cs",probe/"Program.cs");shutil.copy(tree/source,probe/"NamedPreview.cs")
         cfg=tree/"offline.config";cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         proj=probe/"Check.csproj";proj.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
-        sdk=ROOT/"work/engine_route/dotnet/dotnet.exe";env=os.environ|dict(DOTNET_CLI_HOME=td,NUGET_PACKAGES=str(tree/"nuget"),DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_NOLOGO="1")
+        sdk=ROOT/"work/engine_route/dotnet/dotnet.exe";env=os.environ|dict(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=td,NUGET_PACKAGES=str(tree/"nuget"),DOTNET_CLI_TELEMETRY_OPTOUT="1",DOTNET_NOLOGO="1")
         old.run([sdk,"restore","--configfile",cfg,"--disable-build-servers"],probe,env)
         result=json.loads(old.run([sdk,"run","--no-restore","--disable-build-servers","-p:UseSharedCompilation=false","--",native,tree/"cases.json"],probe,env).splitlines()[-1])
         digest=hashlib.sha256(native.read_bytes()).hexdigest()

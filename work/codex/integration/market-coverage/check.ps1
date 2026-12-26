@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 $project=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 # Scope the offline SDK settings to this run, including when the script is called from an existing shell.
 $previous=@{}
-foreach ($key in @('TEMP','TMP','DOTNET_CLI_HOME','DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE','DOTNET_SKIP_FIRST_TIME_EXPERIENCE','DOTNET_CLI_TELEMETRY_OPTOUT','DOTNET_NOLOGO','DOTNET_PROCESSOR_COUNT','MSBUILDDISABLENODEREUSE','NUGET_PACKAGES','DOTNET_EnableDiagnostics')) {
+foreach ($key in @('TEMP','TMP','DOTNET_ADD_GLOBAL_TOOLS_TO_PATH','DOTNET_CLI_HOME','DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE','DOTNET_SKIP_FIRST_TIME_EXPERIENCE','DOTNET_CLI_TELEMETRY_OPTOUT','DOTNET_NOLOGO','DOTNET_PROCESSOR_COUNT','MSBUILDDISABLENODEREUSE','NUGET_PACKAGES','DOTNET_EnableDiagnostics')) {
     $previous[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
 }
 Push-Location -LiteralPath $project
@@ -11,7 +11,8 @@ try {
     New-Item -ItemType Directory -Force -Path "$w/tmp" | Out-Null
     $env:TEMP="$w/tmp"
     $env:TMP="$w/tmp"
-    $env:DOTNET_CLI_HOME="$w/dotnet-home"
+    $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:DOTNET_CLI_HOME="$w/dotnet-home"
     $env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true'
     $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'
     $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'

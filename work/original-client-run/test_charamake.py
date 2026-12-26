@@ -88,7 +88,7 @@ def offline_select(work):
 def bridge_select(work):
     lob, created = make_lobby(work)
     state = os.path.join(work, 'rules'); port = free_port()
-    env = dict(os.environ, DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
     host = subprocess.Popen([DOTNET, DLL, '--project-root', ROOT, '--state', state, '--port', str(port)],
                             stdout=open(os.path.join(work, 'rules.log'), 'w'), stderr=subprocess.STDOUT, env=env)
     logs = []
@@ -156,7 +156,7 @@ def job_starters():
 def start_host(work):
     os.makedirs(work, exist_ok=True)
     state = os.path.join(work, 'rules'); port = free_port()
-    env = dict(os.environ, DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
+    env = dict(os.environ, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=os.path.join(ROOT, 'work', 'engine_route', 'dotnet-home'))
     host = subprocess.Popen([DOTNET, DLL, '--project-root', ROOT, '--state', state, '--port', str(port)],
                             stdout=open(os.path.join(work, 'rules.log'), 'w'), stderr=subprocess.STDOUT, env=env)
     return host, port, state

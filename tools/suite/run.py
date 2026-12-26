@@ -483,7 +483,7 @@ def tc_root():
 def base_env():
     env = {k: v for k, v in os.environ.items() if not (k.startswith('OF_') or k.startswith('REPLAY_') or k.startswith('FFXIV_')
                                                        or k.startswith('SUITE_') or k.startswith('REIMAGINED_'))}
-    env.update(DOTNET_CLI_HOME=os.path.join(ENGINE, 'dotnet-home'), NUGET_PACKAGES=os.path.join(ENGINE, 'nuget'),
+    env.update(DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_CLI_HOME=os.path.join(ENGINE, 'dotnet-home'), NUGET_PACKAGES=os.path.join(ENGINE, 'nuget'),
                MSBuildEnableWorkloadResolver='false', DOTNET_NOLOGO='1', DOTNET_CLI_TELEMETRY_OPTOUT='1', PYTHONIOENCODING='utf-8',
                PYTHONDONTWRITEBYTECODE='1')
     env['PYTHONPATH'] = PYGUARD
